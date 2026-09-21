@@ -434,6 +434,28 @@ class AnswerEvent(TutorModel):
     recorded_at: datetime = Field(default_factory=utc_now)
 
 
+PendingSkill = Literal["writing", "reading", "lesson"]
+
+
+class PendingAttempt(TutorModel):
+    id: str
+    session_id: str
+    skill: PendingSkill
+    prompt_ref: str
+    learner_answer: str
+    idempotency_key: str
+    recorded_at: datetime
+    duplicate: bool = False
+
+
+class AttachFeedbackOutcome(TutorModel):
+    attempt: PendingAttempt
+    outcome: str
+    feedback: FeedbackEnvelope
+    persisted_mistakes: int
+    duplicate: bool = False
+
+
 class VocabularyReview(TutorModel):
     id: str
     session_id: str

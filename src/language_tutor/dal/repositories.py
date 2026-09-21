@@ -8,8 +8,10 @@ from datetime import UTC, datetime
 from typing import Literal, cast
 
 from language_tutor.dal.sqlite_store import transaction
+from language_tutor.errors import TutorError
 from language_tutor.schemas import (
     AnswerEvent,
+    AttachFeedbackOutcome,
     Checkpoint,
     CheckpointModality,
     CheckpointStepKind,
@@ -17,6 +19,8 @@ from language_tutor.schemas import (
     ErrorSpan,
     FeedbackEnvelope,
     HostId,
+    PendingAttempt,
+    PendingSkill,
     SafeStepState,
     Session,
     SessionAnalysis,
@@ -623,6 +627,123 @@ class TutorRepository:
                 recorded_at=datetime.fromisoformat(recorded_at),
             ),
             persisted,
+        )
+
+    def _row_to_pending_attempt(self, row: sqlite3.Row, *, duplicate: bool = False) -> PendingAttempt:
+        return PendingAttempt(
+            id=str(row["id"]),
+            session_id=str(row["session_id"]),
+            skill=cast(PendingSkill, str(row["skill"])),
+            prompt_ref=str(row["prompt_ref"]),
+            learner_answer=str(row["learner_answer"]),
+            idempotency_key=str(row["idempotency_key"]),
+            recorded_at=datetime.fromisoformat(str(row["recorded_at"])),
+            duplicate=duplicate,
+        )
+
+    def save_pending_answer(
+        self,
+        *,
+        session_id: str,
+        skill: PendingSkill,
+        prompt_ref: str,
+        learner_answer: str,
+        idempotency_key: str,
+    ) -> PendingAttempt:
+        """Persist a learner answer before grading, so an interrupted grade never loses it.
+
+        Idempotent on ``idempotency_key``: a repeated save writes nothing and
+        returns the existing attempt with ``duplicate=True``.
+        """
+        existing = self.conn.execute(
+            "SELECT * FROM answer_events WHERE idempotency_key = ?", (idempotency_key,)
+        ).fetchone()
+        if existing:
+            return self._row_to_pending_attempt(existing, duplicate=True)
+
+        with transaction(self.conn):
+            event_id = new_id("ans")
+            recorded_at = now_iso()
+            self.conn.execute(
+                """
+                INSERT INTO answer_events(id, idempotency_key, session_id, skill, prompt_ref, learner_answer, outcome, feedback_envelope_json, recorded_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'pending', NULL, ?)
+                """,
+                (event_id, idempotency_key, session_id, skill, prompt_ref, learner_answer, recorded_at),
+            )
+            row = self.conn.execute("SELECT * FROM answer_events WHERE id = ?", (event_id,)).fetchone()
+            if row is None:
+                raise TutorError(
+                    "pending_answer_not_saved",
+                    "The pending answer could not be saved.",
+                    "Retry saving the answer.",
+                )
+        return self._row_to_pending_attempt(row)
+
+    def pending_attempts(self, session_id: str | None = None) -> list[PendingAttempt]:
+        query = "SELECT * FROM answer_events WHERE outcome = 'pending' AND feedback_envelope_json IS NULL"
+        params: tuple[str, ...] = ()
+        if session_id is not None:
+            query += " AND session_id = ?"
+            params = (session_id,)
+        query += " ORDER BY recorded_at ASC"
+        rows = self.conn.execute(query, params).fetchall()
+        return [self._row_to_pending_attempt(row) for row in rows]
+
+    def attach_feedback(
+        self,
+        *,
+        attempt_id: str,
+        outcome: str,
+        feedback: FeedbackEnvelope,
+        safe_spans: list[ErrorSpan],
+    ) -> AttachFeedbackOutcome:
+        """Attach feedback to a pending attempt, in place, without ever creating a second row.
+
+        Safe to retry: a second call for an already-graded attempt writes
+        nothing and returns the stored attempt/feedback with ``duplicate=True``.
+        """
+        with transaction(self.conn):
+            cursor = self.conn.execute(
+                """
+                UPDATE answer_events SET outcome = ?, feedback_envelope_json = ?
+                WHERE id = ? AND outcome = 'pending' AND feedback_envelope_json IS NULL
+                """,
+                (outcome, feedback.model_dump_json(), attempt_id),
+            )
+            if cursor.rowcount == 0:
+                row = self.conn.execute(
+                    "SELECT * FROM answer_events WHERE id = ?", (attempt_id,)
+                ).fetchone()
+                if row is None:
+                    raise TutorError(
+                        "attempt_not_found",
+                        f"No attempt found with id {attempt_id}.",
+                        "Check the attempt id and retry.",
+                    )
+                stored_feedback = FeedbackEnvelope.model_validate_json(
+                    row["feedback_envelope_json"]
+                )
+                return AttachFeedbackOutcome(
+                    attempt=self._row_to_pending_attempt(row, duplicate=True),
+                    outcome=str(row["outcome"]),
+                    feedback=stored_feedback,
+                    persisted_mistakes=0,
+                    duplicate=True,
+                )
+
+            row = self.conn.execute("SELECT * FROM answer_events WHERE id = ?", (attempt_id,)).fetchone()
+            attempt = self._row_to_pending_attempt(row)
+            persisted = 0
+            for span in safe_spans:
+                self._insert_mistake(attempt_id, attempt.session_id, span, feedback.confidence, attempt.skill)
+                persisted += 1
+        return AttachFeedbackOutcome(
+            attempt=attempt,
+            outcome=outcome,
+            feedback=feedback,
+            persisted_mistakes=persisted,
+            duplicate=False,
         )
 
     def record_session_end(
