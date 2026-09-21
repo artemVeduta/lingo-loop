@@ -60,7 +60,7 @@ def test_save_attempt_rejects_vocab_skill(tmp_path) -> None:  # type: ignore[no-
         with pytest.raises(TutorError) as exc:
             save_attempt(
                 repo,
-                SaveAttemptInput.model_construct(
+                SaveAttemptInput(
                     session_id="s1",
                     skill="vocab",
                     prompt_ref="vocab_abc",
@@ -70,6 +70,27 @@ def test_save_attempt_rejects_vocab_skill(tmp_path) -> None:  # type: ignore[no-
             )
         assert exc.value.code == "vocab_attempt_unsupported"
         assert "vocab answer" in exc.value.repair_hint
+    finally:
+        conn.close()
+
+
+def test_save_attempt_rejects_unknown_skill(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        with pytest.raises(TutorError) as exc:
+            save_attempt(
+                repo,
+                SaveAttemptInput(
+                    session_id="s1",
+                    skill="drawing",
+                    prompt_ref="drawing_abc",
+                    learner_answer="answer",
+                    idempotency_key="key-1",
+                ),
+            )
+        assert exc.value.code == "unsupported_attempt_skill"
+        assert exc.value.repair_hint
     finally:
         conn.close()
 

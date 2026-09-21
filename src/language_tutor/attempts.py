@@ -4,6 +4,8 @@ feedback to it afterward, without ever losing or duplicating the answer.
 
 from __future__ import annotations
 
+from typing import get_args
+
 from language_tutor.dal.repositories import TutorRepository
 from language_tutor.errors import TutorError
 from language_tutor.feedback import render_feedback, sanitize_feedback
@@ -13,6 +15,7 @@ from language_tutor.schemas import (
     PendingAttempt,
     PendingAttemptList,
     PendingAttemptsInput,
+    PendingSkill,
     SaveAttemptInput,
 )
 from language_tutor.text_modalities import (
@@ -21,18 +24,38 @@ from language_tutor.text_modalities import (
     safe_mistake_spans,
 )
 
+_PENDING_SKILLS: tuple[str, ...] = get_args(PendingSkill)
 
-def save_attempt(repo: TutorRepository, request: SaveAttemptInput) -> PendingAttempt:
-    """Persist a learner answer before it is graded.
 
-    Rejects vocab, which is graded in one step and has no pending state.
+def _narrow_pending_skill(skill: str) -> PendingSkill:
+    """Reject values ``PendingSkill`` cannot represent, with a learner-facing remedy.
+
+    ``SaveAttemptInput.skill`` is typed ``str`` at the CLI boundary so this
+    guard is reachable from the real CLI path, not only from a test that
+    bypasses validation with ``model_construct``.
     """
-    if request.skill == "vocab":
+    if skill == "vocab":
         raise TutorError(
             "vocab_attempt_unsupported",
             "Vocabulary answers are graded in one step.",
             "Use `vocab answer` for vocabulary cards.",
         )
+    if skill not in _PENDING_SKILLS:
+        raise TutorError(
+            "unsupported_attempt_skill",
+            f"Unsupported skill: {skill!r}.",
+            f"Use one of: {', '.join(_PENDING_SKILLS)}.",
+        )
+    return skill  # type: ignore[return-value]
+
+
+def save_attempt(repo: TutorRepository, request: SaveAttemptInput) -> PendingAttempt:
+    """Persist a learner answer before it is graded.
+
+    Rejects vocab, which is graded in one step and has no pending state, and
+    any other value outside ``PendingSkill``.
+    """
+    skill = _narrow_pending_skill(request.skill)
     if not request.learner_answer.strip():
         raise TutorError(
             "blank_learner_answer",
@@ -41,7 +64,7 @@ def save_attempt(repo: TutorRepository, request: SaveAttemptInput) -> PendingAtt
         )
     return repo.save_pending_answer(
         session_id=request.session_id,
-        skill=request.skill,
+        skill=skill,
         prompt_ref=request.prompt_ref,
         learner_answer=request.learner_answer,
         idempotency_key=request.idempotency_key,

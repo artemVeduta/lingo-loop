@@ -54,7 +54,30 @@ def test_attempt_save_rejects_vocab_skill(runner) -> None:  # type: ignore[no-un
             ),
         ],
     )
-    assert result["error"]["code"]
+    assert result["error"]["code"] == "vocab_attempt_unsupported"
+    assert "vocab answer" in result["error"]["repair_hint"]
+
+
+def test_attempt_save_rejects_unknown_skill(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    result = main_invoke_error(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "drawing",
+                    "prompt_ref": "drawing_abc",
+                    "learner_answer": "answer",
+                    "idempotency_key": "key-1",
+                }
+            ),
+        ],
+    )
+    assert result["error"]["code"] == "unsupported_attempt_skill"
     assert result["error"]["repair_hint"]
 
 

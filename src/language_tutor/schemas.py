@@ -457,8 +457,16 @@ class AttachFeedbackOutcome(TutorModel):
 
 
 class SaveAttemptInput(TutorModel):
+    """CLI input for ``attempt save``.
+
+    ``skill`` is a free string at this boundary (not ``PendingSkill``) so that
+    an unsupported value such as ``"vocab"`` reaches ``save_attempt`` in
+    ``attempts.py`` instead of being rejected here with a generic validation
+    error. The core module owns the semantic narrowing and the remedy text.
+    """
+
     session_id: str
-    skill: PendingSkill
+    skill: str
     prompt_ref: str
     learner_answer: str
     idempotency_key: str
