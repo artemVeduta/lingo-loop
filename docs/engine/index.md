@@ -34,6 +34,9 @@ storage backend is wired up.
 
 ## Learning modes
 
+- `src/language_tutor/attempts.py` — the save-before-grade path: saves a learner answer as
+  a pending attempt, lists ungraded attempts, attaches feedback to the same attempt, and
+  discards an attempt the learner refused to have graded.
 - `src/language_tutor/vocab.py`, `src/language_tutor/writing.py`,
   `src/language_tutor/reading.py`, `src/language_tutor/lessons.py`,
   `src/language_tutor/text_modalities.py` — the per-mode decision logic for vocabulary

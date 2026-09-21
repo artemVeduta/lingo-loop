@@ -197,3 +197,216 @@ def test_attach_feedback_unknown_id_raises(tmp_path) -> None:  # type: ignore[no
             )
     finally:
         conn.close()
+
+
+def _graded_reading_answer(repo: TutorRepository, *, idempotency_key: str) -> str:
+    feedback = _feedback()
+    event, _ = repo.record_text_modality_answer(
+        skill="reading",
+        session_id="s2",
+        prompt_ref="reading_xyz",
+        learner_answer="a graded reading answer",
+        outcome="partial",
+        feedback=feedback,
+        safe_spans=[],
+        idempotency_key=idempotency_key,
+    )
+    return event.id
+
+
+def test_save_pending_answer_ignores_keys_of_other_answer_paths(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """A key used by a graded reading answer must not hijack a pending save."""
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        _graded_reading_answer(repo, idempotency_key="shared-key")
+        conn.commit()
+
+        attempt = repo.save_pending_answer(
+            session_id="s1",
+            skill="writing",
+            prompt_ref="writing_abc",
+            learner_answer="my essay",
+            idempotency_key="shared-key",
+        )
+        conn.commit()
+
+        assert attempt.duplicate is False
+        assert attempt.learner_answer == "my essay"
+        assert attempt.skill == "writing"
+        assert attempt.idempotency_key == "shared-key"
+        count = conn.execute("SELECT COUNT(*) AS c FROM answer_events").fetchone()
+        assert int(count["c"]) == 2
+    finally:
+        conn.close()
+
+
+def test_save_pending_answer_rejects_reused_key_with_different_payload(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        repo.save_pending_answer(
+            session_id="s1",
+            skill="writing",
+            prompt_ref="writing_abc",
+            learner_answer="my essay",
+            idempotency_key="key-1",
+        )
+        conn.commit()
+        with pytest.raises(TutorError) as exc:
+            repo.save_pending_answer(
+                session_id="s1",
+                skill="writing",
+                prompt_ref="writing_abc",
+                learner_answer="a different essay",
+                idempotency_key="key-1",
+            )
+        assert exc.value.code == "idempotency_key_reused"
+        assert exc.value.repair_hint
+    finally:
+        conn.close()
+
+
+def test_save_pending_answer_rejects_key_of_already_graded_attempt(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = repo.save_pending_answer(
+            session_id="s1",
+            skill="writing",
+            prompt_ref="writing_abc",
+            learner_answer="my essay",
+            idempotency_key="key-1",
+        )
+        feedback = _feedback()
+        repo.attach_feedback(
+            attempt_id=attempt.id,
+            outcome="partial",
+            feedback=feedback,
+            safe_spans=[],
+        )
+        conn.commit()
+        with pytest.raises(TutorError) as exc:
+            repo.save_pending_answer(
+                session_id="s1",
+                skill="writing",
+                prompt_ref="writing_abc",
+                learner_answer="my essay",
+                idempotency_key="key-1",
+            )
+        assert exc.value.code == "idempotency_key_reused"
+    finally:
+        conn.close()
+
+
+def test_attach_feedback_rejects_id_of_answer_from_another_path(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        event_id = _graded_reading_answer(repo, idempotency_key="other-key")
+        conn.commit()
+        feedback = _feedback()
+        with pytest.raises(TutorError) as exc:
+            repo.attach_feedback(
+                attempt_id=event_id,
+                outcome="partial",
+                feedback=feedback,
+                safe_spans=[],
+            )
+        assert exc.value.code == "not_a_pending_attempt"
+        assert exc.value.repair_hint
+    finally:
+        conn.close()
+
+
+def test_discard_pending_answer_deletes_the_row(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = repo.save_pending_answer(
+            session_id="s1",
+            skill="writing",
+            prompt_ref="writing_abc",
+            learner_answer="my essay",
+            idempotency_key="key-1",
+        )
+        conn.commit()
+
+        discarded = repo.discard_pending_answer(attempt_id=attempt.id)
+        conn.commit()
+
+        assert discarded.attempt_id == attempt.id
+        count = conn.execute("SELECT COUNT(*) AS c FROM answer_events").fetchone()
+        assert int(count["c"]) == 0
+    finally:
+        conn.close()
+
+
+def test_discard_pending_answer_refuses_unknown_and_graded_rows(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        with pytest.raises(TutorError) as unknown:
+            repo.discard_pending_answer(attempt_id="ans_missing")
+        assert unknown.value.code == "attempt_not_found"
+
+        event_id = _graded_reading_answer(repo, idempotency_key="other-key")
+        conn.commit()
+        with pytest.raises(TutorError) as graded:
+            repo.discard_pending_answer(attempt_id=event_id)
+        assert graded.value.code == "not_a_pending_attempt"
+        count = conn.execute("SELECT COUNT(*) AS c FROM answer_events").fetchone()
+        assert int(count["c"]) == 1
+    finally:
+        conn.close()
+
+
+def test_pending_attempts_are_not_counted_as_completed_practice(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        repo.record_writing_answer("s1", "writing_graded", "graded essay", _feedback())
+        repo.save_pending_answer(
+            session_id="s1",
+            skill="writing",
+            prompt_ref="writing_abc",
+            learner_answer="ungraded essay",
+            idempotency_key="key-1",
+        )
+        conn.commit()
+
+        totals = repo.progress_answer_totals(["s1"])[0]
+        assert totals.answers == 1
+        assert totals.writing_answers == 1
+        assert len(repo.answer_dates()) == 1
+    finally:
+        conn.close()
+
+
+def test_discard_pending_answer_refuses_an_already_graded_attempt(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = repo.save_pending_answer(
+            session_id="s1",
+            skill="writing",
+            prompt_ref="writing_abc",
+            learner_answer="my essay",
+            idempotency_key="key-1",
+        )
+        feedback = _feedback()
+        repo.attach_feedback(
+            attempt_id=attempt.id,
+            outcome="partial",
+            feedback=feedback,
+            safe_spans=[],
+        )
+        conn.commit()
+
+        with pytest.raises(TutorError) as exc:
+            repo.discard_pending_answer(attempt_id=attempt.id)
+        assert exc.value.code == "attempt_already_graded"
+        count = conn.execute("SELECT COUNT(*) AS c FROM answer_events").fetchone()
+        assert int(count["c"]) == 1
+    finally:
+        conn.close()

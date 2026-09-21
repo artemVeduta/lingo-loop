@@ -16,6 +16,7 @@ from language_tutor.schemas import (
     CheckpointModality,
     CheckpointStepKind,
     CostEventInput,
+    DiscardedAttempt,
     ErrorSpan,
     FeedbackEnvelope,
     HostId,
@@ -95,6 +96,20 @@ class ProgressMistakeSeverityTotalsRow:
     low: int
     medium: int
     high: int
+
+
+PENDING_KEY_NAMESPACE = "attempt:"
+"""Namespace for idempotency keys written by the save-before-grade path.
+
+``answer_events.idempotency_key`` is shared with the one-step answer paths, so
+pending-path keys are stored namespaced. That keeps a key hit from another path
+out of this path's duplicate detection, and marks which rows this path owns.
+"""
+
+
+def _is_pending_path_row(row: sqlite3.Row) -> bool:
+    key = row["idempotency_key"]
+    return isinstance(key, str) and key.startswith(PENDING_KEY_NAMESPACE)
 
 
 class TutorRepository:
@@ -629,6 +644,14 @@ class TutorRepository:
             persisted,
         )
 
+    @staticmethod
+    def _key_reused(idempotency_key: str) -> TutorError:
+        return TutorError(
+            "idempotency_key_reused",
+            f"Idempotency key {idempotency_key!r} already belongs to a different answer.",
+            "Save this answer with a new idempotency_key.",
+        )
+
     def _row_to_pending_attempt(self, row: sqlite3.Row, *, duplicate: bool = False) -> PendingAttempt:
         return PendingAttempt(
             id=str(row["id"]),
@@ -636,10 +659,34 @@ class TutorRepository:
             skill=cast(PendingSkill, str(row["skill"])),
             prompt_ref=str(row["prompt_ref"]),
             learner_answer=str(row["learner_answer"]),
-            idempotency_key=str(row["idempotency_key"]),
+            idempotency_key=str(row["idempotency_key"])[len(PENDING_KEY_NAMESPACE) :],
             recorded_at=datetime.fromisoformat(str(row["recorded_at"])),
             duplicate=duplicate,
         )
+
+    def _pending_path_row(self, attempt_id: str) -> sqlite3.Row:
+        """Return the answer_events row for a pending-path attempt id, or raise.
+
+        One-step answers (vocab, writing, reading, lesson) live in the same
+        table; they are never pending-path attempts and must never be reported
+        as one.
+        """
+        row = self.conn.execute(
+            "SELECT * FROM answer_events WHERE id = ?", (attempt_id,)
+        ).fetchone()
+        if row is None:
+            raise TutorError(
+                "attempt_not_found",
+                f"No attempt found with id {attempt_id}.",
+                "Check the attempt id and retry.",
+            )
+        if not _is_pending_path_row(row):
+            raise TutorError(
+                "not_a_pending_attempt",
+                f"Answer {attempt_id} was not saved through `attempt save`.",
+                "Pass the id returned by `attempt save` or listed by `attempt pending`.",
+            )
+        return row
 
     def save_pending_answer(
         self,
@@ -655,22 +702,34 @@ class TutorRepository:
         Idempotent on ``idempotency_key``: a repeated save writes nothing and
         returns the existing attempt with ``duplicate=True``.
         """
+        stored_key = PENDING_KEY_NAMESPACE + idempotency_key
         existing = self.conn.execute(
-            "SELECT * FROM answer_events WHERE idempotency_key = ?", (idempotency_key,)
+            "SELECT * FROM answer_events WHERE idempotency_key = ?", (stored_key,)
         ).fetchone()
         if existing:
-            return self._row_to_pending_attempt(existing, duplicate=True)
+            if (
+                str(existing["outcome"]) == "pending"
+                and existing["feedback_envelope_json"] is None
+                and str(existing["session_id"]) == session_id
+                and str(existing["skill"]) == skill
+                and str(existing["learner_answer"]) == learner_answer
+            ):
+                return self._row_to_pending_attempt(existing, duplicate=True)
+            raise self._key_reused(idempotency_key)
 
         with transaction(self.conn):
             event_id = new_id("ans")
             recorded_at = now_iso()
-            self.conn.execute(
-                """
-                INSERT INTO answer_events(id, idempotency_key, session_id, skill, prompt_ref, learner_answer, outcome, feedback_envelope_json, recorded_at)
-                VALUES (?, ?, ?, ?, ?, ?, 'pending', NULL, ?)
-                """,
-                (event_id, idempotency_key, session_id, skill, prompt_ref, learner_answer, recorded_at),
-            )
+            try:
+                self.conn.execute(
+                    """
+                    INSERT INTO answer_events(id, idempotency_key, session_id, skill, prompt_ref, learner_answer, outcome, feedback_envelope_json, recorded_at)
+                    VALUES (?, ?, ?, ?, ?, ?, 'pending', NULL, ?)
+                    """,
+                    (event_id, stored_key, session_id, skill, prompt_ref, learner_answer, recorded_at),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise self._key_reused(idempotency_key) from exc
             row = self.conn.execute("SELECT * FROM answer_events WHERE id = ?", (event_id,)).fetchone()
             if row is None:
                 raise TutorError(
@@ -681,11 +740,15 @@ class TutorRepository:
         return self._row_to_pending_attempt(row)
 
     def pending_attempts(self, session_id: str | None = None) -> list[PendingAttempt]:
-        query = "SELECT * FROM answer_events WHERE outcome = 'pending' AND feedback_envelope_json IS NULL"
-        params: tuple[str, ...] = ()
+        query = (
+            "SELECT * FROM answer_events "
+            "WHERE outcome = 'pending' AND feedback_envelope_json IS NULL "
+            "AND idempotency_key LIKE ? || '%'"
+        )
+        params: tuple[str, ...] = (PENDING_KEY_NAMESPACE,)
         if session_id is not None:
             query += " AND session_id = ?"
-            params = (session_id,)
+            params = (PENDING_KEY_NAMESPACE, session_id)
         query += " ORDER BY recorded_at ASC"
         rows = self.conn.execute(query, params).fetchall()
         return [self._row_to_pending_attempt(row) for row in rows]
@@ -712,15 +775,7 @@ class TutorRepository:
                 (outcome, feedback.model_dump_json(), attempt_id),
             )
             if cursor.rowcount == 0:
-                row = self.conn.execute(
-                    "SELECT * FROM answer_events WHERE id = ?", (attempt_id,)
-                ).fetchone()
-                if row is None:
-                    raise TutorError(
-                        "attempt_not_found",
-                        f"No attempt found with id {attempt_id}.",
-                        "Check the attempt id and retry.",
-                    )
+                row = self._pending_path_row(attempt_id)
                 stored_feedback = FeedbackEnvelope.model_validate_json(
                     row["feedback_envelope_json"]
                 )
@@ -745,6 +800,23 @@ class TutorRepository:
             persisted_mistakes=persisted,
             duplicate=False,
         )
+
+    def discard_pending_answer(self, *, attempt_id: str) -> DiscardedAttempt:
+        """Delete a pending attempt, so a refused answer is not kept on disk.
+
+        A pending attempt has no mistake events yet, so the delete is
+        self-contained. Only a genuine ungraded pending-path row is deleted.
+        """
+        with transaction(self.conn):
+            row = self._pending_path_row(attempt_id)
+            if str(row["outcome"]) != "pending" or row["feedback_envelope_json"] is not None:
+                raise TutorError(
+                    "attempt_already_graded",
+                    f"Attempt {attempt_id} is already graded.",
+                    "Only an ungraded attempt can be discarded.",
+                )
+            self.conn.execute("DELETE FROM answer_events WHERE id = ?", (attempt_id,))
+        return DiscardedAttempt(attempt_id=attempt_id)
 
     def record_session_end(
         self, session_id: str, analysis: SessionAnalysis | None, costs: list[CostEventInput]
@@ -1077,7 +1149,7 @@ class TutorRepository:
               SUM(CASE WHEN skill = 'lesson' THEN 1 ELSE 0 END) AS lesson_answers,
               SUM(CASE WHEN skill = 'reading' AND prompt_ref LIKE 'transcript%' THEN 1 ELSE 0 END) AS transcript_drills
             FROM answer_events
-            WHERE session_id IN ({placeholders})
+            WHERE session_id IN ({placeholders}) AND outcome <> 'pending'
             GROUP BY session_id
             """,
             session_ids,
@@ -1200,7 +1272,8 @@ class TutorRepository:
 
     def answer_dates(self) -> list[str]:
         rows = self.conn.execute(
-            "SELECT recorded_at FROM answer_events ORDER BY recorded_at DESC"
+            "SELECT recorded_at FROM answer_events WHERE outcome <> 'pending' "
+            "ORDER BY recorded_at DESC"
         ).fetchall()
         return [str(row["recorded_at"])[:10] for row in rows]
 

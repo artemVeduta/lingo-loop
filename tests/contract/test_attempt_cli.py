@@ -186,6 +186,89 @@ def test_attempt_grade_invalid_payload_exits_nonzero_with_remedy(runner) -> None
     assert result["error"]["repair_hint"]
 
 
+def test_attempt_discard_removes_a_pending_attempt(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    saved = invoke_json(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "writing",
+                    "prompt_ref": "writing_abc",
+                    "learner_answer": "my essay",
+                    "idempotency_key": "key-1",
+                }
+            ),
+        ],
+    )
+
+    discarded = invoke_json(
+        runner,
+        ["attempt", "discard", "--json", json.dumps({"attempt_id": saved["id"]})],
+    )
+    assert discarded["attempt_id"] == saved["id"]
+
+    pending = invoke_json(
+        runner, ["attempt", "pending", "--json", json.dumps({"session_id": session_id})]
+    )
+    assert pending["attempts"] == []
+
+
+def test_attempt_discard_invalid_payload_exits_nonzero_with_remedy(runner) -> None:  # type: ignore[no-untyped-def]
+    result = main_invoke_error(runner, ["attempt", "discard", "--json", json.dumps({})])
+    assert result["error"]["code"]
+    assert result["error"]["repair_hint"]
+
+
+def test_attempt_grade_refuses_refused_response_status(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    saved = invoke_json(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "writing",
+                    "prompt_ref": "writing_abc",
+                    "learner_answer": "my essay",
+                    "idempotency_key": "key-1",
+                }
+            ),
+        ],
+    )
+    result = main_invoke_error(
+        runner,
+        [
+            "attempt",
+            "grade",
+            "--json",
+            json.dumps(
+                {
+                    "attempt_id": saved["id"],
+                    "response_status": "refused",
+                    "candidate_feedback": {
+                        "verdict": "partial",
+                        "severity": "low",
+                        "confidence": "medium",
+                        "error_spans": [],
+                        "explanation": "Close.",
+                        "next_drill_hint": "Practice.",
+                    },
+                }
+            ),
+        ],
+    )
+    assert result["error"]["code"] == "refused_attempt_not_gradable"
+    assert "attempt discard" in result["error"]["repair_hint"]
+
+
 def main_invoke_error(runner, args: list[str]) -> dict[str, object]:  # type: ignore[no-untyped-def]
     result = runner.invoke(main, args)
     assert result.exit_code != 0, result.output

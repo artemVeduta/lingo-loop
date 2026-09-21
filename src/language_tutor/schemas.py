@@ -434,6 +434,10 @@ class AnswerEvent(TutorModel):
     recorded_at: datetime = Field(default_factory=utc_now)
 
 
+TextResponseStatus = Literal[
+    "completed", "empty", "abandoned", "off_topic", "mixed_language", "refused"
+]
+
 PendingSkill = Literal["writing", "reading", "lesson"]
 
 
@@ -478,6 +482,20 @@ class PendingAttemptsInput(TutorModel):
 
 class PendingAttemptList(TutorModel):
     attempts: list[PendingAttempt]
+
+
+class GradeAttemptInput(TutorModel):
+    attempt_id: str
+    response_status: TextResponseStatus
+    candidate_feedback: FeedbackEnvelope
+
+
+class DiscardAttemptInput(TutorModel):
+    attempt_id: str
+
+
+class DiscardedAttempt(TutorModel):
+    attempt_id: str
 
 
 class VocabularyReview(TutorModel):
@@ -568,17 +586,6 @@ class WritingRecordResult(TutorModel):
 
 TextModality = Literal["reading", "lesson", "transcript"]
 StoredSkill = Literal["vocab", "writing", "reading", "lesson"]
-TextResponseStatus = Literal[
-    "completed", "empty", "abandoned", "off_topic", "mixed_language", "refused"
-]
-
-
-class GradeAttemptInput(TutorModel):
-    attempt_id: str
-    response_status: TextResponseStatus
-    candidate_feedback: FeedbackEnvelope
-
-
 TextExerciseMode = Literal[
     "comprehension",
     "lesson",

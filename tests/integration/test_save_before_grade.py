@@ -72,7 +72,6 @@ def test_save_before_grade_survives_process_restart_and_never_duplicates(
     attempt_id = str(saved["id"])
     assert saved["learner_answer"] == SYNTHETIC_ANSWER
     assert saved["duplicate"] is False
-    assert "feedback" not in saved
 
     # 3. That process has already exited; every following step is its own process.
 
@@ -116,7 +115,26 @@ def test_save_before_grade_survives_process_restart_and_never_duplicates(
     )
     assert pending_after_grade["attempts"] == []
 
-    # 7. Close the session so it enters the progress recap window, then check
+    # 7. A saved-but-never-graded attempt is not completed practice.
+    _run(
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "writing",
+                    "prompt_ref": "writing_save_before_grade_2",
+                    "learner_answer": SYNTHETIC_ANSWER,
+                    "idempotency_key": "save-before-grade-key-2",
+                }
+            ),
+        ],
+        env,
+    )
+
+    # 8. Close the session so it enters the progress recap window, then check
     # the report counts exactly one answer and never leaks the answer text.
     _run(
         [

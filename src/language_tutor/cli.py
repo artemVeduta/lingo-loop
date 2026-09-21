@@ -8,7 +8,7 @@ from typing import Any, cast
 import click
 from pydantic import BaseModel, ValidationError
 
-from language_tutor.attempts import grade_attempt, list_pending, save_attempt
+from language_tutor.attempts import discard_attempt, grade_attempt, list_pending, save_attempt
 from language_tutor.book import (
     close_book,
     list_book,
@@ -40,6 +40,7 @@ from language_tutor.schemas import (
     BootContext,
     CheckpointModality,
     CheckpointStepKind,
+    DiscardAttemptInput,
     FeedbackEnvelope,
     GradeAttemptInput,
     HostId,
@@ -1322,6 +1323,31 @@ def attempt_pending(json_output: bool, payload: str | None) -> None:
                 "invalid_attempt_pending",
                 "Attempt pending payload failed validation.",
                 "Pass {'session_id': '...'} or omit the payload for all sessions.",
+            )
+        )
+
+
+@attempt.command("discard")
+@click.option("--json-output", "--json", "json_output", is_flag=True)
+@click.argument("payload", required=True)
+def attempt_discard(json_output: bool, payload: str) -> None:
+    del json_output
+    try:
+        request = DiscardAttemptInput.model_validate(parse_payload(payload))
+        repo, conn = open_repo()
+        try:
+            emit(discard_attempt(repo, request))
+            conn.commit()
+        finally:
+            conn.close()
+    except (TutorError, ValidationError) as exc:
+        if isinstance(exc, TutorError):
+            fail_json(exc)
+        fail_json(
+            TutorError(
+                "invalid_attempt_discard",
+                "Attempt discard payload failed validation.",
+                "Pass {'attempt_id': '...'} from `attempt save` or `attempt pending`.",
             )
         )
 

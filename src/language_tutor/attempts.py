@@ -11,6 +11,8 @@ from language_tutor.errors import TutorError
 from language_tutor.feedback import render_feedback, sanitize_feedback
 from language_tutor.schemas import (
     AttachFeedbackOutcome,
+    DiscardAttemptInput,
+    DiscardedAttempt,
     GradeAttemptInput,
     PendingAttempt,
     PendingAttemptList,
@@ -75,7 +77,22 @@ def list_pending(repo: TutorRepository, request: PendingAttemptsInput) -> Pendin
     return PendingAttemptList(attempts=repo.pending_attempts(request.session_id))
 
 
+def discard_attempt(repo: TutorRepository, request: DiscardAttemptInput) -> DiscardedAttempt:
+    """Delete a saved answer the learner refused to have graded.
+
+    A refused response is never stored with feedback, so the saved text must
+    leave the database instead of staying there forever.
+    """
+    return repo.discard_pending_answer(attempt_id=request.attempt_id)
+
+
 def grade_attempt(repo: TutorRepository, request: GradeAttemptInput) -> AttachFeedbackOutcome:
+    if request.response_status == "refused":
+        raise TutorError(
+            "refused_attempt_not_gradable",
+            "A refused response is never stored with feedback.",
+            "Use `attempt discard` to delete the saved answer.",
+        )
     feedback = sanitize_feedback(request.candidate_feedback)
     ensure_feedback_budget(render_feedback(feedback))
     spans = safe_mistake_spans(feedback, request.response_status)
