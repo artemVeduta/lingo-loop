@@ -456,6 +456,22 @@ class AttachFeedbackOutcome(TutorModel):
     duplicate: bool = False
 
 
+class SaveAttemptInput(TutorModel):
+    session_id: str
+    skill: PendingSkill
+    prompt_ref: str
+    learner_answer: str
+    idempotency_key: str
+
+
+class PendingAttemptsInput(TutorModel):
+    session_id: str | None = None
+
+
+class PendingAttemptList(TutorModel):
+    attempts: list[PendingAttempt]
+
+
 class VocabularyReview(TutorModel):
     id: str
     session_id: str
@@ -547,6 +563,14 @@ StoredSkill = Literal["vocab", "writing", "reading", "lesson"]
 TextResponseStatus = Literal[
     "completed", "empty", "abandoned", "off_topic", "mixed_language", "refused"
 ]
+
+
+class GradeAttemptInput(TutorModel):
+    attempt_id: str
+    response_status: TextResponseStatus
+    candidate_feedback: FeedbackEnvelope
+
+
 TextExerciseMode = Literal[
     "comprehension",
     "lesson",

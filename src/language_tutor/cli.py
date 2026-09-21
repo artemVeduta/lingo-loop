@@ -8,6 +8,7 @@ from typing import Any, cast
 import click
 from pydantic import BaseModel, ValidationError
 
+from language_tutor.attempts import grade_attempt, list_pending, save_attempt
 from language_tutor.book import (
     close_book,
     list_book,
@@ -40,14 +41,17 @@ from language_tutor.schemas import (
     CheckpointModality,
     CheckpointStepKind,
     FeedbackEnvelope,
+    GradeAttemptInput,
     HostId,
     LearnerPreferences,
     LearnerProfile,
+    PendingAttemptsInput,
     ProgressReport,
     ProgressReportRequest,
     ProviderState,
     ProviderStatus,
     SafeStepState,
+    SaveAttemptInput,
     SeedImportRequest,
     SessionEndInput,
     TextModalityRecordInput,
@@ -1266,6 +1270,85 @@ def init_cmd(
                 click.echo(f"    hint: {r.repair_hint}")
     except TutorError as exc:
         fail_json(exc)
+
+
+@main.group()
+def attempt() -> None:
+    """Save learner answers before grading and attach feedback afterward."""
+
+
+@attempt.command("save")
+@click.option("--json-output", "--json", "json_output", is_flag=True)
+@click.argument("payload", required=True)
+def attempt_save(json_output: bool, payload: str) -> None:
+    del json_output
+    try:
+        request = SaveAttemptInput.model_validate(parse_payload(payload))
+        repo, conn = open_repo()
+        try:
+            emit(save_attempt(repo, request))
+            conn.commit()
+        finally:
+            conn.close()
+    except (TutorError, ValidationError) as exc:
+        if isinstance(exc, TutorError):
+            fail_json(exc)
+        fail_json(
+            TutorError(
+                "invalid_attempt_save",
+                "Attempt save payload failed validation.",
+                "Pass session_id, skill, prompt_ref, learner_answer, and idempotency_key.",
+            )
+        )
+
+
+@attempt.command("pending")
+@click.option("--json-output", "--json", "json_output", is_flag=True)
+@click.argument("payload", required=False)
+def attempt_pending(json_output: bool, payload: str | None) -> None:
+    del json_output
+    try:
+        request = PendingAttemptsInput.model_validate(parse_payload(payload))
+        repo, conn = open_repo()
+        try:
+            emit(list_pending(repo, request))
+        finally:
+            conn.close()
+    except (TutorError, ValidationError) as exc:
+        if isinstance(exc, TutorError):
+            fail_json(exc)
+        fail_json(
+            TutorError(
+                "invalid_attempt_pending",
+                "Attempt pending payload failed validation.",
+                "Pass {'session_id': '...'} or omit the payload for all sessions.",
+            )
+        )
+
+
+@attempt.command("grade")
+@click.option("--json-output", "--json", "json_output", is_flag=True)
+@click.argument("payload", required=True)
+def attempt_grade(json_output: bool, payload: str) -> None:
+    del json_output
+    try:
+        request = GradeAttemptInput.model_validate(parse_payload(payload))
+        repo, conn = open_repo()
+        try:
+            emit(grade_attempt(repo, request))
+            conn.commit()
+        finally:
+            conn.close()
+    except (TutorError, ValidationError) as exc:
+        if isinstance(exc, TutorError):
+            fail_json(exc)
+        fail_json(
+            TutorError(
+                "invalid_attempt_grade",
+                "Attempt grade payload failed validation.",
+                "Pass attempt_id, response_status, and a valid candidate_feedback.",
+            )
+        )
 
 
 if __name__ == "__main__":

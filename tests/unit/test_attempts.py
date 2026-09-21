@@ -1,0 +1,223 @@
+from __future__ import annotations
+
+import pytest
+
+from language_tutor.attempts import grade_attempt, list_pending, save_attempt
+from language_tutor.dal.repositories import TutorRepository
+from language_tutor.dal.sqlite_store import connect
+from language_tutor.errors import TutorError
+from language_tutor.schemas import (
+    Confidence,
+    ErrorSpan,
+    ErrorTag,
+    FeedbackEnvelope,
+    GradeAttemptInput,
+    PendingAttemptsInput,
+    SaveAttemptInput,
+    Severity,
+    Verdict,
+)
+
+
+def _feedback(verdict: Verdict = Verdict.PARTIAL) -> FeedbackEnvelope:
+    return FeedbackEnvelope(
+        verdict=verdict,
+        severity=Severity.LOW,
+        confidence=Confidence.MEDIUM,
+        error_spans=[
+            ErrorSpan(text="foo", tag=ErrorTag.CASE, severity=Severity.LOW, explanation="case"),
+        ],
+        explanation="Close.",
+        next_drill_hint="Practice.",
+    )
+
+
+def test_save_attempt_rejects_blank_learner_answer(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        with pytest.raises(TutorError) as exc:
+            save_attempt(
+                repo,
+                SaveAttemptInput(
+                    session_id="s1",
+                    skill="writing",
+                    prompt_ref="writing_abc",
+                    learner_answer="   ",
+                    idempotency_key="key-1",
+                ),
+            )
+        assert exc.value.code
+        assert exc.value.repair_hint
+    finally:
+        conn.close()
+
+
+def test_save_attempt_rejects_vocab_skill(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        with pytest.raises(TutorError) as exc:
+            save_attempt(
+                repo,
+                SaveAttemptInput.model_construct(
+                    session_id="s1",
+                    skill="vocab",
+                    prompt_ref="vocab_abc",
+                    learner_answer="answer",
+                    idempotency_key="key-1",
+                ),
+            )
+        assert exc.value.code == "vocab_attempt_unsupported"
+        assert "vocab answer" in exc.value.repair_hint
+    finally:
+        conn.close()
+
+
+def test_save_attempt_delegates_to_repo(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = save_attempt(
+            repo,
+            SaveAttemptInput(
+                session_id="s1",
+                skill="writing",
+                prompt_ref="writing_abc",
+                learner_answer="my essay",
+                idempotency_key="key-1",
+            ),
+        )
+        conn.commit()
+        assert attempt.session_id == "s1"
+        assert attempt.learner_answer == "my essay"
+    finally:
+        conn.close()
+
+
+def test_list_pending_returns_saved_attempts(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        save_attempt(
+            repo,
+            SaveAttemptInput(
+                session_id="s1",
+                skill="writing",
+                prompt_ref="writing_abc",
+                learner_answer="my essay",
+                idempotency_key="key-1",
+            ),
+        )
+        conn.commit()
+
+        result = list_pending(repo, PendingAttemptsInput(session_id="s1"))
+        assert [a.prompt_ref for a in result.attempts] == ["writing_abc"]
+    finally:
+        conn.close()
+
+
+def test_grade_attempt_completed_outcome_is_verdict(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = save_attempt(
+            repo,
+            SaveAttemptInput(
+                session_id="s1",
+                skill="writing",
+                prompt_ref="writing_abc",
+                learner_answer="my essay",
+                idempotency_key="key-1",
+            ),
+        )
+        conn.commit()
+
+        result = grade_attempt(
+            repo,
+            GradeAttemptInput(
+                attempt_id=attempt.id,
+                response_status="completed",
+                candidate_feedback=_feedback(Verdict.PARTIAL),
+            ),
+        )
+        conn.commit()
+        assert result.outcome == "partial"
+    finally:
+        conn.close()
+
+
+def test_grade_attempt_non_completed_outcome_is_response_status(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = save_attempt(
+            repo,
+            SaveAttemptInput(
+                session_id="s1",
+                skill="writing",
+                prompt_ref="writing_abc",
+                learner_answer="my essay",
+                idempotency_key="key-1",
+            ),
+        )
+        conn.commit()
+
+        result = grade_attempt(
+            repo,
+            GradeAttemptInput(
+                attempt_id=attempt.id,
+                response_status="abandoned",
+                candidate_feedback=_feedback(Verdict.PARTIAL),
+            ),
+        )
+        conn.commit()
+        assert result.outcome == "abandoned"
+        assert result.persisted_mistakes == 0
+    finally:
+        conn.close()
+
+
+def test_grade_attempt_sanitizes_feedback_before_persisting(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = save_attempt(
+            repo,
+            SaveAttemptInput(
+                session_id="s1",
+                skill="writing",
+                prompt_ref="writing_abc",
+                learner_answer="my essay",
+                idempotency_key="key-1",
+            ),
+        )
+        conn.commit()
+
+        unsanitized = FeedbackEnvelope(
+            verdict=Verdict.PARTIAL,
+            severity=Severity.LOW,
+            confidence=Confidence.LOW,
+            error_spans=[
+                ErrorSpan(text="foo", tag=ErrorTag.CASE, severity=Severity.HIGH, explanation="x"),
+            ],
+            explanation="Close.",
+            next_drill_hint="",
+        )
+
+        result = grade_attempt(
+            repo,
+            GradeAttemptInput(
+                attempt_id=attempt.id,
+                response_status="completed",
+                candidate_feedback=unsanitized,
+            ),
+        )
+        conn.commit()
+
+        # sanitize_feedback downgrades HIGH severity to MEDIUM under low confidence
+        # and fills a blank next_drill_hint.
+        assert result.feedback.error_spans[0].severity == Severity.MEDIUM
+        assert result.feedback.next_drill_hint
+    finally:
+        conn.close()

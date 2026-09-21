@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+import json
+
+from language_tutor.cli import main
+from tests.conftest import invoke_json
+
+
+def _open_session(runner) -> str:  # type: ignore[no-untyped-def]
+    result = invoke_json(runner, ["session-start", "--json", '{"host":"claude"}'])
+    return str(result["session_id"])
+
+
+def test_attempt_save_emits_pending_attempt(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    result = invoke_json(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "writing",
+                    "prompt_ref": "writing_abc",
+                    "learner_answer": "my essay",
+                    "idempotency_key": "key-1",
+                }
+            ),
+        ],
+    )
+    assert result["session_id"] == session_id
+    assert result["learner_answer"] == "my essay"
+    assert result["duplicate"] is False
+
+
+def test_attempt_save_rejects_vocab_skill(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    result = main_invoke_error(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "vocab",
+                    "prompt_ref": "vocab_abc",
+                    "learner_answer": "answer",
+                    "idempotency_key": "key-1",
+                }
+            ),
+        ],
+    )
+    assert result["error"]["code"]
+    assert result["error"]["repair_hint"]
+
+
+def test_attempt_save_invalid_payload_exits_nonzero_with_remedy(runner) -> None:  # type: ignore[no-untyped-def]
+    result = main_invoke_error(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps({"session_id": "s1"}),
+        ],
+    )
+    assert result["error"]["code"]
+    assert result["error"]["repair_hint"]
+
+
+def test_attempt_pending_defaults_to_empty_payload(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    invoke_json(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "writing",
+                    "prompt_ref": "writing_abc",
+                    "learner_answer": "my essay",
+                    "idempotency_key": "key-1",
+                }
+            ),
+        ],
+    )
+
+    all_sessions = invoke_json(runner, ["attempt", "pending", "--json"])
+    assert len(all_sessions["attempts"]) == 1
+
+    scoped = invoke_json(
+        runner,
+        ["attempt", "pending", "--json", json.dumps({"session_id": session_id})],
+    )
+    assert len(scoped["attempts"]) == 1
+
+    other = invoke_json(
+        runner,
+        ["attempt", "pending", "--json", json.dumps({"session_id": "nope"})],
+    )
+    assert other["attempts"] == []
+
+
+def test_attempt_grade_emits_attach_feedback_outcome(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    saved = invoke_json(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "writing",
+                    "prompt_ref": "writing_abc",
+                    "learner_answer": "my essay",
+                    "idempotency_key": "key-1",
+                }
+            ),
+        ],
+    )
+
+    feedback = {
+        "verdict": "partial",
+        "severity": "low",
+        "confidence": "medium",
+        "error_spans": [
+            {"text": "foo", "tag": "case", "severity": "low", "explanation": "case"}
+        ],
+        "explanation": "Close.",
+        "next_drill_hint": "Practice.",
+    }
+    graded = invoke_json(
+        runner,
+        [
+            "attempt",
+            "grade",
+            "--json",
+            json.dumps(
+                {
+                    "attempt_id": saved["id"],
+                    "response_status": "completed",
+                    "candidate_feedback": feedback,
+                }
+            ),
+        ],
+    )
+    assert graded["outcome"] == "partial"
+    assert graded["attempt"]["id"] == saved["id"]
+
+
+def test_attempt_grade_invalid_payload_exits_nonzero_with_remedy(runner) -> None:  # type: ignore[no-untyped-def]
+    result = main_invoke_error(runner, ["attempt", "grade", "--json", json.dumps({})])
+    assert result["error"]["code"]
+    assert result["error"]["repair_hint"]
+
+
+def main_invoke_error(runner, args: list[str]) -> dict[str, object]:  # type: ignore[no-untyped-def]
+    result = runner.invoke(main, args)
+    assert result.exit_code != 0, result.output
+    return json.loads(result.output)
