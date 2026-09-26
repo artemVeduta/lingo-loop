@@ -2,6 +2,8 @@
 
 ## 2026-09-26
 
+- **Update**: [Constitution](/internal/constitution.md) 1.2.1 names the `writing-skills`
+  helper by skill id, not by one machine's absolute path.
 - **Creation**: Added glossary terms [Vocab card](/glossary/vocab-card.md),
   [Vocabulary item](/glossary/vocabulary-item.md), and
   [Attempt support](/glossary/attempt-support.md) for assessment attempts.

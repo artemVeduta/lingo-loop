@@ -23,10 +23,11 @@ Run only `tutor`. No SessionStart/SessionEnd hooks; the agent owns lifecycle.
    `tutor checkpoint --json '{"session_id":"sess_...","modality":"progress","step_kind":"progress_shown","summary":"<short>"}'`.
    Only then present the report.
 4. **Do NOT call session-close or session-end at the end of normal flows.**
-   `tutor session-close --json '{"session_id":"sess_...","analysis":{...},"costs":{...}}'`
+   `tutor session-close --json '{"session_id":"sess_...","analysis":{...},"costs":[...]}'`
    and the legacy `tutor session-end --json '<payload>'` run ONLY when the
    learner explicitly asks to wrap up the session. Both payloads MUST embed the
    active `session_id`. No automatic close, no close after the last report.
+   Set `analysis.summary_for_next_boot`, or the next session gets no summary.
 5. Diagnostics (no session_id needed): `tutor doctor --json`.
 
 Do not hand-format progress markdown, recompute scoring, invent examples, or read

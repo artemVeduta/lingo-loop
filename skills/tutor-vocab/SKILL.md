@@ -1,6 +1,6 @@
 ---
 name: tutor-vocab
-description: Practice due vocabulary through the local tutor CLI.
+description: Use when the learner works with SRS vocab cards - due card review, starter vocabulary, adding a card, importing a seed list, a tag-filtered drill, cloze cards, card review history, or a correction to a card answer. Not for a vocabulary test, assessment, placement check, or level estimate (tutor-lesson owns those).
 ---
 
 Use this when learner wants vocabulary review, starter vocabulary, manual card add, seed

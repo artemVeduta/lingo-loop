@@ -89,6 +89,7 @@ packages = ["src/language_tutor"]
 "skills/tutor-progress/scripts/run.py" = "language_tutor/_assets/skills/tutor-progress/scripts/run.py"
 "skills/tutor-reading/SKILL.md" = "language_tutor/_assets/skills/tutor-reading/SKILL.md"
 "skills/tutor-lesson/SKILL.md" = "language_tutor/_assets/skills/tutor-lesson/SKILL.md"
+"skills/tutor-lesson/assessment-items.md" = "language_tutor/_assets/skills/tutor-lesson/assessment-items.md"
 "skills/tutor-judge/SKILL.md" = "language_tutor/_assets/skills/tutor-judge/SKILL.md"
 "skills/tutor-book/SKILL.md" = "language_tutor/_assets/skills/tutor-book/SKILL.md"
 

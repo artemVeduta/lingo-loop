@@ -2,11 +2,22 @@
 type: Convention
 title: language-tutor Constitution
 description: Governs the project's non-negotiable principles for architecture, scope, data ownership, testing, skill creation, and review gates.
-timestamp: 2026-06-22
+timestamp: 2026-09-26
 ---
 
 <!--
-Sync Impact Report
+Sync Impact Report (1.2.1, 2026-09-26)
+Version change: 1.2.0 -> 1.2.1 (PATCH: wording only)
+Modified principles:
+- VIII. Skill Creation as Tested Contract (the writing-skills helper is named by
+  skill id, not by one machine's absolute path; the gate is unchanged)
+Templates requiring updates:
+- None (templates reference "the local writing-skills helper" without a path)
+Follow-up TODOs:
+- None
+-->
+<!--
+Sync Impact Report (1.2.0)
 Version change: 1.1.1 -> 1.2.0
 Modified principles:
 - III. Testable Deterministic Behavior (conformance now verifies first-message
@@ -135,9 +146,9 @@ through adapters, DAL internals, or renderer details.
 Every creation or update of a project `SKILL.md` MUST be treated as a tested
 contract change, not as prose cleanup. The work MUST use a subagent per skill or
 coherent skill family. The subagent prompt MUST explicitly require reading the
-local helper at
-`/Users/artem.veduta/.claude/plugins/cache/claude-plugins-official/superpowers/5.1.0/skills/writing-skills`
-and reporting changed files. Skill work MUST apply the active feature's required
+local `writing-skills` helper skill (Superpowers corpus; give the subagent the
+path of an installed copy that contains `SKILL.md`, never a machine-specific
+path copied from this file) and reporting changed files. Skill work MUST apply the active feature's required
 external skill-authoring references; the baseline skill-authoring references are
 Anthropic skill authoring best practices, Anthropic's Complete Guide to Building
 Skills, and the Superpowers skill corpus. No skill may ship without documented
@@ -241,4 +252,4 @@ Compliance review expectations:
 - Deferred governance questions MUST be recorded as TODO entries in the Sync
   Impact Report and resolved before implementation depends on them.
 
-**Version**: 1.2.0 | **Ratified**: 2026-05-19 | **Last Amended**: 2026-05-22
+**Version**: 1.2.1 | **Ratified**: 2026-05-19 | **Last Amended**: 2026-09-26

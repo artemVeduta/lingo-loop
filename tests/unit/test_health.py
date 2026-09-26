@@ -40,6 +40,7 @@ def _make_source_tree(root: Path) -> None:
         "skills/tutor-vocab/scripts/run.py",
         "skills/tutor-writing/scripts/run.py",
         "skills/tutor-progress/scripts/run.py",
+        "skills/tutor-lesson/assessment-items.md",
     ):
         path = root / script
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -63,6 +64,7 @@ def _make_runtime_payload(root: Path) -> None:
         "skills/tutor-progress/scripts/run.py",
         "skills/tutor-reading/SKILL.md",
         "skills/tutor-lesson/SKILL.md",
+        "skills/tutor-lesson/assessment-items.md",
         "skills/tutor-judge/SKILL.md",
         "skills/tutor-book/SKILL.md",
     ):
