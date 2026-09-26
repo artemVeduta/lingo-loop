@@ -12,6 +12,7 @@ from language_tutor.errors import TutorError
 from language_tutor.schemas import (
     AnswerEvent,
     AttachFeedbackOutcome,
+    AttemptSupport,
     Checkpoint,
     CheckpointModality,
     CheckpointStepKind,
@@ -26,6 +27,7 @@ from language_tutor.schemas import (
     Session,
     SessionAnalysis,
     SessionStatus,
+    SkillEvidence,
     VocabularyAnswerResult,
     VocabularyItem,
     VocabularyItemState,
@@ -660,6 +662,7 @@ class TutorRepository:
             prompt_ref=str(row["prompt_ref"]),
             learner_answer=str(row["learner_answer"]),
             idempotency_key=str(row["idempotency_key"])[len(PENDING_KEY_NAMESPACE) :],
+            support=cast(AttemptSupport | None, row["support"]),
             recorded_at=datetime.fromisoformat(str(row["recorded_at"])),
             duplicate=duplicate,
         )
@@ -696,6 +699,7 @@ class TutorRepository:
         prompt_ref: str,
         learner_answer: str,
         idempotency_key: str,
+        support: AttemptSupport,
     ) -> PendingAttempt:
         """Persist a learner answer before grading, so an interrupted grade never loses it.
 
@@ -713,6 +717,7 @@ class TutorRepository:
                 and str(existing["session_id"]) == session_id
                 and str(existing["skill"]) == skill
                 and str(existing["learner_answer"]) == learner_answer
+                and existing["support"] == support
             ):
                 return self._row_to_pending_attempt(existing, duplicate=True)
             raise self._key_reused(idempotency_key)
@@ -723,10 +728,10 @@ class TutorRepository:
             try:
                 self.conn.execute(
                     """
-                    INSERT INTO answer_events(id, idempotency_key, session_id, skill, prompt_ref, learner_answer, outcome, feedback_envelope_json, recorded_at)
-                    VALUES (?, ?, ?, ?, ?, ?, 'pending', NULL, ?)
+                    INSERT INTO answer_events(id, idempotency_key, session_id, skill, prompt_ref, learner_answer, outcome, feedback_envelope_json, recorded_at, support)
+                    VALUES (?, ?, ?, ?, ?, ?, 'pending', NULL, ?, ?)
                     """,
-                    (event_id, stored_key, session_id, skill, prompt_ref, learner_answer, recorded_at),
+                    (event_id, stored_key, session_id, skill, prompt_ref, learner_answer, recorded_at, support),
                 )
             except sqlite3.IntegrityError as exc:
                 raise self._key_reused(idempotency_key) from exc
@@ -749,7 +754,7 @@ class TutorRepository:
         if session_id is not None:
             query += " AND session_id = ?"
             params = (PENDING_KEY_NAMESPACE, session_id)
-        query += " ORDER BY recorded_at ASC"
+        query += " ORDER BY recorded_at ASC, rowid ASC"
         rows = self.conn.execute(query, params).fetchall()
         return [self._row_to_pending_attempt(row) for row in rows]
 
@@ -1166,6 +1171,24 @@ class TutorRepository:
             )
             for row in rows
         ]
+
+    def progress_skill_evidence(self) -> list[SkillEvidence]:
+        """Count every stored answer per skill, split by support and by grading state."""
+        rows = self.conn.execute(
+            """
+            SELECT
+              skill,
+              SUM(CASE WHEN support = 'independent' THEN 1 ELSE 0 END) AS independent,
+              SUM(CASE WHEN support = 'assisted' THEN 1 ELSE 0 END) AS assisted,
+              SUM(CASE WHEN support IS NULL THEN 1 ELSE 0 END) AS not_recorded,
+              SUM(CASE WHEN outcome <> 'pending' THEN 1 ELSE 0 END) AS graded,
+              SUM(CASE WHEN outcome = 'pending' THEN 1 ELSE 0 END) AS pending
+            FROM answer_events
+            GROUP BY skill
+            ORDER BY skill
+            """
+        ).fetchall()
+        return [SkillEvidence.model_validate(dict(row)) for row in rows]
 
     def progress_review_totals(
         self, session_ids: list[str]

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from language_tutor.attempts import discard_attempt, grade_attempt, list_pending, save_attempt
 from language_tutor.dal.repositories import TutorRepository
@@ -46,6 +47,7 @@ def test_save_attempt_rejects_blank_learner_answer(tmp_path) -> None:  # type: i
                     prompt_ref="writing_abc",
                     learner_answer="   ",
                     idempotency_key="key-1",
+                    support="independent",
                 ),
             )
         assert exc.value.code
@@ -67,10 +69,12 @@ def test_save_attempt_rejects_vocab_skill(tmp_path) -> None:  # type: ignore[no-
                     prompt_ref="vocab_abc",
                     learner_answer="answer",
                     idempotency_key="key-1",
+                    support="independent",
                 ),
             )
         assert exc.value.code == "vocab_attempt_unsupported"
         assert "vocab answer" in exc.value.repair_hint
+        assert "`vocabulary`" in exc.value.repair_hint
     finally:
         conn.close()
 
@@ -88,6 +92,7 @@ def test_save_attempt_rejects_unknown_skill(tmp_path) -> None:  # type: ignore[n
                     prompt_ref="drawing_abc",
                     learner_answer="answer",
                     idempotency_key="key-1",
+                    support="independent",
                 ),
             )
         assert exc.value.code == "unsupported_attempt_skill"
@@ -108,6 +113,7 @@ def test_save_attempt_delegates_to_repo(tmp_path) -> None:  # type: ignore[no-un
                 prompt_ref="writing_abc",
                 learner_answer="my essay",
                 idempotency_key="key-1",
+                support="independent",
             ),
         )
         conn.commit()
@@ -129,6 +135,7 @@ def test_list_pending_returns_saved_attempts(tmp_path) -> None:  # type: ignore[
                 prompt_ref="writing_abc",
                 learner_answer="my essay",
                 idempotency_key="key-1",
+                support="independent",
             ),
         )
         conn.commit()
@@ -151,6 +158,7 @@ def test_grade_attempt_completed_outcome_is_verdict(tmp_path) -> None:  # type: 
                 prompt_ref="writing_abc",
                 learner_answer="my essay",
                 idempotency_key="key-1",
+                support="independent",
             ),
         )
         conn.commit()
@@ -181,6 +189,7 @@ def test_grade_attempt_non_completed_outcome_is_response_status(tmp_path) -> Non
                 prompt_ref="writing_abc",
                 learner_answer="my essay",
                 idempotency_key="key-1",
+                support="independent",
             ),
         )
         conn.commit()
@@ -212,6 +221,7 @@ def test_grade_attempt_sanitizes_feedback_before_persisting(tmp_path) -> None:  
                 prompt_ref="writing_abc",
                 learner_answer="my essay",
                 idempotency_key="key-1",
+                support="independent",
             ),
         )
         conn.commit()
@@ -257,6 +267,7 @@ def test_grade_attempt_rejects_refused_response(tmp_path) -> None:  # type: igno
                 prompt_ref="writing_abc",
                 learner_answer="my essay",
                 idempotency_key="key-1",
+                support="independent",
             ),
         )
         conn.commit()
@@ -293,6 +304,7 @@ def test_discard_attempt_removes_the_saved_answer(tmp_path) -> None:  # type: ig
                 prompt_ref="writing_abc",
                 learner_answer="my essay",
                 idempotency_key="key-1",
+                support="independent",
             ),
         )
         conn.commit()
@@ -304,3 +316,84 @@ def test_discard_attempt_removes_the_saved_answer(tmp_path) -> None:  # type: ig
         assert list_pending(repo, PendingAttemptsInput(session_id="s1")).attempts == []
     finally:
         conn.close()
+
+
+@pytest.mark.parametrize("skill", ["grammar", "vocabulary"])
+def test_assessment_skill_is_saved_listed_and_graded_under_its_own_skill(  # type: ignore[no-untyped-def]
+    tmp_path, skill: str
+) -> None:
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = save_attempt(
+            repo,
+            SaveAttemptInput(
+                session_id="s1",
+                skill=skill,
+                prompt_ref=f"day1/{skill}/01",
+                learner_answer="an answer",
+                idempotency_key="key-1",
+                support="independent",
+            ),
+        )
+        conn.commit()
+        pending = list_pending(repo, PendingAttemptsInput(session_id="s1")).attempts
+        assert [(a.id, a.skill) for a in pending] == [(attempt.id, skill)]
+
+        result = grade_attempt(
+            repo,
+            GradeAttemptInput(
+                attempt_id=attempt.id,
+                response_status="completed",
+                candidate_feedback=_feedback(),
+            ),
+        )
+        conn.commit()
+        assert result.attempt.skill == skill
+        mistake_skills = [
+            row["skill"]
+            for row in conn.execute(
+                "SELECT skill FROM mistake_events WHERE answer_event_id = ?", (attempt.id,)
+            )
+        ]
+        assert mistake_skills == [skill]
+    finally:
+        conn.close()
+
+
+@pytest.mark.parametrize("support", ["independent", "assisted"])
+def test_save_attempt_stores_support(tmp_path, support: str) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        attempt = save_attempt(
+            repo,
+            SaveAttemptInput(
+                session_id="s1",
+                skill="grammar",
+                prompt_ref="day1/grammar/01",
+                learner_answer="an answer",
+                idempotency_key="key-1",
+                support=support,  # type: ignore[arg-type]
+            ),
+        )
+        conn.commit()
+        assert attempt.support == support
+        [listed] = list_pending(repo, PendingAttemptsInput(session_id="s1")).attempts
+        assert listed.support == support
+    finally:
+        conn.close()
+
+
+def test_save_attempt_input_requires_a_known_support_value() -> None:
+    payload = {
+        "session_id": "s1",
+        "skill": "grammar",
+        "prompt_ref": "day1/grammar/01",
+        "learner_answer": "an answer",
+        "idempotency_key": "key-1",
+    }
+    with pytest.raises(ValidationError):
+        SaveAttemptInput.model_validate(payload)
+    with pytest.raises(ValidationError):
+        SaveAttemptInput.model_validate({**payload, "support": "partial"})

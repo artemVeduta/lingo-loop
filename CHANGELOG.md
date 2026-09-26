@@ -12,8 +12,14 @@ release section.
 ## [Unreleased]
 
 ### Added
+- **Save before grade:** `tutor attempt save|pending|grade|discard` save a learner answer before grading and attach feedback to the same attempt.
+- **Assessment skills:** `attempt save` accepts `grammar` and `vocabulary` (a judge-graded vocabulary item). `vocab` stays for one-step SRS cards and is still rejected, with a hint to use `vocabulary`.
+- **Attempt support:** `attempt save` requires `support` (`independent` or `assisted`). Migration `006_attempt_support.sql` adds the column; older rows stay NULL ("not recorded").
+- **Skill evidence:** `progress` reports `skill_evidence` per skill: independent, assisted, and not-recorded counts, and graded versus pending counts. It shows no answer text.
+- **Schemas:** `attempt_save.schema.json` and `attempt_grade.schema.json`.
 
 ### Changed
+- **Breaking:** `attempt save` fails validation without `support`.
 
 ### Fixed
 

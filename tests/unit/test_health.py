@@ -53,6 +53,7 @@ def _make_runtime_payload(root: Path) -> None:
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
         "skills/tutor-setup/SKILL.md",
         "skills/tutor-vocab/SKILL.md",
         "skills/tutor-vocab/scripts/run.py",
@@ -82,6 +83,7 @@ def test_source_checkout_runtime_payload_checks_ok(
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
     ):
         path = repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -158,6 +160,7 @@ def test_report_is_json_serialisable_with_status(
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
     ):
         path = repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -180,6 +183,7 @@ def test_doctor_fails_on_permission_error(
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
     ):
         path = repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)

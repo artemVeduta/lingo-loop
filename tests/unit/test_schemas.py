@@ -54,6 +54,10 @@ def test_json_schema_export(tmp_path: Path) -> None:
     assert (tmp_path / "progress_request.schema.json").exists()
     assert (tmp_path / "progress_report.schema.json").exists()
     assert (tmp_path / "progress_markdown_export.schema.json").exists()
+    attempt_save = json.loads((tmp_path / "attempt_save.schema.json").read_text())
+    assert attempt_save["properties"]["support"]["enum"] == ["independent", "assisted"]
+    assert "support" in attempt_save["required"]
+    assert (tmp_path / "attempt_grade.schema.json").exists()
 
 
 def test_text_modality_schema_mirrors_export(tmp_path: Path) -> None:

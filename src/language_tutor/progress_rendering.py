@@ -119,6 +119,18 @@ def render_progress_markdown(report: ProgressReport) -> ProgressMarkdownExport:
         ]
     )
 
+    lines.extend(["", "## Skill Evidence"])
+    if not report.skill_evidence:
+        lines.append("- No answers yet.")
+    for row in report.skill_evidence:
+        lines.append(
+            _line(
+                row.skill,
+                f"independent {row.independent}, assisted {row.assisted}, "
+                f"not recorded {row.not_recorded}; graded {row.graded}, pending {row.pending}",
+            )
+        )
+
     notices = report.skipped_data or recap.skipped_data
     lines.extend(["", "## Skipped Data"])
     if not notices:

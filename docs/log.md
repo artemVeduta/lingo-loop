@@ -1,5 +1,11 @@
 # Bundle change log
 
+## 2026-09-26
+
+- **Creation**: Added glossary terms [Vocab card](/glossary/vocab-card.md),
+  [Vocabulary item](/glossary/vocabulary-item.md), and
+  [Attempt support](/glossary/attempt-support.md) for assessment attempts.
+
 ## 2026-06-22
 
 - **Initialization**: Established the OKF v0.1 bundle skeleton (root, conventions,

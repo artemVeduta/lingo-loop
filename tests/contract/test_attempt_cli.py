@@ -26,6 +26,7 @@ def test_attempt_save_emits_pending_attempt(runner) -> None:  # type: ignore[no-
                     "prompt_ref": "writing_abc",
                     "learner_answer": "my essay",
                     "idempotency_key": "key-1",
+                    "support": "independent",
                 }
             ),
         ],
@@ -50,6 +51,7 @@ def test_attempt_save_rejects_vocab_skill(runner) -> None:  # type: ignore[no-un
                     "prompt_ref": "vocab_abc",
                     "learner_answer": "answer",
                     "idempotency_key": "key-1",
+                    "support": "independent",
                 }
             ),
         ],
@@ -73,6 +75,7 @@ def test_attempt_save_rejects_unknown_skill(runner) -> None:  # type: ignore[no-
                     "prompt_ref": "drawing_abc",
                     "learner_answer": "answer",
                     "idempotency_key": "key-1",
+                    "support": "independent",
                 }
             ),
         ],
@@ -110,6 +113,7 @@ def test_attempt_pending_defaults_to_empty_payload(runner) -> None:  # type: ign
                     "prompt_ref": "writing_abc",
                     "learner_answer": "my essay",
                     "idempotency_key": "key-1",
+                    "support": "independent",
                 }
             ),
         ],
@@ -146,6 +150,7 @@ def test_attempt_grade_emits_attach_feedback_outcome(runner) -> None:  # type: i
                     "prompt_ref": "writing_abc",
                     "learner_answer": "my essay",
                     "idempotency_key": "key-1",
+                    "support": "independent",
                 }
             ),
         ],
@@ -201,6 +206,7 @@ def test_attempt_discard_removes_a_pending_attempt(runner) -> None:  # type: ign
                     "prompt_ref": "writing_abc",
                     "learner_answer": "my essay",
                     "idempotency_key": "key-1",
+                    "support": "independent",
                 }
             ),
         ],
@@ -239,6 +245,7 @@ def test_attempt_grade_refuses_refused_response_status(runner) -> None:  # type:
                     "prompt_ref": "writing_abc",
                     "learner_answer": "my essay",
                     "idempotency_key": "key-1",
+                    "support": "independent",
                 }
             ),
         ],
@@ -273,3 +280,55 @@ def main_invoke_error(runner, args: list[str]) -> dict[str, object]:  # type: ig
     result = runner.invoke(main, args)
     assert result.exit_code != 0, result.output
     return json.loads(result.output)
+
+
+def test_attempt_save_requires_support(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    result = main_invoke_error(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "grammar",
+                    "prompt_ref": "day1/grammar/01",
+                    "learner_answer": "answer",
+                    "idempotency_key": "key-1",
+                }
+            ),
+        ],
+    )
+    assert result["error"]["code"] == "invalid_attempt_save"
+    assert "support" in result["error"]["repair_hint"]
+
+
+def test_attempt_save_accepts_assessment_skills_with_support(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    for index, (skill, support) in enumerate([("grammar", "assisted"), ("vocabulary", "independent")]):
+        saved = invoke_json(
+            runner,
+            [
+                "attempt",
+                "save",
+                "--json",
+                json.dumps(
+                    {
+                        "session_id": session_id,
+                        "skill": skill,
+                        "prompt_ref": f"day1/{skill}/01",
+                        "learner_answer": "answer",
+                        "idempotency_key": f"key-{index}",
+                        "support": support,
+                    }
+                ),
+            ],
+        )
+        assert (saved["skill"], saved["support"]) == (skill, support)
+    pending = invoke_json(runner, ["attempt", "pending", "--json"])
+    assert [(a["skill"], a["support"]) for a in pending["attempts"]] == [
+        ("grammar", "assisted"),
+        ("vocabulary", "independent"),
+    ]

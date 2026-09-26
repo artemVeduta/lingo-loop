@@ -422,5 +422,6 @@ def progress_report(
             low_quality_in_window=sum(row.low_quality for row in repo.progress_review_totals(recap_ids)),
             maturity=maturity,
         ),
+        skill_evidence=repo.progress_skill_evidence(),
         skipped_data=recap.skipped_data,
     )

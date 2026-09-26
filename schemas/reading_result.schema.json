@@ -44,7 +44,9 @@
             "vocab",
             "writing",
             "reading",
-            "lesson"
+            "lesson",
+            "grammar",
+            "vocabulary"
           ],
           "title": "Skill",
           "type": "string"

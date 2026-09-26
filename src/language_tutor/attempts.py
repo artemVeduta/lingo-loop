@@ -39,8 +39,9 @@ def _narrow_pending_skill(skill: str) -> PendingSkill:
     if skill == "vocab":
         raise TutorError(
             "vocab_attempt_unsupported",
-            "Vocabulary answers are graded in one step.",
-            "Use `vocab answer` for vocabulary cards.",
+            "Vocabulary card answers are graded in one step.",
+            "Use `vocab answer` for vocabulary cards. "
+            "Use `vocabulary` for a judge-graded vocabulary item.",
         )
     if skill not in _PENDING_SKILLS:
         raise TutorError(
@@ -54,8 +55,8 @@ def _narrow_pending_skill(skill: str) -> PendingSkill:
 def save_attempt(repo: TutorRepository, request: SaveAttemptInput) -> PendingAttempt:
     """Persist a learner answer before it is graded.
 
-    Rejects vocab, which is graded in one step and has no pending state, and
-    any other value outside ``PendingSkill``.
+    Rejects vocab cards, which are graded in one step and have no pending
+    state, and any other value outside ``PendingSkill``.
     """
     skill = _narrow_pending_skill(request.skill)
     if not request.learner_answer.strip():
@@ -70,6 +71,7 @@ def save_attempt(repo: TutorRepository, request: SaveAttemptInput) -> PendingAtt
         prompt_ref=request.prompt_ref,
         learner_answer=request.learner_answer,
         idempotency_key=request.idempotency_key,
+        support=request.support,
     )
 
 

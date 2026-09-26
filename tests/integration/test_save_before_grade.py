@@ -64,6 +64,7 @@ def test_save_before_grade_survives_process_restart_and_never_duplicates(
                     "prompt_ref": "writing_save_before_grade",
                     "learner_answer": SYNTHETIC_ANSWER,
                     "idempotency_key": "save-before-grade-key-1",
+                    "support": "independent",
                 }
             ),
         ],
@@ -128,6 +129,7 @@ def test_save_before_grade_survives_process_restart_and_never_duplicates(
                     "prompt_ref": "writing_save_before_grade_2",
                     "learner_answer": SYNTHETIC_ANSWER,
                     "idempotency_key": "save-before-grade-key-2",
+                    "support": "independent",
                 }
             ),
         ],

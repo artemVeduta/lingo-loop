@@ -1298,7 +1298,8 @@ def attempt_save(json_output: bool, payload: str) -> None:
             TutorError(
                 "invalid_attempt_save",
                 "Attempt save payload failed validation.",
-                "Pass session_id, skill, prompt_ref, learner_answer, and idempotency_key.",
+                "Pass session_id, skill, prompt_ref, learner_answer, idempotency_key, "
+                "and support (independent or assisted).",
             )
         )
 

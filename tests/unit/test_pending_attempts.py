@@ -38,6 +38,7 @@ def test_save_pending_answer_stores_pending_row_without_feedback(tmp_path) -> No
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
         assert attempt.duplicate is False
@@ -58,6 +59,7 @@ def test_save_pending_answer_is_idempotent(tmp_path) -> None:  # type: ignore[no
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
         second = repo.save_pending_answer(
@@ -66,6 +68,7 @@ def test_save_pending_answer_is_idempotent(tmp_path) -> None:  # type: ignore[no
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
         assert first.id == second.id
@@ -86,6 +89,7 @@ def test_pending_attempts_lists_then_empties_after_attach(tmp_path) -> None:  # 
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
 
@@ -117,6 +121,7 @@ def test_attach_feedback_updates_same_row(tmp_path) -> None:  # type: ignore[no-
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
 
@@ -153,6 +158,7 @@ def test_attach_feedback_twice_is_idempotent(tmp_path) -> None:  # type: ignore[
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
 
@@ -228,6 +234,7 @@ def test_save_pending_answer_ignores_keys_of_other_answer_paths(tmp_path) -> Non
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="shared-key",
+            support="independent",
         )
         conn.commit()
 
@@ -251,6 +258,7 @@ def test_save_pending_answer_rejects_reused_key_with_different_payload(tmp_path)
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
         with pytest.raises(TutorError) as exc:
@@ -260,6 +268,7 @@ def test_save_pending_answer_rejects_reused_key_with_different_payload(tmp_path)
                 prompt_ref="writing_abc",
                 learner_answer="a different essay",
                 idempotency_key="key-1",
+                support="independent",
             )
         assert exc.value.code == "idempotency_key_reused"
         assert exc.value.repair_hint
@@ -277,6 +286,7 @@ def test_save_pending_answer_rejects_key_of_already_graded_attempt(tmp_path) -> 
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         feedback = _feedback()
         repo.attach_feedback(
@@ -293,6 +303,7 @@ def test_save_pending_answer_rejects_key_of_already_graded_attempt(tmp_path) -> 
                 prompt_ref="writing_abc",
                 learner_answer="my essay",
                 idempotency_key="key-1",
+                support="independent",
             )
         assert exc.value.code == "idempotency_key_reused"
     finally:
@@ -329,6 +340,7 @@ def test_discard_pending_answer_deletes_the_row(tmp_path) -> None:  # type: igno
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
 
@@ -372,6 +384,7 @@ def test_pending_attempts_are_not_counted_as_completed_practice(tmp_path) -> Non
             prompt_ref="writing_abc",
             learner_answer="ungraded essay",
             idempotency_key="key-1",
+            support="independent",
         )
         conn.commit()
 
@@ -393,6 +406,7 @@ def test_discard_pending_answer_refuses_an_already_graded_attempt(tmp_path) -> N
             prompt_ref="writing_abc",
             learner_answer="my essay",
             idempotency_key="key-1",
+            support="independent",
         )
         feedback = _feedback()
         repo.attach_feedback(
@@ -408,5 +422,32 @@ def test_discard_pending_answer_refuses_an_already_graded_attempt(tmp_path) -> N
         assert exc.value.code == "attempt_already_graded"
         count = conn.execute("SELECT COUNT(*) AS c FROM answer_events").fetchone()
         assert int(count["c"]) == 1
+    finally:
+        conn.close()
+
+
+def test_save_pending_answer_rejects_reused_key_with_different_support(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        repo.save_pending_answer(
+            session_id="s1",
+            skill="grammar",
+            prompt_ref="day1/grammar/01",
+            learner_answer="an answer",
+            idempotency_key="key-1",
+            support="independent",
+        )
+        conn.commit()
+        with pytest.raises(TutorError) as exc:
+            repo.save_pending_answer(
+                session_id="s1",
+                skill="grammar",
+                prompt_ref="day1/grammar/01",
+                learner_answer="an answer",
+                idempotency_key="key-1",
+                support="assisted",
+            )
+        assert exc.value.code == "idempotency_key_reused"
     finally:
         conn.close()

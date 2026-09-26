@@ -4,7 +4,7 @@ import json
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Any, Literal, cast
+from typing import Annotated, Any, Literal, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
@@ -423,10 +423,13 @@ class VocabularyAnswerInput(TutorModel):
     session_id: str = "default"
 
 
+StoredSkill = Literal["vocab", "writing", "reading", "lesson", "grammar", "vocabulary"]
+
+
 class AnswerEvent(TutorModel):
     id: str
     session_id: str
-    skill: Literal["vocab", "writing", "reading", "lesson"]
+    skill: StoredSkill
     prompt_ref: str
     learner_answer: str
     outcome: str
@@ -438,16 +441,20 @@ TextResponseStatus = Literal[
     "completed", "empty", "abandoned", "off_topic", "mixed_language", "refused"
 ]
 
-PendingSkill = Literal["writing", "reading", "lesson"]
+PendingSkill = Literal["writing", "reading", "lesson", "grammar", "vocabulary"]
+AttemptSupport = Literal["independent", "assisted"]
 
 
 class PendingAttempt(TutorModel):
+    """A saved learner answer; ``support`` is None for rows saved before it was recorded."""
+
     id: str
     session_id: str
     skill: PendingSkill
     prompt_ref: str
     learner_answer: str
     idempotency_key: str
+    support: AttemptSupport | None
     recorded_at: datetime
     duplicate: bool = False
 
@@ -470,10 +477,16 @@ class SaveAttemptInput(TutorModel):
     """
 
     session_id: str
-    skill: str
+    skill: str = Field(
+        description=f"One of: {', '.join(get_args(PendingSkill))}. "
+        "Vocab cards use `vocab answer`, not this command."
+    )
     prompt_ref: str
     learner_answer: str
     idempotency_key: str
+    support: AttemptSupport = Field(
+        description="`assisted` if the learner got any help before answering, else `independent`."
+    )
 
 
 class PendingAttemptsInput(TutorModel):
@@ -585,7 +598,6 @@ class WritingRecordResult(TutorModel):
 # --- Text modalities (Phase 5) ---
 
 TextModality = Literal["reading", "lesson", "transcript"]
-StoredSkill = Literal["vocab", "writing", "reading", "lesson"]
 TextExerciseMode = Literal[
     "comprehension",
     "lesson",
@@ -796,6 +808,17 @@ class PracticeTotals(TutorModel):
     transcript_drills: int = Field(default=0, ge=0)
 
 
+class SkillEvidence(TutorModel):
+    """Answer counts for one skill, split by support and by grading state."""
+
+    skill: StoredSkill
+    independent: int = Field(ge=0)
+    assisted: int = Field(ge=0)
+    not_recorded: int = Field(ge=0)
+    graded: int = Field(ge=0)
+    pending: int = Field(ge=0)
+
+
 class DueReviewCompletion(TutorModel):
     completed: int = Field(default=0, ge=0)
     current_due_count: int = Field(default=0, ge=0)
@@ -854,6 +877,7 @@ class ProgressReport(TutorModel):
     tag_mastery: list[TagMastery] = Field(default_factory=list[TagMastery])
     recent_recap: RecentSessionRecap
     due_review_summary: DueReviewSummary
+    skill_evidence: list[SkillEvidence] = Field(default_factory=list[SkillEvidence])
     skipped_data: list[SkippedDataNotice] = Field(default_factory=list[SkippedDataNotice])
     scope_guardrails: list[str] = Field(
         default_factory=lambda: [
@@ -1711,6 +1735,8 @@ def export_json_schemas(output_dir: Path) -> None:
         "checkpoint.schema.json": Checkpoint,
         "session_analysis.schema.json": SessionAnalysis,
         "answer_event.schema.json": AnswerEvent,
+        "attempt_save.schema.json": SaveAttemptInput,
+        "attempt_grade.schema.json": GradeAttemptInput,
         "vocabulary_card_definition.schema.json": VocabularyCardDefinition,
         "vocabulary_import_summary.schema.json": SeedImportResult,
         "vocabulary_session_plan.schema.json": VocabularySessionPlan,
