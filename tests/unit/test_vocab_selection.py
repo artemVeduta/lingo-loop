@@ -46,42 +46,42 @@ def source(
 def test_active_weak_tags_count_sessions_rank_and_limit() -> None:
     events = [
         WeakTagSourceEvent(
-            session_id="s1", tag="case", source="mistake_events", observed_at=NOW
+            session_id="s1", tag="articles", source="mistake_events", observed_at=NOW
         ),
         WeakTagSourceEvent(
-            session_id="s1", tag="case", source="mistake_events", observed_at=NOW
+            session_id="s1", tag="articles", source="mistake_events", observed_at=NOW
         ),
         WeakTagSourceEvent(
             session_id="s2",
-            tag="case",
+            tag="articles",
             source="low_quality_reviews",
             observed_at=NOW - timedelta(hours=1),
         ),
         WeakTagSourceEvent(
-            session_id="s1", tag="aspect", source="mistake_events", observed_at=NOW
+            session_id="s1", tag="tense", source="mistake_events", observed_at=NOW
         ),
         WeakTagSourceEvent(
-            session_id="s2", tag="aspect", source="mistake_events", observed_at=NOW
+            session_id="s2", tag="tense", source="mistake_events", observed_at=NOW
         ),
         WeakTagSourceEvent(
             session_id="s1", tag="punctuation", source="mistake_events", observed_at=NOW
         ),
     ]
     signals = active_weak_tag_signals(events)
-    assert [signal.tag for signal in signals] == ["aspect", "case"]
-    assert signals[0].session_count == 2
-    assert signals[1].source_counts.mistake_events == 2
-    assert signals[1].source_counts.low_quality_reviews == 1
+    assert [signal.tag for signal in signals] == ["articles", "tense"]
+    assert signals[1].session_count == 2
+    assert signals[0].source_counts.mistake_events == 2
+    assert signals[0].source_counts.low_quality_reviews == 1
 
 
 def test_due_first_queue_weak_priority_reserved_slot_and_stable_ties() -> None:
     signals = active_weak_tag_signals(
         [
             WeakTagSourceEvent(
-                session_id="s1", tag="case", source="mistake_events", observed_at=NOW
+                session_id="s1", tag="articles", source="mistake_events", observed_at=NOW
             ),
             WeakTagSourceEvent(
-                session_id="s2", tag="case", source="mistake_events", observed_at=NOW
+                session_id="s2", tag="articles", source="mistake_events", observed_at=NOW
             ),
         ]
     )
@@ -94,9 +94,9 @@ def test_due_first_queue_weak_priority_reserved_slot_and_stable_ties() -> None:
                 due_at=NOW - timedelta(days=1),
                 created_at=NOW - timedelta(days=5),
             ),
-            source("weak", "bbb", ["case"], due_at=NOW),
+            source("weak", "bbb", ["articles"], due_at=NOW),
             source("nonweak", "aaa", ["misc"], due_at=NOW),
-            source("weak2", "ccc", ["case"], due_at=NOW),
+            source("weak2", "ccc", ["articles"], due_at=NOW),
         ],
         now=NOW,
         active_weak_tags=signals,
@@ -112,9 +112,9 @@ def test_due_first_queue_weak_priority_reserved_slot_and_stable_ties() -> None:
 
     without_overdue = selection_candidates(
         [
-            source("weak", "bbb", ["case"], due_at=NOW),
+            source("weak", "bbb", ["articles"], due_at=NOW),
             source("nonweak", "aaa", ["misc"], due_at=NOW),
-            source("weak2", "ccc", ["case"], due_at=NOW),
+            source("weak2", "ccc", ["articles"], due_at=NOW),
         ],
         now=NOW,
         active_weak_tags=signals,
@@ -132,16 +132,16 @@ def test_new_fill_explicit_filter_and_untagged_fallback() -> None:
     signals = active_weak_tag_signals(
         [
             WeakTagSourceEvent(
-                session_id="s1", tag="case", source="mistake_events", observed_at=NOW
+                session_id="s1", tag="articles", source="mistake_events", observed_at=NOW
             ),
             WeakTagSourceEvent(
-                session_id="s2", tag="case", source="mistake_events", observed_at=NOW
+                session_id="s2", tag="articles", source="mistake_events", observed_at=NOW
             ),
         ]
     )
     candidates = selection_candidates(
         [
-            source("weak_new", "b", ["case"], state="new", created_at=NOW - timedelta(days=1)),
+            source("weak_new", "b", ["articles"], state="new", created_at=NOW - timedelta(days=1)),
             source("plain_new", "a", [], state="new", created_at=NOW - timedelta(days=2)),
         ],
         now=NOW,

@@ -27,7 +27,7 @@ def _feedback(verdict: Verdict = Verdict.PARTIAL) -> FeedbackEnvelope:
         severity=Severity.LOW,
         confidence=Confidence.MEDIUM,
         error_spans=[
-            ErrorSpan(text="foo", tag=ErrorTag.CASE, severity=Severity.LOW, explanation="case"),
+            ErrorSpan(text="foo", tag=ErrorTag.ARTICLES, severity=Severity.LOW, explanation="articles"),
         ],
         explanation="Close.",
         next_drill_hint="Practice.",
@@ -231,7 +231,7 @@ def test_grade_attempt_sanitizes_feedback_before_persisting(tmp_path) -> None:  
             severity=Severity.LOW,
             confidence=Confidence.LOW,
             error_spans=[
-                ErrorSpan(text="foo", tag=ErrorTag.CASE, severity=Severity.HIGH, explanation="x"),
+                ErrorSpan(text="foo", tag=ErrorTag.ARTICLES, severity=Severity.HIGH, explanation="x"),
             ],
             explanation="Close.",
             next_drill_hint="",

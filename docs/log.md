@@ -1,5 +1,16 @@
 # Bundle change log
 
+## 2026-09-27
+
+- **Creation**: Added the decision [English error tags](/decisions/english-error-tags.md):
+  one coarse list of English error categories, no `interference` tag, no per-language
+  registry.
+- **Update**: [Requirements](/specifications/requirements.md) CTRC-04 now points to the
+  English error tags decision; QUAL-03 is deferred until a real judge evaluation run.
+- **Update**: [Internal architecture research](/specifications/internal-architecture.md)
+  and [project overview](/references/project-overview.md) no longer show the old Slavic
+  tag list; they point to the code enum and the decision.
+
 ## 2026-09-26
 
 - **Update**: [Constitution](/internal/constitution.md) 1.2.1 names the `writing-skills`

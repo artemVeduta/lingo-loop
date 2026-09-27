@@ -21,7 +21,7 @@ def _feedback() -> FeedbackEnvelope:
         severity=Severity.LOW,
         confidence=Confidence.MEDIUM,
         error_spans=[
-            ErrorSpan(text="foo", tag=ErrorTag.CASE, severity=Severity.LOW, explanation="case"),
+            ErrorSpan(text="foo", tag=ErrorTag.ARTICLES, severity=Severity.LOW, explanation="articles"),
         ],
         explanation="Close.",
         next_drill_hint="Practice.",

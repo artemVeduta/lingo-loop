@@ -2,7 +2,7 @@
 type: Specification
 title: Requirements
 description: v1, v2, and out-of-scope requirements for language-tutor with phase traceability.
-timestamp: 2026-06-22
+timestamp: 2026-09-27
 ---
 
 # Requirements: language-tutor
@@ -39,7 +39,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **CTRC-01**: `BootContext` is a validated schema with an enforced token/character budget
 - [ ] **CTRC-02**: `FeedbackEnvelope` is a validated schema (verdict, corrected answer, error spans, severity, explanation, tags, srs updates)
 - [ ] **CTRC-03**: `SessionAnalysis` is a validated schema and invalid analyzer output is rejected before persistence
-- [ ] **CTRC-04**: Error tags are a frozen controlled vocabulary covering Slavic morphology (case, aspect, gender/agreement, animacy, verbs of motion)
+- [ ] **CTRC-04**: Error tags are a frozen controlled vocabulary for English-target errors by Slavic-L1 learners (see [English error tags](/decisions/english-error-tags.md))
 
 ### Onboarding & Profile
 
@@ -82,7 +82,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **QUAL-01**: Golden tests cover SM-2 math, feedback markdown, severity mapping, and boot-context format
 - [ ] **QUAL-02**: Adapter contract tests fail if the Claude adapter stops covering a required lifecycle event
-- [ ] **QUAL-03**: A Slavic-L2 semantic-eval fixture set validates evaluator quality (verdict/span/tag thresholds)
+- [ ] **QUAL-03**: A semantic-eval fixture set validates evaluator quality (verdict/span/tag thresholds) — deferred: no evaluator fixture exists; needs a real judge evaluation run
 - [ ] **DIST-01**: Plugin is publishable to the Claude plugin marketplace (manifest + bundled runtime)
 - [ ] **DIST-02**: A `tutor-doctor` / install check verifies environment readiness on a fresh machine
 
@@ -138,7 +138,8 @@ roadmap, which has been retired.)
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| All v1 (PLAT, DATA, CTRC, ONBD, VOCB-01..06, WRIT, FDBK, ANLZ, PROG, QUAL, DIST) | Phase 1 (spec 001) | ✅ Done |
+| All v1 (PLAT, DATA, CTRC, ONBD, VOCB-01..06, WRIT, FDBK, ANLZ, PROG, QUAL-01..02, DIST) | Phase 1 (spec 001) | ✅ Done |
+| QUAL-03 judge evaluation run | Future ticket | Deferred |
 | VOCB-07 manual card add | Phase 2 | Planned |
 | VOCB-08 cloze exercise | Phase 2 | Planned |
 | VOCB-09 tag-filtered / weak-targeted drills | Phase 2 (filter) + Phase 3 (targeting) | Planned |
@@ -157,7 +158,7 @@ roadmap, which has been retired.)
 | SPEK-01 tutor-speaking | Phase 7 (needs audio-capable host) | Planned |
 
 **Coverage:**
-- v1 requirements: 38 total → all in Phase 1 (complete)
+- v1 requirements: 38 total → 37 in Phase 1 (complete); QUAL-03 deferred
 - v2 requirements: mapped to Phases 2–7
 - Unmapped: 0
 - Explicitly excluded: FSRS / advanced SRS (SM-2 remains sole algorithm)

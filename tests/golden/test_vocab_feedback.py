@@ -89,10 +89,10 @@ def test_queue_selection_snapshot() -> None:
     signals = active_weak_tag_signals(
         [
             WeakTagSourceEvent(
-                session_id="s1", tag="case", source="mistake_events", observed_at=now
+                session_id="s1", tag="articles", source="mistake_events", observed_at=now
             ),
             WeakTagSourceEvent(
-                session_id="s2", tag="case", source="mistake_events", observed_at=now
+                session_id="s2", tag="articles", source="mistake_events", observed_at=now
             ),
         ]
     )
@@ -103,7 +103,7 @@ def test_queue_selection_snapshot() -> None:
                 target_language="uk",
                 prompt="book",
                 accepted_answers=["книга"],
-                tags=["case"],
+                tags=["articles"],
                 state=VocabularyItemState(state="review", repetition_count=1, due_at=now),
             ),
             created_at=now,
@@ -134,7 +134,7 @@ def test_queue_selection_snapshot() -> None:
             "rank": 1,
             "bucket": "due_today",
             "reasons": ["due", "weak_tag_match"],
-            "matched_weak_tags": ["case"],
+            "matched_weak_tags": ["articles"],
             "due_at": "2026-05-21T12:00:00Z",
         },
         {

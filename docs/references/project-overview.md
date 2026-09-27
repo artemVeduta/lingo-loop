@@ -2,7 +2,7 @@
 type: Reference
 title: language-tutor project overview
 description: What the language-tutor project is, its core value, requirements, scope boundaries, constraints, and key decisions.
-timestamp: 2026-06-22
+timestamp: 2026-09-27
 ---
 
 # language-tutor
@@ -58,7 +58,7 @@ Learner uses it daily and retains vocabulary + improves writing — via SRS-driv
 
 - **Existing design:** `docs/design.md` lays out the architecture (layered: manifests → adapters → core → DAL → renderers; canonical lifecycle; FeedbackEnvelope; SessionAnalysis; YAML+SQLite split). Treated as working draft — refined during questioning.
 - **Builder profile:** Author wants filesystem-level control over the agent setup to experiment with how AI-driven tutoring works in agentic CLIs. The OSS angle lets others tinker too. This is part product, part research artifact.
-- **Dogfood language:** Russian / Ukrainian / Slavic — rich morphology (case, aspect, gender) stresses the evaluator and exposes weak prompts early.
+- **Dogfood language:** English target for Ukrainian, Russian, or Polish native speakers — error tags follow [English error tags](/decisions/english-error-tags.md).
 - **Pedagogy stance:** LLM-as-judge for evaluation, SM-2 for spacing. Structured contracts (`FeedbackEnvelope`, `SessionAnalysis`) keep behavior identical across future hosts.
 
 ## Constraints
@@ -80,7 +80,7 @@ Learner uses it daily and retains vocabulary + improves writing — via SRS-driv
 | MVP skills = vocab + writing only | Two skills cover SRS loop + free production. Reading/listening/speaking deferred. | — Pending |
 | SM-2 for SRS (not FSRS, not Leitner) | Battle-tested, simple to implement and golden-test | — Pending |
 | Local-only persistence (YAML + SQLite) | Own-your-data wedge; no cloud cost; no auth/sync complexity | — Pending |
-| Dogfood with Slavic L2 | Rich morphology stresses evaluator early; finds prompt weaknesses fast | — Pending |
+| Dogfood with Slavic L2 | Rich morphology stresses evaluator early; finds prompt weaknesses fast | Replaced: English target, Slavic L1 ([English error tags](/decisions/english-error-tags.md)) |
 | Distribute via Claude plugin marketplace | Best install UX once available; falls back to git clone | — Pending |
 
 ## Phase 6 — Agent Adapter Setup (2026-05-22)

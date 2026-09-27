@@ -62,7 +62,7 @@ def test_boot_context_reports_safe_weak_tag_summary(runner) -> None:  # type: ig
                 """
                 INSERT INTO mistake_events(
                   id, session_id, skill, severity, tag, explanation, confidence, created_at
-                ) VALUES (?, ?, 'writing', 'low', 'case', 'private prose', 'high', ?)
+                ) VALUES (?, ?, 'writing', 'low', 'articles', 'private prose', 'high', ?)
                 """,
                 (f"mistake_{session_id}", session_id, datetime(2026, 5, day, tzinfo=UTC).isoformat()),
             )
@@ -73,7 +73,7 @@ def test_boot_context_reports_safe_weak_tag_summary(runner) -> None:  # type: ig
     context = invoke_json(runner, ["boot-context", "--json"])
     weak_section = next(section for section in context["sections"] if section["title"] == "Weak Patterns")  # type: ignore[index]
     assert len(weak_section["lines"]) == 1  # type: ignore[index]
-    assert "case" in weak_section["lines"][0]  # type: ignore[index]
+    assert "articles" in weak_section["lines"][0]  # type: ignore[index]
     assert "private prose" not in json.dumps(context)
 
 

@@ -26,7 +26,7 @@ GRADE_FEEDBACK = {
     "verdict": "partial",
     "severity": "low",
     "confidence": "medium",
-    "error_spans": [{"text": "foo", "tag": "case", "severity": "low", "explanation": "case"}],
+    "error_spans": [{"text": "foo", "tag": "articles", "severity": "low", "explanation": "articles"}],
     "explanation": "Close.",
     "next_drill_hint": "Practice.",
 }

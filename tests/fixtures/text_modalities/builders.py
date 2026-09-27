@@ -8,13 +8,13 @@ def reading_candidate(**overrides: Any) -> dict[str, Any]:
         "modality": "reading",
         "target_language": "Ukrainian",
         "level_target": "A2",
-        "focus": "case",
+        "focus": "articles",
         "instructions": "Read the passage and answer the questions briefly.",
         "content": "Марія купила книгу в магазині. Потім вона пішла додому.",
         "questions": ["Що купила Марія?", "Куди вона пішла?"],
         "answer_key": ["книгу", "додому"],
         "rubric": ["Correct accusative object.", "Correct direction."],
-        "tags": ["case"],
+        "tags": ["articles"],
     }
     candidate.update(overrides)
     return candidate
@@ -25,13 +25,13 @@ def lesson_candidate(**overrides: Any) -> dict[str, Any]:
         "modality": "lesson",
         "target_language": "Ukrainian",
         "level_target": "A2",
-        "focus": "verbs_of_motion",
+        "focus": "prepositions",
         "instructions": "Read the explanation, then complete the practice step.",
         "content": "Ukrainian uses йти for going on foot and їхати for going by vehicle.",
         "questions": ["Complete: Я ___ до школи пішки."],
         "answer_key": ["йду"],
         "rubric": ["Uses the on-foot verb of motion."],
-        "tags": ["verbs_of_motion"],
+        "tags": ["prepositions"],
     }
     candidate.update(overrides)
     return candidate
@@ -62,7 +62,7 @@ def feedback(**overrides: Any) -> dict[str, Any]:
         "severity": "low",
         "confidence": "medium",
         "error_spans": [
-            {"text": "книга", "tag": "case", "severity": "low", "explanation": "Use accusative."}
+            {"text": "книга", "tag": "articles", "severity": "low", "explanation": "Use accusative."}
         ],
         "explanation": "Close. Use the accusative case for the object.",
         "next_drill_hint": "Practice the accusative case once.",

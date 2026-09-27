@@ -36,7 +36,7 @@ def test_progress_markdown_non_empty_is_stable_and_ascii(tmp_path) -> None:  # t
         assert markdown_a == markdown_b
         assert "## Tag Mastery" in markdown_a
         first_section = [line for line in markdown_a.splitlines() if line.strip()][:30]
-        assert any("case" in line or "aspect" in line for line in first_section)
+        assert any("articles" in line or "tense" in line for line in first_section)
         assert all(len(line) <= 120 for line in markdown_a.splitlines())
         assert "Mermaid" not in markdown_a
         assert "SVG" not in markdown_a

@@ -2,7 +2,7 @@
 type: Specification
 title: Internal architecture research
 description: Maintainer-facing architecture research — boundaries, schemas, lifecycle state machine, data flow, build order, anti-patterns, and host-adapter setup.
-timestamp: 2026-06-22
+timestamp: 2026-09-27
 ---
 
 # Architecture Research
@@ -317,7 +317,7 @@ description: Evaluates a language learner's answer against expected output.
   Returns ONLY valid JSON matching FeedbackEnvelope schema.
 ---
 
-You are a language evaluator for ${L2}. You receive:
+You are an English language evaluator. You receive:
 - expected_answer
 - learner_answer
 - learner_l1 (for explanation language)
@@ -326,12 +326,9 @@ You are a language evaluator for ${L2}. You receive:
 Return JSON only. No prose. Schema:
 { "verdict": "correct|partial|incorrect", "severity": "ok|minor|major|blocking",
   "corrected_answer": "...", "error_spans": [...], "explanation": "...",
-  "tags": ["case_genitive_singular", ...], "next_drill_hint": "..." }
+  "tags": ["articles", ...], "next_drill_hint": "..." }
 
-Tag vocabulary (use ONLY these): case_nominative, case_genitive, case_dative,
-case_accusative, case_instrumental, case_prepositional, aspect_imperfective,
-aspect_perfective, gender_agreement, number_agreement, verb_conjugation,
-word_order, lexical_choice, spelling, transliteration, register
+Tag vocabulary (use ONLY these): <the ErrorTag values>
 ```
 
 ### Pattern 4: Lifecycle as Append-Only Event Log
@@ -407,7 +404,7 @@ class BootContext(BaseModel):
 ```markdown
 ## Language Tutor — Boot Context
 
-**Learner:** Artem (L1: en → L2: ru, CEFR target: B1)
+**Learner:** Artem (L1: uk → L2: en, CEFR target: B1)
 **Active 12 days, current streak: 4**
 
 ### Due reviews (8 total)
@@ -415,12 +412,12 @@ class BootContext(BaseModel):
 - Writing prompts: 2 due
 
 ### Recent weakness patterns
-1. `case_genitive_singular` — 12 errors in last 30d
-2. `aspect_perfective` — 7 errors, last seen yesterday
-3. `gender_agreement` — 4 errors
+1. `articles` — 12 errors in last 30d
+2. `tense` — 7 errors, last seen yesterday
+3. `prepositions` — 4 errors
 
 ### Last session (yesterday)
-Vocab drill 12 items: 9 correct, 3 errors. Focus next: aspect contrasts.
+Vocab drill 12 items: 9 correct, 3 errors. Focus next: past simple vs present perfect.
 
 ### Constraints
 - Session length ≤ 15min
@@ -455,39 +452,9 @@ class FeedbackEnvelope(BaseModel):
     srs_updates: list[SrsUpdate]
 ```
 
-**Controlled `ErrorTag` enum (Slavic-aware):**
-```python
-class ErrorTag(str, Enum):
-    # case
-    CASE_NOMINATIVE = "case_nominative"
-    CASE_GENITIVE = "case_genitive"
-    CASE_DATIVE = "case_dative"
-    CASE_ACCUSATIVE = "case_accusative"
-    CASE_INSTRUMENTAL = "case_instrumental"
-    CASE_PREPOSITIONAL = "case_prepositional"
-    # aspect
-    ASPECT_IMPERFECTIVE = "aspect_imperfective"
-    ASPECT_PERFECTIVE = "aspect_perfective"
-    # agreement
-    GENDER_AGREEMENT = "gender_agreement"
-    NUMBER_AGREEMENT = "number_agreement"
-    PERSON_AGREEMENT = "person_agreement"
-    # verbs
-    VERB_CONJUGATION = "verb_conjugation"
-    VERB_MOTION = "verb_motion"      # Slavic-specific
-    REFLEXIVE = "reflexive"
-    # lexis
-    LEXICAL_CHOICE = "lexical_choice"
-    COLLOCATION = "collocation"
-    REGISTER = "register"
-    # surface
-    SPELLING = "spelling"
-    PUNCTUATION = "punctuation"
-    WORD_ORDER = "word_order"
-    TRANSLITERATION = "transliteration"
-    # fallback
-    UNCATEGORIZED = "uncategorized"  # judge fallback, never hand-written
-```
+**Controlled `ErrorTag` enum:** the values live in `ErrorTag` in
+`src/language_tutor/schemas.py`. The tag choice (English error categories, coarse, no
+cause tags) is recorded in [English error tags](/decisions/english-error-tags.md).
 
 ### SessionAnalysis (Pydantic)
 
@@ -517,7 +484,7 @@ class SessionAnalysis(BaseModel):
 ```
 
 **`summary_for_next_boot` example:**
-> "Vocab 12 items, 75% accuracy. Aspect confusion persists (3 errors, 'pisat'/'napisat'). Gender agreement improved. Next: drill perfective verbs of motion."
+> "Vocab 12 items, 75% accuracy. Tense confusion persists (3 errors, 'I have seen'/'I saw'). Articles improved. Next: drill past simple vs present perfect."
 
 ---
 
@@ -1140,7 +1107,7 @@ Components auto-discovered from `skills/`, `agents/`, `hooks/hooks.json`.
 
 **What people do:** Let the judge subagent return `tags: ["wrong genitive ending", "weird word choice"]`.
 **Why wrong:** Aggregation impossible. Weak-pattern detection becomes regex soup. Boot context fills with synonyms of the same problem.
-**Do instead:** Strict `ErrorTag` enum; validate at ingestion; coerce hallucinated tags to `UNCATEGORIZED` and log. Curate enum based on Slavic-specific error categories.
+**Do instead:** Strict `ErrorTag` enum; validate at ingestion; coerce hallucinated tags to `UNCATEGORIZED` and log. Curate the enum per [English error tags](/decisions/english-error-tags.md).
 
 ### Anti-Pattern 4: Single `tutor-feedback` skill that renders markdown
 

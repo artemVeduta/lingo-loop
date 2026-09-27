@@ -97,7 +97,7 @@ def test_session_close_transitions_to_closed_with_summary(tmp_path, monkeypatch)
         "session_id": sid,
         "analysis": {
             "summary_for_next_boot": "wrapped up drill",
-            "next_focus": "case",
+            "next_focus": "articles",
         },
         "costs": [],
     }

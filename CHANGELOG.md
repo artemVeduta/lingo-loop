@@ -20,6 +20,8 @@ release section.
 
 ### Changed
 - **Breaking:** `attempt save` fails validation without `support`.
+- **Breaking:** `ErrorTag` now names English error categories for Ukrainian, Russian, and Polish learners: `articles`, `prepositions`, `tense`, `verb_form`, `agreement`, `countability`, `pronouns`, `word_order`, `vocabulary`, `collocation`, `spelling`, `punctuation`, `uncategorized`. `case`, `aspect`, `animacy`, `verbs_of_motion`, and `interference` are removed.
+- **tutor-judge:** The skill carries the tag table and a root-cause rule. It no longer expects `allowed_error_tags` in input.
 
 ### Fixed
 

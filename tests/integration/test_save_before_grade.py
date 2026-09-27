@@ -94,7 +94,7 @@ def test_save_before_grade_survives_process_restart_and_never_duplicates(
             "severity": "low",
             "confidence": "medium",
             "error_spans": [
-                {"text": "foo", "tag": "case", "severity": "low", "explanation": "case"}
+                {"text": "foo", "tag": "articles", "severity": "low", "explanation": "articles"}
             ],
             "explanation": "Close.",
             "next_drill_hint": "Practice.",

@@ -51,16 +51,18 @@ class Verdict(StrEnum):
 
 
 class ErrorTag(StrEnum):
-    CASE = "case"
-    ASPECT = "aspect"
+    ARTICLES = "articles"
+    PREPOSITIONS = "prepositions"
+    TENSE = "tense"
+    VERB_FORM = "verb_form"
     AGREEMENT = "agreement"
-    ANIMACY = "animacy"
-    VERBS_OF_MOTION = "verbs_of_motion"
-    PUNCTUATION = "punctuation"
-    INTERFERENCE = "interference"
-    VOCABULARY = "vocabulary"
-    SPELLING = "spelling"
+    COUNTABILITY = "countability"
+    PRONOUNS = "pronouns"
     WORD_ORDER = "word_order"
+    VOCABULARY = "vocabulary"
+    COLLOCATION = "collocation"
+    SPELLING = "spelling"
+    PUNCTUATION = "punctuation"
     UNCATEGORIZED = "uncategorized"
 
 

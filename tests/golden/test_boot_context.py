@@ -42,7 +42,7 @@ def test_boot_context_weak_summary_is_bounded_and_safe(tmp_path) -> None:  # typ
                     datetime(2026, 5, 10 + index, tzinfo=UTC).isoformat(),
                 ),
             )
-            for tag in ("case", "aspect", "agreement"):
+            for tag in ("articles", "tense", "agreement"):
                 conn.execute(
                     """
                     INSERT INTO mistake_events(
@@ -64,7 +64,7 @@ def test_boot_context_weak_summary_is_bounded_and_safe(tmp_path) -> None:  # typ
                 LearnerPreferences(),
             )
         )
-        assert "case" in rendered
+        assert "articles" in rendered
         assert "full feedback prose" not in rendered
         assert len(rendered) <= 6000
     finally:

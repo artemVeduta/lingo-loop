@@ -249,7 +249,7 @@ def test_recent_analyzed_sessions_and_weak_sources_are_bounded(tmp_path) -> None
             """
             INSERT INTO mistake_events(
               id, session_id, skill, severity, tag, explanation, confidence, created_at
-            ) VALUES ('m1', 's11', 'writing', 'low', 'case', '', 'high', ?)
+            ) VALUES ('m1', 's11', 'writing', 'low', 'articles', '', 'high', ?)
             """,
             (datetime(2026, 5, 21, tzinfo=UTC).isoformat(),),
         )
@@ -259,7 +259,7 @@ def test_recent_analyzed_sessions_and_weak_sources_are_bounded(tmp_path) -> None
         assert session_ids[0] == "s11"
         assert len(session_ids) == 10
         assert [(event.session_id, event.tag, event.source) for event in events] == [
-            ("s11", "case", "mistake_events")
+            ("s11", "articles", "mistake_events")
         ]
     finally:
         conn.close()
@@ -274,14 +274,14 @@ def test_vocabulary_selection_candidates_include_ordering_and_filter_boundary(tm
             target_language="uk",
             prompt="book",
             accepted_answers=["книга"],
-            tags=["Case"],
+            tags=["Articles"],
         )
         second = VocabularyItem(
             id="vocab_aspect",
             target_language="uk",
             prompt="read",
             accepted_answers=["читати"],
-            tags=["aspect"],
+            tags=["tense"],
         )
         repo.insert_vocabulary_item(first)
         repo.insert_vocabulary_item(second)
@@ -294,7 +294,7 @@ def test_vocabulary_selection_candidates_include_ordering_and_filter_boundary(tm
             (datetime(2026, 5, 21, tzinfo=UTC).isoformat(), second.id),
         )
         conn.commit()
-        candidates = repo.vocabulary_selection_candidates(["case"])
+        candidates = repo.vocabulary_selection_candidates(["articles"])
         assert [candidate.item.id for candidate in candidates] == ["vocab_case"]
         assert candidates[0].created_at == datetime(2026, 5, 20, tzinfo=UTC)
     finally:
@@ -307,7 +307,7 @@ def _text_feedback() -> FeedbackEnvelope:
         severity=Severity.LOW,
         confidence=Confidence.MEDIUM,
         error_spans=[
-            ErrorSpan(text="книга", tag=ErrorTag.CASE, severity=Severity.LOW, explanation="case"),
+            ErrorSpan(text="книга", tag=ErrorTag.ARTICLES, severity=Severity.LOW, explanation="articles"),
         ],
         explanation="Close.",
         next_drill_hint="Practice the accusative case.",

@@ -161,7 +161,7 @@ def test_attempt_grade_emits_attach_feedback_outcome(runner) -> None:  # type: i
         "severity": "low",
         "confidence": "medium",
         "error_spans": [
-            {"text": "foo", "tag": "case", "severity": "low", "explanation": "case"}
+            {"text": "foo", "tag": "articles", "severity": "low", "explanation": "articles"}
         ],
         "explanation": "Close.",
         "next_drill_hint": "Practice.",
