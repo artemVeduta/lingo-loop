@@ -811,12 +811,16 @@ class ProgressDateRange(TutorModel):
 
 class PracticeTotals(TutorModel):
     answers: int = Field(default=0, ge=0)
-    vocabulary_reviews: int = Field(default=0, ge=0)
+    vocabulary_reviews: int = Field(default=0, ge=0, description="SRS vocab card reviews.")
     writing_answers: int = Field(default=0, ge=0)
     reading_answers: int = Field(default=0, ge=0)
     lesson_answers: int = Field(default=0, ge=0)
     grammar_answers: int = Field(default=0, ge=0)
-    vocabulary_answers: int = Field(default=0, ge=0)
+    vocabulary_answers: int = Field(
+        default=0,
+        ge=0,
+        description="Open vocabulary assessment items saved with `attempt save`.",
+    )
     transcript_drills: int = Field(default=0, ge=0)
 
 

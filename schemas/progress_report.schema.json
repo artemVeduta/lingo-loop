@@ -113,12 +113,14 @@
         },
         "vocabulary_answers": {
           "default": 0,
+          "description": "Open vocabulary assessment items saved with `attempt save`.",
           "minimum": 0,
           "title": "Vocabulary Answers",
           "type": "integer"
         },
         "vocabulary_reviews": {
           "default": 0,
+          "description": "SRS vocab card reviews.",
           "minimum": 0,
           "title": "Vocabulary Reviews",
           "type": "integer"

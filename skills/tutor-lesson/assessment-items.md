@@ -12,10 +12,10 @@ For each grammar, vocabulary, reading, or writing item in a teacher-led assessme
 3. Once every item of the section (grammar, vocabulary, reading, or writing) is saved,
    ask `tutor-judge` for a `FeedbackEnvelope` on each of its attempts. Until then the
    section's attempts stay pending and the learner sees no verdict.
-4. `tutor attempt grade --json '{"attempt_id":"ans_...","response_status":"completed","candidate_feedback":{...}}'`
-   on the SAME `attempt_id`, for each attempt of the section. Send the section's grades
-   in one call: `tutor attempt grade-batch --json '{"grades":[{...},{...}]}'` (each item
-   is an `attempt grade` payload; results come back in order).
+4. Grade the whole section in one call on the SAME `attempt_id`s:
+   `tutor attempt grade-batch --json '{"grades":[{"attempt_id":"ans_...","response_status":"completed","candidate_feedback":{...}},{...}]}'`
+   (`tutor schema attempt_grade_batch`; results come back in order).
+   `tutor attempt grade` (one item, the same payload) also works for a single attempt.
 5. Render each with `tutor render feedback --json '<feedback>'` and show the section's feedback together.
 
 ## Rules
@@ -30,7 +30,8 @@ For each grammar, vocabulary, reading, or writing item in a teacher-led assessme
 - Retry of the same save or grade payload is a safe no-op (`duplicate: true`). A reused
   `idempotency_key` with a different payload fails with `idempotency_key_reused`.
 - After an interruption, run `tutor attempt pending --json '{"session_id":"sess_..."}'`
-  and grade the listed `attempt_id`s (steps 3–5). Do not save them again.
+  and finish saving the section's remaining items, then grade (steps 3–5). Do not save
+  the listed ones again.
 - If the learner refuses to have an answer graded, run
   `tutor attempt discard --json '{"attempt_id":"ans_..."}'`. It deletes the saved answer.
   Never grade it.

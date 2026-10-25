@@ -307,7 +307,9 @@ def test_attempt_save_requires_support(runner) -> None:  # type: ignore[no-untyp
 
 def test_attempt_save_accepts_assessment_skills_with_support(runner) -> None:  # type: ignore[no-untyped-def]
     session_id = _open_session(runner)
-    for index, (skill, support) in enumerate([("grammar", "assisted"), ("vocabulary", "independent")]):
+    for index, (skill, support) in enumerate(
+        [("grammar", "assisted"), ("vocabulary", "independent")]
+    ):
         saved = invoke_json(
             runner,
             [
@@ -397,11 +399,27 @@ def test_attempt_grade_batch_unknown_id_stops_and_keeps_earlier_graded(runner) -
         runner, ["attempt", "grade-batch", "--json", _batch(first, "ans_missing", third)]
     )
     assert "ans_missing" in error["error"]["message"]  # type: ignore[index]
-    assert "retry" in error["error"]["repair_hint"]  # type: ignore[index]
+    hint = error["error"]["repair_hint"]  # type: ignore[index]
+    assert "1 earlier item(s) already graded" in hint
+    assert "re-send the batch" in hint
+    assert "duplicate: true" in hint
+    assert not hint.startswith(" ")
     pending = invoke_json(
         runner, ["attempt", "pending", "--json", json.dumps({"session_id": session_id})]
     )
     assert [a["id"] for a in pending["attempts"]] == [third]  # type: ignore[attr-defined,index]
+
+
+def test_attempt_grade_batch_first_item_failure_claims_nothing_graded(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    second = _save(runner, session_id, "k1")
+    error = main_invoke_error(
+        runner, ["attempt", "grade-batch", "--json", _batch("ans_missing", second)]
+    )
+    hint = error["error"]["repair_hint"]  # type: ignore[index]
+    assert "already graded" not in hint
+    assert "re-send the batch" in hint
+    assert not hint.startswith(" ")
 
 
 def test_attempt_grade_batch_invalid_payload_grades_nothing(runner) -> None:  # type: ignore[no-untyped-def]
