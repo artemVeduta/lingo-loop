@@ -152,3 +152,78 @@ def test_save_before_grade_survives_process_restart_and_never_duplicates(
     assert progress["recent_recap"]["practice_totals"]["writing_answers"] == 1
     serialized = json.dumps(progress)
     assert SYNTHETIC_ANSWER not in serialized
+
+
+def test_progress_totals_count_every_attempt_skill_regardless_of_prompt_ref(
+    tmp_path: Path,
+) -> None:
+    env = dict(os.environ)
+    env["LANGUAGE_TUTOR_HOME"] = str(tmp_path)
+    _run(
+        [
+            "setup",
+            "write",
+            "--json",
+            json.dumps(
+                {"profile": {"native_language": "en", "target_language": "uk", "level_target": "A2"}}
+            ),
+        ],
+        env,
+    )
+    session_id = str(_run(["session-start", "--json", '{"host":"claude"}'], env)["session_id"])
+
+    for skill in ("grammar", "vocabulary", "reading", "writing"):
+        saved = _run(
+            [
+                "attempt",
+                "save",
+                "--json",
+                json.dumps(
+                    {
+                        "session_id": session_id,
+                        "skill": skill,
+                        "prompt_ref": f"day1/{skill}/01",
+                        "learner_answer": f"synthetic {skill} answer",
+                        "idempotency_key": f"totals-{skill}",
+                        "support": "independent",
+                    }
+                ),
+            ],
+            env,
+        )
+        _run(
+            [
+                "attempt",
+                "grade",
+                "--json",
+                json.dumps(
+                    {
+                        "attempt_id": saved["id"],
+                        "response_status": "completed",
+                        "candidate_feedback": {
+                            "verdict": "correct",
+                            "severity": "none",
+                            "confidence": "high",
+                            "explanation": "Good.",
+                            "next_drill_hint": "Continue.",
+                        },
+                    }
+                ),
+            ],
+            env,
+        )
+
+    _run(
+        [
+            "session-close",
+            "--json",
+            json.dumps({"session_id": session_id, "analysis": {}, "costs": []}),
+        ],
+        env,
+    )
+    totals = _run(["progress", "--json"], env)["recent_recap"]["practice_totals"]
+    assert totals["answers"] == 4
+    assert totals["grammar_answers"] == 1
+    assert totals["vocabulary_answers"] == 1
+    assert totals["reading_answers"] == 1
+    assert totals["writing_answers"] == 1

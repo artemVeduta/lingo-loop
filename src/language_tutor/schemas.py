@@ -807,6 +807,8 @@ class PracticeTotals(TutorModel):
     writing_answers: int = Field(default=0, ge=0)
     reading_answers: int = Field(default=0, ge=0)
     lesson_answers: int = Field(default=0, ge=0)
+    grammar_answers: int = Field(default=0, ge=0)
+    vocabulary_answers: int = Field(default=0, ge=0)
     transcript_drills: int = Field(default=0, ge=0)
 
 

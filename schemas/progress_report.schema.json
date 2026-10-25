@@ -87,6 +87,12 @@
           "title": "Answers",
           "type": "integer"
         },
+        "grammar_answers": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Grammar Answers",
+          "type": "integer"
+        },
         "lesson_answers": {
           "default": 0,
           "minimum": 0,
@@ -103,6 +109,12 @@
           "default": 0,
           "minimum": 0,
           "title": "Transcript Drills",
+          "type": "integer"
+        },
+        "vocabulary_answers": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Vocabulary Answers",
           "type": "integer"
         },
         "vocabulary_reviews": {

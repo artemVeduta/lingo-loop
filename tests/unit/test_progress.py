@@ -167,3 +167,22 @@ def test_skill_evidence_counts_each_skill_by_support_and_grading(tmp_path) -> No
         assert "private assessment answer" not in serialized
     finally:
         conn.close()
+
+
+def test_answer_totals_count_by_skill_and_keep_transcript_drills_out_of_reading(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        _insert_answer(conn, "b1", "s1", "reading", "day1/reading/01")
+        _insert_answer(conn, "b2", "s1", "reading", "transcript_ddd")
+        _insert_answer(conn, "b3", "s1", "grammar", "day1/grammar/01")
+        _insert_answer(conn, "b4", "s1", "vocabulary", "day1/vocabulary/01")
+        conn.commit()
+        totals = repo.progress_answer_totals(["s1"])[0]
+        assert totals.reading_answers == 1
+        assert totals.transcript_drills == 1
+        assert totals.grammar_answers == 1
+        assert totals.vocabulary_answers == 1
+        assert totals.answers == 4
+    finally:
+        conn.close()
