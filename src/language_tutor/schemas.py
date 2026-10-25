@@ -505,6 +505,14 @@ class GradeAttemptInput(TutorModel):
     candidate_feedback: FeedbackEnvelope
 
 
+class GradeAttemptBatchInput(TutorModel):
+    grades: list[GradeAttemptInput] = Field(min_length=1)
+
+
+class GradeAttemptBatchResult(TutorModel):
+    results: list[AttachFeedbackOutcome]
+
+
 class DiscardAttemptInput(TutorModel):
     attempt_id: str
 
@@ -999,6 +1007,10 @@ class DoctorCheck(TutorModel):
     # payload is neither bundled nor installed (install contract = manifest only).
     status: Literal["ok", "fail", "n/a"]
     repair_hint: str = ""
+
+
+class DoctorInput(TutorModel):
+    only_failures: bool = False
 
 
 class DoctorReport(TutorModel):
@@ -1739,6 +1751,9 @@ SCHEMA_REGISTRY: dict[str, type[BaseModel]] = {
     "answer_event": AnswerEvent,
     "attempt_save": SaveAttemptInput,
     "attempt_grade": GradeAttemptInput,
+    "attempt_grade_batch": GradeAttemptBatchInput,
+    "attempt_grade_batch_result": GradeAttemptBatchResult,
+    "doctor_input": DoctorInput,
     "vocabulary_card_definition": VocabularyCardDefinition,
     "vocabulary_import_summary": SeedImportResult,
     "vocabulary_session_plan": VocabularySessionPlan,

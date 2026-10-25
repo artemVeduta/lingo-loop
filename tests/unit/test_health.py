@@ -207,3 +207,17 @@ def test_doctor_fails_on_permission_error(
     statuses = _by_name(report)
     assert statuses["state_dir"] == "fail"
     assert report.status == "fail"
+
+
+def test_only_failures_keeps_failing_checks_and_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_repo = tmp_path / "site-packages-adjacent"
+    fake_repo.mkdir()
+    assets = tmp_path / "_assets"
+    assets.mkdir()
+    monkeypatch.setenv("LANGUAGE_TUTOR_BUNDLED_ASSETS", str(assets))
+    report = doctor(_paths(tmp_path), fake_repo, only_failures=True)
+    assert report.checks
+    assert all(c.status != "ok" for c in report.checks)
+    assert report.status == "fail"

@@ -332,3 +332,90 @@ def test_attempt_save_accepts_assessment_skills_with_support(runner) -> None:  #
         ("grammar", "assisted"),
         ("vocabulary", "independent"),
     ]
+
+
+def _save(runner, session_id: str, key: str) -> str:  # type: ignore[no-untyped-def]
+    saved = invoke_json(
+        runner,
+        [
+            "attempt",
+            "save",
+            "--json",
+            json.dumps(
+                {
+                    "session_id": session_id,
+                    "skill": "grammar",
+                    "prompt_ref": f"item_{key}",
+                    "learner_answer": f"answer {key}",
+                    "idempotency_key": key,
+                    "support": "independent",
+                }
+            ),
+        ],
+    )
+    return str(saved["id"])
+
+
+def _grade_item(attempt_id: str) -> dict[str, object]:
+    return {
+        "attempt_id": attempt_id,
+        "response_status": "completed",
+        "candidate_feedback": {
+            "verdict": "correct",
+            "severity": "low",
+            "confidence": "high",
+            "error_spans": [],
+            "explanation": "Good.",
+            "next_drill_hint": "Practice.",
+        },
+    }
+
+
+def _batch(*attempt_ids: str) -> str:
+    return json.dumps({"grades": [_grade_item(a) for a in attempt_ids]})
+
+
+def test_attempt_grade_batch_grades_all_and_retry_is_duplicate(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    ids = [_save(runner, session_id, f"k{i}") for i in range(3)]
+    result = invoke_json(runner, ["attempt", "grade-batch", "--json", _batch(*ids)])
+    results = result["results"]
+    assert [r["attempt"]["id"] for r in results] == ids  # type: ignore[index]
+    assert all(r["duplicate"] is False for r in results)  # type: ignore[index]
+    retry = invoke_json(runner, ["attempt", "grade-batch", "--json", _batch(*ids)])
+    assert all(r["duplicate"] is True for r in retry["results"])  # type: ignore[attr-defined,index]
+    pending = invoke_json(
+        runner, ["attempt", "pending", "--json", json.dumps({"session_id": session_id})]
+    )
+    assert pending["attempts"] == []
+
+
+def test_attempt_grade_batch_unknown_id_stops_and_keeps_earlier_graded(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    first, third = _save(runner, session_id, "k0"), _save(runner, session_id, "k2")
+    error = main_invoke_error(
+        runner, ["attempt", "grade-batch", "--json", _batch(first, "ans_missing", third)]
+    )
+    assert "ans_missing" in error["error"]["message"]  # type: ignore[index]
+    assert "retry" in error["error"]["repair_hint"]  # type: ignore[index]
+    pending = invoke_json(
+        runner, ["attempt", "pending", "--json", json.dumps({"session_id": session_id})]
+    )
+    assert [a["id"] for a in pending["attempts"]] == [third]  # type: ignore[attr-defined,index]
+
+
+def test_attempt_grade_batch_invalid_payload_grades_nothing(runner) -> None:  # type: ignore[no-untyped-def]
+    session_id = _open_session(runner)
+    first = _save(runner, session_id, "k0")
+    bad = {"grades": [_grade_item(first), {"attempt_id": "x"}]}
+    error = main_invoke_error(runner, ["attempt", "grade-batch", "--json", json.dumps(bad)])
+    assert error["error"]["code"] == "invalid_attempt_grade_batch"  # type: ignore[index]
+    pending = invoke_json(
+        runner, ["attempt", "pending", "--json", json.dumps({"session_id": session_id})]
+    )
+    assert [a["id"] for a in pending["attempts"]] == [first]  # type: ignore[attr-defined,index]
+
+
+def test_attempt_grade_batch_rejects_empty_grades(runner) -> None:  # type: ignore[no-untyped-def]
+    error = main_invoke_error(runner, ["attempt", "grade-batch", "--json", '{"grades": []}'])
+    assert error["error"]["code"] == "invalid_attempt_grade_batch"  # type: ignore[index]

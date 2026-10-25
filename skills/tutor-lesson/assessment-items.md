@@ -13,7 +13,9 @@ For each grammar, vocabulary, reading, or writing item in a teacher-led assessme
    ask `tutor-judge` for a `FeedbackEnvelope` on each of its attempts. Until then the
    section's attempts stay pending and the learner sees no verdict.
 4. `tutor attempt grade --json '{"attempt_id":"ans_...","response_status":"completed","candidate_feedback":{...}}'`
-   on the SAME `attempt_id`, for each attempt of the section.
+   on the SAME `attempt_id`, for each attempt of the section. Send the section's grades
+   in one call: `tutor attempt grade-batch --json '{"grades":[{...},{...}]}'` (each item
+   is an `attempt grade` payload; results come back in order).
 5. Render each with `tutor render feedback --json '<feedback>'` and show the section's feedback together.
 
 ## Rules
@@ -41,5 +43,6 @@ For each grammar, vocabulary, reading, or writing item in a teacher-led assessme
 
 - `attempt save` input → `tutor schema attempt_save`; output is the saved attempt (`id`, `support`, `duplicate`).
 - `attempt grade` input → `tutor schema attempt_grade`; `candidate_feedback` → `tutor schema feedback_envelope`.
+- `attempt grade-batch` input → `tutor schema attempt_grade_batch`; output → `tutor schema attempt_grade_batch_result`.
 - `attempt pending` input: `{"session_id":"sess_..."}`. `attempt discard` input: `{"attempt_id":"ans_..."}`.
 - `progress` output `skill_evidence` → `tutor schema progress_report`.
