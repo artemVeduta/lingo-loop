@@ -13,7 +13,7 @@ from language_tutor.schemas import (
     PriorSessionEntry,
     TriggerType,
 )
-from language_tutor.vocab import derive_active_weak_tag_signals
+from language_tutor.vocab import WEAK_TAG_MIN_SESSIONS, derive_active_weak_tag_signals
 
 
 def select_boot_trigger(boot_context_trigger: str) -> BootContextTrigger:
@@ -67,6 +67,10 @@ def build_boot_context(
         )
         for signal in weak
     ]
+    no_weak_line = (
+        "No weak patterns yet: a mistake tag becomes a weak pattern once it appears "
+        f"in {WEAK_TAG_MIN_SESSIONS} analyzed sessions."
+    )
     sections = [
         BootSection(
             title="Profile",
@@ -83,7 +87,7 @@ def build_boot_context(
             ],
         ),
         BootSection(title="Due Review", lines=[f"Due items: {due}"]),
-        BootSection(title="Weak Patterns", lines=weak_lines or ["No weak patterns yet."]),
+        BootSection(title="Weak Patterns", lines=weak_lines or [no_weak_line]),
         BootSection(
             title="Latest Recap",
             lines=[
