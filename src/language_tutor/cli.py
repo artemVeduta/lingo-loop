@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
@@ -8,6 +9,7 @@ from typing import Any, cast
 import click
 from pydantic import BaseModel, ValidationError
 
+from language_tutor.adapters.registry import host_conversation_id_from_env
 from language_tutor.attempts import discard_attempt, grade_attempt, list_pending, save_attempt
 from language_tutor.book import (
     close_book,
@@ -55,6 +57,7 @@ from language_tutor.schemas import (
     SaveAttemptInput,
     SeedImportRequest,
     SessionEndInput,
+    SessionList,
     TextModalityRecordInput,
     VocabularyAnswerInput,
     VocabularyCardDefinition,
@@ -675,6 +678,37 @@ def _utc_now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
 
 
+def _host_conversation(data: dict[str, Any], error_code: str) -> tuple[HostId, str | None]:
+    """Parse the host and its conversation id from the payload, with the host env var as fallback."""
+    host_value = data.get("host")
+    if not isinstance(host_value, str):
+        raise TutorError(
+            error_code,
+            "host is required.",
+            'Pass {"host":"claude|codex|openclaw|hermes"}.',
+        )
+    try:
+        host = HostId(host_value)
+    except ValueError as exc:
+        raise TutorError(
+            "unsupported_host",
+            f"Host '{host_value}' is not supported.",
+            "Use one of: hermes, openclaw, claude, codex.",
+        ) from exc
+    host_conversation_id = data.get("host_conversation_id")
+    if host_conversation_id is not None and not isinstance(host_conversation_id, str):
+        raise TutorError(
+            error_code,
+            "host_conversation_id must be a string when provided.",
+            "Omit it or pass a string.",
+        )
+    # A blank id counts as no id, so that it cannot group unrelated sessions.
+    host_conversation_id = (host_conversation_id or "").strip() or None
+    if host_conversation_id is None:
+        host_conversation_id = host_conversation_id_from_env(host, os.environ)
+    return host, host_conversation_id
+
+
 @main.command("session-start")
 @click.option("--json-output", "--json", "json_output", is_flag=True)
 @click.argument("payload", required=True)
@@ -682,35 +716,16 @@ def session_start_cmd(json_output: bool, payload: str) -> None:
     """Mint a tutor session id and return boot context + prior-session history.
 
     PAYLOAD is a JSON object. "host" is required; "host_conversation_id" is
-    optional. Example:
+    optional and falls back to the host env var (Claude: CLAUDE_CODE_SESSION_ID).
+    Example:
 
         tutor session-start --json '{"host":"claude|codex|openclaw|hermes"}'
     """
     del json_output
     try:
-        data = parse_payload(payload)
-        host_value = data.get("host")
-        if not isinstance(host_value, str):
-            raise TutorError(
-                "invalid_session_start",
-                "host is required.",
-                'Pass {"host":"claude|codex|openclaw|hermes"}.',
-            )
-        try:
-            host = HostId(host_value)
-        except ValueError as exc:
-            raise TutorError(
-                "unsupported_host",
-                f"Host '{host_value}' is not supported.",
-                "Use one of: hermes, openclaw, claude, codex.",
-            ) from exc
-        host_conversation_id = data.get("host_conversation_id")
-        if host_conversation_id is not None and not isinstance(host_conversation_id, str):
-            raise TutorError(
-                "invalid_session_start",
-                "host_conversation_id must be a string when provided.",
-                "Omit it or pass a string.",
-            )
+        host, host_conversation_id = _host_conversation(
+            parse_payload(payload), "invalid_session_start"
+        )
         state = read_setup(resolve_paths())
         repo, conn = open_repo()
         try:
@@ -735,6 +750,39 @@ def session_start_cmd(json_output: bool, payload: str) -> None:
                 'Pass {"host":"claude|codex|openclaw|hermes"} (host required).',
             )
         )
+
+
+@main.command("session-lookup")
+@click.option("--json-output", "--json", "json_output", is_flag=True)
+@click.argument("payload", required=True)
+def session_lookup_cmd(json_output: bool, payload: str) -> None:
+    """List tutor sessions for one host conversation, newest first.
+
+    PAYLOAD is a JSON object. "host" is required; "host_conversation_id" is
+    optional and falls back to the host env var (Claude: CLAUDE_CODE_SESSION_ID).
+    Example:
+
+        tutor session-lookup --json '{"host":"claude","host_conversation_id":"<id>"}'
+    """
+    del json_output
+    try:
+        host, host_conversation_id = _host_conversation(
+            parse_payload(payload), "invalid_session_lookup"
+        )
+        if host_conversation_id is None:
+            raise TutorError(
+                "invalid_session_lookup",
+                "host_conversation_id is required for this host.",
+                "Pass host_conversation_id; only Claude can read it from the env.",
+            )
+        repo, conn = open_repo()
+        try:
+            sessions = repo.sessions_for_host_conversation(host, host_conversation_id)
+        finally:
+            conn.close()
+        emit(SessionList(sessions=sessions))
+    except TutorError as exc:
+        fail_json(exc)
 
 
 @main.command("checkpoint")

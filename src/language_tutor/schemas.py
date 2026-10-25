@@ -77,11 +77,6 @@ class PersistenceMode(StrEnum):
     INCREMENTAL_CHECKPOINT = "incremental_checkpoint"
 
 
-class SessionIdSource(StrEnum):
-    HOST_CONVERSATION = "host_conversation"
-    TUTOR_GENERATED = "tutor_generated"
-
-
 class CheckpointStepKind(StrEnum):
     STARTED = "started"
     PROMPT_SHOWN = "prompt_shown"
@@ -1214,7 +1209,8 @@ class AdapterCapabilityProfile(TutorModel):
     lifecycle_end: LifecycleEnd
     boot_context_trigger: BootTrigger
     persistence_mode: PersistenceMode = PersistenceMode.INCREMENTAL_CHECKPOINT
-    session_id_source: SessionIdSource = SessionIdSource.TUTOR_GENERATED
+    # Env var that the host sets to its conversation id; None when the host sets no such var.
+    conversation_id_env: str | None = None
     setup_entry_point: str
     update_behavior: str
     side_effectful_capabilities: list[str] = Field(default_factory=list)
@@ -1403,6 +1399,12 @@ class SessionView(TutorModel):
 
     session: Session
     label: SessionLabel
+
+
+class SessionList(TutorModel):
+    """Output of ``session-lookup``: tutor sessions for one host conversation, newest first."""
+
+    sessions: list[Session]
 
 
 class BootResult(TutorModel):
@@ -1734,6 +1736,7 @@ def export_json_schemas(output_dir: Path) -> None:
         "feedback_envelope.schema.json": FeedbackEnvelope,
         "boot_result.schema.json": BootResult,
         "session.schema.json": Session,
+        "session_list.schema.json": SessionList,
         "checkpoint.schema.json": Checkpoint,
         "session_analysis.schema.json": SessionAnalysis,
         "answer_event.schema.json": AnswerEvent,

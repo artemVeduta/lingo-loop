@@ -2,9 +2,26 @@
 type: Convention
 title: language-tutor Constitution
 description: Governs the project's non-negotiable principles for architecture, scope, data ownership, testing, skill creation, and review gates.
-timestamp: 2026-09-26
+timestamp: 2026-09-27
 ---
 
+<!--
+Sync Impact Report (1.3.0, 2026-09-27)
+Version change: 1.2.1 -> 1.3.0 (MINOR: adds a mandatory gate; session_id narrowed
+  to tutor-generated, which matches existing behavior)
+Modified principles:
+- IX. Hook-Free Incremental Lifecycle (the tutor `session_id` is always
+  tutor-generated; the host conversation id is recorded as a non-unique
+  `host_conversation_id` link when the host exposes it, e.g. Claude Code
+  `CLAUDE_CODE_SESSION_ID`; the host capability profile declares it as
+  `conversation_id_env`, which replaces `session_id_source`)
+Templates requiring updates:
+- None (no .specify templates in this repo; docs/adapters/index.md updated)
+Follow-up TODOs:
+- Codex and Hermes: confirm whether the host exports a conversation id to child
+  processes; if yes, set `conversation_id_env` in their capability profile.
+  OpenClaw already passes `host_conversation_id` in the session-start payload.
+-->
 <!--
 Sync Impact Report (1.2.1, 2026-09-26)
 Version change: 1.2.0 -> 1.2.1 (PATCH: wording only)
@@ -170,9 +187,11 @@ returns boot context plus the active `session_id`. `lifecycle_end` MUST be
 `not_available`: there is no automatic session end, and a closed session is only
 produced by an explicit manual close command. `persistence_mode` MUST be
 `incremental_checkpoint` for every host. A new host conversation MUST create a
-new `session_id` (from the host conversation id when available, else
-tutor-generated) and MUST NOT mutate prior session ids; prior `open`/`stale`
-sessions are read as history only. Host capability profiles MUST NOT model Codex
+new tutor-generated `session_id` (`sess_<uuid>`) and MUST NOT mutate prior
+session ids; prior `open`/`stale` sessions are read as history only. When the
+host exposes its conversation id, the session MUST record it as
+`host_conversation_id`. This id is a lookup link, not a key: one host
+conversation can hold many tutor sessions. Host capability profiles MUST NOT model Codex
 `Stop`, Claude `SessionStart`/`SessionEnd`, OpenClaw `session_end`, or Hermes
 `on_session_end` as target tutor lifecycle. Hook files, if retained during
 migration, MUST be marked deprecated legacy compatibility and excluded from
@@ -252,4 +271,4 @@ Compliance review expectations:
 - Deferred governance questions MUST be recorded as TODO entries in the Sync
   Impact Report and resolved before implementation depends on them.
 
-**Version**: 1.2.1 | **Ratified**: 2026-05-19 | **Last Amended**: 2026-09-26
+**Version**: 1.3.0 | **Ratified**: 2026-05-19 | **Last Amended**: 2026-09-27

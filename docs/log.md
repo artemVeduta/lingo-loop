@@ -2,6 +2,15 @@
 
 ## 2026-09-27
 
+- **Update**: [Constitution](/internal/constitution.md) 1.3.0 amends Rule IX: the tutor
+  `session_id` is always tutor-generated, and the host conversation id is a non-unique
+  `host_conversation_id` link. The capability profile field `session_id_source` is
+  replaced by `conversation_id_env`.
+- **Update**: [Privacy](/privacy.md) lists the host conversation id in the stored session data.
+- **Update**: [Adapters](/adapters/index.md) documents `tutor session-lookup`, which lists
+  the tutor sessions of one host conversation.
+- **Update**: [Adapters](/adapters/index.md) now describes how `session-start` fills
+  `host_conversation_id` from the host env var (Claude: `CLAUDE_CODE_SESSION_ID`).
 - **Creation**: Added the decision [English error tags](/decisions/english-error-tags.md):
   one coarse list of English error categories, no `interference` tag, no per-language
   registry.

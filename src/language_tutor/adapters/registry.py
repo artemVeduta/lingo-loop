@@ -8,6 +8,8 @@ lifecycle values, and boot triggers DRY.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from language_tutor.schemas import (
     AdapterCapabilityProfile,
     BootTrigger,
@@ -25,6 +27,7 @@ _DEFAULTS: dict[HostId, AdapterCapabilityProfile] = {
         lifecycle_start=LifecycleStart.FIRST_MESSAGE,
         lifecycle_end=LifecycleEnd.NOT_AVAILABLE,
         boot_context_trigger=BootTrigger.FIRST_TUTOR_MESSAGE,
+        conversation_id_env="CLAUDE_CODE_SESSION_ID",
         setup_entry_point="personal skills hub at <CLAUDE_CONFIG_DIR|~/.claude>/skills",
         update_behavior="restart Claude Code if the skills directory was created mid-session",
         side_effectful_capabilities=[],
@@ -79,3 +82,11 @@ def default_capability_profiles() -> dict[HostId, AdapterCapabilityProfile]:
 
 def capability_profile_for(host_id: str) -> AdapterCapabilityProfile:
     return _DEFAULTS[HostId(host_id)]
+
+
+def host_conversation_id_from_env(host: HostId, env: Mapping[str, str]) -> str | None:
+    """Return the host conversation id from ``env``, or None when the host sets no id."""
+    name = _DEFAULTS[host].conversation_id_env
+    if name is None:
+        return None
+    return env.get(name, "").strip() or None

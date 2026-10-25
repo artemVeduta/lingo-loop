@@ -26,3 +26,11 @@ own decision logic.
   capability profile (supported flows, lifecycle start/end values, boot triggers). Host
   shims may translate runtime behavior, but capability declarations stay centralized here
   to keep flow names, lifecycle values, and boot triggers DRY.
+- Each capability profile names, in `conversation_id_env`, the env var that the host sets
+  to its conversation id. When the `session-start` payload has no `host_conversation_id`
+  (or a blank one), the CLI reads this var (Claude: `CLAUDE_CODE_SESSION_ID`). The tutor
+  `session_id` stays `sess_<uuid>`, and the host id is only a link column, because one
+  host conversation can hold many tutor sessions.
+- `tutor session-lookup --json '{"host":"claude"}'` lists the tutor sessions of one host
+  conversation, newest first. It takes the same payload as `session-start`, including the
+  env fallback, and returns `schemas/session_list.schema.json`.

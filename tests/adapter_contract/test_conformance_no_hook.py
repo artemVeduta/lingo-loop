@@ -23,7 +23,6 @@ from language_tutor.schemas import (
     LifecycleEnd,
     LifecycleStart,
     PersistenceMode,
-    SessionIdSource,
 )
 
 HOSTS = ("claude", "codex", "hermes", "openclaw")
@@ -48,10 +47,6 @@ def test_lifecycle_fields_hold_required_values(host: str) -> None:
     assert profile.lifecycle_end == LifecycleEnd.NOT_AVAILABLE.value
     assert profile.boot_context_trigger == BootTrigger.FIRST_TUTOR_MESSAGE.value
     assert profile.persistence_mode == PersistenceMode.INCREMENTAL_CHECKPOINT.value
-    assert profile.session_id_source in (
-        SessionIdSource.HOST_CONVERSATION.value,
-        SessionIdSource.TUTOR_GENERATED.value,
-    )
 
 
 @pytest.mark.parametrize("host", HOSTS)

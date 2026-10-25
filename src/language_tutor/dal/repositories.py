@@ -53,6 +53,19 @@ def now_iso() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
+def _session_from_row(row: sqlite3.Row) -> Session:
+    closed_at = row["closed_at"]
+    return Session(
+        id=str(row["id"]),
+        host=HostId(str(row["host"])),
+        host_conversation_id=row["host_conversation_id"],
+        status=SessionStatus(str(row["status"])),
+        started_at=datetime.fromisoformat(str(row["started_at"])),
+        last_seen_at=datetime.fromisoformat(str(row["last_seen_at"])),
+        closed_at=None if closed_at is None else datetime.fromisoformat(str(closed_at)),
+    )
+
+
 @dataclass(frozen=True)
 class ProgressSessionRow:
     session_id: str
@@ -978,22 +991,23 @@ class TutorRepository:
             """,
             (limit,),
         ).fetchall()
-        return [
-            Session(
-                id=str(row["id"]),
-                host=HostId(str(row["host"])),
-                host_conversation_id=row["host_conversation_id"],
-                status=SessionStatus(str(row["status"])),
-                started_at=datetime.fromisoformat(str(row["started_at"])),
-                last_seen_at=datetime.fromisoformat(str(row["last_seen_at"])),
-                closed_at=(
-                    datetime.fromisoformat(str(row["closed_at"]))
-                    if row["closed_at"] is not None
-                    else None
-                ),
-            )
-            for row in rows
-        ]
+        return [_session_from_row(row) for row in rows]
+
+    def sessions_for_host_conversation(
+        self, host: HostId, host_conversation_id: str
+    ) -> list[Session]:
+        # ponytail: full scan of a small local table, add an index migration if lookups get slow.
+        rows = self.conn.execute(
+            """
+            SELECT id, host, host_conversation_id, status,
+                   started_at, last_seen_at, closed_at
+            FROM sessions
+            WHERE host = ? AND host_conversation_id = ?
+            ORDER BY last_seen_at DESC, id DESC
+            """,
+            (host.value, host_conversation_id),
+        ).fetchall()
+        return [_session_from_row(row) for row in rows]
 
     def close_session(self, session_id: str, now: datetime) -> Session:
         with transaction(self.conn):
@@ -1015,15 +1029,7 @@ class TutorRepository:
                 """,
                 (session_id,),
             ).fetchone()
-        return Session(
-            id=str(row["id"]),
-            host=HostId(str(row["host"])),
-            host_conversation_id=row["host_conversation_id"],
-            status=SessionStatus(str(row["status"])),
-            started_at=datetime.fromisoformat(str(row["started_at"])),
-            last_seen_at=datetime.fromisoformat(str(row["last_seen_at"])),
-            closed_at=datetime.fromisoformat(str(row["closed_at"])),
-        )
+        return _session_from_row(row)
 
     def latest_summary(self) -> str | None:
         row = self.conn.execute(
