@@ -31,10 +31,17 @@ def write_setup(
 ) -> SetupWriteResult:
     ensure_dirs(paths)
     now = datetime.now(UTC).replace(microsecond=0)
-    existing = read_setup(paths).profile
-    created_at = existing.created_at if paths.profile_path.exists() else now
+    existing = read_setup(paths)
+    created_at = existing.profile.created_at if paths.profile_path.exists() else now
     final_profile = profile.model_copy(update={"created_at": created_at, "updated_at": now})
-    final_preferences = preferences or default_preferences(final_profile.target_language)
+    if preferences is None:
+        # Omitted preferences keep the saved values; defaults apply only on first write.
+        preferences = (
+            existing.preferences
+            if paths.preferences_path.exists()
+            else default_preferences(final_profile.target_language)
+        )
+    final_preferences = preferences
     final_preferences = final_preferences.model_copy(update={"updated_at": now})
     dump_model(paths.profile_path, final_profile)
     dump_model(paths.preferences_path, final_preferences)
