@@ -23,7 +23,7 @@ Run only `tutor` for stateful work:
    `tutor checkpoint --json '{"session_id":"sess_...","modality":"reading","step_kind":"prompt_shown","summary":"...","state":{...}}'`.
    For transcript submode (`mode:"transcript"`), set `"modality":"transcript"` instead
    of `"reading"`. Only after the checkpoint returns do you present the exercise.
-5. Ask `tutor-judge` for a `FeedbackEnvelope` JSON object about the learner's answer.
+5. Invoke the `tutor-judge` skill in this conversation (never in a sub-agent) for a `FeedbackEnvelope` JSON object about the learner's answer.
 6. Persist: `tutor reading record --json '{"session_id":"sess_...", ...<TextModalityRecordInput>}'`.
 7. Render feedback with `tutor render feedback --json '<feedback>'`.
 

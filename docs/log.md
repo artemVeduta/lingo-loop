@@ -1,5 +1,12 @@
 # Bundle change log
 
+## 2026-09-28
+
+- **Update**: [Internal architecture](/specifications/internal-architecture.md),
+  [Requirements](/specifications/requirements.md) WRIT-02, and the writing, reading, and
+  lesson skills now say that `tutor-judge` is a skill applied inline in the caller
+  conversation, never in a subagent.
+
 ## 2026-09-27
 
 - **Update**: [Constitution](/internal/constitution.md) 1.3.0 amends Rule IX: the tutor

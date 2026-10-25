@@ -2,7 +2,7 @@
 type: Specification
 title: Internal architecture research
 description: Maintainer-facing architecture research — boundaries, schemas, lifecycle state machine, data flow, build order, anti-patterns, and host-adapter setup.
-timestamp: 2026-09-27
+timestamp: 2026-09-28
 ---
 
 # Architecture Research
@@ -48,12 +48,12 @@ events or feedback prose.
 │       │              │                │                   │         │
 │       ▼              ▼                ▼                   ▼         │
 │  ┌─────────┐  ┌─────────────┐  ┌──────────────┐  ┌──────────────┐  │
-│  │ HOOKS   │  │ SKILLS      │  │ AGENTS       │  │ (no MCP v1)  │  │
+│  │ HOOKS   │  │ SKILLS      │  │ JUDGE SKILL  │  │ (no MCP v1)  │  │
 │  │ ──────  │  │ ──────      │  │ ──────       │  │              │  │
 │  │ Session │  │ tutor-setup │  │ tutor-judge  │  │              │  │
-│  │ Start   │  │ tutor-vocab │  │ (subagent    │  │              │  │
-│  │ Session │  │ tutor-      │  │  for         │  │              │  │
-│  │ End     │  │  writing    │  │  evaluation) │  │              │  │
+│  │ Start   │  │ tutor-vocab │  │ (inline in   │  │              │  │
+│  │ Session │  │ tutor-      │  │  caller, no  │  │              │  │
+│  │ End     │  │  writing    │  │  subagent)   │  │              │  │
 │  │         │  │ tutor-      │  │              │  │              │  │
 │  │         │  │  progress   │  │              │  │              │  │
 │  └────┬────┘  └──────┬──────┘  └──────┬───────┘  └──────────────┘  │
@@ -124,7 +124,7 @@ events or feedback prose.
 | **hooks/session-start** | Inject `BootContext` as `additionalContext` JSON on session start | Python core via shell | Mutate learner state, render feedback |
 | **hooks/session-end** | Run `tutor-session-analyzer`, persist `SessionAnalysis`, close SQLite | Python core via shell | Block session end on errors (non-blocking) |
 | **Skills (user-facing)** | Conversational UX: `tutor-setup`, `tutor-vocab`, `tutor-writing`, `tutor-progress` | Python core via `` !`python -m language_tutor.cli ...` `` dynamic injection | Hold learner state, decide pedagogy |
-| **tutor-judge subagent** | Runs evaluation prompt in isolated context, returns `FeedbackEnvelope` JSON | Called via Task tool from `tutor-writing` skill | Persist anything; pure function |
+| **tutor-judge skill** | Grading rules and tag table; the caller applies them inline and emits `FeedbackEnvelope` JSON | Invoked in the same conversation by `tutor-writing`, `tutor-reading`, `tutor-lesson` | Persist anything; run in a subagent |
 | **Host adapter (Python)** | Translate Claude hook JSON ↔ canonical `LifecycleEvent` | Core engine | Pedagogy, SRS math, feedback semantics |
 | **Core engine** | Lifecycle state machine, boot context selection, SRS math, schema validation | DAL | Read hook JSON, render markdown, call LLMs directly |
 | **DAL** | YAML I/O, SQLite migrations, transactional writes, repository interfaces | Filesystem | Apply pedagogy, validate semantics |
@@ -157,12 +157,11 @@ language-tutor/
 │   ├── tutor-writing/
 │   │   ├── SKILL.md                # /tutor-writing → free production w/ judge
 │   │   └── scripts/
-│   └── tutor-progress/
-│       ├── SKILL.md                # /tutor-progress → analytics view
-│       └── scripts/
-│
-├── agents/
-│   └── tutor-judge.md              # LLM-as-judge subagent for evaluation
+│   ├── tutor-progress/
+│   │   ├── SKILL.md                # /tutor-progress → analytics view
+│   │   └── scripts/
+│   └── tutor-judge/
+│       └── SKILL.md                # grading rules applied inline by callers
 │
 ├── src/                            # editable-install Python package (single wheel)
 │   └── language_tutor/
@@ -218,7 +217,7 @@ language-tutor/
 ### Structure Rationale
 
 - **`src/language_tutor/` (single package):** Avoids the design.md's three-package split (`core/`, `adapters/`, `dal/`). YAGNI — one package keeps imports simple, single wheel, easier to install editable. Module-level boundaries enforce SoC; package boundaries are overkill for v1. Promote to multi-package only if a real second adapter materializes.
-- **`agents/` separate from `skills/`:** The judge is a *subagent invoked by skills*, not a user-facing command. Storing it under `agents/` matches Claude Code conventions and prevents accidental `/tutor-judge` invocation.
+- **Judge is a skill, not an agent:** `tutor-judge` lives in `skills/` so every host can load it. Callers apply it inline in the same conversation. There is no `agents/` directory.
 - **`hooks/` shells are dumb:** They `exec python -m language_tutor.cli hook <event>` and pass stdin through. All logic in Python.
 - **`schemas/` JSON mirrors of Pydantic:** Generated from Pydantic models; used by tests and (future) other-language consumers. Pydantic is the source of truth.
 - **`migrations/` flat numbered SQL:** Simpler than Alembic for single-user local DB. Tracked via `PRAGMA user_version`.
@@ -295,40 +294,33 @@ This returns a FeedbackEnvelope JSON. Render it using:
 Loop until queue empty or learner says stop.
 ```
 
-### Pattern 3: LLM-as-Judge via Subagent (Claude-Calling-Claude)
+### Pattern 3: LLM-as-Judge via Inline Skill
 
-**What:** For free-production evaluation (`tutor-writing`), the skill delegates to a `tutor-judge` subagent via the Task tool. The subagent receives a structured prompt (rubric + user answer + expected answer + tags vocabulary), runs in an isolated context, and returns a `FeedbackEnvelope` JSON. The skill parses, validates against schema, persists, renders.
+**What:** For free-production evaluation (`tutor-writing`, `tutor-reading`, `tutor-lesson`), the calling skill invokes the `tutor-judge` skill in the same conversation. It never spawns a subagent. The judge skill supplies the rubric and the tag table; the agent grades the answer and emits a `FeedbackEnvelope` JSON. The CLI validates, persists, and renders it.
 
 **When to use:** Free-form answer evaluation where deterministic rules don't suffice (writing, open-ended vocab production). NOT used for binary-correct SRS card flips (those evaluate in Python).
 
 **Trade-offs:**
-- Pro: Isolated context — judge doesn't see conversation history, so biases from prior turns don't leak.
-- Pro: Can swap judge model independently of session model.
-- Con: Adds a turn round-trip; latency cost.
+- Pro: No subagent round-trip; grading costs no extra context start-up.
+- Pro: One skill file serves every host adapter; no host-specific agent file.
+- Con: The judge sees the conversation history, so prior turns can bias the grade. The fixed tag table and the confidence rules limit this.
 - Con: Schema-validated parsing must reject malformed judge output and retry.
 - Pitfall: Judge may hallucinate tags outside controlled vocabulary — enforce via Pydantic enum validation, retry once with stricter prompt, fall back to `["uncategorized"]` + log.
 
 **Example:**
 ```markdown
-# agents/tutor-judge.md
+# skills/tutor-writing/SKILL.md (caller step)
+4. Invoke the `tutor-judge` skill in this conversation (never in a sub-agent) for a `FeedbackEnvelope` JSON object.
+
+# skills/tutor-judge/SKILL.md
 ---
 name: tutor-judge
-description: Evaluates a language learner's answer against expected output.
-  Returns ONLY valid JSON matching FeedbackEnvelope schema.
+description: Grades a learner answer and returns only a FeedbackEnvelope JSON object tagged with one error tag per error.
 ---
 
-You are an English language evaluator. You receive:
-- expected_answer
-- learner_answer
-- learner_l1 (for explanation language)
-- controlled tag vocabulary
-
-Return JSON only. No prose. Schema:
-{ "verdict": "correct|partial|incorrect", "severity": "ok|minor|major|blocking",
-  "corrected_answer": "...", "error_spans": [...], "explanation": "...",
-  "tags": ["articles", ...], "next_drill_hint": "..." }
-
-Tag vocabulary (use ONLY these): <the ErrorTag values>
+Return only a `FeedbackEnvelope` JSON object. No prose outside JSON.
+Tag each error with one tag from this table. Do not invent tags.
+<the ErrorTag table>
 ```
 
 ### Pattern 4: Lifecycle as Append-Only Event Log
@@ -770,7 +762,7 @@ class ClaudeAdapter:
         LifecycleEventName.ANSWER_RECORDED,         # skill script writes DB
         LifecycleEventName.FEEDBACK_RENDERED,       # skill script
         LifecycleEventName.SESSION_ANALYSIS_REQUESTED,  # SessionEnd hook
-        LifecycleEventName.SESSION_ANALYZED,        # judge subagent result
+        LifecycleEventName.SESSION_ANALYZED,        # session analyzer result
         LifecycleEventName.STATE_PERSISTED,         # DB commit
         LifecycleEventName.SESSION_END,             # hook
     }
@@ -809,7 +801,7 @@ class ClaudeAdapter:
        ▼
 ┌──────────────────────┐    Claude:
 │ AnswerReceived       │    runs `python -m language_tutor.cli vocab grade --answer="..."`
-│                      │    (for free-form: vocab/writing → judge subagent via Task tool)
+│                      │    (for free-form: vocab/writing → tutor-judge skill, inline)
 └──────┬───────────────┘
        ▼
 ┌──────────────────────┐    Python:
@@ -827,7 +819,7 @@ class ClaudeAdapter:
        ▼
 ┌──────────────────────────────┐
 │ SessionAnalysisRequested     │    SessionEnd hook fires:
-│ SessionAnalyzed              │    → calls judge subagent w/ session-summary prompt
+│ SessionAnalyzed              │    → runs session analyzer w/ session-summary prompt
 │ StatePersisted               │    → validates + writes session_summaries row
 │ SessionEnd                   │    → updates skill_metrics
 └──────────────────────────────┘    → closes SQLite connections
@@ -891,15 +883,14 @@ Returns due-queue JSON → Claude presents first item
 User types answer in chat
     │
     ▼
-tutor-writing skill instructs Claude to call:
-    Task tool with subagent_type=tutor-judge
-    args = {expected, learner_answer, l1, tags_vocab}
+tutor-writing skill instructs Claude to invoke
+    the tutor-judge skill in the same conversation (no subagent)
     │
     ▼
-tutor-judge subagent runs (isolated context)
+Claude grades the answer with the judge rules and tag table
     │
     ▼
-Returns JSON FeedbackEnvelope candidate
+Emits JSON FeedbackEnvelope candidate
     │
     ▼
 Claude runs: python -m language_tutor.cli writing record \
@@ -943,8 +934,8 @@ Top-down dependency stack. **Build bottom-up.**
                 └─────────────┬─────────────┘
                               │ depends on
                 ┌─────────────▼─────────────┐
-                │   tutor-judge subagent    │  ← Phase 3.5
-                │   (writing eval only)     │
+                │   tutor-judge skill       │  ← Phase 3.5
+                │   (inline, no subagent)   │
                 └─────────────┬─────────────┘
                               │ depends on
                 ┌─────────────▼─────────────┐
@@ -986,7 +977,7 @@ Top-down dependency stack. **Build bottom-up.**
 | **2 DAL** | Can read/write YAML + transactional SQLite from CLI | `dal/`, `migrations/001_initial.sql`, `cli` smoke commands | Integration test: write profile → query DB |
 | **2.5 Lifecycle** | Full event ledger; `BootContext` builds from real data | `lifecycle.py`, `boot_context.py`, `session.py` | SessionStart hook returns real boot ctx |
 | **3 Vocab + SM-2 + Feedback** | `tutor-vocab` skill runs deterministic drills end-to-end | `srs.py`, `feedback.py`, `skills/tutor-vocab/`, golden render tests | Manually run /tutor-vocab, complete a drill |
-| **3.5 Judge** | `tutor-judge` agent returns valid FeedbackEnvelope for writing | `agents/tutor-judge.md`, `evaluators.py` w/ retry+fallback | Adversarial fixtures (malformed answers, hallucinated tags) |
+| **3.5 Judge** | `tutor-judge` skill, applied inline, returns valid FeedbackEnvelope for writing | `skills/tutor-judge/SKILL.md`, `evaluators.py` w/ retry+fallback | Adversarial fixtures (malformed answers, hallucinated tags) |
 | **4 Writing + Progress + Setup** | All four user-facing skills work | `tutor-writing`, `tutor-progress`, `tutor-setup` | Daily-use dogfood |
 | **5 Session analyzer** | SessionEnd hook persists structured `SessionAnalysis` | `tutor-session-analyzer` agent, SessionEnd hook | Session N+1 boot context reflects session N |
 | **6 Adapter contract tests** | Prove Claude adapter satisfies generic contract | `tests/adapter_contract/` | `pytest tests/adapter_contract` passes |
@@ -1000,7 +991,7 @@ Top-down dependency stack. **Build bottom-up.**
 
 ### Bundle layout (what gets installed)
 
-The plugin is a **single repo** containing both Claude artifacts (`hooks/`, `skills/`, `agents/`, `.claude-plugin/`) and the Python package (`src/language_tutor/`, `pyproject.toml`).
+The plugin is a **single repo** containing both Claude artifacts (`hooks/`, `skills/`, `.claude-plugin/`) and the Python package (`src/language_tutor/`, `pyproject.toml`).
 
 **Two install strategies — pick ONE:**
 
@@ -1043,7 +1034,7 @@ The plugin is a **single repo** containing both Claude artifacts (`hooks/`, `ski
 }
 ```
 
-Components auto-discovered from `skills/`, `agents/`, `hooks/hooks.json`.
+Components auto-discovered from `skills/`, `hooks/hooks.json`.
 
 ### hooks.json
 
@@ -1083,7 +1074,7 @@ Components auto-discovered from `skills/`, `agents/`, `hooks/hooks.json`.
 
 ### First bottlenecks (in order)
 
-1. **Judge latency** — every writing answer adds a subagent round-trip (~3-5s). Mitigation: batch answers if multiple in one turn; cache identical prompts.
+1. **Judge context growth** — inline grading adds the judge rules and each envelope to the main context. Mitigation: keep the judge skill short; batch answers if multiple in one turn.
 2. **Boot context token bloat** — as `mistake_events` grows, "top weak patterns" query stays O(log n) due to index, but the rendered context grows if you naively dump all tags. Hard-cap rendering to top 5.
 3. **Skill listing budget overflow in Claude Code** — if you ship many skills, descriptions get truncated. v1 has only 4 user-facing skills — well under any budget.
 
@@ -1105,7 +1096,7 @@ Components auto-discovered from `skills/`, `agents/`, `hooks/hooks.json`.
 
 ### Anti-Pattern 3: Tag vocabulary as free-form strings
 
-**What people do:** Let the judge subagent return `tags: ["wrong genitive ending", "weird word choice"]`.
+**What people do:** Let the judge return `tags: ["wrong genitive ending", "weird word choice"]`.
 **Why wrong:** Aggregation impossible. Weak-pattern detection becomes regex soup. Boot context fills with synonyms of the same problem.
 **Do instead:** Strict `ErrorTag` enum; validate at ingestion; coerce hallucinated tags to `UNCATEGORIZED` and log. Curate the enum per [English error tags](/decisions/english-error-tags.md).
 
@@ -1141,7 +1132,7 @@ Components auto-discovered from `skills/`, `agents/`, `hooks/hooks.json`.
 
 | Service | Integration | Notes |
 |---------|-------------|-------|
-| Claude API (via Claude Code) | Subagent + main agent — no direct API calls from Python | Out of scope: direct Anthropic SDK. Claude Code orchestrates LLM. |
+| Claude API (via Claude Code) | Main agent only — no direct API calls from Python | Out of scope: direct Anthropic SDK. Claude Code orchestrates LLM. |
 | (None other) | — | Per the project overview: no paid APIs, no telemetry, no cloud. |
 
 ### Internal Boundaries
@@ -1153,7 +1144,7 @@ Components auto-discovered from `skills/`, `agents/`, `hooks/hooks.json`.
 | Skill `!`...`` ↔ CLI ↔ Core | Inject → run → return JSON | subprocess | Skill cannot directly query DB; must go through `cli` |
 | Core ↔ DAL | Core calls DAL | Python (repository pattern) | DAL must not apply pedagogy; pure CRUD + transactions |
 | DAL ↔ Filesystem | DAL reads/writes | `sqlite3`, `PyYAML` | No other module touches files |
-| tutor-judge subagent ↔ Skill | Skill calls Task tool, judge returns JSON | Claude Code Task tool | Judge cannot read SQLite or YAML; pure stateless function |
+| tutor-judge skill ↔ Calling skill | Caller invokes judge inline, judge emits JSON | Skill invocation in the same conversation | Judge cannot read SQLite or YAML; never runs in a subagent |
 
 ---
 
@@ -1189,7 +1180,6 @@ Vocabulary Phase 2 keeps the same layered boundary:
 - [Plugins reference - Claude Code Docs](https://code.claude.com/docs/en/plugins-reference) — plugin.json schema, component discovery, `${CLAUDE_PLUGIN_ROOT}` / `${CLAUDE_PLUGIN_DATA}` placeholders
 - [Extend Claude with skills - Claude Code Docs](https://code.claude.com/docs/en/skills) — SKILL.md frontmatter (`description`, `disable-model-invocation`, `allowed-tools`, `context: fork`), dynamic context injection via `` !`cmd` ``, skill content lifecycle
 - [Hooks reference - Claude Code Docs](https://code.claude.com/docs/en/hooks) — SessionStart/SessionEnd events, stdin/stdout JSON protocol, `additionalContext` injection, async hooks
-- [Create custom subagents - Claude Code Docs](https://code.claude.com/docs/en/sub-agents) — Task tool, subagent context isolation, `agents/*.md` discovery
 - [claude-plugins-official marketplace.json](https://github.com/anthropics/claude-plugins-official/blob/main/.claude-plugin/marketplace.json) — marketplace registration shape, `source` types
 - [Claude Code Hooks: Complete Guide to All 12 Lifecycle Events](https://claudefa.st/blog/tools/hooks/hooks-guide) — hook cadence taxonomy (per-session vs per-turn vs per-tool)
 - [Understanding Claude Code's Full Stack: MCP, Skills, Subagents, and Hooks](https://alexop.dev/posts/understanding-claude-code-full-stack/) — when to use which surface

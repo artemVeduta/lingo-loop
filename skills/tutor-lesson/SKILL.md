@@ -43,7 +43,7 @@ Run only `tutor` for stateful work:
    stop and tell the learner the lesson could not be prepared.
 6. Before showing the lesson, checkpoint it:
    `tutor checkpoint --json '{"session_id":"sess_...","modality":"lesson","step_kind":"prompt_shown","prompt_ref":"<id>","state":{"step_index":0,"total_steps":2},"summary":"<short>"}'`.
-7. Ask `tutor-judge` for a `FeedbackEnvelope` JSON object about the practice answer.
+7. Invoke the `tutor-judge` skill in this conversation (never in a sub-agent) for a `FeedbackEnvelope` JSON object about the practice answer.
 8. Persist: `tutor lesson record --json '<TextModalityRecordInput with "session_id":"sess_...">'`.
 9. Render: `tutor render feedback --json '<feedback>'`.
 

@@ -2,7 +2,7 @@
 type: Specification
 title: Requirements
 description: v1, v2, and out-of-scope requirements for language-tutor with phase traceability.
-timestamp: 2026-09-27
+timestamp: 2026-09-28
 ---
 
 # Requirements: language-tutor
@@ -59,7 +59,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Writing
 
 - [ ] **WRIT-01**: `tutor-writing` accepts a free-form passage in the target language and elicits a structured evaluation
-- [ ] **WRIT-02**: `tutor-judge` subagent returns a schema-validated `FeedbackEnvelope`; invalid output retries then falls back to UNCATEGORIZED
+- [ ] **WRIT-02**: `tutor-judge` skill, applied inline without a subagent, returns a schema-validated `FeedbackEnvelope`; invalid output retries then falls back to UNCATEGORIZED
 - [ ] **WRIT-03**: Feedback identifies error spans, assigns severity, and explains in the learner's L1
 - [ ] **WRIT-04**: Writing mistakes persist as mistake events and do NOT mutate SRS items
 - [ ] **WRIT-05**: Evaluator calls use prompt caching and respect a per-session token cap; per-call cost is logged

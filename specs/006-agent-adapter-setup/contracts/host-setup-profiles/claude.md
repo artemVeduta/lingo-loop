@@ -48,9 +48,8 @@ rebuilding it.
 Required (baseline, preserved as-is):
 
 - `.claude-plugin/plugin.json` — plugin manifest / entry point
-- `skills/` — tutor skills (`tutor-setup`, `tutor-vocab`, `tutor-writing`, `tutor-reading`, `tutor-lesson`, `tutor-progress`)
+- `skills/` — tutor skills (`tutor-setup`, `tutor-vocab`, `tutor-writing`, `tutor-reading`, `tutor-lesson`, `tutor-progress`, `tutor-judge`)
 - `hooks/hooks.json` — `SessionStart` and `SessionEnd` hook wiring
-- `agents/tutor-judge.md` — judge sub-agent definition
 - `bin/tutor` — tutor CLI launcher executable
 
 Optional:
@@ -155,7 +154,6 @@ References `AdapterCapabilityProfile` defaults for `claude` (single source of tr
     ".claude-plugin/plugin.json",
     "skills/",
     "hooks/hooks.json",
-    "agents/tutor-judge.md",
     "bin/tutor"
   ],
   "prerequisites": [

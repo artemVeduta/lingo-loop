@@ -9,7 +9,7 @@ For each grammar, vocabulary, reading, or writing item in a teacher-led assessme
    "right/wrong":
    `tutor attempt save --json '{"session_id":"sess_...","skill":"grammar","prompt_ref":"<item id>","learner_answer":"<verbatim>","idempotency_key":"<new UUID per answer; reuse it on retry>","support":"independent"}'`.
    Keep the returned `id` as the `attempt_id`.
-3. Ask `tutor-judge` for a `FeedbackEnvelope`.
+3. Invoke the `tutor-judge` skill in this conversation (never in a sub-agent) for a `FeedbackEnvelope`.
 4. `tutor attempt grade --json '{"attempt_id":"ans_...","response_status":"completed","candidate_feedback":{...}}'`
    on the SAME `attempt_id`.
 5. Render with `tutor render feedback --json '<feedback>'`.
