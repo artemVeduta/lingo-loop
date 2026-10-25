@@ -53,11 +53,11 @@ the lesson beyond one bounded topic.
 
 ## Payload schemas
 
-Read the referenced `schemas/*.schema.json` before constructing the payload; do not guess fields.
+Run `tutor schema <name>` for the payload schema of each referenced name before constructing the payload; do not guess fields.
 
-- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `schemas/boot_result.schema.json`.
-- `progress` input → `schemas/progress_request.schema.json` → output `schemas/progress_report.schema.json`.
-- `lesson start` input: `{"session_id":"sess_...","candidate":{...}}`; `candidate` → `schemas/lesson_exercise.schema.json`.
-- `checkpoint` input → `schemas/checkpoint.schema.json`. Required: `session_id`, `modality`, `step_kind`, `summary`. With a prompt id, set `state.prompt_ref`, not only the top-level `prompt_ref`. `state` also takes `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
-- `lesson record` input (`TextModalityRecordInput`) → `schemas/text_modality_record.schema.json`; `candidate_feedback` → `schemas/feedback_envelope.schema.json`.
-- `render feedback` input → `schemas/feedback_envelope.schema.json`.
+- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `tutor schema boot_result`.
+- `progress` input → `tutor schema progress_request` → output `tutor schema progress_report`.
+- `lesson start` input: `{"session_id":"sess_...","candidate":{...}}`; `candidate` → `tutor schema lesson_exercise`.
+- `checkpoint` input → `tutor schema checkpoint`. Required: `session_id`, `modality`, `step_kind`, `summary`. With a prompt id, set `state.prompt_ref`, not only the top-level `prompt_ref`. `state` also takes `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
+- `lesson record` input (`TextModalityRecordInput`) → `tutor schema text_modality_record`; `candidate_feedback` → `tutor schema feedback_envelope`.
+- `render feedback` input → `tutor schema feedback_envelope`.

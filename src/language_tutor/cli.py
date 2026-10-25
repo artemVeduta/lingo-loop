@@ -31,6 +31,7 @@ from language_tutor.progress import progress_report
 from language_tutor.progress_rendering import render_progress_markdown
 from language_tutor.reading import record_reading, start_reading
 from language_tutor.schemas import (
+    SCHEMA_REGISTRY,
     BookCloseInput,
     BookListInput,
     BookLogInput,
@@ -256,6 +257,24 @@ def doctor_cmd(json_output: bool) -> None:
         emit(doctor(resolve_paths(), repo_root()))
     except TutorError as exc:
         fail_json(exc)
+
+
+@main.command("schema")
+@click.option("--json-output", "--json", "json_output", is_flag=True)
+@click.argument("name")
+def schema_cmd(json_output: bool, name: str) -> None:
+    """Print the JSON schema for NAME (a payload or result contract)."""
+    del json_output
+    model = SCHEMA_REGISTRY.get(name)
+    if model is None:
+        fail_json(
+            TutorError(
+                "unknown_schema",
+                f"No schema named {name!r}.",
+                f"Use one of: {', '.join(sorted(SCHEMA_REGISTRY))}.",
+            )
+        )
+    emit(model.model_json_schema())
 
 
 @main.group()

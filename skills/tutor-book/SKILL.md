@@ -92,13 +92,13 @@ automatic unknown-word extraction.
 
 ## Payload schemas (build every request against these)
 
-Read the referenced `schemas/*.schema.json` before constructing the payload; do not guess fields.
+Run `tutor schema <name>` for the payload schema of each referenced name before constructing the payload; do not guess fields.
 
-- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `schemas/boot_result.schema.json`.
-- `book start` input: `{"session_id":"sess_...","title":str,"author"?:str}` → output `schemas/book_session.schema.json`.
-- `checkpoint` input → `schemas/checkpoint.schema.json`. Required: `session_id`, `modality` (`book` for this skill), `step_kind`, `summary`. For this skill: `step_kind` is `prompt_shown` (step 2) or `answer_recorded` (step 3c). `state` also takes `book_session_id`, `lookup_id`, `kind`, `title`, `step_index`, `total_steps`, `labels` (≤16).
-- `book record` input (`BookRecordInput`) → `schemas/book_record.schema.json`; `kind` ∈ `word|sentence|passage|question`; `explanation` shape per kind (see step 3a). Output → `schemas/book_lookup_result.schema.json` (`lookup_id`, `deduped`, `created_at`, `rendered`, optional `vocab_item_id`).
-- `book log` input: `{"book_session_id":"book_..."}` → output `schemas/book_log.schema.json` (ordered `lookups[]`, each with `rendered`, plus a top-level `rendered` numbered list).
-- `book list` input: `{}` → output `schemas/book_list.schema.json` (`sessions[]` open first, each with `lookup_count`).
-- `book resume` input: `{"title":str}` → output `schemas/book_session.schema.json`.
-- `book close` input: `{"book_session_id":"book_..."}` → output `schemas/book_session.schema.json` (`status:"closed"`).
+- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `tutor schema boot_result`.
+- `book start` input: `{"session_id":"sess_...","title":str,"author"?:str}` → output `tutor schema book_session`.
+- `checkpoint` input → `tutor schema checkpoint`. Required: `session_id`, `modality` (`book` for this skill), `step_kind`, `summary`. For this skill: `step_kind` is `prompt_shown` (step 2) or `answer_recorded` (step 3c). `state` also takes `book_session_id`, `lookup_id`, `kind`, `title`, `step_index`, `total_steps`, `labels` (≤16).
+- `book record` input (`BookRecordInput`) → `tutor schema book_record`; `kind` ∈ `word|sentence|passage|question`; `explanation` shape per kind (see step 3a). Output → `tutor schema book_lookup_result` (`lookup_id`, `deduped`, `created_at`, `rendered`, optional `vocab_item_id`).
+- `book log` input: `{"book_session_id":"book_..."}` → output `tutor schema book_log` (ordered `lookups[]`, each with `rendered`, plus a top-level `rendered` numbered list).
+- `book list` input: `{}` → output `tutor schema book_list` (`sessions[]` open first, each with `lookup_count`).
+- `book resume` input: `{"title":str}` → output `tutor schema book_session`.
+- `book close` input: `{"book_session_id":"book_..."}` → output `tutor schema book_session` (`status:"closed"`).

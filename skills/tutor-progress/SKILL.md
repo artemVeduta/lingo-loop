@@ -43,10 +43,10 @@ aggregate examples explicitly intended for export.
 
 ## Payload schemas (build every request against these)
 
-Read the referenced `schemas/*.schema.json` before constructing the payload; do not guess fields.
+Run `tutor schema <name>` for the payload schema of each referenced name before constructing the payload; do not guess fields.
 
-- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `schemas/boot_result.schema.json`.
-- `progress` input → `schemas/progress_request.schema.json` → output `schemas/progress_report.schema.json` (markdown export: `schemas/progress_markdown_export.schema.json`).
-- `checkpoint` input → `schemas/checkpoint.schema.json`. Required: `session_id`, `modality` (`progress`), `step_kind` (`progress_shown`), `summary`. `state` (optional) takes `prompt_ref`, `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
-- `render progress-report` input → `schemas/progress_report.schema.json`.
-- `session-close` / `session-end` input (`SessionEndInput`): `{"session_id":"sess_...","analysis"?:{...},"costs"?:[...]}`; `analysis` → `schemas/session_analysis.schema.json`. Explicit learner request only.
+- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `tutor schema boot_result`.
+- `progress` input → `tutor schema progress_request` → output `tutor schema progress_report` (markdown export: `tutor schema progress_markdown_export`).
+- `checkpoint` input → `tutor schema checkpoint`. Required: `session_id`, `modality` (`progress`), `step_kind` (`progress_shown`), `summary`. `state` (optional) takes `prompt_ref`, `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
+- `render progress-report` input → `tutor schema progress_report`.
+- `session-close` / `session-end` input (`SessionEndInput`): `{"session_id":"sess_...","analysis"?:{...},"costs"?:[...]}`; `analysis` → `tutor schema session_analysis`. Explicit learner request only.

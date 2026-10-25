@@ -39,7 +39,7 @@ For each grammar, vocabulary, reading, or writing item in a teacher-led assessme
 
 ## Payload schemas
 
-- `attempt save` input → `schemas/attempt_save.schema.json`; output is the saved attempt (`id`, `support`, `duplicate`).
-- `attempt grade` input → `schemas/attempt_grade.schema.json`; `candidate_feedback` → `schemas/feedback_envelope.schema.json`.
+- `attempt save` input → `tutor schema attempt_save`; output is the saved attempt (`id`, `support`, `duplicate`).
+- `attempt grade` input → `tutor schema attempt_grade`; `candidate_feedback` → `tutor schema feedback_envelope`.
 - `attempt pending` input: `{"session_id":"sess_..."}`. `attempt discard` input: `{"attempt_id":"ans_..."}`.
-- `progress` output `skill_evidence` → `schemas/progress_report.schema.json`.
+- `progress` output `skill_evidence` → `tutor schema progress_report`.
