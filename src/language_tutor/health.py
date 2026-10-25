@@ -4,7 +4,6 @@ import os
 import sys
 from pathlib import Path
 
-from language_tutor.dal.migrations import apply_migrations
 from language_tutor.dal.paths import TutorPaths, ensure_dirs
 from language_tutor.dal.sqlite_store import connect
 from language_tutor.dal.yaml_store import default_preferences, default_profile, load_model
@@ -56,9 +55,7 @@ def doctor(paths: TutorPaths, repo_root: Path, only_failures: bool = False) -> D
             )
         )
     try:
-        conn = connect(paths.database_path)
-        apply_migrations(conn)
-        conn.close()
+        connect(paths.database_path).close()
         checks.append(DoctorCheck(name="sqlite_migrations", status="ok"))
     except TutorError as exc:
         checks.append(

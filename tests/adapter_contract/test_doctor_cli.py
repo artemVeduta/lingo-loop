@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from tests.conftest import invoke_json
 
 
@@ -31,3 +33,4 @@ def test_doctor_rejects_unknown_payload_field(runner) -> None:  # type: ignore[n
 
     result = runner.invoke(main, ["doctor", "--json", '{"only_failure": true}'])
     assert result.exit_code != 0
+    assert json.loads(result.output)["error"]["code"] == "invalid_doctor"

@@ -14,7 +14,11 @@ def connect(path: Path, *, migrate: bool = True) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     if migrate:
-        apply_migrations(conn)
+        try:
+            apply_migrations(conn)
+        except BaseException:
+            conn.close()
+            raise
     return conn
 
 
