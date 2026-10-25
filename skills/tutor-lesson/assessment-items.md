@@ -1,7 +1,7 @@
 # Assessment items (save before grade)
 
 For each grammar, vocabulary, reading, or writing item in a teacher-led assessment
-(the `SKILL.md` step 1 session rule applies):
+(the `SKILL.md` step 1 session rule applies), save now and judge after the section:
 
 1. Before you show the item, checkpoint it as in `SKILL.md` step 6 (`modality` `lesson`
    for grammar/vocabulary items, `reading` or `writing` for those items).
@@ -9,10 +9,12 @@ For each grammar, vocabulary, reading, or writing item in a teacher-led assessme
    "right/wrong":
    `tutor attempt save --json '{"session_id":"sess_...","skill":"grammar","prompt_ref":"<item id>","learner_answer":"<verbatim>","idempotency_key":"<new UUID per answer; reuse it on retry>","support":"independent"}'`.
    Keep the returned `id` as the `attempt_id`.
-3. Ask `tutor-judge` for a `FeedbackEnvelope`.
+3. Once every item of the section (grammar, vocabulary, reading, or writing) is saved,
+   ask `tutor-judge` for a `FeedbackEnvelope` on each of its attempts. Until then the
+   section's attempts stay pending and the learner sees no verdict.
 4. `tutor attempt grade --json '{"attempt_id":"ans_...","response_status":"completed","candidate_feedback":{...}}'`
-   on the SAME `attempt_id`.
-5. Render with `tutor render feedback --json '<feedback>'`.
+   on the SAME `attempt_id`, for each attempt of the section.
+5. Render each with `tutor render feedback --json '<feedback>'` and show the section's feedback together.
 
 ## Rules
 
