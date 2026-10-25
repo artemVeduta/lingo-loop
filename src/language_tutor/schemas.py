@@ -500,6 +500,14 @@ class GradeAttemptInput(TutorModel):
     candidate_feedback: FeedbackEnvelope
 
 
+class GradeAttemptBatchInput(TutorModel):
+    grades: list[GradeAttemptInput] = Field(min_length=1)
+
+
+class GradeAttemptBatchResult(TutorModel):
+    results: list[AttachFeedbackOutcome]
+
+
 class DiscardAttemptInput(TutorModel):
     attempt_id: str
 
@@ -798,10 +806,16 @@ class ProgressDateRange(TutorModel):
 
 class PracticeTotals(TutorModel):
     answers: int = Field(default=0, ge=0)
-    vocabulary_reviews: int = Field(default=0, ge=0)
+    vocabulary_reviews: int = Field(default=0, ge=0, description="SRS vocab card reviews.")
     writing_answers: int = Field(default=0, ge=0)
     reading_answers: int = Field(default=0, ge=0)
     lesson_answers: int = Field(default=0, ge=0)
+    grammar_answers: int = Field(default=0, ge=0)
+    vocabulary_answers: int = Field(
+        default=0,
+        ge=0,
+        description="Open vocabulary assessment items saved with `attempt save`.",
+    )
     transcript_drills: int = Field(default=0, ge=0)
 
 
@@ -992,6 +1006,10 @@ class DoctorCheck(TutorModel):
     # payload is neither bundled nor installed (install contract = manifest only).
     status: Literal["ok", "fail", "n/a"]
     repair_hint: str = ""
+
+
+class DoctorInput(TutorModel):
+    only_failures: bool = False
 
 
 class DoctorReport(TutorModel):
@@ -1729,53 +1747,58 @@ class BookList(TutorModel):
     sessions: list[BookListEntry]
 
 
+SCHEMA_REGISTRY: dict[str, type[BaseModel]] = {
+    "boot_context": BootContext,
+    "feedback_envelope": FeedbackEnvelope,
+    "boot_result": BootResult,
+    "session": Session,
+    "session_list": SessionList,
+    "checkpoint": Checkpoint,
+    "session_analysis": SessionAnalysis,
+    "answer_event": AnswerEvent,
+    "attempt_save": SaveAttemptInput,
+    "attempt_grade": GradeAttemptInput,
+    "attempt_grade_batch": GradeAttemptBatchInput,
+    "attempt_grade_batch_result": GradeAttemptBatchResult,
+    "doctor_input": DoctorInput,
+    "vocabulary_card_definition": VocabularyCardDefinition,
+    "vocabulary_import_summary": SeedImportResult,
+    "vocabulary_session_plan": VocabularySessionPlan,
+    "weak_tag_signal": WeakTagSignal,
+    "selection_reason": SelectionReason,
+    "vocabulary_review_history": VocabularyReviewHistory,
+    "progress_request": ProgressReportRequest,
+    "progress_report": ProgressReport,
+    "progress_markdown_export": ProgressMarkdownExport,
+    "text_modality_result": TextModalityResult,
+    "text_modality_record": TextModalityRecordInput,
+    "reading_exercise": ValidatedTextExercise,
+    "reading_result": TextModalityResult,
+    "lesson_exercise": ValidatedTextExercise,
+    "lesson_result": TextModalityResult,
+    "transcript_drill": ValidatedTextExercise,
+    "book_record": BookRecordInput,
+    "book_session": BookSession,
+    "book_lookup_result": BookLookupResult,
+    "book_log": BookLog,
+    "book_list": BookList,
+    "host_capability_profile": AdapterCapabilityProfile,
+    "host_setup_profile": HostSetupProfileContract,
+    "lifecycle_trigger": BootContextTrigger,
+    "conformance_run": ConformanceRun,
+    "manual_provider_install_report": ManualProviderInstallReport,
+    "init_request": InitRequest,
+    "init_plan": InitPlan,
+    "init_result": InitResult,
+    "provider_status": ProviderStatus,
+    "provider_install_action": ProviderInstallAction,
+}
+
+
 def export_json_schemas(output_dir: Path) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
-    mapping: dict[str, type[BaseModel]] = {
-        "boot_context.schema.json": BootContext,
-        "feedback_envelope.schema.json": FeedbackEnvelope,
-        "boot_result.schema.json": BootResult,
-        "session.schema.json": Session,
-        "session_list.schema.json": SessionList,
-        "checkpoint.schema.json": Checkpoint,
-        "session_analysis.schema.json": SessionAnalysis,
-        "answer_event.schema.json": AnswerEvent,
-        "attempt_save.schema.json": SaveAttemptInput,
-        "attempt_grade.schema.json": GradeAttemptInput,
-        "vocabulary_card_definition.schema.json": VocabularyCardDefinition,
-        "vocabulary_import_summary.schema.json": SeedImportResult,
-        "vocabulary_session_plan.schema.json": VocabularySessionPlan,
-        "weak_tag_signal.schema.json": WeakTagSignal,
-        "selection_reason.schema.json": SelectionReason,
-        "vocabulary_review_history.schema.json": VocabularyReviewHistory,
-        "progress_request.schema.json": ProgressReportRequest,
-        "progress_report.schema.json": ProgressReport,
-        "progress_markdown_export.schema.json": ProgressMarkdownExport,
-        "text_modality_result.schema.json": TextModalityResult,
-        "text_modality_record.schema.json": TextModalityRecordInput,
-        "reading_exercise.schema.json": ValidatedTextExercise,
-        "reading_result.schema.json": TextModalityResult,
-        "lesson_exercise.schema.json": ValidatedTextExercise,
-        "lesson_result.schema.json": TextModalityResult,
-        "transcript_drill.schema.json": ValidatedTextExercise,
-        "book_record.schema.json": BookRecordInput,
-        "book_session.schema.json": BookSession,
-        "book_lookup_result.schema.json": BookLookupResult,
-        "book_log.schema.json": BookLog,
-        "book_list.schema.json": BookList,
-        "host_capability_profile.schema.json": AdapterCapabilityProfile,
-        "host_setup_profile.schema.json": HostSetupProfileContract,
-        "lifecycle_trigger.schema.json": BootContextTrigger,
-        "conformance_run.schema.json": ConformanceRun,
-        "manual_provider_install_report.schema.json": ManualProviderInstallReport,
-        "init_request.schema.json": InitRequest,
-        "init_plan.schema.json": InitPlan,
-        "init_result.schema.json": InitResult,
-        "provider_status.schema.json": ProviderStatus,
-        "provider_install_action.schema.json": ProviderInstallAction,
-    }
-    for filename, model in mapping.items():
-        (output_dir / filename).write_text(
+    for name, model in SCHEMA_REGISTRY.items():
+        (output_dir / f"{name}.schema.json").write_text(
             json.dumps(model.model_json_schema(), ensure_ascii=False, indent=2, sort_keys=True),
             encoding="utf-8",
         )

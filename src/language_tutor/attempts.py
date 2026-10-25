@@ -13,6 +13,8 @@ from language_tutor.schemas import (
     AttachFeedbackOutcome,
     DiscardAttemptInput,
     DiscardedAttempt,
+    GradeAttemptBatchInput,
+    GradeAttemptBatchResult,
     GradeAttemptInput,
     PendingAttempt,
     PendingAttemptList,
@@ -105,3 +107,31 @@ def grade_attempt(repo: TutorRepository, request: GradeAttemptInput) -> AttachFe
         feedback=feedback,
         safe_spans=spans,
     )
+
+
+def grade_attempt_batch(
+    repo: TutorRepository, request: GradeAttemptBatchInput
+) -> GradeAttemptBatchResult:
+    """Grade each item in order through ``grade_attempt``; each grade commits itself.
+
+    Stops at the first failing item. Earlier items stay graded, and a retry of the
+    same payload returns them as duplicates once the failing item is fixed.
+    """
+    results: list[AttachFeedbackOutcome] = []
+    for position, item in enumerate(request.grades):
+        try:
+            results.append(grade_attempt(repo, item))
+        except TutorError as exc:
+            graded = f"{position} earlier item(s) already graded; " if position else ""
+            remedy = (
+                f"{graded}fix attempt_id {item.attempt_id}, then re-send the batch "
+                "(graded items return duplicate: true)."
+            )
+            raise TutorError(
+                exc.code,
+                f"Grading stopped at attempt_id {item.attempt_id}: {exc.message}",
+                f"{exc.repair_hint} {remedy}"
+                if exc.repair_hint
+                else remedy[0].upper() + remedy[1:],
+            ) from exc
+    return GradeAttemptBatchResult(results=results)

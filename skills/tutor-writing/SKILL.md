@@ -18,10 +18,10 @@ Do not persist directly or render through another LLM step. Do NOT call `tutor s
 
 ## Payload schemas (build every request against these)
 
-Read the referenced `schemas/*.schema.json` before constructing the payload; do not guess fields.
+Run `tutor schema <name>` for the payload schema of each referenced name before constructing the payload; do not guess fields.
 
-- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `schemas/boot_result.schema.json`.
+- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `tutor schema boot_result`.
 - `writing prompt`: no input → output fields `prompt_id`, `prompt`, `fit`, `learner_provided_allowed`.
-- `checkpoint` input → `schemas/checkpoint.schema.json`. Required: `session_id`, `modality` (`writing`), `step_kind` (`prompt_shown`), `summary`. `prompt_ref` exists at BOTH the top level and inside `state` — set `state.prompt_ref` to the prompt id, not only the top-level field. `state` also takes `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
-- `writing record` input (`WritingRecordInput`): `{"session_id":"sess_...","prompt_id":str,"learner_answer":str,"candidate_feedback":{...}}`; `candidate_feedback` → `schemas/feedback_envelope.schema.json`.
-- `render feedback` input → `schemas/feedback_envelope.schema.json`.
+- `checkpoint` input → `tutor schema checkpoint`. Required: `session_id`, `modality` (`writing`), `step_kind` (`prompt_shown`), `summary`. `prompt_ref` exists at BOTH the top level and inside `state` — set `state.prompt_ref` to the prompt id, not only the top-level field. `state` also takes `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
+- `writing record` input (`WritingRecordInput`): `{"session_id":"sess_...","prompt_id":str,"learner_answer":str,"candidate_feedback":{...}}`; `candidate_feedback` → `tutor schema feedback_envelope`.
+- `render feedback` input → `tutor schema feedback_envelope`.

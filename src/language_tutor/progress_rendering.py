@@ -80,6 +80,8 @@ def render_progress_markdown(report: ProgressReport) -> ProgressMarkdownExport:
         for label, value in (
             ("Reading answers", recap.practice_totals.reading_answers),
             ("Lesson answers", recap.practice_totals.lesson_answers),
+            ("Grammar answers", recap.practice_totals.grammar_answers),
+            ("Vocabulary answers", recap.practice_totals.vocabulary_answers),
             ("Transcript drills", recap.practice_totals.transcript_drills),
         ):
             if value:

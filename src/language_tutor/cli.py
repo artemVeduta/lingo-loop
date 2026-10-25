@@ -10,7 +10,13 @@ import click
 from pydantic import BaseModel, ValidationError
 
 from language_tutor.adapters.registry import host_conversation_id_from_env
-from language_tutor.attempts import discard_attempt, grade_attempt, list_pending, save_attempt
+from language_tutor.attempts import (
+    discard_attempt,
+    grade_attempt,
+    grade_attempt_batch,
+    list_pending,
+    save_attempt,
+)
 from language_tutor.book import (
     close_book,
     list_book,
@@ -33,6 +39,7 @@ from language_tutor.progress import progress_report
 from language_tutor.progress_rendering import render_progress_markdown
 from language_tutor.reading import record_reading, start_reading
 from language_tutor.schemas import (
+    SCHEMA_REGISTRY,
     BookCloseInput,
     BookListInput,
     BookLogInput,
@@ -43,7 +50,9 @@ from language_tutor.schemas import (
     CheckpointModality,
     CheckpointStepKind,
     DiscardAttemptInput,
+    DoctorInput,
     FeedbackEnvelope,
+    GradeAttemptBatchInput,
     GradeAttemptInput,
     HostId,
     LearnerPreferences,
@@ -253,12 +262,40 @@ def main() -> None:
 
 @main.command("doctor")
 @click.option("--json-output", "--json", "json_output", is_flag=True, required=False)
-def doctor_cmd(json_output: bool) -> None:
+@click.argument("payload", required=False)
+def doctor_cmd(json_output: bool, payload: str | None) -> None:
     del json_output
     try:
-        emit(doctor(resolve_paths(), repo_root()))
-    except TutorError as exc:
-        fail_json(exc)
+        request = DoctorInput.model_validate(parse_payload(payload))
+        emit(doctor(resolve_paths(), repo_root(), request.only_failures))
+    except (TutorError, ValidationError) as exc:
+        if isinstance(exc, TutorError):
+            fail_json(exc)
+        fail_json(
+            TutorError(
+                "invalid_doctor",
+                "Doctor payload failed validation.",
+                "Pass {'only_failures': true} or omit the payload.",
+            )
+        )
+
+
+@main.command("schema")
+@click.option("--json-output", "--json", "json_output", is_flag=True)
+@click.argument("name")
+def schema_cmd(json_output: bool, name: str) -> None:
+    """Print the JSON schema for NAME (a payload or result contract)."""
+    del json_output
+    model = SCHEMA_REGISTRY.get(name)
+    if model is None:
+        fail_json(
+            TutorError(
+                "unknown_schema",
+                f"No schema named {name!r}.",
+                f"Use one of: {', '.join(sorted(SCHEMA_REGISTRY))}.",
+            )
+        )
+    emit(model.model_json_schema())
 
 
 @main.group()
@@ -1422,6 +1459,31 @@ def attempt_grade(json_output: bool, payload: str) -> None:
                 "invalid_attempt_grade",
                 "Attempt grade payload failed validation.",
                 "Pass attempt_id, response_status, and a valid candidate_feedback.",
+            )
+        )
+
+
+@attempt.command("grade-batch")
+@click.option("--json-output", "--json", "json_output", is_flag=True)
+@click.argument("payload", required=True)
+def attempt_grade_batch(json_output: bool, payload: str) -> None:
+    del json_output
+    try:
+        request = GradeAttemptBatchInput.model_validate(parse_payload(payload))
+        repo, conn = open_repo()
+        try:
+            emit(grade_attempt_batch(repo, request))
+        finally:
+            conn.close()
+    except (TutorError, ValidationError) as exc:
+        if isinstance(exc, TutorError):
+            fail_json(exc)
+        fail_json(
+            TutorError(
+                "invalid_attempt_grade_batch",
+                "Attempt grade-batch payload failed validation.",
+                "Pass a non-empty grades list; each item needs attempt_id, "
+                "response_status, and a valid candidate_feedback.",
             )
         )
 

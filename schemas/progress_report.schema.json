@@ -87,6 +87,12 @@
           "title": "Answers",
           "type": "integer"
         },
+        "grammar_answers": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Grammar Answers",
+          "type": "integer"
+        },
         "lesson_answers": {
           "default": 0,
           "minimum": 0,
@@ -105,8 +111,16 @@
           "title": "Transcript Drills",
           "type": "integer"
         },
+        "vocabulary_answers": {
+          "default": 0,
+          "description": "Open vocabulary assessment items saved with `attempt save`.",
+          "minimum": 0,
+          "title": "Vocabulary Answers",
+          "type": "integer"
+        },
         "vocabulary_reviews": {
           "default": 0,
+          "description": "SRS vocab card reviews.",
           "minimum": 0,
           "title": "Vocabulary Reviews",
           "type": "integer"

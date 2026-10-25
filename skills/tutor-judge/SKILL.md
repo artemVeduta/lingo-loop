@@ -7,7 +7,7 @@ description: Grades a learner answer and returns only a FeedbackEnvelope JSON ob
 
 Return only a `FeedbackEnvelope` JSON object. No prose outside JSON.
 
-Tag each error with one tag from this table. Do not invent tags. Keep `confidence` one of `high`, `medium`, or `low`. Low confidence cannot be definitive high-severity correction. Include `next_drill_hint`.
+Tag each error with one tag from this table. Do not invent tags. Keep `confidence` one of `high`, `medium`, or `low`. Low confidence cannot be definitive high-severity correction. Include `next_drill_hint`. The rendered envelope (`tutor render feedback` output) must stay within 900 characters; for long writing keep the 3–5 highest-impact error spans.
 
 | tag | covers |
 |---|---|

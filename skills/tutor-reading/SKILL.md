@@ -38,10 +38,10 @@ audio playback. Keep everything text-only.
 
 ## Payload schemas (build every request against these)
 
-Read the referenced `schemas/*.schema.json` before constructing the payload; do not guess fields.
+Run `tutor schema <name>` for the payload schema of each referenced name before constructing the payload; do not guess fields.
 
-- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `schemas/boot_result.schema.json`.
-- `reading start` input: `{"session_id":"sess_...","mode":"comprehension|transcript","candidate":{...}}`; `candidate` → `schemas/reading_exercise.schema.json`.
-- `checkpoint` input → `schemas/checkpoint.schema.json`. Required: `session_id`, `modality` (`reading`, or `transcript` for transcript submode), `step_kind`, `summary`. `prompt_ref` exists at BOTH the top level and inside `state` — when you have a prompt id, set `state.prompt_ref` (not only the top-level one). `state` also takes `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
-- `reading record` input (`TextModalityRecordInput`) → `schemas/text_modality_record.schema.json`; `candidate_feedback` → `schemas/feedback_envelope.schema.json`.
-- `render feedback` input → `schemas/feedback_envelope.schema.json`.
+- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `tutor schema boot_result`.
+- `reading start` input: `{"session_id":"sess_...","mode":"comprehension|transcript","candidate":{...}}`; `candidate` → `tutor schema reading_exercise`.
+- `checkpoint` input → `tutor schema checkpoint`. Required: `session_id`, `modality` (`reading`, or `transcript` for transcript submode), `step_kind`, `summary`. `prompt_ref` exists at BOTH the top level and inside `state` — when you have a prompt id, set `state.prompt_ref` (not only the top-level one). `state` also takes `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
+- `reading record` input (`TextModalityRecordInput`) → `tutor schema text_modality_record`; `candidate_feedback` → `tutor schema feedback_envelope`.
+- `render feedback` input → `tutor schema feedback_envelope`.

@@ -120,6 +120,9 @@ def normalized_tag_filter(tags: list[str]) -> list[str]:
     return normalized
 
 
+WEAK_TAG_MIN_SESSIONS = 2
+
+
 def active_weak_tag_signals(
     events: list[WeakTagSourceEvent], *, limit: int = 5
 ) -> list[WeakTagSignal]:
@@ -141,7 +144,7 @@ def active_weak_tag_signals(
     active = [
         (tag, sessions)
         for tag, sessions in session_tags.items()
-        if len(sessions) >= 2
+        if len(sessions) >= WEAK_TAG_MIN_SESSIONS
     ]
     active.sort(key=lambda item: (-len(item[1]), -latest[item[0]].timestamp(), item[0]))
     return [

@@ -91,9 +91,11 @@ class ProgressMasteryEvidenceRow:
 class ProgressAnswerTotalsRow:
     session_id: str
     answers: int
-    vocabulary_answers: int
+    vocab_answers: int
     writing_answers: int
     reading_answers: int = 0
+    grammar_answers: int = 0
+    vocabulary_answers: int = 0
     lesson_answers: int = 0
     transcript_drills: int = 0
 
@@ -1154,9 +1156,11 @@ class TutorRepository:
             SELECT
               session_id,
               COUNT(*) AS answers,
-              SUM(CASE WHEN skill = 'vocab' THEN 1 ELSE 0 END) AS vocabulary_answers,
+              SUM(CASE WHEN skill = 'vocab' THEN 1 ELSE 0 END) AS vocab_answers,
               SUM(CASE WHEN skill = 'writing' THEN 1 ELSE 0 END) AS writing_answers,
-              SUM(CASE WHEN skill = 'reading' AND prompt_ref LIKE 'reading%' THEN 1 ELSE 0 END) AS reading_answers,
+              SUM(CASE WHEN skill = 'reading' AND prompt_ref NOT LIKE 'transcript%' THEN 1 ELSE 0 END) AS reading_answers,
+              SUM(CASE WHEN skill = 'grammar' THEN 1 ELSE 0 END) AS grammar_answers,
+              SUM(CASE WHEN skill = 'vocabulary' THEN 1 ELSE 0 END) AS vocabulary_answers,
               SUM(CASE WHEN skill = 'lesson' THEN 1 ELSE 0 END) AS lesson_answers,
               SUM(CASE WHEN skill = 'reading' AND prompt_ref LIKE 'transcript%' THEN 1 ELSE 0 END) AS transcript_drills
             FROM answer_events
@@ -1169,9 +1173,11 @@ class TutorRepository:
             ProgressAnswerTotalsRow(
                 session_id=str(row["session_id"]),
                 answers=int(row["answers"] or 0),
-                vocabulary_answers=int(row["vocabulary_answers"] or 0),
+                vocab_answers=int(row["vocab_answers"] or 0),
                 writing_answers=int(row["writing_answers"] or 0),
                 reading_answers=int(row["reading_answers"] or 0),
+                grammar_answers=int(row["grammar_answers"] or 0),
+                vocabulary_answers=int(row["vocabulary_answers"] or 0),
                 lesson_answers=int(row["lesson_answers"] or 0),
                 transcript_drills=int(row["transcript_drills"] or 0),
             )
