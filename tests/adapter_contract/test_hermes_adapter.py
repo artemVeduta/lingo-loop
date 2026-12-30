@@ -21,7 +21,7 @@ def test_hermes_capability() -> None:
 
 
 def test_hermes_uses_first_message_boot_trigger() -> None:
-    """spec 007 FR-009/FR-010: Hermes shares the no-hook lifecycle."""
+    """Hermes shares the no-hook lifecycle."""
     profile = hermes.capability_profile()
     assert profile.lifecycle_start == LifecycleStart.FIRST_MESSAGE.value
     assert profile.boot_context_trigger == BootTrigger.FIRST_TUTOR_MESSAGE.value

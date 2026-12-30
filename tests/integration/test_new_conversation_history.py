@@ -1,10 +1,10 @@
-"""T030 (US2): SC-003 + FR-019.
+"""A new conversation gets a new session and reads the old ones as history.
 
 A new conversation:
-- mints a DISTINCT session id (FR-004);
+- mints a DISTINCT session id;
 - never mutates a prior session id;
 - writes new checkpoints only under the new id;
-- threads exactly one session id across every CLI call (FR-019).
+- threads exactly one session id across every CLI call.
 """
 
 from __future__ import annotations
@@ -76,16 +76,16 @@ def test_new_conversation_mints_distinct_id_and_does_not_mutate_prior(
     # Second conversation.
     second = _invoke(runner, ["session-start", "--json", '{"host":"claude"}'])
     sid_b = str(second["session_id"])
-    assert sid_b != sid_a, "new conversation must mint a fresh id (FR-004)"
+    assert sid_b != sid_a, "new conversation must mint a fresh id"
 
     prior = second["context"]["prior_sessions"]
     prior_ids = [entry["session_id"] for entry in prior]
-    assert sid_a in prior_ids, "prior session must be surfaced as history (FR-008)"
+    assert sid_a in prior_ids, "prior session must be surfaced as history"
     assert sid_b not in prior_ids, "the freshly-minted id must not appear in its own prior block"
 
     # Write a checkpoint under the new id, then verify:
-    # (a) the prior session row is unchanged (FR-004);
-    # (b) new checkpoints are anchored only to sid_b (FR-006, FR-019).
+    # (a) the prior session row is unchanged;
+    # (b) new checkpoints are anchored only to sid_b.
     _invoke(
         runner,
         [
@@ -114,7 +114,7 @@ def test_new_conversation_mints_distinct_id_and_does_not_mutate_prior(
         # touched only via session_start reads — but session_start does not
         # touch prior rows in the spec; assert it stayed exactly the same.)
         assert after is not None
-        assert after == before, "prior session row must not be mutated (FR-004)"
+        assert after == before, "prior session row must not be mutated"
 
         # Every checkpoint belongs to exactly one session id; both sets are disjoint.
         rows_a = conn.execute(
@@ -134,7 +134,7 @@ def test_new_conversation_mints_distinct_id_and_does_not_mutate_prior(
 def test_single_session_id_threading_within_one_conversation(
     tmp_path, monkeypatch
 ) -> None:  # type: ignore[no-untyped-def]
-    """FR-019: all writes in one conversation share exactly one session_id."""
+    """all writes in one conversation share exactly one session_id."""
     monkeypatch.setenv("LANGUAGE_TUTOR_HOME", str(tmp_path))
     runner = CliRunner()
 
@@ -166,4 +166,4 @@ def test_single_session_id_threading_within_one_conversation(
         ids = {row[0] for row in conn.execute("SELECT DISTINCT session_id FROM checkpoints").fetchall()}
     finally:
         conn.close()
-    assert ids == {sid}, "all checkpoints in one conversation must share one session_id (FR-019)"
+    assert ids == {sid}, "all checkpoints in one conversation must share one session_id"

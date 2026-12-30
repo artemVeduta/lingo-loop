@@ -1,6 +1,6 @@
 {
   "modality": "transcript",
-  "description": "Representative transcript-drill semantic-eval fixtures (T065). Text-only listening proxy; stored as skill=reading, modality=transcript. 5 live runs per fixture per contracts/semantic-eval.md.",
+  "description": "Representative transcript-drill semantic-eval fixtures. Text-only listening proxy; stored as skill=reading, modality=transcript. 5 live runs per fixture.",
   "fixtures": [
     {
       "id": "transcript-reconstruction-correct",

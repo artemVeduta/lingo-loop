@@ -1,5 +1,5 @@
 {
-  "description": "Skill trigger-boundary pressure scenarios. Baseline covers existing tutor and Speckit skills (T018); tutor-reading scenarios added in T033; tutor-lesson scenarios added in T049.",
+  "description": "Skill trigger-boundary pressure scenarios.",
   "scenarios": [
     {
       "id": "vocab-due-review",
@@ -24,12 +24,6 @@
       "prompt": "Set up my tutor profile for Ukrainian.",
       "expected_skill": "tutor-setup",
       "must_not_trigger": ["tutor-vocab", "tutor-reading", "tutor-lesson"]
-    },
-    {
-      "id": "speckit-plan-boundary",
-      "prompt": "Generate the implementation plan for this feature.",
-      "expected_skill": "speckit-plan",
-      "must_not_trigger": ["tutor-reading", "tutor-lesson", "tutor-progress"]
     },
     {
       "id": "reading-comprehension-request",

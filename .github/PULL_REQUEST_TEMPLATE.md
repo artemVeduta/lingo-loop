@@ -4,9 +4,9 @@
 
 <!-- One or two sentences explaining what this PR does and why. -->
 
-## Linked issue / OpenSpec change
+## Linked issue
 
-<!-- e.g. Closes #123, or OpenSpec change: openspec/changes/<name>/ -->
+<!-- e.g. Closes #123 -->
 
 ## Test plan
 
@@ -24,7 +24,6 @@
 - [ ] Tests pass locally (`uv run pytest`)
 - [ ] Lint clean (`uv run ruff check .`)
 - [ ] Typecheck clean (`uv run pyright`)
-- [ ] OpenSpec proposal exists for non-trivial changes (`openspec/changes/<name>/`)
 - [ ] README / docs updated where relevant
 - [ ] `CHANGELOG.md` entry added under `[Unreleased]`
 - [ ] Commits signed off with `git commit -s` (DCO)

@@ -1,10 +1,10 @@
-"""T038 (US3): packaging-privacy regression for the hook-free lifecycle.
+"""Packaging-privacy regression for the hook-free lifecycle.
 
-Covers SC-004 + FR-014:
+Covers:
 - No package requires a hook for correctness — the ``hooks/`` directory must
-  not exist (FR-011).
+  not exist.
 - Zero user-owned ``sessions``/``checkpoints`` data may ship in any package
-  root (FR-014).
+  root.
 - ``SetupPackage.excluded_paths`` rejects manifests that omit either
   ``sessions`` or ``checkpoints``.
 - ``PRIVACY_EXCLUDED_PATTERNS`` enumerates both ``sessions`` and
@@ -39,14 +39,14 @@ def _iter_files(root: Path) -> list[Path]:
 
 
 def test_no_hook_directory_shipped() -> None:
-    """FR-011: hooks/ removed — no package may require a hook for correctness."""
+    """hooks/ removed — no package may require a hook for correctness."""
     assert not (REPO_ROOT / "hooks").exists(), (
-        "hooks/ must not exist: the no-hook lifecycle is the only target (FR-011)"
+        "hooks/ must not exist: the no-hook lifecycle is the only target"
     )
 
 
 def test_no_user_owned_session_state_in_packages() -> None:
-    """FR-014 / SC-004: no shipped user-owned session/checkpoint data."""
+    """No shipped user-owned session/checkpoint data."""
     offenders: list[str] = []
     for rel in PACKAGE_ROOTS:
         for path in _iter_files(REPO_ROOT / rel):

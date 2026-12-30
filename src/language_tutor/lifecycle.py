@@ -37,7 +37,7 @@ def end_session(repo: TutorRepository, payload: SessionEndInput) -> SessionEndRe
 
 
 def derive_session_label(session: Session, *, is_newest: bool, now: datetime) -> SessionLabel:
-    """Read-time label per FR-018. Never stored."""
+    """Read-time label. Never stored."""
     if session.status == SessionStatus.CLOSED.value:
         return SessionLabel.CLOSED
     if is_newest:

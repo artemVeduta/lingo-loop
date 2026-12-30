@@ -1,4 +1,4 @@
-"""Integration: SC-002 — mid-session app kill loses no data through the last checkpoint."""
+"""Integration: mid-session app kill loses no data through the last checkpoint."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ def _invoke(runner: CliRunner, args: list[str]) -> dict[str, object]:
 
 
 def test_mid_session_kill_preserves_session_and_checkpoints(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    """SC-002: present step → checkpoint, simulate kill (no end event), re-open
+    """present step → checkpoint, simulate kill (no end event), re-open
     and confirm prior session + all checkpoints are recoverable.
     """
     monkeypatch.setenv("LANGUAGE_TUTOR_HOME", str(tmp_path))
@@ -47,11 +47,11 @@ def test_mid_session_kill_preserves_session_and_checkpoints(tmp_path, monkeypatc
     #    surfaced as history with all checkpoints intact.
     second = _invoke(runner, ["session-start", "--json", '{"host":"claude"}'])
     new_session_id = str(second["session_id"])
-    assert new_session_id != session_id, "new conversation must get a fresh id (FR-004)"
+    assert new_session_id != session_id, "new conversation must get a fresh id"
 
     prior = second["context"]["prior_sessions"]
     assert any(entry["session_id"] == session_id for entry in prior), (
-        "killed session must appear in prior_sessions (SC-002, FR-008)"
+        "killed session must appear in prior_sessions"
     )
 
     # 5. Confirm checkpoints are still in storage under the killed session id.
@@ -71,6 +71,6 @@ def test_mid_session_kill_preserves_session_and_checkpoints(tmp_path, monkeypatc
         status = conn.execute(
             "SELECT status FROM sessions WHERE id = ?", (session_id,)
         ).fetchone()[0]
-        assert status == "open", "killed session is never auto-closed (FR-007)"
+        assert status == "open", "killed session is never auto-closed"
     finally:
         conn.close()

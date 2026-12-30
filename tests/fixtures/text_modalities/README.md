@@ -2,16 +2,16 @@
 
 Deterministic and semantic-eval fixtures for Phase 5 text modalities.
 
-| File | Purpose | Used by |
-|------|---------|---------|
-| `skill_pressure.json` | Skill trigger-boundary pressure scenarios (existing + new skills) | T018, T033, T049 |
-| `reading.json` | 3 representative reading comprehension semantic-eval fixtures | T032, T042 |
-| `lesson.json` | 3 representative micro-lesson semantic-eval fixtures | T048, T058 |
-| `transcript.json` | 3 representative transcript drill semantic-eval fixtures | T065, T071 |
+| File | Purpose |
+|------|---------|
+| `skill_pressure.json` | Skill trigger-boundary pressure scenarios (existing + new skills) |
+| `reading.json` | 3 representative reading comprehension semantic-eval fixtures |
+| `lesson.json` | 3 representative micro-lesson semantic-eval fixtures |
+| `transcript.json` | 3 representative transcript drill semantic-eval fixtures |
 
 ## Semantic-eval fixture shape
 
-Each semantic-eval fixture defines (per `contracts/semantic-eval.md`):
+Each semantic-eval fixture defines:
 
 - `id`: stable fixture id.
 - `candidate`: `TextExerciseCandidate` JSON.

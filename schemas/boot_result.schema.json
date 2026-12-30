@@ -246,7 +246,7 @@
       "type": "string"
     },
     "SessionLabel": {
-      "description": "Read-time derived session label. Never stored (FR-018).",
+      "description": "Read-time derived session label. Never stored.",
       "enum": [
         "open",
         "stale",

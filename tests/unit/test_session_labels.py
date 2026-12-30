@@ -1,6 +1,6 @@
-"""T028 (US2): ``recent_sessions`` ordering + ``SessionView`` label derivation.
+"""``recent_sessions`` ordering + ``SessionView`` label derivation.
 
-Covers FR-018 — ``stale``/``abandoned`` are read-time labels only, derived
+``stale``/``abandoned`` are read-time labels only, derived
 deterministically from the session set and the boot-time ``now``. Never stored.
 """
 

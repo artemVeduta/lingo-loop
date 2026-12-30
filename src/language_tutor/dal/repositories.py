@@ -884,8 +884,8 @@ class TutorRepository:
         return summary_id, analysis.next_focus
 
     # ------------------------------------------------------------------
-    # Hook-free incremental lifecycle (spec 007). Durable commit per write
-    # (FR-013): each method opens its own transaction.
+    # Hook-free incremental lifecycle. Durable commit per write
+    #: each method opens its own transaction.
     # ------------------------------------------------------------------
 
     def open_session(

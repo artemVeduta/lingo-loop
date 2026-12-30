@@ -1,6 +1,6 @@
-"""T044 (US4): manual close is the ONLY path that closes a session.
+"""Manual close is the ONLY path that closes a session.
 
-Asserts FR-007, FR-015, SC-003: boot/checkpoint/record paths never close a
+Boot/checkpoint/record paths never close a
 session. Only an explicit ``session-close`` transitions ``status=closed`` and
 sets ``closed_at``.
 """
@@ -53,7 +53,7 @@ def test_boot_path_never_closes_session(tmp_path, monkeypatch) -> None:  # type:
 
     row = _row(_db_path(tmp_path), sid)
     assert row is not None
-    assert row["status"] == "open", "boot must never auto-close a prior session (FR-007)"
+    assert row["status"] == "open", "boot must never auto-close a prior session"
     assert row["closed_at"] is None
 
 
@@ -83,7 +83,7 @@ def test_checkpoint_path_never_closes_session(tmp_path, monkeypatch) -> None:  #
         )
     row = _row(_db_path(tmp_path), sid)
     assert row is not None
-    assert row["status"] == "open", "checkpoint must never close a session (FR-007)"
+    assert row["status"] == "open", "checkpoint must never close a session"
     assert row["closed_at"] is None
 
 

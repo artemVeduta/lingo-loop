@@ -1,6 +1,6 @@
 {
   "modality": "lesson",
-  "description": "Representative micro-lesson semantic-eval fixtures (T048). 5 live runs per fixture per contracts/semantic-eval.md.",
+  "description": "Representative micro-lesson semantic-eval fixtures. 5 live runs per fixture.",
   "fixtures": [
     {
       "id": "lesson-verbs-of-motion-correct",

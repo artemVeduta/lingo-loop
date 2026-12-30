@@ -649,7 +649,7 @@ def progress_cmd(json_output: bool, payload: str | None) -> None:
 @click.argument("payload", required=True)
 def session_close_cmd(json_output: bool, payload: str) -> None:
     """Manually close a session: mark ``status=closed``, set ``closed_at``,
-    flush summary + costs + next focus. Never called automatically (FR-007)."""
+    flush summary + costs + next focus. Never called automatically."""
     del json_output
     try:
         data = parse_payload(payload)

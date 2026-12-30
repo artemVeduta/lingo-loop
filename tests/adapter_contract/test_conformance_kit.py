@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,19 +12,6 @@ from language_tutor.schemas import (
     HostId,
     ManualProviderInstallReport,
     RepresentativeFlow,
-)
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
-CONTEXT_DIR = REPO_ROOT / "specs/006-agent-adapter-setup/subagent-reports"
-HOSTS = ("hermes", "openclaw", "claude", "codex")
-
-CONTEXT_REQUIRED_SECTIONS = (
-    "## Scope",
-    "## Required Reads",
-    "## Official Source",
-    "## Shared Contracts",
-    "## Verification Requirements",
-    "## Report Requirements",
 )
 
 
@@ -89,38 +75,7 @@ def test_manual_report_requires_all_flow_results() -> None:
         )
 
 
-# --- US2: subagent context packages --------------------------------------
-
-
-@pytest.mark.parametrize("host", HOSTS)
-def test_context_package_has_required_sections(host: str) -> None:
-    path = CONTEXT_DIR / f"{host}-context.md"
-    if not path.exists():
-        pytest.skip(f"{host}-context.md not yet created")
-    text = path.read_text(encoding="utf-8")
-    for section in CONTEXT_REQUIRED_SECTIONS:
-        assert section in text, f"{host} context missing {section}"
-    assert f"host-setup-profiles/{host}.md" in text
-    assert f"subagent-reports/{host}.md" in text
-
-
-# --- US3: manual reports cover all six representative flows ---------------
-
-MANUAL_DIR = REPO_ROOT / "specs/006-agent-adapter-setup/manual-install-reports"
-SIX_FLOWS = ("reading", "lesson", "transcript", "vocab", "writing", "progress")
-
-
-@pytest.mark.parametrize("host", HOSTS)
-def test_manual_report_covers_six_flows(host: str) -> None:
-    path = MANUAL_DIR / f"{host}.md"
-    if not path.exists():
-        pytest.skip(f"manual report {host}.md not yet created")
-    text = path.read_text(encoding="utf-8").lower()
-    for flow in SIX_FLOWS:
-        assert flow in text, f"{host} manual report missing flow: {flow}"
-
-
-# --- US4: host setup error behavior --------------------------------------
+# --- host setup error behavior --------------------------------------
 
 ERROR_CATEGORIES = (
     "missing_prerequisite",

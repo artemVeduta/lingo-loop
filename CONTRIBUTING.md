@@ -21,34 +21,10 @@ ruff check
 pyright
 ```
 
-## OpenSpec workflow
+## Project skills
 
-Non-trivial changes (new features, breaking changes, architecture shifts) go
-through an OpenSpec proposal before implementation. Proposals live under
-`openspec/changes/<change-name>/` and contain `proposal.md`, `design.md`,
-`tasks.md`, and any spec deltas.
-
-Use the `openspec-propose` (or `/opsx:propose`) skill to scaffold a new
-change. Trivial fixes (typos, one-line bugs, doc tweaks) can go straight to a
-PR without a proposal.
-
-## Feature flow
-
-For non-trivial work, the canonical entry point is the `/feature` skill:
-
-```
-/feature <slug> "<intent>"
-```
-
-This thin orchestrator walks the change from intent to merged PR by
-delegating to existing skills: `openspec-propose` to draft the proposal,
-`openspec-apply-change` to work through tasks, then PR creation and
-`openspec-archive-change` on merge. The skill itself reimplements none of
-that judgment — it just sequences the phases around a `feature/<slug>`
-branch and a verify step (`pytest`, `ruff check`, `pyright`).
-
-See [`.claude/skills/README.md`](.claude/skills/README.md) for the full
-list of project-local skills (feature flow, release lifecycle, hotfix).
+See [`.claude/skills/README.md`](.claude/skills/README.md) for the project-local
+skills (docs, release lifecycle, hotfix).
 
 ## Branching model
 
@@ -121,8 +97,6 @@ Before requesting review, confirm:
 - [ ] `pytest` passes locally.
 - [ ] `ruff check` is clean.
 - [ ] `pyright` is clean.
-- [ ] Non-trivial changes have an OpenSpec proposal under
-      `openspec/changes/`.
 - [ ] README and `docs/` updated where user-visible behavior changed.
 - [ ] `CHANGELOG.md` `[Unreleased]` section updated with a one-line entry
       under `Added` / `Changed` / `Fixed` / `Removed`.

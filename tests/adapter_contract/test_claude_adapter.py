@@ -24,7 +24,7 @@ def test_claude_capability() -> None:
 
 
 def test_claude_lifecycle_is_first_message() -> None:
-    """spec 007 FR-009/FR-010: Claude shares the no-hook lifecycle."""
+    """Claude shares the no-hook lifecycle."""
     profile = claude.capability_profile()
     assert profile.lifecycle_start == LifecycleStart.FIRST_MESSAGE.value
     assert profile.boot_context_trigger == BootTrigger.FIRST_TUTOR_MESSAGE.value
@@ -37,7 +37,7 @@ def test_claude_skill_hub_baseline_preserved() -> None:
     for rel in ("skills/tutor-setup/SKILL.md", "skills/tutor-judge/SKILL.md"):
         assert (REPO_ROOT / rel).exists()
     assert not (REPO_ROOT / (".claude" + "-plugin") / "plugin.json").exists()
-    assert not (REPO_ROOT / "hooks").exists(), "hooks/ removed in spec 007"
+    assert not (REPO_ROOT / "hooks").exists(), "hooks/ must not exist"
 
 
 def test_claude_conformance_passes() -> None:

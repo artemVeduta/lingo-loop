@@ -26,7 +26,7 @@ def test_explicit_command_trigger_requires_command() -> None:
 
 
 def test_session_start_hook_no_longer_maps_to_hook_trigger() -> None:
-    """spec 007 FR-011: hook trigger branches are removed; legacy values
+    """hook trigger branches are removed; legacy values
     fall through to the MANUAL fallback rather than re-introducing hooks."""
     trigger = select_boot_trigger(BootTrigger.SESSION_START_HOOK.value)
     assert trigger.trigger_type == TriggerType.MANUAL.value

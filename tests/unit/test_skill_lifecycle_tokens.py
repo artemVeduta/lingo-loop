@@ -1,9 +1,4 @@
-"""T027 — Assert SKILL.md edits teach the no-hook incremental lifecycle.
-
-Pressure-scenario rules from
-``specs/007-hookfree-incremental-lifecycle/skill-pressure-scenarios.md`` reduced
-to grep-level invariants so the constitution's RED→GREEN evidence is mechanical.
-"""
+"""Assert SKILL.md edits teach the no-hook incremental lifecycle."""
 
 from __future__ import annotations
 
