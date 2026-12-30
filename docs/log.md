@@ -1,5 +1,11 @@
 # Bundle change log
 
+## 2026-12-30
+
+- **Update**: The install docs, the [specifications index](/specifications/index.md), and
+  [English error tags](/decisions/english-error-tags.md) no longer point to the removed
+  launch checklist and requirements documents.
+
 ## 2026-09-28
 
 - **Update**: [Internal architecture](/specifications/internal-architecture.md),

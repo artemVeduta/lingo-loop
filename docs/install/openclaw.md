@@ -2,7 +2,7 @@
 type: Reference
 title: Install lingo-loop for OpenClaw
 description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its plugin and skills into OpenClaw.
-timestamp: 2026-06-22
+timestamp: 2026-12-30
 ---
 
 # Install lingo-loop for OpenClaw
@@ -78,12 +78,12 @@ openclaw plugin install $(pwd)
 ## Screenshot
 
 <!-- TODO(oss-baseline-assets): capture screenshot of OpenClaw plugins panel showing @language-tutor/openclaw-plugin (from lingo-loop) enabled -->
-*(Screenshot pending — see `docs/internal/launch-checklist.md`.)*
+*(Screenshot pending.)*
 
 ## First session
 
 <!-- TODO(oss-baseline-assets): record asciinema cast of first OpenClaw tutor session -->
-*(Cast pending — see `docs/internal/launch-checklist.md`.)*
+*(Cast pending.)*
 
 ## Verify
 

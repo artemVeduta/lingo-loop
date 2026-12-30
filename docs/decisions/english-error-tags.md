@@ -2,7 +2,7 @@
 type: Decision
 title: English error tags
 description: Error tags are one frozen, coarse list of English error categories for learners whose native language is Ukrainian, Russian, or Polish.
-timestamp: 2026-09-27
+timestamp: 2026-12-30
 tags: [error-tags, judge, contracts]
 ---
 
@@ -40,9 +40,8 @@ Problems with the old list:
   no data migration: no learner data existed, and the database has no constraint on tag
   values.
 - The Slavic evaluator fixture (`tests/fixtures/evaluator_slavic`) is deleted. Tests
-  only checked its item count, and it never ran against a judge. QUAL-03 in
-  [Requirements](/specifications/requirements.md) is deferred to a real judge
-  evaluation run.
+  only checked its item count, and it never ran against a judge. Requirement
+  QUAL-03 is deferred to a real judge evaluation run.
 
 ## Alternatives
 

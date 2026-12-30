@@ -2,7 +2,7 @@
 type: Reference
 title: Install lingo-loop for Claude Code
 description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its skills into Claude Code.
-timestamp: 2026-06-22
+timestamp: 2026-12-30
 ---
 
 # Install lingo-loop for Claude Code
@@ -47,12 +47,12 @@ secrets are never touched. Pass `--dry-run --json` to preview without writing.
 ## Screenshot
 
 <!-- TODO(oss-baseline-assets): capture screenshot of Claude skill invocation from lingo-loop -->
-*(Screenshot pending — see `docs/internal/launch-checklist.md`.)*
+*(Screenshot pending.)*
 
 ## First session
 
 <!-- TODO(oss-baseline-assets): record asciinema cast of first Claude session (greeting -> tutor reading) -->
-*(Cast pending — see `docs/internal/launch-checklist.md`.)*
+*(Cast pending.)*
 
 ## Verify
 

@@ -2,7 +2,7 @@
 type: Reference
 title: Install lingo-loop for Hermes
 description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its profile and skills into Hermes.
-timestamp: 2026-06-22
+timestamp: 2026-12-30
 ---
 
 # Install lingo-loop for Hermes
@@ -87,12 +87,12 @@ The Hermes manifest's `exclude:` list ensures no SQLite, `.env`, secrets, sessio
 ## Screenshot
 
 <!-- TODO(oss-baseline-assets): capture screenshot of Hermes profile listing showing the language-tutor profile (from lingo-loop) installed -->
-*(Screenshot pending — see `docs/internal/launch-checklist.md`.)*
+*(Screenshot pending.)*
 
 ## First session
 
 <!-- TODO(oss-baseline-assets): record asciinema cast of `hermes run language-tutor` (lingo-loop) first session -->
-*(Cast pending — see `docs/internal/launch-checklist.md`.)*
+*(Cast pending.)*
 
 ## Verify
 
