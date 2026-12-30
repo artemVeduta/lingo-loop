@@ -86,7 +86,7 @@ class CheckpointStepKind(StrEnum):
 
 
 class SessionLabel(StrEnum):
-    """Read-time derived session label. Never stored (FR-018)."""
+    """Read-time derived session label. Never stored."""
 
     OPEN = "open"
     STALE = "stale"
@@ -1021,7 +1021,7 @@ class DoctorReport(TutorModel):
 
 
 # ---------------------------------------------------------------------------
-# Host adapter setup contracts (spec 006)
+# Host adapter setup contracts
 # ---------------------------------------------------------------------------
 
 
@@ -1045,13 +1045,6 @@ class TargetStatus(StrEnum):
     BLOCKED = "blocked"
     VERIFIED = "verified"
     SKIPPED = "skipped"
-
-
-class SourceRisk(StrEnum):
-    STABLE = "stable"
-    CHANGED = "changed"
-    UNREACHABLE = "unreachable"
-    AMBIGUOUS = "ambiguous"
 
 
 class CapabilitySupport(StrEnum):
@@ -1132,7 +1125,7 @@ class FailureCategory(StrEnum):
 
 
 # Approved official setup-documentation source per host. Single source of truth
-# for source-backed setup scope (US1).
+# for source-backed setup scope.
 APPROVED_HOST_SOURCES: dict[str, str] = {
     HostId.HERMES.value: "https://github.com/synesthesias/hermes",
     HostId.OPENCLAW.value: "https://docs.openclaw.ai/plugins",
@@ -1166,22 +1159,11 @@ PRIVACY_EXCLUDED_PATTERNS: tuple[str, ...] = (
 )
 
 
-class OfficialSourceEvidence(TutorModel):
-    source_url: str
-    retrieved_on: str
-    source_sections: list[str] = Field(min_length=1)
-    facts_used: list[str] = Field(min_length=1)
-    unsupported_assumptions: list[str] = Field(default_factory=list)
-    source_risk: SourceRisk = SourceRisk.STABLE
-
-
 class HostSetupTarget(TutorModel):
     id: HostId
     display_name: str
     official_source_url: str
     setup_model: SetupModel
-    primary_subagent: str
-    contract_path: str
     status: TargetStatus = TargetStatus.PLANNED
 
     @model_validator(mode="after")
@@ -1191,29 +1173,7 @@ class HostSetupTarget(TutorModel):
             raise ValueError(
                 f"official_source_url for {self.id} must be the approved source {approved}"
             )
-        expected = f"specs/006-agent-adapter-setup/contracts/host-setup-profiles/{self.id}.md"
-        if self.contract_path != expected:
-            raise ValueError(f"contract_path for {self.id} must be {expected}")
         return self
-
-
-class HostSetupProfileContract(TutorModel):
-    host: HostId
-    schema_version: int = 1
-    official_sources: list[OfficialSourceEvidence] = Field(min_length=1)
-    package_model: SetupModel
-    package_files: list[str] = Field(min_length=1)
-    prerequisites: list[str] = Field(default_factory=list)
-    install_flow: list[str] = Field(min_length=1)
-    launch_flow: list[str] = Field(min_length=1)
-    inspect_flow: list[str] = Field(min_length=1)
-    update_or_reload_flow: list[str] = Field(min_length=1)
-    remove_flow: list[str] = Field(default_factory=list)
-    required_user_values: list[str] = Field(default_factory=list)
-    user_owned_boundaries: list[str] = Field(min_length=1)
-    capability_profile_path: str
-    verification_expectations: list[str] = Field(min_length=1)
-    known_limitations: list[str] = Field(default_factory=list)
 
 
 class AdapterCapabilityProfile(TutorModel):
@@ -1238,14 +1198,14 @@ class AdapterCapabilityProfile(TutorModel):
     @model_validator(mode="after")
     def validate_capability_rules(self) -> AdapterCapabilityProfile:
         if self.text_support == CapabilitySupport.UNSUPPORTED.value:
-            raise ValueError("text_support=unsupported cannot pass spec 006")
+            raise ValueError("text_support=unsupported is not a valid host capability")
         if self.lifecycle_start == LifecycleStart.HOOK.value:
-            raise ValueError("hook lifecycle is no longer a valid target (spec 007 FR-010)")
+            raise ValueError("hook lifecycle is no longer a valid target")
         if self.boot_context_trigger in (
             BootTrigger.SESSION_START_HOOK.value,
             BootTrigger.CODEX_PLUGIN_HOOK.value,
         ):
-            raise ValueError("hook boot triggers are no longer a valid target (spec 007 FR-011)")
+            raise ValueError("hook boot triggers are no longer a valid target")
         return self
 
 
@@ -1279,7 +1239,7 @@ class SetupPackage(TutorModel):
 
     @model_validator(mode="after")
     def excludes_user_owned(self) -> SetupPackage:
-        # ``checkpoints`` added by spec 007 (FR-014, SC-004): per-step incremental
+        # ``checkpoints`` is required too: per-step incremental
         # state must stay learner-local and never ship in a host package.
         required = {"secrets", "memories", "sessions", "checkpoints", "logs", "local"}
         joined = " ".join(self.excluded_paths).lower()
@@ -1357,7 +1317,7 @@ class HostSetupFailure(TutorModel):
 
 
 # ---------------------------------------------------------------------------
-# Hook-free incremental lifecycle (spec 007)
+# Hook-free incremental lifecycle
 # ---------------------------------------------------------------------------
 
 
@@ -1372,10 +1332,10 @@ class SafeStepState(TutorModel):
 
 
 class Session(TutorModel):
-    """Stored tutor session (FR-001, FR-004, FR-007).
+    """Stored tutor session.
 
     Status is only ``open`` or ``closed``; ``stale``/``abandoned`` are derived
-    at read time and never persisted (FR-018).
+    at read time and never persisted.
     """
 
     id: str = Field(pattern=r"^sess_[A-Za-z0-9]+$")
@@ -1400,7 +1360,7 @@ class Session(TutorModel):
 
 
 class Checkpoint(TutorModel):
-    """Durable per-step checkpoint anchored to an open session (FR-002, FR-005)."""
+    """Durable per-step checkpoint anchored to an open session."""
 
     id: str = Field(pattern=r"^ckpt_[A-Za-z0-9]+$")
     session_id: str = Field(pattern=r"^sess_[A-Za-z0-9]+$")
@@ -1413,7 +1373,7 @@ class Checkpoint(TutorModel):
 
 
 class SessionView(TutorModel):
-    """Read-time view: stored Session plus a derived label (FR-018)."""
+    """Read-time view: stored Session plus a derived label."""
 
     session: Session
     label: SessionLabel
@@ -1783,7 +1743,6 @@ SCHEMA_REGISTRY: dict[str, type[BaseModel]] = {
     "book_log": BookLog,
     "book_list": BookList,
     "host_capability_profile": AdapterCapabilityProfile,
-    "host_setup_profile": HostSetupProfileContract,
     "lifecycle_trigger": BootContextTrigger,
     "conformance_run": ConformanceRun,
     "manual_provider_install_report": ManualProviderInstallReport,

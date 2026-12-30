@@ -1,4 +1,4 @@
-"""T043 (US4): contract test for ``session-close`` CLI JSON shape.
+"""contract test for ``session-close`` CLI JSON shape.
 
 Covers session-close.cli.md:
 - Input requires session_id; reuses existing analysis/costs payloads.

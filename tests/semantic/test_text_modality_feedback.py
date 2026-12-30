@@ -1,11 +1,10 @@
 """Semantic-eval fixture validation for text-modality feedback.
 
-Per contracts/semantic-eval.md each modality needs >=3 representative fixtures, each run
+Each modality needs >=3 representative fixtures, each run
 5 live evaluations (schema-valid 5/5, expected verdict >=4/5, required tags across the
 run set, zero unsafe definitive corrections). This repo has no live judge harness in CI,
 so these tests deterministically validate that the fixtures are well-formed and
-contract-compliant; the 5-live-run execution is the documented manual gate in
-quickstart.md. Reading fixtures land in T042, lesson in T058, transcript in T071.
+contract-compliant; the 5-live-run execution is a manual gate.
 """
 
 from __future__ import annotations

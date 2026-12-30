@@ -1,7 +1,7 @@
-"""T036 (US3): hook boot triggers and hook lifecycle starts are rejected
+"""Hook boot triggers and hook lifecycle starts are rejected
 for ALL hosts.
 
-Covers FR-010 / FR-011: the no-hook lifecycle is a hard contract — no host
+The no-hook lifecycle is a hard contract — no host
 may declare ``lifecycle_start=hook`` or any hook boot trigger
 (``session_start_hook`` / ``codex_plugin_hook``).
 """

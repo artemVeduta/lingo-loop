@@ -26,6 +26,8 @@ release section.
 ### Fixed
 
 ### Removed
+- **Breaking:** `tutor host targets` no longer returns `contract_path` and `primary_subagent`, and the `host_setup_profile` schema is gone.
+- Old feature specs, the feature workflow skill, and the tests that only checked spec files.
 
 ## [0.1.5] - 2026-06-22
 

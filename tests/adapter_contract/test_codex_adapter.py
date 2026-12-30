@@ -25,7 +25,7 @@ def test_codex_capability() -> None:
 
 
 def test_codex_lifecycle_is_first_message() -> None:
-    """spec 007 FR-009/FR-010: Codex shares the no-hook lifecycle."""
+    """Codex shares the no-hook lifecycle."""
     profile = codex.capability_profile()
     assert profile.lifecycle_start == LifecycleStart.FIRST_MESSAGE.value
     assert profile.boot_context_trigger == BootTrigger.FIRST_TUTOR_MESSAGE.value

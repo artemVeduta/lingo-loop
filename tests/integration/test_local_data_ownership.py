@@ -61,7 +61,7 @@ def _table_names() -> set[str]:
         conn.close()
 
 
-# --- US3/US4: host packages never carry user-owned data -------------------
+# --- host packages never carry user-owned data -------------------
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PACKAGE_ROOTS = (
@@ -87,17 +87,3 @@ def test_host_packages_carry_no_user_owned_state() -> None:
             if path.is_dir() and path.name in forbidden_dirs:
                 offenders.append(str(path.relative_to(REPO_ROOT)))
     assert offenders == [], f"user-owned state found in host packages: {offenders}"
-
-
-def test_host_profiles_declare_user_owned_boundaries() -> None:
-    from language_tutor.adapters.base import load_host_setup_profile
-
-    profile_dir = REPO_ROOT / "specs/006-agent-adapter-setup/contracts/host-setup-profiles"
-    for host in ("hermes", "openclaw", "claude", "codex"):
-        path = profile_dir / f"{host}.md"
-        if not path.exists():
-            continue
-        contract = load_host_setup_profile(str(path))
-        joined = " ".join(contract.user_owned_boundaries).lower()
-        for token in ("secrets", "memories", "sessions"):
-            assert token in joined, f"{host} profile boundary missing {token}"

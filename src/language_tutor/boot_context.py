@@ -19,7 +19,7 @@ from language_tutor.vocab import WEAK_TAG_MIN_SESSIONS, derive_active_weak_tag_s
 def select_boot_trigger(boot_context_trigger: str) -> BootContextTrigger:
     """Deterministically map a host's declared boot trigger to a lifecycle path.
 
-    Spec 007: hook boot triggers are no longer a valid target. All hosts share
+    Hook boot triggers are no longer a valid target. All hosts share
     the no-hook lifecycle and boot via the first tutor-skill invocation, which
     runs ``tutor session-start --json``.
     """

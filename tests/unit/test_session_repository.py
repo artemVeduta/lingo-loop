@@ -51,7 +51,7 @@ def test_open_session_records_host_conversation_id_when_provided(repo) -> None: 
 
 
 def test_open_session_is_durably_committed(tmp_path: Path) -> None:
-    """FR-013: each write commits before returning."""
+    """each write commits before returning."""
     db_path = tmp_path / "db.sqlite3"
     conn = connect(db_path)
     try:
@@ -76,7 +76,7 @@ def test_touch_session_advances_last_seen(repo) -> None:  # type: ignore[no-unty
 
 
 def test_record_checkpoint_persists_immediately(tmp_path: Path) -> None:
-    """FR-005, FR-013: checkpoint is committed before record_checkpoint returns."""
+    """Checkpoint is committed before record_checkpoint returns."""
     db_path = tmp_path / "db.sqlite3"
     conn = connect(db_path)
     try:

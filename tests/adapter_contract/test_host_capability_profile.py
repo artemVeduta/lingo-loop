@@ -47,13 +47,13 @@ def test_audio_and_image_locked_unsupported() -> None:
 
 
 def test_hook_lifecycle_rejected_for_all_hosts() -> None:
-    """spec 007 FR-010: hook lifecycle is no longer a valid target."""
+    """hook lifecycle is no longer a valid target."""
     with pytest.raises(ValidationError):
         AdapterCapabilityProfile(**_base(lifecycle_start=LifecycleStart.HOOK))
 
 
 def test_session_start_hook_trigger_rejected() -> None:
-    """spec 007 FR-011: hook boot triggers are no longer a valid target."""
+    """hook boot triggers are no longer a valid target."""
     with pytest.raises(ValidationError):
         AdapterCapabilityProfile(
             **_base(boot_context_trigger=BootTrigger.SESSION_START_HOOK)

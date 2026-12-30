@@ -92,7 +92,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "Durable per-step checkpoint anchored to an open session (FR-002, FR-005).",
+  "description": "Durable per-step checkpoint anchored to an open session.",
   "properties": {
     "created_at": {
       "format": "date-time",

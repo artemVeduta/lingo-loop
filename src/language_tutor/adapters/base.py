@@ -8,7 +8,6 @@ from language_tutor.schemas import (
     BootContextTrigger,
     ConformanceRun,
     HostId,
-    HostSetupProfileContract,
     HostSetupTarget,
     ManualProviderInstallReport,
     SetupModel,
@@ -61,17 +60,15 @@ class ManualReportProvider(Protocol):
         ...
 
 
-# Supported host target registry (US1). Single source of truth for the four
-# approved hosts, their official setup-doc sources, setup models, and contract
-# paths. Antigravity is intentionally absent and rejected at the schema layer.
+# Supported host target registry. Single source of truth for the four
+# approved hosts, their official setup-doc sources, and setup models.
+# Antigravity is intentionally absent and rejected at the schema layer.
 _REGISTRY: dict[HostId, HostSetupTarget] = {
     HostId.HERMES: HostSetupTarget(
         id=HostId.HERMES,
         display_name="Hermes",
         official_source_url=APPROVED_HOST_SOURCES[HostId.HERMES.value],
         setup_model=SetupModel.PROFILE_DISTRIBUTION,
-        primary_subagent="hermes-adapter-subagent",
-        contract_path="specs/006-agent-adapter-setup/contracts/host-setup-profiles/hermes.md",
         status=TargetStatus.PLANNED,
     ),
     HostId.OPENCLAW: HostSetupTarget(
@@ -79,8 +76,6 @@ _REGISTRY: dict[HostId, HostSetupTarget] = {
         display_name="OpenClaw",
         official_source_url=APPROVED_HOST_SOURCES[HostId.OPENCLAW.value],
         setup_model=SetupModel.PLUGIN_PACKAGE,
-        primary_subagent="openclaw-adapter-subagent",
-        contract_path="specs/006-agent-adapter-setup/contracts/host-setup-profiles/openclaw.md",
         status=TargetStatus.PLANNED,
     ),
     HostId.CLAUDE: HostSetupTarget(
@@ -88,8 +83,6 @@ _REGISTRY: dict[HostId, HostSetupTarget] = {
         display_name="Claude",
         official_source_url=APPROVED_HOST_SOURCES[HostId.CLAUDE.value],
         setup_model=SetupModel.PLUGIN_PACKAGE,
-        primary_subagent="claude-adapter-subagent",
-        contract_path="specs/006-agent-adapter-setup/contracts/host-setup-profiles/claude.md",
         status=TargetStatus.PLANNED,
     ),
     HostId.CODEX: HostSetupTarget(
@@ -97,8 +90,6 @@ _REGISTRY: dict[HostId, HostSetupTarget] = {
         display_name="Codex",
         official_source_url=APPROVED_HOST_SOURCES[HostId.CODEX.value],
         setup_model=SetupModel.LOCAL_MARKETPLACE_PLUGIN,
-        primary_subagent="codex-adapter-subagent",
-        contract_path="specs/006-agent-adapter-setup/contracts/host-setup-profiles/codex.md",
         status=TargetStatus.PLANNED,
     ),
 }
@@ -158,21 +149,3 @@ def run_conformance(profile: AdapterCapabilityProfile) -> ConformanceRun:
         skipped_flows=skipped,
         decision=decision,
     )
-
-
-def load_host_setup_profile(path: str) -> HostSetupProfileContract:
-    """Load and validate a host setup profile markdown contract.
-
-    The markdown contract embeds a fenced ```json block describing the
-    HostSetupProfileContract fields. This loader extracts and validates it.
-    """
-    import json
-    import re
-    from pathlib import Path
-
-    text = Path(path).read_text(encoding="utf-8")
-    match = re.search(r"```json\s*(\{.*?\})\s*```", text, re.DOTALL)
-    if not match:
-        raise ValueError(f"host setup profile {path} has no json contract block")
-    data = json.loads(match.group(1))
-    return HostSetupProfileContract.model_validate(data)

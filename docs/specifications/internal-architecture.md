@@ -2,7 +2,7 @@
 type: Specification
 title: Internal architecture research
 description: Maintainer-facing architecture research — boundaries, schemas, lifecycle state machine, data flow, build order, anti-patterns, and host-adapter setup.
-timestamp: 2026-09-28
+timestamp: 2026-12-30
 ---
 
 # Architecture Research
@@ -1221,13 +1221,12 @@ local-first core without touching pedagogy, scheduling, feedback semantics,
 progress calculation, or DAL ownership.
 
 - **Capability/lifecycle contracts** (`src/language_tutor/schemas.py`):
-  `HostSetupTarget`, `OfficialSourceEvidence`, `HostSetupProfileContract`,
-  `AdapterCapabilityProfile`, `BootContextTrigger`, `SetupPackage`,
+  `HostSetupTarget`, `AdapterCapabilityProfile`, `BootContextTrigger`, `SetupPackage`,
   `ConformanceRun`, `ManualProviderInstallReport`, `HostSetupFailure`, plus
   JSON-schema mirrors under `schemas/`.
 - **Supported-host registry** (`src/language_tutor/adapters/base.py`): single
   source of truth for the four approved hosts (Hermes, OpenClaw, Claude, Codex),
-  their approved official source URLs, setup models, and contract paths.
+  their approved official source URLs, and setup models.
   Antigravity is intentionally absent and rejected by the `HostId` enum.
 - **Capability defaults** (`src/language_tutor/adapters/registry.py`) with thin
   per-host adapter modules (`hermes.py`, `openclaw.py`, `claude.py`, `codex.py`)

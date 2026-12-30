@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+- **Update**: [Internal architecture](/specifications/internal-architecture.md) no longer
+  lists the host setup profile contracts, because the code for them is removed.
 - **Update**: The install docs, the [specifications index](/specifications/index.md), and
   [English error tags](/decisions/english-error-tags.md) no longer point to the removed
   launch checklist and requirements documents.
@@ -15,10 +17,9 @@
 
 ## 2026-09-27
 
-- **Update**: [Constitution](/internal/constitution.md) 1.3.0 amends Rule IX: the tutor
-  `session_id` is always tutor-generated, and the host conversation id is a non-unique
-  `host_conversation_id` link. The capability profile field `session_id_source` is
-  replaced by `conversation_id_env`.
+- **Update**: The tutor `session_id` is always tutor-generated, and the host conversation id
+  is a non-unique `host_conversation_id` link. The capability profile field
+  `session_id_source` is replaced by `conversation_id_env`.
 - **Update**: [Privacy](/privacy.md) lists the host conversation id in the stored session data.
 - **Update**: [Adapters](/adapters/index.md) documents `tutor session-lookup`, which lists
   the tutor sessions of one host conversation.
@@ -35,8 +36,6 @@
 
 ## 2026-09-26
 
-- **Update**: [Constitution](/internal/constitution.md) 1.2.1 names the `writing-skills`
-  helper by skill id, not by one machine's absolute path.
 - **Creation**: Added glossary terms [Vocab card](/glossary/vocab-card.md),
   [Vocabulary item](/glossary/vocabulary-item.md), and
   [Attempt support](/glossary/attempt-support.md) for assessment attempts.
@@ -54,8 +53,7 @@
   left at `/ARCHITECTURE.md`, `/internal/ARCHITECTURE.md`, `/internal/REQUIREMENTS.md`.
 - **Migration**: Moved the stack doc to
   [/decisions/technology-stack.md](/decisions/technology-stack.md) (Decision) with a
-  superseded stub in `internal/`; made `internal/constitution.md` OKF-conformant in place
-  (Convention).
+  superseded stub in `internal/`.
 - **Migration**: Moved internal research into [/references/](/references/index.md) —
   [pitfalls](/references/pitfalls.md),
   [project overview](/references/project-overview.md) (dropped the gsd-transition evolution

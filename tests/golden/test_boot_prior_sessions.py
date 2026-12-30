@@ -1,4 +1,4 @@
-"""T029 (US2): boot context prior-session block (FR-008, FR-016, SC-005).
+"""boot context prior-session block.
 
 Asserts:
 - N=3 default limit

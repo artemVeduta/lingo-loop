@@ -90,8 +90,7 @@ def test_book_schema_mirrors_export(tmp_path: Path) -> None:
 
 def test_committed_schemas_match_fresh_export(tmp_path: Path) -> None:
     # schemas/ is the canonical generator output: every committed file must equal a
-    # fresh export. This guards against drift and makes verbatim copies elsewhere
-    # (e.g. under specs/) provably redundant — there is one source of truth.
+    # fresh export. This guards against drift: there is one source of truth.
     schema_dir = Path(__file__).resolve().parents[2] / "schemas"
     export_json_schemas(tmp_path)
     committed = sorted(p.name for p in schema_dir.glob("*.schema.json"))
@@ -324,7 +323,7 @@ def test_progress_schema_contracts() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Host adapter setup contracts (spec 006)
+# Host adapter setup contracts
 # ---------------------------------------------------------------------------
 
 
@@ -337,22 +336,6 @@ def test_host_setup_target_rejects_unapproved_source() -> None:
             display_name="Claude",
             official_source_url="https://example.com/not-approved",
             setup_model=SetupModel.PLUGIN_PACKAGE,
-            primary_subagent="claude-subagent",
-            contract_path="specs/006-agent-adapter-setup/contracts/host-setup-profiles/claude.md",
-        )
-
-
-def test_host_setup_target_rejects_wrong_contract_path() -> None:
-    from language_tutor.schemas import APPROVED_HOST_SOURCES, HostId, HostSetupTarget, SetupModel
-
-    with pytest.raises(ValidationError):
-        HostSetupTarget(
-            id=HostId.CLAUDE,
-            display_name="Claude",
-            official_source_url=APPROVED_HOST_SOURCES[HostId.CLAUDE.value],
-            setup_model=SetupModel.PLUGIN_PACKAGE,
-            primary_subagent="claude-subagent",
-            contract_path="wrong/path.md",
         )
 
 
@@ -362,18 +345,6 @@ def test_host_id_accepts_only_four_targets() -> None:
     assert {h.value for h in HostId} == {"hermes", "openclaw", "claude", "codex"}
     with pytest.raises(ValueError):
         HostId("antigravity")
-
-
-def test_official_source_evidence_requires_sections_and_facts() -> None:
-    from language_tutor.schemas import OfficialSourceEvidence
-
-    with pytest.raises(ValidationError):
-        OfficialSourceEvidence(
-            source_url="https://docs.claude.com",
-            retrieved_on="2026-05-22",
-            source_sections=[],
-            facts_used=["install via plugin dir"],
-        )
 
 
 def test_host_setup_failure_is_non_empty_and_data_safe() -> None:
@@ -403,7 +374,6 @@ def test_host_json_schema_export(tmp_path: Path) -> None:
     export_json_schemas(tmp_path)
     for name in (
         "host_capability_profile.schema.json",
-        "host_setup_profile.schema.json",
         "lifecycle_trigger.schema.json",
         "conformance_run.schema.json",
         "manual_provider_install_report.schema.json",

@@ -1,7 +1,7 @@
-"""T037 (US3): per-host conformance with ZERO hooks installed (SC-001).
+"""per-host conformance with ZERO hooks installed.
 
 For each of the four hosts:
-1. The five lifecycle fields hold the required values (FR-009).
+1. The five lifecycle fields hold the required values.
 2. First-message boot succeeds: ``session-start`` mints a session id and
    returns boot context — no hook process runs.
 3. Checkpoint persistence succeeds anchored to the active session id.
@@ -51,7 +51,7 @@ def test_lifecycle_fields_hold_required_values(host: str) -> None:
 
 @pytest.mark.parametrize("host", HOSTS)
 def test_first_message_boot_succeeds_without_hooks(host: str, tutor_runner: CliRunner) -> None:
-    """SC-001: session-start mints a session and boot context with no hook installed."""
+    """session-start mints a session and boot context with no hook installed."""
     result = _invoke(tutor_runner, ["session-start", "--json", json.dumps({"host": host})])
     sid = str(result["session_id"])
     assert sid.startswith("sess_")

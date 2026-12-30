@@ -1,6 +1,6 @@
-"""T035 (US3): all four host profiles declare the shared no-hook lifecycle.
+"""All four host profiles declare the shared no-hook lifecycle.
 
-Asserts FR-009 — every host capability profile carries the canonical lifecycle
+Every host capability profile carries the canonical lifecycle
 fields plus ``persistence_mode`` and the host ``conversation_id_env``.
 """
 
@@ -28,7 +28,7 @@ def test_lifecycle_start_is_first_message(host: HostId) -> None:
 
 @pytest.mark.parametrize("host", HOSTS)
 def test_lifecycle_end_is_not_available(host: HostId) -> None:
-    """FR-007: no automatic session end — every host declares ``not_available``."""
+    """no automatic session end — every host declares ``not_available``."""
     profile = default_capability_profiles()[host]
     assert profile.lifecycle_end == LifecycleEnd.NOT_AVAILABLE.value
 
