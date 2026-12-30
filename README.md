@@ -7,8 +7,8 @@
 [![CI](https://github.com/artemVeduta/lingo-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/artemVeduta/lingo-loop/actions/workflows/ci.yml)
 
 <!-- TODO(oss-baseline-assets): record top-level demo cast and render gif via agg, then restore the image + cast links below.
-     Until the assets land, omit them to avoid broken-image rendering on GitHub. Tracked in docs/internal/launch-checklist.md. -->
-*(Demo recording pending — see [`docs/internal/launch-checklist.md`](docs/internal/launch-checklist.md).)*
+     Until the assets land, omit them to avoid broken-image rendering on GitHub. -->
+*(Demo recording pending.)*
 
 ## Why
 

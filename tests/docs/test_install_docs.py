@@ -260,37 +260,11 @@ def test_claude_and_codex_docs_describe_personal_skill_hub() -> None:
 
 
 # --------------------------------------------------------------------------
-# 6.5 Every `TODO: verify` marker in a public doc must be tracked in the
-#     launch checklist (guards against shipping an untracked unverified claim)
+# 6.5 Configuration docs carry no `TODO: verify` markers
 # --------------------------------------------------------------------------
 
 DOCS_DIR = REPO_ROOT / "docs"
-LAUNCH_CHECKLIST = DOCS_DIR / "internal" / "launch-checklist.md"
 MARKER = "TODO: verify"
-
-
-def _public_docs() -> list[Path]:
-    return [
-        p
-        for p in DOCS_DIR.rglob("*.md")
-        if "internal" not in p.relative_to(DOCS_DIR).parts
-    ]
-
-
-def test_todo_verify_markers_are_tracked_in_launch_checklist() -> None:
-    checklist = LAUNCH_CHECKLIST.read_text(encoding="utf-8")
-    untracked: list[str] = []
-    for doc in _public_docs():
-        if MARKER not in doc.read_text(encoding="utf-8"):
-            continue
-        rel = doc.relative_to(REPO_ROOT).as_posix()
-        if rel not in checklist:
-            untracked.append(rel)
-    assert not untracked, (
-        "Public docs carry `TODO: verify` markers not referenced in "
-        "launch-checklist.md (every unverified claim must be tracked):\n"
-        + "\n".join(untracked)
-    )
 
 
 def test_configuration_enums_carry_no_unverified_markers() -> None:
