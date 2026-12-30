@@ -27,7 +27,7 @@ Loads current profile/preferences or defaults.
 
 Validates and writes profile/preferences YAML without touching learning history.
 
-**Input**: `LearnerProfile` plus `LearnerPreferences`.
+**Input**: `LearnerProfile` plus optional `LearnerPreferences`. Omitted `preferences` keep the saved values; defaults apply only when no preferences file exists.
 
 **Output**: `SetupWriteResult`.
 

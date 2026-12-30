@@ -42,7 +42,7 @@ def test_boot_context_weak_summary_is_bounded_and_safe(tmp_path) -> None:  # typ
                     datetime(2026, 5, 10 + index, tzinfo=UTC).isoformat(),
                 ),
             )
-            for tag in ("case", "aspect", "agreement"):
+            for tag in ("articles", "tense", "agreement"):
                 conn.execute(
                     """
                     INSERT INTO mistake_events(
@@ -64,8 +64,24 @@ def test_boot_context_weak_summary_is_bounded_and_safe(tmp_path) -> None:  # typ
                 LearnerPreferences(),
             )
         )
-        assert "case" in rendered
+        assert "articles" in rendered
         assert "full feedback prose" not in rendered
         assert len(rendered) <= 6000
+    finally:
+        conn.close()
+
+
+def test_boot_context_explains_weak_pattern_threshold(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        context = build_boot_context(
+            repo, LearnerProfile(native_language="en", target_language="uk"), LearnerPreferences()
+        )
+        weak = next(section for section in context.sections if section.title == "Weak Patterns")
+        assert weak.lines == [
+            "No weak patterns yet: a mistake tag becomes a weak pattern once it appears "
+            "in 2 analyzed sessions."
+        ]
     finally:
         conn.close()

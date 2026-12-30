@@ -1,6 +1,6 @@
 ---
 name: tutor-vocab
-description: Practice due vocabulary through the local tutor CLI.
+description: Use when the learner works with SRS vocab cards - due card review, starter vocabulary, adding a card, importing a seed list, a tag-filtered drill, cloze cards, card review history, or a correction to a card answer. Not for a vocabulary test, assessment, placement check, or level estimate (tutor-lesson owns those).
 ---
 
 Use this when learner wants vocabulary review, starter vocabulary, manual card add, seed
@@ -40,12 +40,12 @@ Do not implement SM-2 or persistence in this skill.
 
 ## Payload schemas (build every request against these)
 
-Read the referenced `schemas/*.schema.json` before constructing the payload; do not guess fields.
+Run `tutor schema <name>` for the payload schema of each referenced name before constructing the payload; do not guess fields.
 
-- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `schemas/boot_result.schema.json`.
-- `vocab start` input (optional): `{"tags"?:[str],"requested_count"?:1-100}` → output `schemas/vocabulary_session_plan.schema.json`.
-- `checkpoint` input → `schemas/checkpoint.schema.json`. Required: `session_id`, `modality` (`vocab`), `step_kind`, `summary`. `prompt_ref` exists at BOTH the top level and inside `state` — set `state.prompt_ref` when you have one. `state` also takes `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
-- `vocab add` input → `schemas/vocabulary_card_definition.schema.json`.
-- `vocab import` input: `{"path":"...json"}` → output `schemas/vocabulary_import_summary.schema.json`.
+- `session-start` input: `{"host":"claude|codex|openclaw|hermes","host_conversation_id"?:str}` → output `tutor schema boot_result`.
+- `vocab start` input (optional): `{"tags"?:[str],"requested_count"?:1-100}` → output `tutor schema vocabulary_session_plan`.
+- `checkpoint` input → `tutor schema checkpoint`. Required: `session_id`, `modality` (`vocab`), `step_kind`, `summary`. `prompt_ref` exists at BOTH the top level and inside `state` — set `state.prompt_ref` when you have one. `state` also takes `step_index`, `total_steps`, `modality_hint`, `labels` (≤16).
+- `vocab add` input → `tutor schema vocabulary_card_definition`.
+- `vocab import` input: `{"path":"...json"}` → output `tutor schema vocabulary_import_summary`.
 - `vocab answer` input: `{"session_id":"sess_...","item_id":"vocab_...","answer":str,"idempotency_key":str}` (omit `idempotency_key` → validation fails).
-- `vocab history` input: `{"item_id":"vocab_..."}` → output `schemas/vocabulary_review_history.schema.json`.
+- `vocab history` input: `{"item_id":"vocab_..."}` → output `tutor schema vocabulary_review_history`.

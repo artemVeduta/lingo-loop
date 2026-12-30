@@ -80,6 +80,8 @@ def render_progress_markdown(report: ProgressReport) -> ProgressMarkdownExport:
         for label, value in (
             ("Reading answers", recap.practice_totals.reading_answers),
             ("Lesson answers", recap.practice_totals.lesson_answers),
+            ("Grammar answers", recap.practice_totals.grammar_answers),
+            ("Vocabulary answers", recap.practice_totals.vocabulary_answers),
             ("Transcript drills", recap.practice_totals.transcript_drills),
         ):
             if value:
@@ -118,6 +120,18 @@ def render_progress_markdown(report: ProgressReport) -> ProgressMarkdownExport:
             _line("Low quality in window", report.due_review_summary.low_quality_in_window),
         ]
     )
+
+    lines.extend(["", "## Skill Evidence"])
+    if not report.skill_evidence:
+        lines.append("- No answers yet.")
+    for row in report.skill_evidence:
+        lines.append(
+            _line(
+                row.skill,
+                f"independent {row.independent}, assisted {row.assisted}, "
+                f"not recorded {row.not_recorded}; graded {row.graded}, pending {row.pending}",
+            )
+        )
 
     notices = report.skipped_data or recap.skipped_data
     lines.extend(["", "## Skipped Data"])

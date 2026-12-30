@@ -1,0 +1,12 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "only_failures": {
+      "default": false,
+      "title": "Only Failures",
+      "type": "boolean"
+    }
+  },
+  "title": "DoctorInput",
+  "type": "object"
+}

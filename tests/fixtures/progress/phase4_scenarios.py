@@ -98,16 +98,16 @@ def seed_writing_mistake(
 
 
 def seed_one_session(repo: TutorRepository) -> None:
-    seed_completed_session(repo, session_id="s1", day_offset=0, weak_tags=["case"])
-    seed_vocab_review(repo, session_id="s1", tag="case", answer="wrong")
-    seed_writing_mistake(repo, session_id="s1", tag="case")
+    seed_completed_session(repo, session_id="s1", day_offset=0, weak_tags=["articles"])
+    seed_vocab_review(repo, session_id="s1", tag="articles", answer="wrong")
+    seed_writing_mistake(repo, session_id="s1", tag="articles")
     repo.conn.commit()
 
 
 def seed_mixed_history(repo: TutorRepository, count: int = 10) -> None:
     for index in range(count):
         session_id = f"s{index:02d}"
-        tag = "case" if index % 2 == 0 else "aspect"
+        tag = "articles" if index % 2 == 0 else "tense"
         seed_completed_session(repo, session_id=session_id, day_offset=count - index, weak_tags=[tag])
         seed_vocab_review(
             repo,
@@ -123,7 +123,7 @@ def seed_mixed_history(repo: TutorRepository, count: int = 10) -> None:
 def seed_one_year(repo: TutorRepository, days: int = 365) -> None:
     for index in range(days):
         session_id = f"year_{index:03d}"
-        tag = ["case", "aspect", "word_order"][index % 3]
+        tag = ["articles", "tense", "word_order"][index % 3]
         seed_completed_session(repo, session_id=session_id, day_offset=days - index, weak_tags=[tag])
         seed_vocab_review(repo, session_id=session_id, tag=tag)
         if index % 4 == 0:
@@ -140,18 +140,18 @@ def stale_tag(repo: TutorRepository) -> None:
 
 
 def tied_tag(repo: TutorRepository) -> None:
-    for tag in ("aspect", "case"):
+    for tag in ("tense", "articles"):
         seed_completed_session(repo, session_id=f"s_{tag}", day_offset=0, weak_tags=[tag])
         seed_vocab_review(repo, session_id=f"s_{tag}", tag=tag, answer="wrong")
     repo.conn.commit()
 
 
 def skipped_session(repo: TutorRepository) -> None:
-    seed_completed_session(repo, session_id="valid", day_offset=0, weak_tags=["case"])
+    seed_completed_session(repo, session_id="valid", day_offset=0, weak_tags=["articles"])
     repo.conn.commit()
 
 
 def long_text(repo: TutorRepository) -> None:
-    tag = "case " + "long" * 20
+    tag = "articles " + "long" * 20
     seed_completed_session(repo, session_id="long", day_offset=0, weak_tags=[tag], summary="summary " * 30)
     repo.conn.commit()

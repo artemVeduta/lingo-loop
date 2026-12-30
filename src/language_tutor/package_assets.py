@@ -12,6 +12,7 @@ REQUIRED_MIGRATION_FILES: tuple[str, ...] = (
     "migrations/003_progress_indexes.sql",
     "migrations/004_sessions_checkpoints.sql",
     "migrations/005_book_lookups.sql",
+    "migrations/006_attempt_support.sql",
 )
 
 REQUIRED_SKILL_PAYLOAD_FILES: tuple[str, ...] = (
@@ -24,6 +25,7 @@ REQUIRED_SKILL_PAYLOAD_FILES: tuple[str, ...] = (
     "skills/tutor-progress/scripts/run.py",
     "skills/tutor-reading/SKILL.md",
     "skills/tutor-lesson/SKILL.md",
+    "skills/tutor-lesson/assessment-items.md",
     "skills/tutor-judge/SKILL.md",
     "skills/tutor-book/SKILL.md",
 )

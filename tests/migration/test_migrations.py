@@ -66,7 +66,7 @@ def test_vocab_depth_migration_backfills_metadata_and_preserves_reviews(tmp_path
             """
             INSERT INTO mistake_events(
               id, session_id, answer_event_id, skill, severity, tag, explanation, confidence, created_at
-            ) VALUES ('mistake_1', 's1', 'ans_1', 'vocab', 'low', 'case', '', 'high', ?)
+            ) VALUES ('mistake_1', 's1', 'ans_1', 'vocab', 'low', 'articles', '', 'high', ?)
             """,
             ("2026-05-21T00:00:00+00:00",),
         )
@@ -75,7 +75,7 @@ def test_vocab_depth_migration_backfills_metadata_and_preserves_reviews(tmp_path
             INSERT INTO session_summaries(
               id, session_id, summary_for_user, summary_for_next_boot,
               weak_tags_json, next_focus, cost_snapshot_json, created_at
-            ) VALUES ('summary_1', 's1', 'u', 'b', '["case"]', 'review', '{}', ?)
+            ) VALUES ('summary_1', 's1', 'u', 'b', '["articles"]', 'review', '{}', ?)
             """,
             ("2026-05-21T00:00:00+00:00",),
         )
@@ -97,7 +97,7 @@ def test_vocab_depth_migration_backfills_metadata_and_preserves_reviews(tmp_path
         assert int(review_count["count"]) == 1
         assert int(mistake_count["count"]) == 1
         assert int(summary_count["count"]) == 1
-        assert int(migration_count["count"]) == 5
+        assert int(migration_count["count"]) == 6
     finally:
         migrated.close()
 
@@ -123,7 +123,7 @@ def test_existing_tables_accept_reading_and_lesson_skills_without_new_table(tmp_
             conn.execute(
                 """
                 INSERT INTO mistake_events(id, session_id, answer_event_id, skill, severity, tag, explanation, confidence, created_at)
-                VALUES (?, 's1', ?, ?, 'low', 'case', '', 'medium', '2026-05-21T00:00:00+00:00')
+                VALUES (?, 's1', ?, ?, 'low', 'articles', '', 'medium', '2026-05-21T00:00:00+00:00')
                 """,
                 (f"m_{event_id}", event_id, skill),
             )
@@ -150,7 +150,7 @@ def test_progress_index_migration_order_and_indexes(tmp_path) -> None:  # type: 
         indexes = {
             row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='index'")
         }
-        assert versions == [1, 2, 3, 4, 5]
+        assert versions == [1, 2, 3, 4, 5, 6]
         assert {
             "idx_progress_sessions_created",
             "idx_progress_reviews_session_time",
@@ -175,6 +175,7 @@ def test_missing_packaged_migrations_fail_with_exact_names(
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
     )
 
     with pytest.raises(TutorError) as excinfo:

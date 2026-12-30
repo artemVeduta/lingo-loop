@@ -1,7 +1,7 @@
 """T035 (US3): all four host profiles declare the shared no-hook lifecycle.
 
 Asserts FR-009 — every host capability profile carries the canonical lifecycle
-fields plus the two new fields (``persistence_mode`` and ``session_id_source``).
+fields plus ``persistence_mode`` and the host ``conversation_id_env``.
 """
 
 from __future__ import annotations
@@ -15,7 +15,6 @@ from language_tutor.schemas import (
     LifecycleEnd,
     LifecycleStart,
     PersistenceMode,
-    SessionIdSource,
 )
 
 HOSTS = (HostId.CLAUDE, HostId.CODEX, HostId.HERMES, HostId.OPENCLAW)
@@ -46,10 +45,13 @@ def test_persistence_mode_is_incremental_checkpoint(host: HostId) -> None:
     assert profile.persistence_mode == PersistenceMode.INCREMENTAL_CHECKPOINT.value
 
 
-@pytest.mark.parametrize("host", HOSTS)
-def test_session_id_source_is_valid(host: HostId) -> None:
-    profile = default_capability_profiles()[host]
-    assert profile.session_id_source in (
-        SessionIdSource.HOST_CONVERSATION.value,
-        SessionIdSource.TUTOR_GENERATED.value,
-    )
+def test_only_claude_declares_a_conversation_id_env() -> None:
+    envs = {
+        host: profile.conversation_id_env for host, profile in default_capability_profiles().items()
+    }
+    assert envs == {
+        HostId.CLAUDE: "CLAUDE_CODE_SESSION_ID",
+        HostId.CODEX: None,
+        HostId.HERMES: None,
+        HostId.OPENCLAW: None,
+    }

@@ -1,8 +1,3 @@
-<session>
-Enforce `docs/internal/constitution.md` for architecture, scope, data
-ownership, testing, and review gates.
-<session>
-
 ## Documentation
 
 - Repo knowledge lives in an OKF v0.1 bundle at [docs/](docs/index.md). Single source of

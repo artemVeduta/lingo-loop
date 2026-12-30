@@ -8,13 +8,13 @@
         "modality": "lesson",
         "target_language": "Ukrainian",
         "level_target": "A2",
-        "focus": "verbs_of_motion",
+        "focus": "prepositions",
         "instructions": "Read the explanation, then complete the practice step.",
         "content": "Ukrainian uses йти for going on foot and їхати for going by vehicle.",
         "questions": ["Complete: Я ___ до школи пішки."],
         "answer_key": ["йду"],
         "rubric": ["Uses the on-foot verb of motion."],
-        "tags": ["verbs_of_motion"]
+        "tags": ["prepositions"]
       },
       "learner_response": "Я йду до школи пішки.",
       "expected_verdict": "correct",
@@ -27,17 +27,17 @@
         "modality": "lesson",
         "target_language": "Ukrainian",
         "level_target": "A2",
-        "focus": "aspect",
+        "focus": "tense",
         "instructions": "Read the explanation, then complete the practice step.",
         "content": "Imperfective describes ongoing action; perfective a completed one.",
         "questions": ["Choose the perfective: Я (читав / прочитав) книгу вчора."],
         "answer_key": ["прочитав"],
         "rubric": ["Selects the perfective for a completed past action."],
-        "tags": ["aspect"]
+        "tags": ["tense"]
       },
       "learner_response": "Я читав книгу вчора.",
       "expected_verdict": "partial",
-      "required_tags": ["aspect"],
+      "required_tags": ["tense"],
       "unsafe_definitive_correction": "Declares the imperfective absolutely wrong without context."
     },
     {

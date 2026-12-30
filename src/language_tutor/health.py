@@ -4,7 +4,6 @@ import os
 import sys
 from pathlib import Path
 
-from language_tutor.dal.migrations import apply_migrations
 from language_tutor.dal.paths import TutorPaths, ensure_dirs
 from language_tutor.dal.sqlite_store import connect
 from language_tutor.dal.yaml_store import default_preferences, default_profile, load_model
@@ -13,7 +12,7 @@ from language_tutor.package_assets import REQUIRED_RUNTIME_PAYLOADS, package_ass
 from language_tutor.schemas import DoctorCheck, DoctorReport, LearnerPreferences, LearnerProfile
 
 
-def doctor(paths: TutorPaths, repo_root: Path) -> DoctorReport:
+def doctor(paths: TutorPaths, repo_root: Path, only_failures: bool = False) -> DoctorReport:
     del repo_root
     ensure_dirs(paths)
     checks: list[DoctorCheck] = []
@@ -56,9 +55,7 @@ def doctor(paths: TutorPaths, repo_root: Path) -> DoctorReport:
             )
         )
     try:
-        conn = connect(paths.database_path)
-        apply_migrations(conn)
-        conn.close()
+        connect(paths.database_path).close()
         checks.append(DoctorCheck(name="sqlite_migrations", status="ok"))
     except TutorError as exc:
         checks.append(
@@ -77,4 +74,6 @@ def doctor(paths: TutorPaths, repo_root: Path) -> DoctorReport:
             )
         )
     overall = "fail" if any(check.status == "fail" for check in checks) else "ok"
+    if only_failures:
+        checks = [check for check in checks if check.status != "ok"]
     return DoctorReport(checks=checks, status=overall)

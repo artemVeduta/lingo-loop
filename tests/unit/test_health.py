@@ -40,6 +40,7 @@ def _make_source_tree(root: Path) -> None:
         "skills/tutor-vocab/scripts/run.py",
         "skills/tutor-writing/scripts/run.py",
         "skills/tutor-progress/scripts/run.py",
+        "skills/tutor-lesson/assessment-items.md",
     ):
         path = root / script
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -53,6 +54,7 @@ def _make_runtime_payload(root: Path) -> None:
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
         "skills/tutor-setup/SKILL.md",
         "skills/tutor-vocab/SKILL.md",
         "skills/tutor-vocab/scripts/run.py",
@@ -62,6 +64,7 @@ def _make_runtime_payload(root: Path) -> None:
         "skills/tutor-progress/scripts/run.py",
         "skills/tutor-reading/SKILL.md",
         "skills/tutor-lesson/SKILL.md",
+        "skills/tutor-lesson/assessment-items.md",
         "skills/tutor-judge/SKILL.md",
         "skills/tutor-book/SKILL.md",
     ):
@@ -82,6 +85,7 @@ def test_source_checkout_runtime_payload_checks_ok(
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
     ):
         path = repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -158,6 +162,7 @@ def test_report_is_json_serialisable_with_status(
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
     ):
         path = repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -180,6 +185,7 @@ def test_doctor_fails_on_permission_error(
         "migrations/003_progress_indexes.sql",
         "migrations/004_sessions_checkpoints.sql",
         "migrations/005_book_lookups.sql",
+        "migrations/006_attempt_support.sql",
     ):
         path = repo / rel
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -200,4 +206,18 @@ def test_doctor_fails_on_permission_error(
     report = doctor(paths, repo)
     statuses = _by_name(report)
     assert statuses["state_dir"] == "fail"
+    assert report.status == "fail"
+
+
+def test_only_failures_keeps_failing_checks_and_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_repo = tmp_path / "site-packages-adjacent"
+    fake_repo.mkdir()
+    assets = tmp_path / "_assets"
+    assets.mkdir()
+    monkeypatch.setenv("LANGUAGE_TUTOR_BUNDLED_ASSETS", str(assets))
+    report = doctor(_paths(tmp_path), fake_repo, only_failures=True)
+    assert report.checks
+    assert all(c.status != "ok" for c in report.checks)
     assert report.status == "fail"

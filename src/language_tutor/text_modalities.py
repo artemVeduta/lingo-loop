@@ -246,6 +246,15 @@ def safe_mistake_spans(
     return spans
 
 
+def feedback_outcome(feedback: FeedbackEnvelope, response_status: TextResponseStatus) -> str:
+    """Map a graded feedback envelope to the stored ``outcome`` string.
+
+    Completed responses store the verdict; any other status stores the
+    response status itself (e.g. ``empty``, ``abandoned``).
+    """
+    return str(feedback.verdict) if response_status == "completed" else response_status
+
+
 def record_text_modality(
     repo: TutorRepository, record_input: TextModalityRecordInput
 ) -> TextModalityResult:
@@ -263,7 +272,7 @@ def record_text_modality(
     if status != "refused":
         spans = safe_mistake_spans(feedback, status)
         skill = cast(Literal["reading", "lesson"], STORED_SKILL[record_input.modality])
-        outcome = str(feedback.verdict) if status == "completed" else status
+        outcome = feedback_outcome(feedback, status)
         event, persisted = repo.record_text_modality_answer(
             skill=skill,
             session_id=record_input.session_id,

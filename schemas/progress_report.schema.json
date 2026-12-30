@@ -87,6 +87,12 @@
           "title": "Answers",
           "type": "integer"
         },
+        "grammar_answers": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Grammar Answers",
+          "type": "integer"
+        },
         "lesson_answers": {
           "default": 0,
           "minimum": 0,
@@ -105,8 +111,16 @@
           "title": "Transcript Drills",
           "type": "integer"
         },
+        "vocabulary_answers": {
+          "default": 0,
+          "description": "Open vocabulary assessment items saved with `attempt save`.",
+          "minimum": 0,
+          "title": "Vocabulary Answers",
+          "type": "integer"
+        },
         "vocabulary_reviews": {
           "default": 0,
+          "description": "SRS vocab card reviews.",
           "minimum": 0,
           "title": "Vocabulary Reviews",
           "type": "integer"
@@ -327,6 +341,59 @@
         "mastery_session_count"
       ],
       "title": "ReportWindow",
+      "type": "object"
+    },
+    "SkillEvidence": {
+      "additionalProperties": false,
+      "description": "Answer counts for one skill, split by support and by grading state.",
+      "properties": {
+        "assisted": {
+          "minimum": 0,
+          "title": "Assisted",
+          "type": "integer"
+        },
+        "graded": {
+          "minimum": 0,
+          "title": "Graded",
+          "type": "integer"
+        },
+        "independent": {
+          "minimum": 0,
+          "title": "Independent",
+          "type": "integer"
+        },
+        "not_recorded": {
+          "minimum": 0,
+          "title": "Not Recorded",
+          "type": "integer"
+        },
+        "pending": {
+          "minimum": 0,
+          "title": "Pending",
+          "type": "integer"
+        },
+        "skill": {
+          "enum": [
+            "vocab",
+            "writing",
+            "reading",
+            "lesson",
+            "grammar",
+            "vocabulary"
+          ],
+          "title": "Skill",
+          "type": "string"
+        }
+      },
+      "required": [
+        "skill",
+        "independent",
+        "assisted",
+        "not_recorded",
+        "graded",
+        "pending"
+      ],
+      "title": "SkillEvidence",
       "type": "object"
     },
     "SkippedDataNotice": {
@@ -614,6 +681,13 @@
         "type": "string"
       },
       "title": "Scope Guardrails",
+      "type": "array"
+    },
+    "skill_evidence": {
+      "items": {
+        "$ref": "#/$defs/SkillEvidence"
+      },
+      "title": "Skill Evidence",
       "type": "array"
     },
     "skipped_data": {

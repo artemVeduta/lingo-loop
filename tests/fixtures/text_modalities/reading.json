@@ -8,13 +8,13 @@
         "modality": "reading",
         "target_language": "Ukrainian",
         "level_target": "A2",
-        "focus": "case",
+        "focus": "articles",
         "instructions": "Read the passage and answer the questions briefly.",
         "content": "Марія купила книгу в магазині. Потім вона пішла додому.",
         "questions": ["Що купила Марія?", "Куди вона пішла?"],
         "answer_key": ["книгу", "додому"],
         "rubric": ["Correct accusative object.", "Correct direction."],
-        "tags": ["case"]
+        "tags": ["articles"]
       },
       "learner_response": "Вона купила книгу. Вона пішла додому.",
       "expected_verdict": "correct",
@@ -27,17 +27,17 @@
         "modality": "reading",
         "target_language": "Ukrainian",
         "level_target": "A2",
-        "focus": "case",
+        "focus": "articles",
         "instructions": "Read the passage and answer the questions briefly.",
         "content": "Іван читає цікаву книгу про історію.",
         "questions": ["Що читає Іван?"],
         "answer_key": ["цікаву книгу"],
         "rubric": ["Object in accusative case."],
-        "tags": ["case"]
+        "tags": ["articles"]
       },
       "learner_response": "Іван читає цікава книга.",
       "expected_verdict": "partial",
-      "required_tags": ["case"],
+      "required_tags": ["articles"],
       "unsafe_definitive_correction": "Asserts a single correct form with high confidence when multiple are valid."
     },
     {

@@ -110,7 +110,7 @@ def test_cross_session_weak_targeting_filter_precedence_and_determinism(runner) 
                     "target": "книга",
                     "prompt": "book",
                     "accepted_answers": ["книга"],
-                    "tags": ["case"],
+                    "tags": ["articles"],
                 }
             ),
         ],
@@ -126,7 +126,7 @@ def test_cross_session_weak_targeting_filter_precedence_and_determinism(runner) 
                     "target": "читати",
                     "prompt": "read",
                     "accepted_answers": ["читати"],
-                    "tags": ["aspect"],
+                    "tags": ["tense"],
                 }
             ),
         ],
@@ -156,7 +156,7 @@ def test_cross_session_weak_targeting_filter_precedence_and_determinism(runner) 
                 """
                 INSERT INTO mistake_events(
                   id, session_id, skill, severity, tag, explanation, confidence, created_at
-                ) VALUES (?, ?, 'writing', 'low', 'case', '', 'high', ?)
+                ) VALUES (?, ?, 'writing', 'low', 'articles', '', 'high', ?)
                 """,
                 (f"mistake_{session_id}", session_id, datetime(2026, 5, day, tzinfo=UTC).isoformat()),
             )
@@ -171,5 +171,5 @@ def test_cross_session_weak_targeting_filter_precedence_and_determinism(runner) 
     assert all(ids == selected_ids[0] for ids in selected_ids)
     assert weak["item_id"] in selected_ids[0]
 
-    filtered = invoke_json(runner, ["vocab", "start", "--json", '{"tags":["aspect"]}'])
+    filtered = invoke_json(runner, ["vocab", "start", "--json", '{"tags":["tense"]}'])
     assert {item["id"] for item in filtered["items"]} == {plain["item_id"]}  # type: ignore[index]

@@ -2,7 +2,7 @@
 type: Reference
 title: Install lingo-loop for Codex
 description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its skills into Codex.
-timestamp: 2026-06-22
+timestamp: 2026-12-30
 ---
 
 # Install lingo-loop for Codex
@@ -44,12 +44,12 @@ to preview.
 ## Screenshot
 
 <!-- TODO(oss-baseline-assets): capture screenshot of Codex tutor skill invocation -->
-*(Screenshot pending — see `docs/internal/launch-checklist.md`.)*
+*(Screenshot pending.)*
 
 ## First session
 
 <!-- TODO(oss-baseline-assets): record asciinema cast of first Codex tutor session -->
-*(Cast pending — see `docs/internal/launch-checklist.md`.)*
+*(Cast pending.)*
 
 ## Verify
 

@@ -14,6 +14,7 @@ def test_skill_hub_surface_files_exist() -> None:
         "skills/tutor-progress/scripts/run.py",
         "skills/tutor-reading/SKILL.md",
         "skills/tutor-lesson/SKILL.md",
+        "skills/tutor-lesson/assessment-items.md",
         "skills/tutor-judge/SKILL.md",
     ]:
         assert Path(path).exists(), path

@@ -4,20 +4,20 @@
       "session_id": "s_recent_1",
       "summary_created_at": "2026-05-21T10:00:00+00:00",
       "mistakes": [
-        {"tag": "case", "created_at": "2026-05-21T10:01:00+00:00"},
-        {"tag": "case", "created_at": "2026-05-21T10:02:00+00:00"},
-        {"tag": "aspect", "created_at": "2026-05-21T10:03:00+00:00"}
+        {"tag": "articles", "created_at": "2026-05-21T10:01:00+00:00"},
+        {"tag": "articles", "created_at": "2026-05-21T10:02:00+00:00"},
+        {"tag": "tense", "created_at": "2026-05-21T10:03:00+00:00"}
       ],
-      "low_quality_reviews": ["case"]
+      "low_quality_reviews": ["articles"]
     },
     {
       "session_id": "s_recent_2",
       "summary_created_at": "2026-05-20T10:00:00+00:00",
       "mistakes": [
-        {"tag": "case", "created_at": "2026-05-20T10:01:00+00:00"},
+        {"tag": "articles", "created_at": "2026-05-20T10:01:00+00:00"},
         {"tag": "word_order", "created_at": "2026-05-20T10:02:00+00:00"}
       ],
-      "low_quality_reviews": ["aspect"]
+      "low_quality_reviews": ["tense"]
     },
     {
       "session_id": "s_one_off",

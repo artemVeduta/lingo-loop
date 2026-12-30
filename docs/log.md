@@ -1,5 +1,46 @@
 # Bundle change log
 
+## 2026-12-30
+
+- **Update**: The install docs, the [specifications index](/specifications/index.md), and
+  [English error tags](/decisions/english-error-tags.md) no longer point to the removed
+  launch checklist and requirements documents.
+
+## 2026-09-28
+
+- **Update**: [Internal architecture](/specifications/internal-architecture.md),
+  [Requirements](/specifications/requirements.md) WRIT-02, and the writing, reading, and
+  lesson skills now say that `tutor-judge` is a skill applied inline in the caller
+  conversation, never in a subagent.
+
+## 2026-09-27
+
+- **Update**: [Constitution](/internal/constitution.md) 1.3.0 amends Rule IX: the tutor
+  `session_id` is always tutor-generated, and the host conversation id is a non-unique
+  `host_conversation_id` link. The capability profile field `session_id_source` is
+  replaced by `conversation_id_env`.
+- **Update**: [Privacy](/privacy.md) lists the host conversation id in the stored session data.
+- **Update**: [Adapters](/adapters/index.md) documents `tutor session-lookup`, which lists
+  the tutor sessions of one host conversation.
+- **Update**: [Adapters](/adapters/index.md) now describes how `session-start` fills
+  `host_conversation_id` from the host env var (Claude: `CLAUDE_CODE_SESSION_ID`).
+- **Creation**: Added the decision [English error tags](/decisions/english-error-tags.md):
+  one coarse list of English error categories, no `interference` tag, no per-language
+  registry.
+- **Update**: [Requirements](/specifications/requirements.md) CTRC-04 now points to the
+  English error tags decision; QUAL-03 is deferred until a real judge evaluation run.
+- **Update**: [Internal architecture research](/specifications/internal-architecture.md)
+  and [project overview](/references/project-overview.md) no longer show the old Slavic
+  tag list; they point to the code enum and the decision.
+
+## 2026-09-26
+
+- **Update**: [Constitution](/internal/constitution.md) 1.2.1 names the `writing-skills`
+  helper by skill id, not by one machine's absolute path.
+- **Creation**: Added glossary terms [Vocab card](/glossary/vocab-card.md),
+  [Vocabulary item](/glossary/vocabulary-item.md), and
+  [Attempt support](/glossary/attempt-support.md) for assessment attempts.
+
 ## 2026-06-22
 
 - **Initialization**: Established the OKF v0.1 bundle skeleton (root, conventions,

@@ -54,6 +54,10 @@ def test_json_schema_export(tmp_path: Path) -> None:
     assert (tmp_path / "progress_request.schema.json").exists()
     assert (tmp_path / "progress_report.schema.json").exists()
     assert (tmp_path / "progress_markdown_export.schema.json").exists()
+    attempt_save = json.loads((tmp_path / "attempt_save.schema.json").read_text())
+    assert attempt_save["properties"]["support"]["enum"] == ["independent", "assisted"]
+    assert "support" in attempt_save["required"]
+    assert (tmp_path / "attempt_grade.schema.json").exists()
 
 
 def test_text_modality_schema_mirrors_export(tmp_path: Path) -> None:
@@ -230,7 +234,7 @@ def test_drill_request_rejects_empty_tags() -> None:
 
 def test_smarter_engine_schema_contracts() -> None:
     signal = WeakTagSignal(
-        tag="case",
+        tag="articles",
         session_count=2,
         latest_seen_at="2026-05-21T12:00:00Z",
         priority_rank=1,
@@ -241,7 +245,7 @@ def test_smarter_engine_schema_contracts() -> None:
         rank=1,
         bucket="due_today",
         reasons=["due", "weak_tag_match"],
-        matched_weak_tags=["case"],
+        matched_weak_tags=["articles"],
         due_at="2026-05-21T12:00:00Z",
     )
     plan = VocabularySessionPlan(

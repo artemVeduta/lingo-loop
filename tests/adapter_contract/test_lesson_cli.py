@@ -16,18 +16,18 @@ def _setup(runner) -> None:  # type: ignore[no-untyped-def]
 
 def test_lesson_start_weak_tag_focus(runner) -> None:  # type: ignore[no-untyped-def]
     _setup(runner)
-    payload = json.dumps({"candidate": lesson_candidate(focus="case")})
+    payload = json.dumps({"candidate": lesson_candidate(focus="articles")})
     exercise = invoke_json(runner, ["lesson", "start", "--json", payload])
     assert exercise["modality"] == "lesson"
-    assert exercise["focus"] == "case"
+    assert exercise["focus"] == "articles"
     assert exercise["rendered_char_count"] <= 1200
 
 
 def test_lesson_start_selected_topic_flow(runner) -> None:  # type: ignore[no-untyped-def]
     _setup(runner)
-    payload = json.dumps({"candidate": lesson_candidate(focus="verbs_of_motion")})
+    payload = json.dumps({"candidate": lesson_candidate(focus="prepositions")})
     exercise = invoke_json(runner, ["lesson", "start", "--json", payload])
-    assert exercise["focus"] == "verbs_of_motion"
+    assert exercise["focus"] == "prepositions"
 
 
 def test_lesson_start_invalid_candidate(runner) -> None:  # type: ignore[no-untyped-def]

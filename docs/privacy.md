@@ -2,7 +2,7 @@
 type: Reference
 title: Privacy
 description: How lingo-loop handles learner data as a local-first tool that collects no telemetry and stores everything on the user's own machine.
-timestamp: 2026-06-22
+timestamp: 2026-09-27
 ---
 
 # Privacy
@@ -27,7 +27,7 @@ All paths default to OS-standard locations (resolved by [`platformdirs`](https:/
 |---|---|---|
 | Profile | `~/.config/language-tutor/profile.yaml` | Languages, CEFR level, interests, constraints |
 | Preferences | `~/.config/language-tutor/preferences.yaml` | Session length, verbosity, intensity |
-| Learning history | `~/.local/state/language-tutor/history.sqlite3` | Sessions, vocab, SRS schedule, mistakes, feedback |
+| Learning history | `~/.local/state/language-tutor/history.sqlite3` | Sessions (with the host conversation id, e.g. the Claude Code session id), vocab, SRS schedule, mistakes, feedback |
 
 On Windows: `%APPDATA%\language-tutor\` and `%LOCALAPPDATA%\language-tutor\`.
 

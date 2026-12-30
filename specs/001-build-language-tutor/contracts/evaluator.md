@@ -1,6 +1,6 @@
 # Evaluator Contract
 
-The evaluator is a stateless `tutor-judge` subagent used for free-writing feedback. It does not read local files, query SQLite, or persist state.
+The evaluator is the `tutor-judge` skill used for free-writing feedback. The calling skill invokes it inline in the same conversation, never in a subagent. It does not read local files, query SQLite, or persist state.
 
 ## Input
 

@@ -11,7 +11,16 @@ from language_tutor.progress import (
     tag_mastery_rows,
     text_trend,
 )
-from language_tutor.schemas import LearnerPreferences, ProgressReportRequest
+from language_tutor.progress_rendering import render_progress_markdown
+from language_tutor.schemas import (
+    Confidence,
+    FeedbackEnvelope,
+    LearnerPreferences,
+    ProgressReportRequest,
+    Severity,
+    SkillEvidence,
+    Verdict,
+)
 from tests.fixtures.progress.phase4_scenarios import BASE_TIME, seed_mixed_history
 
 
@@ -105,5 +114,75 @@ def test_progress_report_contains_recap_and_due_summary(tmp_path) -> None:  # ty
             "no_raw_answers",
             "no_host_metadata",
         ]
+    finally:
+        conn.close()
+
+
+def test_skill_evidence_counts_each_skill_by_support_and_grading(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        feedback = FeedbackEnvelope(
+            verdict=Verdict.CORRECT,
+            severity=Severity.NONE,
+            confidence=Confidence.HIGH,
+            explanation="Good.",
+            next_drill_hint="Continue.",
+        )
+        saves = [
+            ("grammar", "independent", True),
+            ("grammar", "independent", False),
+            ("grammar", "assisted", True),
+            ("vocabulary", "assisted", False),
+        ]
+        for index, (skill, support, graded) in enumerate(saves):
+            attempt = repo.save_pending_answer(
+                session_id="s1",
+                skill=skill,  # type: ignore[arg-type]
+                prompt_ref=f"day1/{skill}/{index}",
+                learner_answer=f"private assessment answer {index}",
+                idempotency_key=f"key-{index}",
+                support=support,  # type: ignore[arg-type]
+            )
+            if graded:
+                repo.attach_feedback(
+                    attempt_id=attempt.id, outcome="correct", feedback=feedback, safe_spans=[]
+                )
+        _insert_answer(conn, "ans_one_step", "s1", "writing", "writing_1")
+        conn.commit()
+
+        report = progress_report(
+            repo, LearnerPreferences(), ProgressReportRequest(generated_at=BASE_TIME)
+        )
+
+        assert report.skill_evidence == [
+            SkillEvidence(skill="grammar", independent=2, assisted=1, not_recorded=0, graded=2, pending=1),
+            SkillEvidence(skill="vocabulary", independent=0, assisted=1, not_recorded=0, graded=0, pending=1),
+            SkillEvidence(skill="writing", independent=0, assisted=0, not_recorded=1, graded=1, pending=0),
+        ]
+        markdown = render_progress_markdown(report).markdown
+        assert "## Skill Evidence" in markdown
+        assert "- grammar: independent 2, assisted 1, not recorded 0; graded 2, pending 1" in markdown
+        serialized = report.model_dump_json() + markdown
+        assert "private assessment answer" not in serialized
+    finally:
+        conn.close()
+
+
+def test_answer_totals_count_by_skill_and_keep_transcript_drills_out_of_reading(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    conn = connect(tmp_path / "db.sqlite3")
+    try:
+        repo = TutorRepository(conn)
+        _insert_answer(conn, "b1", "s1", "reading", "day1/reading/01")
+        _insert_answer(conn, "b2", "s1", "reading", "transcript_ddd")
+        _insert_answer(conn, "b3", "s1", "grammar", "day1/grammar/01")
+        _insert_answer(conn, "b4", "s1", "vocabulary", "day1/vocabulary/01")
+        conn.commit()
+        totals = repo.progress_answer_totals(["s1"])[0]
+        assert totals.reading_answers == 1
+        assert totals.transcript_drills == 1
+        assert totals.grammar_answers == 1
+        assert totals.vocabulary_answers == 1
+        assert totals.answers == 4
     finally:
         conn.close()

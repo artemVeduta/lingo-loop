@@ -271,6 +271,8 @@ def recent_recap(
     total_writing = 0
     total_reading = 0
     total_lesson = 0
+    total_grammar = 0
+    total_vocabulary = 0
     total_transcript = 0
     total_reviews = 0
     low_quality = 0
@@ -284,13 +286,19 @@ def recent_recap(
         mistake_row = mistake_by_session.get(session.session_id)
         answers_count = answer_row.answers if isinstance(answer_row, ProgressAnswerTotalsRow) else 0
         vocab_count = (
-            answer_row.vocabulary_answers if isinstance(answer_row, ProgressAnswerTotalsRow) else 0
+            answer_row.vocab_answers if isinstance(answer_row, ProgressAnswerTotalsRow) else 0
         )
         writing_count = (
             answer_row.writing_answers if isinstance(answer_row, ProgressAnswerTotalsRow) else 0
         )
         reading_count = (
             answer_row.reading_answers if isinstance(answer_row, ProgressAnswerTotalsRow) else 0
+        )
+        grammar_count = (
+            answer_row.grammar_answers if isinstance(answer_row, ProgressAnswerTotalsRow) else 0
+        )
+        vocabulary_count = (
+            answer_row.vocabulary_answers if isinstance(answer_row, ProgressAnswerTotalsRow) else 0
         )
         lesson_count = (
             answer_row.lesson_answers if isinstance(answer_row, ProgressAnswerTotalsRow) else 0
@@ -308,6 +316,8 @@ def recent_recap(
         total_writing += writing_count
         total_reading += reading_count
         total_lesson += lesson_count
+        total_grammar += grammar_count
+        total_vocabulary += vocabulary_count
         total_transcript += transcript_count
         total_reviews += review_count
         severity_totals["low"] += low
@@ -338,6 +348,8 @@ def recent_recap(
             writing_answers=total_writing,
             reading_answers=total_reading,
             lesson_answers=total_lesson,
+            grammar_answers=total_grammar,
+            vocabulary_answers=total_vocabulary,
             transcript_drills=total_transcript,
         ),
         due_review_completion=DueReviewCompletion(
@@ -422,5 +434,6 @@ def progress_report(
             low_quality_in_window=sum(row.low_quality for row in repo.progress_review_totals(recap_ids)),
             maturity=maturity,
         ),
+        skill_evidence=repo.progress_skill_evidence(),
         skipped_data=recap.skipped_data,
     )

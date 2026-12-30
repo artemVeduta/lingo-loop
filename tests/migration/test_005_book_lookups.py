@@ -83,7 +83,7 @@ def test_005_is_sequential_version_five(tmp_path) -> None:  # type: ignore[no-un
             int(row["version"])
             for row in conn.execute("SELECT version FROM migration_records ORDER BY version")
         ]
-        assert versions == [1, 2, 3, 4, 5]
+        assert versions == [1, 2, 3, 4, 5, 6]
         names = {
             str(row["name"])
             for row in conn.execute("SELECT name FROM migration_records WHERE version = 5")
@@ -103,7 +103,7 @@ def test_005_is_idempotent_when_reapplied(tmp_path) -> None:  # type: ignore[no-
             int(row["version"])
             for row in second.execute("SELECT version FROM migration_records ORDER BY version")
         ]
-        assert versions == [1, 2, 3, 4, 5]
+        assert versions == [1, 2, 3, 4, 5, 6]
     finally:
         second.close()
 
@@ -153,7 +153,7 @@ def test_005_rebuild_is_atomic_on_mid_rebuild_failure(tmp_path) -> None:  # type
             int(row["version"])
             for row in conn.execute("SELECT version FROM migration_records ORDER BY version")
         ]
-        assert versions == [1, 2, 3, 4, 5]
+        assert versions == [1, 2, 3, 4, 5, 6]
     finally:
         conn.close()
 

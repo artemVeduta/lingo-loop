@@ -16,7 +16,7 @@ def test_start_lesson_validates_single_topic() -> None:
     exercise = start_lesson({"candidate": lesson_candidate()}, PROFILE)
     assert exercise.modality == "lesson"
     assert exercise.mode == "lesson"
-    assert exercise.focus == "verbs_of_motion"
+    assert exercise.focus == "prepositions"
     assert exercise.exercise_id.startswith("lesson_")
 
 

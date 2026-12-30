@@ -3,14 +3,14 @@
     "target": "книга",
     "prompt": "book",
     "accepted_answers": ["книга"],
-    "tags": ["case"],
+    "tags": ["articles"],
     "case": "weak_due_today"
   },
   {
     "target": "йти",
     "prompt": "go",
     "accepted_answers": ["йти"],
-    "tags": ["aspect"],
+    "tags": ["tense"],
     "case": "overdue"
   },
   {
@@ -24,7 +24,7 @@
     "target": "читати",
     "prompt": "read",
     "accepted_answers": ["читати"],
-    "tags": ["case", "aspect"],
+    "tags": ["articles", "tense"],
     "case": "multi_tag_new"
   },
   {
@@ -38,7 +38,7 @@
     "target": "завтра",
     "prompt": "tomorrow",
     "accepted_answers": ["завтра"],
-    "tags": ["case"],
+    "tags": ["articles"],
     "case": "weak_card_not_due"
   }
 ]

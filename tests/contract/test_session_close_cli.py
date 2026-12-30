@@ -25,7 +25,7 @@ def test_session_close_flushes_summary_and_marks_closed(runner) -> None:  # type
         "session_id": sid,
         "analysis": {
             "summary_for_next_boot": "wrapped up past-tense drill",
-            "next_focus": "verbs_of_motion",
+            "next_focus": "prepositions",
         },
         "costs": [],
     }
@@ -33,7 +33,7 @@ def test_session_close_flushes_summary_and_marks_closed(runner) -> None:  # type
     assert result["session_id"] == sid
     assert result["status"] == "complete"
     assert result["summary_id"]
-    assert result["next_focus"] == "verbs_of_motion"
+    assert result["next_focus"] == "prepositions"
 
 
 def test_session_close_requires_session_id(runner) -> None:  # type: ignore[no-untyped-def]

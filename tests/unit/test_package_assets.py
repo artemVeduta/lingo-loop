@@ -78,6 +78,7 @@ def test_required_runtime_payloads_cover_migrations_and_skill_helpers() -> None:
     assert "skills/tutor-writing/scripts/run.py" in REQUIRED_RUNTIME_PAYLOADS
     assert "skills/tutor-progress/scripts/run.py" in REQUIRED_RUNTIME_PAYLOADS
     assert "skills/tutor-judge/SKILL.md" in REQUIRED_RUNTIME_PAYLOADS
+    assert "skills/tutor-lesson/assessment-items.md" in REQUIRED_RUNTIME_PAYLOADS
     assert "agents" + "/tutor-judge.md" not in REQUIRED_RUNTIME_PAYLOADS
     assert "bin" + "/tutor" not in REQUIRED_RUNTIME_PAYLOADS
     assert ".claude" + "-plugin/plugin.json" not in REQUIRED_RUNTIME_PAYLOADS

@@ -50,6 +50,7 @@ SKILL_FILES: tuple[str, ...] = (
     "tutor-writing/scripts/run.py",
     "tutor-reading/SKILL.md",
     "tutor-lesson/SKILL.md",
+    "tutor-lesson/assessment-items.md",
     "tutor-progress/SKILL.md",
     "tutor-progress/scripts/run.py",
     "tutor-judge/SKILL.md",

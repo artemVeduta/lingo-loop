@@ -29,13 +29,13 @@ def _candidate(**overrides: object) -> TextExerciseCandidate:
         "modality": "reading",
         "target_language": "Ukrainian",
         "level_target": "A2",
-        "focus": "case",
+        "focus": "articles",
         "instructions": "Read the passage and answer briefly.",
         "content": "Марія купила книгу в магазині.",
         "questions": ["Що купила Марія?"],
         "answer_key": ["книгу"],
         "rubric": ["Mentions the correct object in the accusative case."],
-        "tags": ["case"],
+        "tags": ["articles"],
     }
     base.update(overrides)
     return TextExerciseCandidate.model_validate(base)
@@ -56,7 +56,7 @@ def test_valid_candidate_produces_validated_exercise() -> None:
         "feedback_envelope_unchanged",
         "no_new_persistence",
     ]
-    assert exercise.tags == ["case"]
+    assert exercise.tags == ["articles"]
 
 
 def test_candidate_requires_answer_key_or_rubric() -> None:
@@ -148,8 +148,8 @@ def _feedback(spans: list[ErrorSpan], confidence: Confidence = Confidence.MEDIUM
 
 def test_safe_mistake_spans_drops_low_confidence_high_severity() -> None:
     spans = [
-        ErrorSpan(text="a", tag=ErrorTag.CASE, severity=Severity.HIGH),
-        ErrorSpan(text="b", tag=ErrorTag.CASE, severity=Severity.LOW),
+        ErrorSpan(text="a", tag=ErrorTag.ARTICLES, severity=Severity.HIGH),
+        ErrorSpan(text="b", tag=ErrorTag.ARTICLES, severity=Severity.LOW),
     ]
     kept = safe_mistake_spans(_feedback(spans, Confidence.LOW), "completed")
     assert [span.text for span in kept] == ["b"]
@@ -157,5 +157,5 @@ def test_safe_mistake_spans_drops_low_confidence_high_severity() -> None:
 
 @pytest.mark.parametrize("status", ["empty", "abandoned", "refused"])
 def test_no_mistakes_for_non_answering_statuses(status: str) -> None:
-    spans = [ErrorSpan(text="a", tag=ErrorTag.CASE, severity=Severity.LOW)]
+    spans = [ErrorSpan(text="a", tag=ErrorTag.ARTICLES, severity=Severity.LOW)]
     assert safe_mistake_spans(_feedback(spans), status) == []  # type: ignore[arg-type]

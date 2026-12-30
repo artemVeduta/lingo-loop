@@ -135,3 +135,14 @@ def test_record_checkpoint_rejects_unknown_session(repo) -> None:  # type: ignor
             summary="no",
             now=_now(),
         )
+
+
+def test_sessions_for_host_conversation_are_newest_first(repo) -> None:  # type: ignore[no-untyped-def]
+    r, _ = repo
+    old = r.open_session(HostId.CLAUDE, host_conversation_id="cc-1", now=_now())
+    new = r.open_session(
+        HostId.CLAUDE, host_conversation_id="cc-1", now=_now() + timedelta(minutes=5)
+    )
+    r.open_session(HostId.CLAUDE, host_conversation_id="cc-2", now=_now())
+    found = r.sessions_for_host_conversation(HostId.CLAUDE, "cc-1")
+    assert [s.id for s in found] == [new.id, old.id]
