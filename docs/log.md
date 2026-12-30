@@ -2,6 +2,8 @@
 
 ## 2026-12-30
 
+- **Creation**: Added [Documentation store rules for agents](/agents/documentation-store.md) and
+  the [agents index](/agents/index.md), which the team skills read first.
 - **Update**: [Internal architecture](/specifications/internal-architecture.md) no longer
   lists the host setup profile contracts, because the code for them is removed.
 - **Update**: The install docs, the [specifications index](/specifications/index.md), and

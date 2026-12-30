@@ -9,6 +9,7 @@ An Open Knowledge Format (OKF) v0.1 bundle. Lifecycle policy:
 
 ## Repo-wide
 
+- [Agents](/agents/index.md) - how agents read and write this bundle
 - [Conventions](/conventions/index.md) - repo-wide prescriptive rules
 - [Decisions](/decisions/index.md) - durable architectural decisions
 - [Specifications](/specifications/index.md) - how the system works: mechanics, schemas, requirements
