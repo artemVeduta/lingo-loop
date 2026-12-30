@@ -8,11 +8,11 @@
   },
   "ci": { "adapter": "github-actions" },
   "statuses": {
-    "open": "open",
-    "in-progress": "in-progress",
-    "to-accept": "to-accept",
-    "resolved": "resolved",
-    "closed": "closed"
+    "open": "Todo",
+    "in-progress": "In progress",
+    "to-accept": "In review",
+    "resolved": "Done",
+    "closed": "Done"
   },
   "labels": { "ready-for-agent": "ready-for-agent", "needs-info": "needs-info" },
   "checks": {

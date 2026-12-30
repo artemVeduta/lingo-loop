@@ -14,3 +14,13 @@
   files in its reading scope.
 - Scaffold a concept with the `docs-add` skill; check conformance with `docs-validate`
   (`npm run docs:validate` — advisory, never blocks).
+
+## Issue status
+
+- The `statuses` values in `.agent-workflow.json` are native GitHub issue statuses, not
+  labels. This rule replaces the status labels of the GitHub tracker adapter.
+- Set one with `scripts/set-issue-status.sh <number> "<status>"`. Never add or remove a
+  label for a status.
+- Read one with `gh api repos/{owner}/{repo}/issues/<number> --jq .status.name`. Filter with
+  `gh issue list --search 'status:"In progress"'`.
+- An agent sets no status after `In review`. Only a human sets `Done` or closes an issue.
