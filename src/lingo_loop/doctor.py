@@ -7,7 +7,7 @@ from pathlib import Path
 
 from lingo_loop.errors import RUN_INIT, TutorError
 from lingo_loop.host_commands import HostCommands
-from lingo_loop.hosts.setup import HOSTS, Check
+from lingo_loop.hosts.setup import HOSTS, Check, HostSetup
 from lingo_loop.installation import HostPlan, make_plan
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import MemoryDamaged, needed_version, open_memory
@@ -78,11 +78,13 @@ def _made_files(plan: HostPlan, explained: set[Path]) -> list[Check]:
     return checks
 
 
-def _host(name: str, folder: LearnerFolder, commands: HostCommands, program: Path) -> list[Check]:
-    own = _guarded(lambda: HOSTS[name].checks(folder, program, commands))
+def _host(
+    host: HostSetup, folder: LearnerFolder, commands: HostCommands, program: Path
+) -> list[Check]:
+    own = _guarded(lambda: host.checks(folder, program, commands))
     explained = {path for check in own if not check.ok for path in check.explains}
     made = _guarded(
-        lambda: _made_files(make_plan(folder, [name], commands, program).hosts[0], explained)
+        lambda: _made_files(make_plan(folder, [host], commands, program).hosts[0], explained)
     )
     return own + made
 
@@ -92,7 +94,12 @@ def run_checks(folder: LearnerFolder, commands: HostCommands, program: Path) -> 
     if not folder.root.is_dir():
         return [Check(f"There is no learner folder {folder.root}.", False, RUN_INIT)]
     checks = _guarded(lambda: _folder(folder)) + _guarded(lambda: _memory(folder))
-    hosts = [check for name in HOSTS for check in _host(name, folder, commands, program)]
+    hosts = [
+        check
+        for host in HOSTS.values()
+        if host.included(folder)
+        for check in _host(host, folder, commands, program)
+    ]
     if not hosts:
         hosts = [Check("No app has the teacher yet.", False, RUN_INIT)]
     # One cause can stop two checks of a host, and it gets one line.

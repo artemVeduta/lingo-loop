@@ -28,6 +28,11 @@ class LearnerFolder:
         return self.root / "backups"
 
     @property
+    def bot(self) -> Path:
+        """Give the made file that has the id of the Orca bot."""
+        return self.root / "bot.json"
+
+    @property
     def made_files(self) -> Path:
         return self.root / "made-files.json"
 

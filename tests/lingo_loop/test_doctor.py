@@ -10,10 +10,11 @@ from click.testing import CliRunner, Result
 from lingo_loop.cli import main
 from lingo_loop.commands import doctor as command
 from lingo_loop.doctor import run_checks
+from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import apply, make_plan
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import system_clock
-from tests.lingo_loop.fakes import FakeHostCommands
+from tests.lingo_loop.fakes import FakeHostCommands, FakeOrca
 
 
 @pytest.fixture
@@ -42,7 +43,8 @@ def folder(computer: FakeHostCommands, program: Path) -> LearnerFolder:
 
 
 def _init(folder: LearnerFolder, computer: FakeHostCommands, program: Path) -> None:
-    apply(make_plan(folder, ["claude_code"], computer, program), system_clock, "UTC")
+    plan = make_plan(folder, [HOSTS["claude_code"]], computer, program)
+    apply(plan, system_clock, "UTC")
 
 
 def _doctor(*args: str) -> Result:
@@ -64,6 +66,14 @@ def test_all_works(folder: LearnerFolder) -> None:
     *lines, last = result.stdout.splitlines()
     assert lines and all(line.startswith("OK  ") for line in lines)
     assert last == "Everything works."
+
+
+def test_no_line_about_a_bot_that_is_not_installed(
+    folder: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    computer.orca = FakeOrca(("bot-1", "English Teacher"))
+    assert all("Orca" not in check.subject for check in run_checks(folder, computer, program))
+    assert computer.orca.calls == []
 
 
 def test_one_fault_exits_1(folder: LearnerFolder) -> None:

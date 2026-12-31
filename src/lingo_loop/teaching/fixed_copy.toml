@@ -15,3 +15,4 @@ import_nothing = "I looked for messages from Claude Code, Codex and OpenCode, an
 import_skipped = "I couldn't open the {source} messages, so I skipped them."
 import_partial = "That didn't work: I got {stored} of the {all}. I'll use those."
 import_failed = "That didn't work, so I have none of them. We go on without them."
+opener_prompt = "[lingo-loop: opener] Write your opener now, as your rules for writing first say."

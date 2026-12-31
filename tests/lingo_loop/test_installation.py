@@ -8,6 +8,7 @@ import pytest
 
 from lingo_loop import installation, teaching
 from lingo_loop.errors import TutorError
+from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import Applied, Plan, apply, computer_time_zone, make_plan
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import system_clock
@@ -18,7 +19,7 @@ MADE = (".claude/agents/teacher.md", ".claude/settings.json", ".mcp.json")
 
 
 def _plan() -> Plan:
-    return make_plan(current_folder(), ["claude_code"], FakeHostCommands(), PROGRAM)
+    return make_plan(current_folder(), [HOSTS["claude_code"]], FakeHostCommands(), PROGRAM)
 
 
 def _init() -> Applied:
@@ -52,7 +53,8 @@ def test_the_states(home: Path) -> None:
     assert _plan().hosts[0].state == "installed"
     (current_folder().root / ".mcp.json").unlink()
     assert _plan().hosts[0].state == "needs repair"
-    missing = make_plan(current_folder(), ["claude_code"], FakeHostCommands(programs=()), PROGRAM)
+    commands = FakeHostCommands(programs=())
+    missing = make_plan(current_folder(), [HOSTS["claude_code"]], commands, PROGRAM)
     assert (missing.hosts[0].state, missing.hosts[0].files) == ("not found on this computer", [])
 
 
@@ -102,6 +104,17 @@ def test_a_foreign_file_stops_the_host(name: str) -> None:
     apply(plan, system_clock, "Europe/Lisbon")
     assert (root / name).read_text(encoding="utf-8") == "mine"
     assert [made for made in MADE if (root / made).exists()] == [name]
+
+
+def test_a_take_over_keeps_the_foreign_text() -> None:
+    settings = current_folder().root / ".claude" / "settings.json"
+    settings.parent.mkdir(parents=True)
+    settings.write_text("mine", encoding="utf-8")
+    hosts = [HOSTS["claude_code"]]
+    plan = make_plan(current_folder(), hosts, FakeHostCommands(), PROGRAM, take_over=True)
+    assert plan.hosts[0].blocked is None
+    assert apply(plan, system_clock, "Europe/Lisbon").moved_aside == [settings]
+    assert settings.with_name("settings.json.old").read_text(encoding="utf-8") == "mine"
 
 
 def test_a_changed_made_file_stays_beside() -> None:

@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import tempfile
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, cast
@@ -14,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 from lingo_loop.errors import TutorError
 from lingo_loop.host_commands import HostCommands
-from lingo_loop.hosts.setup import HOSTS, MadeFile
+from lingo_loop.hosts.setup import HostSetup, MadeFile
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import Clock, Prepared, prepare_memory
 
@@ -100,17 +101,18 @@ def _change(made: MadeFile, recorded: str) -> FileChange:
 
 def _host_plan(
     folder: LearnerFolder,
-    name: str,
+    host: HostSetup,
     commands: HostCommands,
     program: Path,
     recorded: dict[str, str],
+    take_over: bool,
 ) -> HostPlan:
-    host = HOSTS[name]
-    if not host.find(commands):
-        return HostPlan(name, host.label, NOT_FOUND, [], None)
+    if not host.find(folder, commands):
+        return HostPlan(host.name, host.label, NOT_FOUND, [], None)
     made = host.files(folder, program, commands)
     ours = [file for file in made if _key(folder, file.path) in recorded]
-    blocked = next((file.path for file in made if file not in ours and file.path.exists()), None)
+    foreign = (file.path for file in made if file not in ours and file.path.exists())
+    blocked = None if take_over else next(foreign, None)
     files: list[FileChange] = []
     if blocked is None:
         files = [_change(file, recorded.get(_key(folder, file.path), "")) for file in made]
@@ -120,16 +122,21 @@ def _host_plan(
         state = "installed"
     else:
         state = "needs repair"
-    return HostPlan(name, host.label, state, files, blocked)
+    return HostPlan(host.name, host.label, state, files, blocked)
 
 
 def make_plan(
-    folder: LearnerFolder, hosts: list[str], commands: HostCommands, program: Path
+    folder: LearnerFolder,
+    hosts: Sequence[HostSetup],
+    commands: HostCommands,
+    program: Path,
+    *,
+    take_over: bool = False,
 ) -> Plan:
-    """Read and make all, and change nothing."""
+    """Read and make all, change nothing, and with `take_over` replace also a foreign file."""
     recorded = _read_made(folder)
     try:
-        plans = [_host_plan(folder, name, commands, program, recorded) for name in hosts]
+        plans = [_host_plan(folder, host, commands, program, recorded, take_over) for host in hosts]
     except OSError as error:
         raise TutorError(
             f"A file cannot be read: {error}.",

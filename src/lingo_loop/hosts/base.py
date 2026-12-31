@@ -35,12 +35,20 @@ class HostSetup(Protocol):
     name: str
     label: str
 
-    def find(self, commands: HostCommands) -> bool:
+    def find(self, folder: LearnerFolder, commands: HostCommands) -> bool:
         """Tell if the app is on this computer."""
+        ...
+
+    def included(self, folder: LearnerFolder) -> bool:
+        """Tell if `tutor init` and `tutor doctor` use this host for the folder."""
         ...
 
     def files(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[MadeFile]:
         """Give each made file, and change nothing."""
+        ...
+
+    def finish(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[str]:
+        """Change what is no file, after the files are written, and give the lines about it."""
         ...
 
     def next_steps(self, folder: LearnerFolder) -> list[str]:

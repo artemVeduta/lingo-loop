@@ -97,8 +97,9 @@ def _move_lines(folder: LearnerFolder) -> list[str]:
 def command(providers: tuple[str, ...], yes: bool) -> Result:
     """Set up your teacher, and with --provider and --yes ask nothing, for scripts and screen readers."""
     commands = RealHostCommands()
-    names = list(providers or HOSTS)
-    if not any(HOSTS[name].find(commands) for name in names):
+    folder = current_folder()
+    hosts = [HOSTS[name] for name in providers or HOSTS if HOSTS[name].included(folder)]
+    if not any(host.find(folder, commands) for host in hosts):
         return _NO_HOST
     asks = not (providers and yes)
     # A menu and a question cannot be in one JSON object.
@@ -107,9 +108,8 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
             "Nothing was changed, because this command cannot ask you here.",
             "Run `tutor init --provider claude_code --yes`.",
         )
-    folder = current_folder()
     with says_when_slow("I am looking at your computer."):
-        plan = make_plan(folder, names, commands, tutor_program())
+        plan = make_plan(folder, hosts, commands, tutor_program())
     if not providers:
         keys = choose(
             [

@@ -87,8 +87,11 @@ def test_folder_with_a_space(home: Path) -> None:
 
 
 def test_find(home: Path) -> None:
-    assert HOSTS["claude_code"].find(FakeHostCommands())
-    assert not HOSTS["claude_code"].find(FakeHostCommands(programs=()))
+    folder = LearnerFolder(home / "lingo-loop")
+    host = HOSTS["claude_code"]
+    assert host.included(folder)
+    assert host.find(folder, FakeHostCommands())
+    assert not host.find(folder, FakeHostCommands(programs=()))
 
 
 @pytest.mark.parametrize("output", ["not JSON", "{}", '[{"name": "x"}]'])
