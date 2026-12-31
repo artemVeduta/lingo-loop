@@ -21,8 +21,9 @@ The new product is the package `src/lingo_loop/`. The decisions
 | `hook.py`, `commands/hook.py` | One hook event: its time limit and its status line |
 | `commands/nudge.py` | The check before the bot writes first |
 | `tool_server.py` | The four tools over MCP |
+| `host_commands.py` | The calls of the programs of a host, each with a time limit |
 | `teaching/` | The teaching text and the fixed sentences |
-| `hosts/` | For each host: the readers of its hook input and of its history, and the files that it needs. `hosts/orca/` has the reader and the setup of a bot. Codex and OpenCode have only the history reader now |
+| `hosts/` | For each host: the readers of its hook input and of its history, and the files that it needs. `hosts/orca/` has the reader and the setup of a bot. OpenCode has only the history reader |
 | `message_sources.py` | The message sources of an import, and the rules of what they leave out |
 | `installation.py` | The plan and the write of all made files and configs |
 | `host_config.py` | Our keys in a config file that the host and the person also write |
@@ -44,8 +45,14 @@ Owner: `hook.py` with the memory core. There are three events.
 | `message` | Before the model reads a message | Saves the message; prints a new state only when the state in this chat is old |
 | `reply` | After the last text of the teacher | Saves that text; prints nothing |
 
-The reader of a host (`hosts/claude_code/events.py`) changes the JSON of the host into one
-event form, which also names the AI provider when the host knows it. A failed hook prints one status line and ends with no error, so that the message
+The reader of a host (`events.py` in its folder) changes the JSON of the host into one
+event form, which also names the AI provider when the host knows it. Claude Code and Codex call
+`tutor hook` from their hooks. In Hermes and OpenClaw a plugin of ours (`plugin/` in the folder
+of the host) calls it, and `hosts/plugin_events.py` reads the one form of both plugins, which
+also names the channel. In these two hosts, `start` comes only after a compaction. The plugin
+does not use its output, and the next message gets the new state. A message of Hermes that
+starts with a bracket is stored as `unknown_form`, because Hermes puts its own notes there. A
+failed hook prints one status line and ends with no error, so that the message
 of the learner goes to the model.
 In a bot chat that got no learner state yet, the learner state comes after the status line when
 the message cannot be saved but the memory can be read.
@@ -91,10 +98,16 @@ one learner folder see the same messages and mistakes.
 
 `teaching/teacher.md` is the one source. `teaching/__init__.py` fills in the numbers of
 `memory/numbers.py` and the sentences of `teaching/fixed_copy.toml`. `tutor init` writes the
-result into the agent file of Claude Code. For a bot, `tutor bot install` writes it into
-`SOUL.md`.
+result into the file that each host reads: the agent file of Claude Code, `AGENTS.md` for Codex,
+and `SOUL.md` in the profile of Hermes or OpenClaw. For a bot, `tutor bot install` writes it
+into `SOUL.md`.
 
 ## Made files
+
+Claude Code and Codex read their made files in the learner folder. Hermes and OpenClaw read
+them in their profile `english-teacher`, with a copy of our plugin. Before the files,
+`HostSetup.prepare` makes what must be there: Hermes makes its own profile, because it takes
+each folder that is there as a profile. The other hosts need nothing.
 
 `tutor init` records each file that it makes in `made-files.json`. It does not replace a file
 that is not in the list. A made file that a person changed is made again, and the changed file
@@ -105,7 +118,8 @@ the bot are no files: the setup of `hosts/orca/setup.py` sets them after the fil
 
 ## Configs of a host
 
-A config is a file that the host and the person also write. `tutor init` sets only the keys of
-the teacher in it, so a config is not in `made-files.json` and gets no `.old` copy. The plan
+A config is a file that the host and the person also write: `config.yaml` of the Hermes profile
+and `openclaw.json` of the OpenClaw profile. The `.codex/config.toml` of the learner folder is a
+made file. `tutor init` sets only the keys of the teacher in a config, so a config is not in `made-files.json` and gets no `.old` copy. The plan
 reads each config, and the write reads it again. The file keeps its mode and its symbolic link.
 A config that cannot be read stops only its host. `tutor doctor` names each different key.

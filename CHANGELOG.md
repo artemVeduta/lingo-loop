@@ -15,6 +15,7 @@ release section.
 - **One teacher in Claude Code:** `tutor init` makes the learner folder `~/lingo-loop` with one teacher, three hooks and four tools. `tutor doctor` names each fault with one action. `tutor move` copies the history of version 0.1 one time.
 - **Import and level:** after your yes, the teacher imports messages that you typed to Claude Code, Codex and OpenCode. It offers a level test and tells your level. A forgotten message does not come back with an import.
 - **Old mistakes and words come back:** the teacher brings back a pattern or a saved word on a later day and sees when it is learned. `recall` also gives the progress and what the memory knows about the learner.
+- **Codex, Hermes and OpenClaw:** `tutor init` sets up the same teacher with the same memory in these hosts, and the import also reads Hermes and OpenClaw.
 - **Orca bot:** `tutor bot install` makes an Orca bot the same teacher, which can write to you first. Telegram is not tested yet.
 - **Lesson evals:** `python -m evals run|judge-check|report` measures the quality of a lesson of the old product inside a limit of 25 USD. `evals/` is not part of the wheel.
 - **Save before grade:** `tutor attempt save|pending|grade|discard` save a learner answer before grading and attach feedback to the same attempt.
@@ -24,7 +25,7 @@ release section.
 - **Schemas:** `attempt_save.schema.json` and `attempt_grade.schema.json`.
 
 ### Changed
-- **Breaking:** `tutor init` and `tutor doctor` are new commands. `tutor init` sets up Claude Code only. Codex, Hermes and OpenClaw stay on version 0.1.5 until a later part.
+- **Breaking:** `tutor init` and `tutor doctor` are new commands. They do not install the skills of version 0.1.
 - **Breaking:** `attempt save` fails validation without `support`.
 - **Breaking:** `ErrorTag` now names English error categories for Ukrainian, Russian, and Polish learners: `articles`, `prepositions`, `tense`, `verb_form`, `agreement`, `countability`, `pronouns`, `word_order`, `vocabulary`, `collocation`, `spelling`, `punctuation`, `uncategorized`. `case`, `aspect`, `animacy`, `verbs_of_motion`, and `interference` are removed.
 - **tutor-judge:** The skill carries the tag table and a root-cause rule. It no longer expects `allowed_error_tags` in input.

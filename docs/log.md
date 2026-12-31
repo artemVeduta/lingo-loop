@@ -2,6 +2,13 @@
 
 ## 2026-12-31
 
+- **Update**: The install pages of [Codex](/install/codex.md), [Hermes](/install/hermes.md) and
+  [OpenClaw](/install/openclaw.md) describe the new teacher, and
+  [Hosts](/hosts/index.md), [The one teacher](/specifications/one-teacher.md),
+  [Privacy](/privacy.md), [Configuration](/configuration.md),
+  [Troubleshooting](/troubleshooting.md), [CLI](/cli/index.md),
+  [Install index](/install/index.md) and [the Claude Code page](/install/claude.md) agree with
+  the three hosts.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says how `tutor init` sets only
   its keys in a config file of a host.
 - **Update**: [Troubleshooting](/troubleshooting.md) has the line of `tutor doctor` for two bots of

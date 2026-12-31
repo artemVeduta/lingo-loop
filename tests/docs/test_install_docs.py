@@ -7,9 +7,7 @@ For every install doc (``docs/install/*.md``) and ``README.md``:
 2. Every markdown link target must resolve to an existing file: plain relative
    links against the doc's own directory, and bundle-relative absolute links
    (e.g. ``/install/claude.md``) against the docs bundle root (``docs/``).
-3. Every documented ``config_root`` path must match the installer's
-   ``config_root()`` value on macOS (compared via ``Path.expanduser()``).
-4. The string ``language-tutor`` must not appear on a line unless that same
+3. The string ``language-tutor`` must not appear on a line unless that same
    line also references ``lingo-loop`` (contrast context).
 """
 
@@ -23,11 +21,6 @@ import pytest
 from click.testing import CliRunner
 
 from language_tutor.cli import main as cli_main
-from language_tutor.installer.protocol import InstallerContext
-from language_tutor.installer.providers.codex import CodexInstaller
-from language_tutor.installer.providers.hermes import HermesInstaller
-from language_tutor.installer.providers.openclaw import OpenClawInstaller
-from language_tutor.installer.seams import FakeCommandRunner, FakeFilesystem
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DOCS_ROOT = REPO_ROOT / "docs"
@@ -36,7 +29,10 @@ README = REPO_ROOT / "README.md"
 
 DOC_FILES: list[Path] = sorted(DOCS_INSTALL.glob("*.md")) + [README]
 # The pages of the new teacher are checked against its commands in tests/lingo_loop/test_docs.py.
-NEW_PAGES = (DOCS_INSTALL / "claude.md", DOCS_INSTALL / "bot.md", README)
+NEW_PAGES = (
+    *(DOCS_INSTALL / f"{name}.md" for name in ("claude", "bot", "codex", "hermes", "openclaw")),
+    README,
+)
 OLD_PAGES = [p for p in DOC_FILES if p not in NEW_PAGES]
 
 # --------------------------------------------------------------------------
@@ -139,8 +135,7 @@ def test_tutor_examples_parse(doc: Path) -> None:
             for flag in _documented_flags(invocation, leaf):
                 if flag not in help_text:
                     errors.append(
-                        f"{doc.name}: flag `{flag}` not in "
-                        f"`tutor {' '.join(leaf)} --help` output"
+                        f"{doc.name}: flag `{flag}` not in `tutor {' '.join(leaf)} --help` output"
                     )
 
     assert not errors, "\n".join(errors)
@@ -186,52 +181,7 @@ def test_relative_links_resolve(doc: Path) -> None:
 
 
 # --------------------------------------------------------------------------
-# 6.3 Config-root paths match installer.config_root() on macOS
-# --------------------------------------------------------------------------
-
-
-def _installer_config_root(installer_cls: type) -> Path:
-    home = Path.home()
-    ctx = InstallerContext(
-        fs=FakeFilesystem(home=home),
-        runner=FakeCommandRunner(available={}),
-        bundled_assets_root=REPO_ROOT,
-    )
-    return installer_cls(ctx).config_root()
-
-
-HOST_TO_INSTALLER = {
-    "codex": CodexInstaller,
-    "hermes": HermesInstaller,
-    "openclaw": OpenClawInstaller,
-}
-
-
-@pytest.mark.parametrize("host", sorted(HOST_TO_INSTALLER))
-def test_documented_config_root_matches_installer(host: str) -> None:
-    doc = DOCS_INSTALL / f"{host}.md"
-    text = doc.read_text(encoding="utf-8")
-    expected = _installer_config_root(HOST_TO_INSTALLER[host])
-    expected_marker = f"~/.{host}/"
-    # The doc MUST reference a ~/.{host}/... path (so users see the config root).
-    assert expected_marker in text, (
-        f"{doc.name}: expected to reference config root prefix `{expected_marker}`"
-    )
-    # And every such reference must expand to the installer's actual root.
-    documented = re.findall(rf"~/\.{host}/[A-Za-z0-9_./-]*", text)
-    for path_str in documented:
-        # Trim trailing punctuation that markdown may leave attached.
-        trimmed = path_str.rstrip(".,);:`")
-        expanded = Path(trimmed).expanduser()
-        # The documented path must live under the installer's config_root.
-        assert str(expanded).startswith(str(expected)), (
-            f"{doc.name}: documented `{trimmed}` -> `{expanded}` does not live "
-            f"under installer config_root `{expected}`"
-        )
-
-
-# --------------------------------------------------------------------------
-# 6.4 `language-tutor` only allowed when contrasted with `lingo-loop`
+# 6.3 `language-tutor` only allowed when contrasted with `lingo-loop`
 # --------------------------------------------------------------------------
 
 
@@ -249,16 +199,8 @@ def test_language_tutor_only_in_contrast_with_lingo_loop(doc: Path) -> None:
     )
 
 
-def test_codex_docs_describe_personal_skill_hub() -> None:
-    codex = (DOCS_INSTALL / "codex.md").read_text(encoding="utf-8")
-
-    assert "~/.codex/skills" in codex
-    assert "marketplace" not in codex.lower()
-    assert "plugin uninstall language-tutor" not in codex
-
-
 # --------------------------------------------------------------------------
-# 6.5 Configuration docs carry no `TODO: verify` markers
+# 6.4 Configuration docs carry no `TODO: verify` markers
 # --------------------------------------------------------------------------
 
 DOCS_DIR = REPO_ROOT / "docs"

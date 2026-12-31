@@ -1,121 +1,89 @@
 ---
 type: Reference
 title: Install lingo-loop for Hermes
-description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its profile and skills into Hermes.
+description: How to set up the teacher in a profile of Hermes, its limits, and how to remove it.
 timestamp: 2026-12-31
 ---
 
 # Install lingo-loop for Hermes
 
-> Verification pending — not yet confirmed against a specific Hermes release. <!-- TODO: verify against current Hermes release, then set "Last verified: YYYY-MM-DD against Hermes vX.Y" -->
+Last checked against Hermes Agent v1.1.2.
 
-> This page is for version 0.1.5, the old product. The new teacher supports Claude Code only,
-> and its `tutor init` does not set up Hermes. Support for Hermes comes in a later version.
+## Before you start
 
-## Prerequisites
-- Python 3.12+
-- Hermes CLI installed
-- `ANTHROPIC_API_KEY` exported in the shell that launches Hermes (declared in `hermes-profile/distribution.yaml` `env_requires`; never bundled)
+- Python 3.12 or newer and [`uv`](https://docs.astral.sh/uv/).
+- Hermes, with a model and its key set in your default profile. The profile of the teacher gets
+  them from there when `tutor init` makes it.
 
-## Step 0 — Install the tutor CLI
+## Install
 
-```bash
-uv tool install lingo-loop==0.1.5
-tutor doctor --json
-tutor init --provider hermes --yes
-
-# Source tag fallback until the fixed package is available:
-# uv tool install "git+https://github.com/artemVeduta/lingo-loop@v0.1.5"
-```
-
-> The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).
-
-## Step 1 — Wire the profile and the skills
+The new teacher is not in a release yet. Install it from source:
 
 ```bash
+uv tool install "git+https://github.com/artemVeduta/lingo-loop"
 tutor init --provider hermes --yes
 ```
 
-This writes the profile files under `<root>/profiles/lingo-loop/` and the shared tutor skills
-under `<root>/skills/`. The root is `HERMES_HOME`, else `~/.hermes/`. Run the command again to
-repair a changed file. `ANTHROPIC_API_KEY` stays your own environment variable.
+`tutor init` can need more than 30 seconds, because Hermes installs its own plugins in a new
+profile.
 
-`LANGUAGE_TUTOR_HOME` overrides tutor config, data, and state roots; the
-Hermes container and service account set `/home/hermes/.tutor`, while the
-normal CLI omits it.
+The teacher gets its own profile, `english-teacher`, and your other profiles stay as they are.
+`tutor init` makes it below `~/.hermes/profiles/`, or below `HERMES_HOME`. There it writes
+`SOUL.md`, the plugin `plugins/lingo-loop/`, the empty folder `workspace/` and the settings of
+the teacher in `config.yaml`. It selects no model and no effort.
 
-## Manual fallback — install the Hermes profile from a clone
-
-The Hermes distribution lives under `hermes-profile/`. Key manifest fields:
-
-- `schema_version`: `1`
-- `name`: `language-tutor` (in-host profile identifier; the PyPI distribution is `lingo-loop`)
-- `display_name`: `Language Tutor`
-- `version`: `0.1.0`
-- `license`: `MIT`
-- `source_url`: `https://github.com/artemVeduta/lingo-loop`
-- `profile.prompt`: `SOUL.md`
-- `profile.config`: `config.yaml`
-- `profile.skills`: `../skills` (reuses the root `skills/` tree)
-
-Install (recommended via the upstream Hermes profile installer):
+## Start a lesson
 
 ```bash
-hermes profile install https://github.com/artemVeduta/lingo-loop --subdir hermes-profile
+hermes -p english-teacher --in ~/.hermes/profiles/english-teacher/workspace chat
 ```
 
-<!-- TODO: verify exact `hermes profile install` syntax for git+subdir against current Hermes release -->
+`tutor init` prints this command with your path. `--in` is necessary: Hermes puts the rules
+files of its start folder into the prompt, and this folder is empty. Then write anything, for
+example: hi
 
-Update later with:
+Before the first chat, Hermes can ask if it can share usage data. `tutor` does not answer this
+for you.
+
+The profile has only the four tools of the teacher.
+
+## Telegram
+
+You can connect Telegram to this profile in Hermes. Telegram is tested only with a saved input.
+Connect it only for yourself. Connect no group: the teacher saves each message as yours.
+
+## Limits
+
+- The teaching text is tested only with `claude-sonnet-5-6` in Claude Code.
+- A reply of a real model in Hermes is not tested.
+- A tool call of a model is not tested in Hermes.
+- A background process of Hermes can stay for some minutes after the last chat, and it can
+  keep an old copy of the plugin. After an update of `lingo-loop` and `tutor init`, end this
+  process or wait until it ends.
+
+## Check
 
 ```bash
-hermes profile update language-tutor  # Hermes profile name; PyPI distribution is lingo-loop
+tutor doctor
 ```
 
-Export the required API key before launching:
+For a fault, see [troubleshooting](/troubleshooting.md).
+
+## Remove the teacher
+
+Close your lessons first. To remove the complete profile, with its chats, its settings and its
+copy of the key:
 
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
-hermes run language-tutor  # Hermes profile name; PyPI distribution is lingo-loop
+rm -r ~/.hermes/profiles/english-teacher
 ```
 
-The Hermes manifest's `exclude:` list ensures no SQLite, `.env`, secrets, sessions, memories, logs, or caches are ever packaged in the distribution.
+To keep the profile, delete `SOUL.md` and `plugins/lingo-loop/` in it. In its `config.yaml`,
+remove `mcp_servers.tutor`, `plugins.entries.lingo-loop` and `lingo-loop` in `plugins.enabled`.
+Also remove `platform_toolsets.cli` and `platform_toolsets.telegram`, else the profile has no
+tools. The other keys stay. `src/lingo_loop/hosts/hermes/setup.py` has each key that
+`tutor init` sets.
 
-## Screenshot
-
-<!-- TODO(oss-baseline-assets): capture screenshot of Hermes profile listing showing the language-tutor profile (from lingo-loop) installed -->
-*(Screenshot pending.)*
-
-## First session
-
-<!-- TODO(oss-baseline-assets): record asciinema cast of `hermes run language-tutor` (lingo-loop) first session -->
-*(Cast pending.)*
-
-## Verify
-
-1. `hermes profile list` should include `language-tutor 0.1.0` (the Hermes profile name shipped by `lingo-loop`).
-2. `hermes run language-tutor` (Hermes profile name; PyPI distribution is `lingo-loop`) should boot, load `SOUL.md`, and invoke `tutor session-start --json` on first tutor message.
-3. Confirm the boot block renders Profile / Session / Due Review / Weak Patterns / Latest Recap / Local Status.
-
-## Troubleshooting
-
-### Error: `ANTHROPIC_API_KEY is not set`
-**Cause:** Hermes launched without the required env var; `env_requires` is documentation-only and is not auto-injected.
-**Fix:** `export ANTHROPIC_API_KEY=...` in the shell that runs `hermes run`, or add it to your shell profile.
-
-### Error: Profile install pulls the wrong directory
-**Cause:** The Hermes profile lives in the `hermes-profile/` subdirectory of the repository, not at the repository root.
-**Fix:** Pass `--subdir hermes-profile` to the install command, or point at a Hermes-only mirror if your release process publishes one.
-
-### Error: Skills do not load (`../skills not found`)
-**Cause:** The profile manifest references `../skills` relative to the profile root, expecting the full repository layout.
-**Fix:** Install from a full repository checkout. Standalone copies of `hermes-profile/` will not work.
-
-## Uninstall
-
-```bash
-hermes profile uninstall language-tutor  # Hermes profile name; PyPI distribution is lingo-loop
-uv tool uninstall lingo-loop
-```
-
-Local data (profile/preferences/SQLite history) persists. See [privacy](../privacy.md).
+While you keep `tutor`, `tutor doctor` can name the removed files, and
+`tutor init --provider hermes` makes them again. To remove the program too, run
+`uv tool uninstall lingo-loop`. Your memory stays. To delete it, see [privacy](/privacy.md).

@@ -45,6 +45,34 @@ Each line starts with `FAIL`. Do the action below it.
 | The automation of the bot is turned off. | Turn it on in Orca. |
 | The last opener run of the bot failed. | Open the automation in the Orca app and correct the cause. A run that Orca skipped is no failure. |
 
+### `tutor doctor` names Codex, Hermes or OpenClaw
+
+| Line | Cause and action |
+|---|---|
+| Codex, Hermes or OpenClaw is not found on this computer. | Install the app, then run `tutor init`. |
+| Codex does not trust the learner folder. | Start `codex` in the learner folder and answer yes to trust the folder. |
+| Codex does not trust the hooks of the teacher. | Start `codex` in the learner folder and trust all three hooks. |
+| The trust of Codex could not be checked. | Run `codex` in a terminal to see the cause, then run `tutor doctor` again. Update Codex when it is old. |
+| The program ... that the teacher starts is not there. | Run `tutor init`. |
+| The file ... is not there, or is not as I made it. | Run `tutor init`. A changed file stays with the ending `.old`. |
+| The key ... in ... is not as I set it. | Run `tutor init`. It sets only the keys of the teacher. |
+| The file ... cannot be read. | Correct that file, then run `tutor init`. See the next section for `openclaw.json`. |
+| ... is not set up, because the file ... is not from lingo-loop. | Move that file to another place, then run `tutor init`. |
+
+The line `Codex also reads your global rules file` is not a fault. See
+[the Codex page](/install/codex.md).
+
+### `openclaw.json` has comments
+
+OpenClaw can read a config with comments, and `tutor init` cannot. It says that the file cannot
+be read, and it changes nothing of OpenClaw. Remove the comments, and the other forms that are
+not strict JSON, then run `tutor init` again.
+
+### Hermes still uses an old plugin
+
+A background process of Hermes can keep an old copy of the plugin of the teacher until it ends.
+It ends some minutes after the last chat.
+
 ### The bot does not write first
 
 [The bot setup](/install/bot.md) says when it is silent. Each hour, Orca shows one skipped run
@@ -91,9 +119,7 @@ When there is no copy, ask for help in a
 
 ## The old product
 
-The rest of this page is for the commands and skills of version 0.1. For the host guides, see
-[Codex](install/codex.md#troubleshooting), [Hermes](install/hermes.md#troubleshooting) and
-[OpenClaw](install/openclaw.md#troubleshooting).
+The rest of this page is for the commands and skills of version 0.1.
 
 ## Migrating from `language-tutor`
 

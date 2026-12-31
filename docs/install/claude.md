@@ -31,8 +31,8 @@ and it asks before it writes them. Without a menu, for scripts and screen reader
 tutor init --provider claude_code --yes
 ```
 
-`tutor init` also counts the messages that you typed to Claude Code, Codex and OpenCode, and it
-keeps only the numbers. With many old messages this can take some seconds longer. The teacher
+`tutor init` also counts the messages that you typed to Claude Code, Codex, OpenCode, Hermes and
+OpenClaw, and it keeps only the numbers. With many old messages this can take some seconds longer. The teacher
 can then offer an import, and it imports nothing without your yes. See
 [privacy](../privacy.md).
 

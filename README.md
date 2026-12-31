@@ -18,14 +18,14 @@ for the next time. You select no mode and manage no memory.
 
 - **Local memory.** What it remembers is in one folder on your computer.
 - **No telemetry.** Your data goes only to the AI model that teaches you, and to Telegram when
-  you connect it to the bot.
-- **Claude Code and Orca.** The teacher runs in Claude Code, and in an Orca bot that can write
-  to you first.
+  you connect it to the bot or to the teacher in Hermes or OpenClaw.
+- **One memory in your apps.** The teacher runs in Claude Code, Codex, Hermes and OpenClaw, and
+  in an Orca bot that can write to you first.
 
 ## Quick start
 
-> You need [`uv`](https://docs.astral.sh/uv/) and Claude Code. The new teacher is not in a
-> release yet, so install it from source.
+> You need [`uv`](https://docs.astral.sh/uv/) and one of the apps. These steps use Claude Code.
+> The new teacher is not in a release yet, so install it from source.
 
 ```bash
 # 1. Install
@@ -49,8 +49,7 @@ Make a bot with the name "English Teacher" in Orca, then run `tutor bot install`
 
 ## Other hosts
 
-The pages below are for version 0.1.5, the old product. The new teacher does not support these
-hosts yet.
+`tutor init` also sets up these apps. Each page has the start command and the limits.
 
 - Codex — [`docs/install/codex.md`](docs/install/codex.md)
 - Hermes — [`docs/install/hermes.md`](docs/install/hermes.md)
@@ -59,8 +58,8 @@ hosts yet.
 ## How it works
 
 ```
-Claude Code in ~/lingo-loop
-  |  hooks: save each message, give the learner state
+your app (Claude Code, Codex, Hermes or OpenClaw)
+  |  hooks or a plugin: save each message, give the learner state
   |  tools: remember, recall, forget, import
   v
 the tutor program  ->  memory.sqlite3
@@ -70,7 +69,7 @@ See [the specification](docs/specifications/one-teacher.md).
 
 ## Privacy
 
-Each message that you type in the learner folder is saved on your computer. You can delete it
+Each message that you type to the teacher is saved on your computer. You can delete it
 at any time. See [privacy](docs/privacy.md).
 
 ## Roadmap

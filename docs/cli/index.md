@@ -8,16 +8,18 @@ runs.
 ```bash
 tutor init
 tutor init --provider claude_code --yes
+tutor init --provider codex --yes
 tutor doctor
 tutor move ~/old-tutor-folder
 tutor bot install
 ```
 
 - `tutor init` makes or repairs the learner folder, the memory and the files of the host. It
-  shows the plan and asks before a change. In the menu, Up and Down move, Space selects, Enter
+  shows the plan and asks before a change. The hosts are Claude Code, Codex,
+  Hermes, OpenClaw and an installed [bot](/install/bot.md). In the menu, Up and Down move, Space selects, Enter
   continues, and Esc or Ctrl-C stops with no change. With `--provider` and `--yes` it shows no
-  menu and asks nothing. It also counts the messages that you typed to other AI tools, for an
-  [import](/privacy.md). With many old messages it can take some seconds longer.
+  menu and asks nothing. It also counts the messages that you typed to Claude Code, Codex,
+  OpenCode, Hermes and OpenClaw, for an [import](/privacy.md). With many old messages it can take some seconds longer.
 - `tutor doctor` checks the folder, the memory and the files of the host. It gives one line
   for each check and one action for each fault, and ends with an error when a check fails. It
   changes nothing.

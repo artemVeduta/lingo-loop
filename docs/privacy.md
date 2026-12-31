@@ -13,7 +13,7 @@ network connection, and no server of the maintainer gets your data.
 ## Who gets your data
 
 Your data goes only to the AI model that teaches you, and to Telegram when you connect it to the
-bot. The bot is the [Orca bot](/install/bot.md). The model is that of your app, such as Claude
+bot or to the teacher in Hermes or OpenClaw. The bot is the [Orca bot](/install/bot.md). The model is that of your app, such as Claude
 Code, and its provider gets what you write and what the teacher remembers. Read the privacy
 policy of that provider.
 
@@ -26,7 +26,8 @@ an import, when `lingo-loop` knows it.
 
 ## What the teacher stores
 
-- each message that you type in the learner folder or to the bot, after the filter;
+- each message that you type in the learner folder, to the bot or in the profile of the teacher
+  in Hermes or OpenClaw, after the filter;
 - the last replies of the teacher, and the texts that the bot wrote first;
 - your mistakes, your right uses and the words that it keeps;
 - short facts about you, such as interests, goals and stories;
@@ -41,11 +42,20 @@ typed it. `tutor move` copies the old history with no filter.
 
 `tutor init` tells you one time that your messages are saved on this computer.
 
+## The profiles and plugins of Hermes and OpenClaw
+
+In Hermes and OpenClaw the teacher has an own profile, `english-teacher`, in
+`~/.hermes/profiles/english-teacher` and `~/.openclaw-english-teacher`. Its plugin gives each
+message and reply of a chat to `tutor` on your computer. It does not tell persons apart, so
+connect no other person and no group. When `tutor init` makes the profile of Hermes, the
+profile gets a copy of the model and the key of your default profile.
+
 ## Messages that you typed to other AI tools
 
 `tutor init` counts the messages that you typed to other AI tools and keeps only the numbers.
-For this it reads the histories of Claude Code, Codex and OpenCode on your computer. It does
-not change them.
+For this it reads the histories of Claude Code, Codex, OpenCode, Hermes and OpenClaw on your
+computer. Of Hermes it reads each profile but the one of the teacher. Of OpenClaw it reads only
+the default profile. It does not change them.
 
 An import needs your yes in the chat. With no yes, no text of these histories goes into the
 memory or to the model. An import takes your newest typed messages, up to a limit, from the
@@ -54,6 +64,7 @@ apps that you permit. It puts each through the same filter. It leaves out:
 - the replies of the AI, and the output of its tools;
 - commands, and messages that a program wrote and marked;
 - runs with no person, and the work of subagents;
+- group chats of Hermes and OpenClaw;
 - messages from temporary folders, from the learner folder and from the folder of Orca bots;
 - messages that are very short or very long, or have no English of yours;
 - messages that are there already, and messages that you made the teacher forget.
@@ -73,7 +84,8 @@ your user can read the folder and these files. They are not encrypted.
 
 Your app keeps its own transcript of each chat, and `lingo-loop` does not change or delete it.
 Orca and Telegram also keep the chat of the bot. Claude Code keeps its transcripts in its
-settings folder, usually `~/.claude`.
+settings folder, usually `~/.claude`. Codex keeps its sessions in its folder, usually
+`~/.codex`. Hermes and OpenClaw keep the chats of the teacher in its profile.
 
 ## Delete your data
 
@@ -94,7 +106,9 @@ settings folder, usually `~/.claude`.
 rm -r ~/lingo-loop
 ```
 
-Delete the transcripts of your app, and the chat of the bot, with the tools of that app.
+Delete the transcripts of your app, and the chat of the bot, with the tools of that app. The
+pages for [Hermes](/install/hermes.md) and [OpenClaw](/install/openclaw.md) say how to remove
+the profile of the teacher with its chats.
 
 ## The old product
 

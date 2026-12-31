@@ -16,7 +16,18 @@ from lingo_loop.hosts.setup import HOSTS
 ROOT = Path(__file__).resolve().parents[2]
 CLAUDE = ROOT / "docs" / "install" / "claude.md"
 BOT = ROOT / "docs" / "install" / "bot.md"
-PAGES = (CLAUDE, BOT, ROOT / "docs" / "cli" / "index.md", ROOT / "README.md")
+CODEX = ROOT / "docs" / "install" / "codex.md"
+HERMES = ROOT / "docs" / "install" / "hermes.md"
+OPENCLAW = ROOT / "docs" / "install" / "openclaw.md"
+PAGES = (
+    CLAUDE,
+    BOT,
+    CODEX,
+    HERMES,
+    OPENCLAW,
+    ROOT / "docs" / "cli" / "index.md",
+    ROOT / "README.md",
+)
 _BLOCK = re.compile(r"^```(?:bash|shell|sh)?\n(.*?)^```", re.MULTILINE | re.DOTALL)
 _INLINE = re.compile(r"`(tutor [^`\n]*)`")
 
@@ -112,12 +123,46 @@ def test_the_bot_page_has(fact: str) -> None:
     assert fact in _words(BOT)
 
 
-@pytest.mark.parametrize("name", ["codex", "hermes", "openclaw"])
-def test_old_product_pages_install_the_version_that_they_describe(name: str) -> None:
-    page = _words(ROOT / "docs" / "install" / f"{name}.md")
-    assert "lingo-loop==0.1.5" in page
-    assert "lingo-loop@v0.1.5" in page
-    assert "0.1.3" not in page and "v0.1.2" not in page
+_PLUGIN_HOST_FACTS = (
+    "Connect no group",
+    "`english-teacher`",
+    "Telegram is tested only with a saved input",
+)
+_HOST_PAGES = {
+    CODEX: (
+        "tutor init --provider codex --yes",
+        "cd ~/lingo-loop && codex",
+        "answer yes to trust the folder",
+        "trust the hooks",
+        "Codex keeps its shell",
+        "read-only sandbox",
+    ),
+    HERMES: (
+        "tutor init --provider hermes --yes",
+        "hermes -p english-teacher --in ~/.hermes/profiles/english-teacher/workspace chat",
+        "`--in` is necessary",
+        "A reply of a real model in Hermes is not tested",
+        *_PLUGIN_HOST_FACTS,
+    ),
+    OPENCLAW: (
+        "tutor init --provider openclaw --yes",
+        "openclaw --profile english-teacher chat",
+        "openclaw --profile english-teacher configure",
+        "has only its four tools",
+        "A reply of a real model in OpenClaw is not tested",
+        *_PLUGIN_HOST_FACTS,
+    ),
+}
+_EACH_HOST_FACTS = ("tested only with `claude-sonnet-5-6` in Claude Code", "## Remove the teacher")
+
+
+@pytest.mark.parametrize(
+    ("page", "fact"),
+    [(page, fact) for page, own in _HOST_PAGES.items() for fact in (*own, *_EACH_HOST_FACTS)],
+    ids=lambda value: value.stem if isinstance(value, Path) else value,
+)
+def test_the_page_of_each_new_host_has(page: Path, fact: str) -> None:
+    assert fact in _words(page)
 
 
 TERMS = [p for p in sorted((ROOT / "docs" / "glossary").glob("*.md")) if p.name != "index.md"]
