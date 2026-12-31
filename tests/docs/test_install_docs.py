@@ -36,7 +36,8 @@ README = REPO_ROOT / "README.md"
 
 DOC_FILES: list[Path] = sorted(DOCS_INSTALL.glob("*.md")) + [README]
 # The pages of the new teacher are checked against its commands in tests/lingo_loop/test_docs.py.
-OLD_PAGES = [p for p in DOC_FILES if p not in (DOCS_INSTALL / "claude.md", README)]
+NEW_PAGES = (DOCS_INSTALL / "claude.md", DOCS_INSTALL / "bot.md", README)
+OLD_PAGES = [p for p in DOC_FILES if p not in NEW_PAGES]
 
 # --------------------------------------------------------------------------
 # Shared parsing helpers

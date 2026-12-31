@@ -17,11 +17,12 @@ The new product is the package `src/lingo_loop/`. The decisions
 
 | Part | What it owns |
 |---|---|
-| `memory/` | The memory file: filter, patterns, names, the calls, the import, the schedule of the items, the state text and the numbers |
+| `memory/` | The memory file: filter, patterns, names, the calls, the import, the schedule of the items, the facts, the openers (`openers.py`), the state text and the numbers |
 | `hook.py`, `commands/hook.py` | One hook event: its time limit and its status line |
+| `commands/nudge.py` | The check before the bot writes first |
 | `tool_server.py` | The four tools over MCP |
 | `teaching/` | The teaching text and the fixed sentences |
-| `hosts/` | For each host: the readers of its hook input and of its history, and the files that it needs. Codex and OpenCode have only the history reader now |
+| `hosts/` | For each host: the readers of its hook input and of its history, and the files that it needs. `hosts/orca/` has the reader and the setup of a bot. Codex and OpenCode have only the history reader now |
 | `message_sources.py` | The message sources of an import, and the rules of what they leave out |
 | `installation.py` | The plan and the write of all made files |
 | `old_history.py` | The reader of the history of the old product |
@@ -46,6 +47,21 @@ The reader of a host (`hosts/claude_code/events.py`) changes the JSON of the hos
 event form, which also names the AI provider when the host knows it. A failed hook prints one status line and ends with no error, so that the message
 of the learner goes to the model.
 
+The reader of a bot (`hosts/orca/events.py`) gives each message event one kind:
+
+| Kind | Effect of `message` |
+|---|---|
+| `learner` | As in the table above |
+| `opener` | A run of the timer: saves no message, gives the state, and the next reply is stored as an [opener](/glossary/opener.md) |
+| `nobody` | A text that no person wrote: saves and prints nothing |
+| `stranger` | Another person: saves nothing and prints the line `NOT_OWNER` of `memory/events.py` |
+
+## The check before an opener
+
+The automation of the bot runs `tutor nudge check`, which only reads. It ends with 0 when an
+opener can go out, with 1 when not, and with 2 when it cannot read the memory. Orca starts the
+model only after 0. The rules are in `memory/openers.py`.
+
 ## Seam 2: the model and the tool server
 
 Owner: `tool_server.py`, which the host starts as `tutor mcp --host <host>`. The tools are
@@ -67,11 +83,14 @@ one learner folder see the same messages and mistakes.
 
 `teaching/teacher.md` is the one source. `teaching/__init__.py` fills in the numbers of
 `memory/numbers.py` and the sentences of `teaching/fixed_copy.toml`. `tutor init` writes the
-result into the agent file of each host.
+result into the agent file of Claude Code. For a bot, `tutor bot install` writes it into
+`SOUL.md`.
 
 ## Made files
 
 `tutor init` records each file that it makes in `made-files.json`. It does not replace a file
 that is not in the list. A made file that a person changed is made again, and the changed file
 stays beside it with the ending `.old`. `tutor doctor` uses the same plan to find a
-difference.
+difference. `tutor bot install` also replaces a file in the folder of the bot that is not in
+the list, after a yes, and keeps the old text in the same way. The automation and the model of
+the bot are no files: the setup of `hosts/orca/setup.py` sets them after the files.

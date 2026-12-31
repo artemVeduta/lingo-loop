@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import click
 import pytest
 from click.testing import CliRunner
 from ruamel.yaml import YAML
@@ -14,7 +15,8 @@ from lingo_loop.hosts.setup import HOSTS
 
 ROOT = Path(__file__).resolve().parents[2]
 CLAUDE = ROOT / "docs" / "install" / "claude.md"
-PAGES = (CLAUDE, ROOT / "docs" / "cli" / "index.md", ROOT / "README.md")
+BOT = ROOT / "docs" / "install" / "bot.md"
+PAGES = (CLAUDE, BOT, ROOT / "docs" / "cli" / "index.md", ROOT / "README.md")
 _BLOCK = re.compile(r"^```(?:bash|shell|sh)?\n(.*?)^```", re.MULTILINE | re.DOTALL)
 _INLINE = re.compile(r"`(tutor [^`\n]*)`")
 
@@ -33,11 +35,15 @@ def test_each_example_is_a_command_of_the_new_product(page: Path) -> None:
     assert examples
     for name, *rest in examples:
         assert name in main.COMMANDS, f"`tutor {name}` is not a command of the new product"
-        help_run = CliRunner().invoke(main, [name, "--help"])
+        command = [name]
+        group = main.get_command(click.Context(main), name)
+        if isinstance(group, click.Group) and rest and not rest[0].startswith("-"):
+            command.append(rest.pop(0))
+        help_run = CliRunner().invoke(main, [*command, "--help"])
         assert help_run.exit_code == 0, help_run.output
         for place, word in enumerate(rest):
             if word.startswith("--"):
-                assert word in help_run.output, f"`tutor {name}` has no flag {word}"
+                assert word in help_run.output, f"`tutor {' '.join(command)}` has no flag {word}"
             if word == "--provider":
                 assert rest[place + 1] in HOSTS
 
@@ -78,10 +84,32 @@ def test_claude_page_has(fact: str) -> None:
         "a fingerprint of a forgotten message stays, and it is not the text",
         "forget the messages you imported",
         "a short paste that the app did not mark",
+        "Messages in that chat go through Telegram, also when the teacher quotes your earlier",
     ],
 )
 def test_privacy_page_has(fact: str) -> None:
     assert fact in _words(ROOT / "docs" / "privacy.md")
+
+
+def test_privacy_page_does_not_deny_the_bot() -> None:
+    assert "This version has no bot." not in _words(ROOT / "docs" / "privacy.md")
+
+
+@pytest.mark.parametrize(
+    "fact",
+    [
+        "tutor bot install",
+        "English Teacher",
+        "SOUL.md.old",
+        "/clear",
+        "Telegram is not tested yet",
+        "## Remove the bot",
+        "orca automations remove",
+        ".claude/settings.local.json",
+    ],
+)
+def test_the_bot_page_has(fact: str) -> None:
+    assert fact in _words(BOT)
 
 
 @pytest.mark.parametrize("name", ["codex", "hermes", "openclaw"])

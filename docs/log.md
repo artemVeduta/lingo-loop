@@ -2,6 +2,14 @@
 
 ## 2026-12-31
 
+- **Creation**: [Set up the teacher in an Orca bot](/install/bot.md) and
+  [opener](/glossary/opener.md).
+- **Update**: [Privacy](/privacy.md), [CLI](/cli/index.md),
+  [Troubleshooting](/troubleshooting.md), [Configuration](/configuration.md),
+  [Install index](/install/index.md), [Hosts](/hosts/index.md), [Memory](/memory/index.md),
+  [Evals index](/evals/index.md), [The one teacher](/specifications/one-teacher.md),
+  [glossary index](/glossary/index.md), [state text](/glossary/state-text.md) and
+  [message](/glossary/message.md) describe the Orca bot and its openers.
 - **Update**: [Privacy](/privacy.md) says that a short paste can pass as typed.
 - **Update**: [Privacy](/privacy.md), [Memory](/memory/index.md), [Hosts](/hosts/index.md),
   [The one teacher](/specifications/one-teacher.md), [message](/glossary/message.md),

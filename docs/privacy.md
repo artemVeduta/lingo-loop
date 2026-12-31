@@ -12,10 +12,13 @@ network connection, and no server of the maintainer gets your data.
 
 ## Who gets your data
 
-Your data goes only to the AI model that teaches you, and to Telegram when you connect it to
-the bot. The model is that of your app, such as Claude Code, and its provider gets what you
-write and what the teacher remembers. Read the privacy policy of that provider. This version
-has no bot.
+Your data goes only to the AI model that teaches you, and to Telegram when you connect it to the
+bot. The bot is the [Orca bot](/install/bot.md). The model is that of your app, such as Claude
+Code, and its provider gets what you write and what the teacher remembers. Read the privacy
+policy of that provider.
+
+Telegram is optional. Messages in that chat go through Telegram, also when the teacher quotes
+your earlier sentences.
 
 The messages that you import go to the same model, also when you typed them to another app.
 The teacher gets them when it reads them for your lesson. The teacher names the provider before
@@ -23,8 +26,8 @@ an import, when `lingo-loop` knows it.
 
 ## What the teacher stores
 
-- each message that you type in the learner folder, after the filter;
-- the last replies of the teacher;
+- each message that you type in the learner folder or to the bot, after the filter;
+- the last replies of the teacher, and the texts that the bot wrote first;
 - your mistakes, your right uses and the words that it keeps;
 - short facts about you, such as interests, goals and stories;
 - level results, and settings such as your native language and time zone;
@@ -69,7 +72,8 @@ Copies of it can be in `~/lingo-loop/backups/`. `LINGO_LOOP_HOME` changes the fo
 your user can read the folder and these files. They are not encrypted.
 
 Your app keeps its own transcript of each chat, and `lingo-loop` does not change or delete it.
-Claude Code keeps its transcripts in its settings folder, usually `~/.claude`.
+Orca and Telegram also keep the chat of the bot. Claude Code keeps its transcripts in its
+settings folder, usually `~/.claude`.
 
 ## Delete your data
 
@@ -83,13 +87,14 @@ Claude Code keeps its transcripts in its settings folder, usually `~/.claude`.
 - To remove all imported messages, say "forget the messages you imported". The teacher also
   removes what came only from them. This keeps no fingerprint of them, so after a new yes an
   import can take them again.
-- To delete all, close your lessons and delete the learner folder:
+- To delete all, [remove the bot](/install/bot.md) when you have one, close your lessons and
+  delete the learner folder:
 
 ```bash
 rm -r ~/lingo-loop
 ```
 
-Delete the transcripts of your app with the tools of that app.
+Delete the transcripts of your app, and the chat of the bot, with the tools of that app.
 
 ## The old product
 

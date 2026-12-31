@@ -12,6 +12,11 @@ timestamp: 2026-12-31
 You change the teacher in the chat, with a sentence: your native language, your target level,
 your time zone, and if you want fewer or more corrections. It has no configuration file.
 
+For the [Orca bot](/install/bot.md), you also tell it in the chat at which hour it writes
+first, or that it must not write first. A city or a local time that you tell sets the time zone.
+When "don't write to me" is the first message of a new chat, it is stored with your next
+message.
+
 | Variable | Effect |
 |---|---|
 | `LINGO_LOOP_HOME` | The learner folder. The default is `~/lingo-loop`. |
@@ -19,10 +24,11 @@ your time zone, and if you want fewer or more corrections. It has no configurati
 | `CODEX_HOME` | The folder of Codex, where the import reads its history. The default is `~/.codex`. |
 | `XDG_DATA_HOME` | The data folder that has the history of OpenCode, for the import. The default is `~/.local/share`. |
 
-`tutor init` writes the files of the host in the learner folder, such as
-`.claude/settings.json` with the model and the effort. Do not edit them: `tutor init` makes
-them again, and keeps your changed file with the ending `.old`. The limits and word counts are
-in `src/lingo_loop/memory/numbers.py`.
+`tutor init` writes the files of the host in the learner folder, such as `.claude/settings.json`
+with the model and the effort. Do not edit them: `tutor init` makes them again, and keeps your
+changed file with the ending `.old`. The files of the bot are in the folder of the bot, and
+`tutor bot install` writes them. The limits and word counts are in
+`src/lingo_loop/memory/numbers.py`.
 
 ## The old product
 

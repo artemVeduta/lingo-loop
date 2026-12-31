@@ -14,6 +14,7 @@ Domain terms used across the repository. One defined term per file.
 - [Learner day](/glossary/learner-day.md) - The calendar day in the time zone of the learner.
 - [Fact](/glossary/fact.md) - A short sentence that the teacher knows about the learner.
 - [State text](/glossary/state-text.md) - The plain text that tells the model what the memory knows now.
+- [Opener](/glossary/opener.md) - A text that the bot writes first.
 
 # Assessment (old product)
 

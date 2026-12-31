@@ -23,8 +23,14 @@ to that question.
 A flow is a sheet for a model learner (`evals/flows/`, `evals/flow_file.py`) with the same
 kinds of checks and questions as a case. The model learner (`evals/learner.py`) has no tools,
 writes only from its sheet and the chat, and never sees the checks. A flow has many chats of
-many turns, and only the new teacher has these. A flow with a step that the product cannot do
-yet is not started, and it is named as not proved.
+many turns, and only the new teacher runs flows.
+
+A step of a flow is a message, or an event: a new chat, a compaction, a memory that cannot be
+written, or an opener run. A step can also store an opener of another chat with no paid run.
+
+A history with `in_bot` runs in a bot folder. The adapter runs the real `tutor bot install`
+with an invented home folder and an invented Orca, and starts the model in the bot folder with
+`SOUL.md` added to the system prompt, as Orca does. See `evals/products/new.py`.
 
 ## Commands
 

@@ -13,6 +13,8 @@ The memory of the one teacher: one SQLite file in the learner folder. The code i
 - `memory/imports.py` counts the messages that the
   [message sources](/specifications/one-teacher.md) give, and stores them after a yes of the
   learner.
+- `memory/openers.py` keeps the [openers](/glossary/opener.md) and decides if one goes out.
+- `memory/facts.py` gives the open facts and stories.
 - `memory/providers.py` names the company of the AI provider.
 - `memory/state_text.py` makes the text that tells the model what the memory knows, with the
   level of each skill and the offers that the teacher can make.

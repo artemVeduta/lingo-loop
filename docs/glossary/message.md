@@ -11,6 +11,9 @@ tags: [teacher, memory]
 A **message** is one text of the learner. It is saved after the filter and before the model
 grades it. A text of the teacher is not a message.
 
+In the bot, only the words of the person are a message. A run that a timer or Orca started, and
+a text of another person, give no message. See `src/lingo_loop/hosts/orca/events.py`.
+
 An imported message is one that the learner typed to an AI tool before, and that an import
 stored after a yes. It has a batch, in which the teacher reads it. It does not make the learner a
 returning learner.

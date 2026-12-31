@@ -1,8 +1,8 @@
 # Hosts
 
 A host is the program in which the learner talks with the teacher. The new teacher supports
-Claude Code only. From Codex and OpenCode it only imports the messages that the learner typed.
-The other hosts of the old product come in a later part.
+Claude Code and an Orca bot that runs on it. From Codex and OpenCode it only imports the
+messages that the learner typed. The other hosts of the old product come in a later part.
 
 ## What a host has
 
@@ -16,6 +16,15 @@ The readers do not read the compressed session files of Codex (`.jsonl.zst`).
 
 In Claude Code the learner folder has the agent file, the settings with the hooks and the
 exclusions, and the entry of the tool server. The start command is `claude` in that folder.
+
+In an Orca bot, the folder of the bot has these files, and the teaching text is in `SOUL.md`.
+
+## The notes of Orca
+
+Orca puts its own notes into the hook input of a bot chat. The reader
+(`hosts/orca/events.py`) keeps only the words of the person. The note forms follow Orca 1.4.326.
+A message with a form that the reader does not know is stored as `unknown_form`, and
+`tutor doctor` counts it.
 
 ## Proved in Claude Code 2.1.358
 
@@ -33,4 +42,5 @@ exclusions, and the entry of the tool server. The start command is `claude` in t
 ## Concepts
 
 - [Install lingo-loop for Claude Code](/install/claude.md) - what the learner sees
+- [Set up the teacher in an Orca bot](/install/bot.md) - what the learner sees in the bot
 - [The one teacher](/specifications/one-teacher.md) - the hook and tool seams

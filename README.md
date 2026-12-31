@@ -17,8 +17,10 @@ finds a real mistake, explains it in simple words, gives you one thing to write,
 for the next time. You select no mode and manage no memory.
 
 - **Local memory.** What it remembers is in one folder on your computer.
-- **No telemetry.** Your data goes only to the AI model that teaches you.
-- **Claude Code.** This version supports Claude Code only.
+- **No telemetry.** Your data goes only to the AI model that teaches you, and to Telegram when
+  you connect it to the bot.
+- **Claude Code and Orca.** The teacher runs in Claude Code, and in an Orca bot that can write
+  to you first.
 
 ## Quick start
 
@@ -39,6 +41,11 @@ cd ~/lingo-loop && claude
 Claude Code asks if you trust the folder. Select "Yes, I trust this folder".
 
 `tutor doctor` checks the teacher. Full page: [`docs/install/claude.md`](docs/install/claude.md).
+
+## Orca bot
+
+Make a bot with the name "English Teacher" in Orca, then run `tutor bot install`. Full page:
+[`docs/install/bot.md`](docs/install/bot.md).
 
 ## Other hosts
 

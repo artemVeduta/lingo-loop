@@ -25,6 +25,31 @@ Run `tutor doctor` and do the action that it names. The lesson continues without
 
 Run `tutor init`. It turns the plugin off in the learner folder only.
 
+### `tutor doctor` names the bot
+
+Each line starts with `FAIL`. Do the action below it.
+
+| Line | Cause and action |
+|---|---|
+| The bot of the teacher is not in Orca. | The bot was deleted. Make it again and run `tutor bot install`, or [remove the bot setup](/install/bot.md). |
+| Orca is not on this computer. | Install Orca, then try again. |
+| The command `orca-ide` failed. (or `orca`) | Run the command that the action shows, to see the cause. |
+| I cannot read the list of bots, automations or runs of Orca. | Update Orca and lingo-loop. |
+| The program ... that the teacher starts is not there. | Run `tutor init`. |
+| The file ... is not there, or is not as I made it. | Run `tutor init`. A changed file stays with the ending `.old`. |
+| Claude Code has a new plugin that can change the teacher. | Run `tutor init`. |
+| I cannot read the list of plugins of Claude Code. | Update Claude Code, then run `tutor init`. |
+| The bot has no automation, so it cannot write first. | Run `tutor bot install`. |
+| The automation of the bot is not as I made it. | Run `tutor bot install`. You also need it after you connect or remove Telegram. |
+| The automation of the bot is turned off. | Turn it on in Orca. |
+| The last opener run of the bot failed. | Open the automation in the Orca app and correct the cause. A run that Orca skipped is no failure. |
+
+### The bot does not write first
+
+[The bot setup](/install/bot.md) says when it is silent. Each hour, Orca shows one skipped run
+when no opener goes out. A check that cannot read the memory shows as the same skip, so run
+`tutor doctor`.
+
 ### The teacher says `cannot read` or `not found` for an app
 
 The import continues with the other apps.

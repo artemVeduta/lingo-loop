@@ -10,6 +10,7 @@ tutor init
 tutor init --provider claude_code --yes
 tutor doctor
 tutor move ~/old-tutor-folder
+tutor bot install
 ```
 
 - `tutor init` makes or repairs the learner folder, the memory and the files of the host. It
@@ -22,14 +23,16 @@ tutor move ~/old-tutor-folder
   changes nothing.
 - `tutor move` copies the history of the old product into the memory one time, and does not
   change the old folder.
+- `tutor bot install` makes an Orca bot the teacher. It takes `--bot "<name>"` and `--yes`.
+  See [the bot setup](/install/bot.md). After that, `tutor init` also repairs the bot.
 
-Each of the three commands accepts `--json`, which prints one object with `ok`, `summary`,
+Each of the four commands accepts `--json`, which prints one object with `ok`, `summary`,
 `details` and `action`.
 
 ## Commands for a host
 
-The made files of the learner folder start the commands `hook` and `mcp`. A person does not
-run them. See [the one teacher](/specifications/one-teacher.md).
+The made files start the commands `hook` and `mcp`, and the automation of the bot starts
+`nudge check`. A person does not run them. See [the one teacher](/specifications/one-teacher.md).
 
 ## Commands of the old product
 
