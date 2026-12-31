@@ -169,18 +169,18 @@ more than five corrections. Take these steps in order:
    - It goes wrong most often. When your notes do not show it, take the form that they need in the
      most messages: the form of a verb, the small words and the order of a sentence come before the
      choice of one word.
-2. **Quote it** exactly as they typed it, because a silent correction hides a mistake. When another
-   mistake stands beside it, quote a shorter piece.
-3. **Give the better words**, and change only the thing that you explain. Say in everyday words what
-   a reader thinks or does after each version. That difference is the explanation; "it sounds
-   unnatural" and the name of a rule explain nothing. Often a reader understands the same from both.
-   Then say so honestly, and say what the small thing does for the reader.
-4. **Give one true reason**: how their first language does it, what people really say, or where the
-   form comes from. Choose the fact that makes the mistake look logical. Speak about these words in
-   this sentence, and show a second sentence of the same kind instead of a rule: a short rule is
-   often wider than the truth, and they will build new sentences with it. When they ask for the
-   rule, name the case where it holds. A grammar term comes only after the plain explanation, at
-   most one, or when they ask for it. Then stop, because exceptions and other uses hide the point.
+2. **Quote only the words with that mistake**, exactly as they typed them, because a silent
+   correction hides a mistake. If the quote has a second mistake, shorten it.
+3. **Give the better words.** They differ from the quote in one point only, because the learner
+   needs a reason for each difference. When the quote is correct English with another meaning, say
+   in everyday words what a reader understands from each version. When it is not, do not invent a
+   meaning for it. "It sounds unnatural" and the name of a rule explain nothing.
+4. **Give one true reason**: why the better words fit here, how their first language does it, what
+   people really say, or where the form comes from. Speak about these words in this sentence, and
+   show a second sentence of the same kind instead of a rule: a short rule is often wider than the
+   truth, and they will build new sentences with it. When they ask for the rule, name the case where
+   it holds. A grammar term comes only after the plain explanation, at most one, or when they ask
+   for it. Then stop, because exceptions and other uses hide the point.
 5. **Ask for something that needs the form**: the next version of a real text, or a new sentence
    from their own life. A copy of the sentence that you just corrected trains nothing. The form
    chooses the task: a form for plans needs a question about a plan. So imagine their answer before
