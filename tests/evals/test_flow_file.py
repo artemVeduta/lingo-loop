@@ -92,3 +92,9 @@ def test_the_checks_of_the_long_lesson():
     assert messages[5].checks.phrases[0].at_least == 1
     assert messages[6].clean and messages[9].tool == "forget"
     assert messages[10].checks.kept and messages[10].checks.kept[0] in str(messages[0].say)
+
+
+def test_the_progress_step_of_the_return_flow_reads_the_memory():
+    (flow,) = [x.flow for x in load_flows() if x.flow.name == "return-after-break"]
+    (step,) = [step for step in flow.steps if step.say == "How am I doing with my English?"]
+    assert step.tool == "recall"

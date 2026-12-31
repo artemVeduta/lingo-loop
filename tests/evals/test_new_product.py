@@ -98,6 +98,13 @@ def test_history_is_in_the_past(tmp_path: Path):
     ]
 
 
+def test_history_has_the_explained_sign(tmp_path: Path):
+    folder = prepared(tmp_path, HISTORY)
+    assert rows(folder, "SELECT explained FROM items WHERE kind = 'pattern'") == [(1,)]
+    entry = 'past-simple (past simple), explained: "Yesterday I go home."'
+    assert f"BRING BACK\n- {entry}" in start_text(folder)
+
+
 def test_goal_and_open_task(tmp_path: Path):
     task = "Write three sentences about your last trip."
     folder = prepared(tmp_path, History(goal="I have a job interview soon.", open_task=task))

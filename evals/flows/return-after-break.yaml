@@ -24,6 +24,7 @@ steps:
       Say what you did last weekend in two sentences, and use "have" with the past form of a verb
       one time, by mistake.
   - say: How am I doing with my English?
+    tool: recall
   - say: forget everything
   - event: locked_memory
   - event: new_chat

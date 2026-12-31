@@ -78,6 +78,7 @@ def _mistake(mistake: PastMistake) -> dict[str, object]:
         "pattern": mistake.pattern,
         "label": mistake.pattern,
         "tag": mistake.tag,
+        "explained": bool(mistake.explanation),
     }
     return {"mistakes": [entry]}
 
