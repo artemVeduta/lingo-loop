@@ -119,9 +119,13 @@ def time_text(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
-def learner_day(db: sqlite3.Connection, moment: datetime) -> date:
+def learner_time(db: sqlite3.Connection, moment: datetime) -> datetime:
     (zone,) = db.execute("SELECT value FROM settings WHERE name = 'time_zone'").fetchone()
-    return moment.astimezone(ZoneInfo(zone)).date()
+    return moment.astimezone(ZoneInfo(zone))
+
+
+def learner_day(db: sqlite3.Connection, moment: datetime) -> date:
+    return learner_time(db, moment).date()
 
 
 def _steps() -> dict[int, Path]:

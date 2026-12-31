@@ -20,6 +20,7 @@ from lingo_loop.memory.database import (
     reading,
     system_clock,
 )
+from lingo_loop.memory.events import HostEvent, take_event
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
 
 __all__ = [
@@ -28,6 +29,7 @@ __all__ = [
     "Clock",
     "ErrorTag",
     "Health",
+    "HostEvent",
     "Memory",
     "MemoryUnavailable",
     "PATTERNS",
@@ -65,6 +67,10 @@ class Memory:
         trace: TracebackType | None,
     ) -> None:
         self.db.close()
+
+    def take_event(self, event: HostEvent) -> str | None:
+        """Save one host event, and give the state text when the model needs it."""
+        return take_event(self.db, self.folder.memory, self.clock(), event)
 
     def health(self) -> Health:
         check(self.db, self.folder.memory)

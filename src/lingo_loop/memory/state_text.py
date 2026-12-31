@@ -1,0 +1,269 @@
+"""The text that tells the model what the memory knows about the learner."""
+
+from __future__ import annotations
+
+import sqlite3
+from dataclasses import dataclass
+from datetime import datetime
+
+from lingo_loop.memory.database import learner_time
+from lingo_loop.memory.numbers import (
+    KEPT_REPLIES,
+    LAST_MESSAGE_CHARACTERS,
+    OLD_MISTAKES,
+    OPEN_ITEMS,
+    SITUATIONS,
+    STATE_CHARACTERS,
+    STORIES,
+    TEXT_CHARACTERS,
+    UNCHECKED_CHARACTERS,
+    UNCHECKED_MESSAGES,
+)
+
+_FIRST_LINE = "LEARNER STATE. This replaces each older learner state in this chat."
+_ASK_LANGUAGE = "Ask one time for the native language."
+# The entries of the first parts never go when the text is too long.
+_KEPT_PARTS = 4
+_HOSTS = {
+    "claude_code": "Claude Code",
+    "codex": "Codex",
+    "hermes": "Hermes",
+    "openclaw": "OpenClaw",
+    "orca": "Orca",
+    "opencode": "OpenCode",
+}
+_SKILLS = ("reading", "listening", "writing", "speaking")
+_BANDS = ("A1", "A2", "B1", "B2", "C1", "C2")
+# A live message that the learner can still see.
+_SAID = "origin = 'live' AND state NOT IN ('forgotten', 'unknown_form') AND text != ''"
+
+
+@dataclass(frozen=True)
+class StateText:
+    """The entries of each part of one state text."""
+
+    today: str
+    last_exchange: tuple[str, ...] = ()
+    not_checked: tuple[str, ...] = ()
+    old_mistakes: tuple[str, ...] = ()
+    open_items: tuple[str, ...] = ()
+    person: tuple[str, ...] = ()
+    stories: tuple[str, ...] = ()
+    situations: tuple[str, ...] = ()
+    permitted: tuple[str, ...] = ()
+    host: str | None = None
+
+
+def render(state: StateText) -> str:
+    """Give the plain text, and drop entries from the end when it is too long."""
+    today = state.today
+    if state.host is not None:
+        today = f"{today} Host: {_HOSTS[state.host]}."
+    parts = [
+        ("TODAY", [today]),
+        ("LAST EXCHANGE", list(state.last_exchange)),
+        ("NOT CHECKED", list(state.not_checked)),
+        ("OLD MISTAKES WITH NO PATTERN", list(state.old_mistakes)),
+        ("OPEN", list(state.open_items)),
+        ("ABOUT THE LEARNER", list(state.person)),
+        ("STORIES", list(state.stories)),
+        ("RECENT SITUATIONS", list(state.situations)),
+        ("PERMITTED NOW", list(state.permitted)),
+    ]
+    while True:
+        lines = [_FIRST_LINE]
+        for heading, entries in parts:
+            if entries:
+                lines += [heading, *(f"- {entry}" for entry in entries)]
+        text = "\n".join(lines)
+        last = next((e for _, e in reversed(parts[_KEPT_PARTS:]) if e), None)
+        if len(text) <= STATE_CHARACTERS or last is None:
+            return text
+        last.pop()
+
+
+def read_state(
+    db: sqlite3.Connection,
+    now: datetime,
+    chat_id: int | None,
+    *,
+    compacted: bool = False,
+    present: int | None = None,
+) -> StateText:
+    """Read the state for a chat, without the message `present` that the model has already."""
+    local = learner_time(db, now)
+    known = db.execute("SELECT 1 FROM messages WHERE id IS NOT ?", (present,)).fetchone()
+    learner = "Returning learner." if known else "New learner."
+    settings: dict[str, str] = dict(db.execute("SELECT name, value FROM settings"))
+    not_checked, old_mistakes = _unchecked(db, present)
+    ask = "native_language" not in settings and "language_question" not in settings
+    return StateText(
+        today=f"{local:%Y-%m-%d, %A, %H:%M}. {learner}",
+        last_exchange=_last_exchange(db, now, chat_id if compacted else None, present),
+        not_checked=not_checked,
+        old_mistakes=old_mistakes,
+        open_items=_open_items(db),
+        person=_person(db, settings),
+        stories=_stories(db),
+        situations=_situations(db),
+        permitted=(_ASK_LANGUAGE,) if ask else (),
+    )
+
+
+def _one_line(text: str) -> str:
+    """Keep an entry on one line, so that a line break of the learner cannot start an entry."""
+    return " ".join(text.split())
+
+
+def _last_exchange(
+    db: sqlite3.Connection, now: datetime, chat: int | None, present: int | None
+) -> tuple[str, ...]:
+    """Give the last teacher texts and learner message of `chat`, else of the newest chat."""
+    if chat is None:
+        newest = db.execute(
+            "SELECT chat_id FROM (SELECT chat_id, sent_at FROM teacher_texts UNION ALL"
+            f" SELECT chat_id, sent_at FROM messages WHERE {_SAID} AND id IS NOT ?)"
+            " ORDER BY sent_at DESC LIMIT 1",
+            (present,),
+        ).fetchone()
+        if newest is None:
+            return ()
+        chat = newest[0]
+    zone = learner_time(db, now).tzinfo
+    found: list[tuple[str, str]] = []
+    # A chat can also keep openers, and the text shows as many texts as it keeps replies.
+    for sent_at, text in db.execute(
+        "SELECT sent_at, text FROM teacher_texts WHERE chat_id = ? ORDER BY id DESC LIMIT ?",
+        (chat, KEPT_REPLIES),
+    ):
+        moment = datetime.fromisoformat(sent_at).astimezone(zone)
+        shown = _one_line(text)[-TEXT_CHARACTERS:]
+        found.append((sent_at, f"Teacher, {moment:%Y-%m-%d %H:%M}: {shown}"))
+    found.reverse()
+    said = db.execute(
+        f"SELECT sent_at, text FROM messages WHERE chat_id = ? AND {_SAID} AND id IS NOT ?"
+        " ORDER BY sent_at DESC, id DESC LIMIT 1",
+        (chat, present),
+    ).fetchone()
+    if said is not None:
+        found.append((said[0], f"Learner: {_one_line(said[1])[:LAST_MESSAGE_CHARACTERS]}"))
+    # The sort is stable, so texts of one moment keep their sequence.
+    return tuple(entry for _, entry in sorted(found, key=lambda pair: pair[0]))
+
+
+def _unchecked(
+    db: sqlite3.Connection, present: int | None
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Give the messages and the old mistakes that fit in their common limit."""
+    messages = db.execute(
+        "SELECT text FROM messages WHERE state = 'unchecked' AND text != '' AND id IS NOT ?"
+        " ORDER BY CASE origin WHEN 'live' THEN 0 WHEN 'moved' THEN 1 ELSE 2 END,"
+        " sent_at DESC, id DESC LIMIT ?",
+        (present, UNCHECKED_MESSAGES),
+    )
+    not_checked = [_one_line(text) for (text,) in messages]
+    mistakes = db.execute(
+        "SELECT old_tag, quote, better FROM uses WHERE item_id IS NULL ORDER BY id DESC LIMIT ?",
+        (OLD_MISTAKES,),
+    )
+    old = [
+        f'{tag}: "{_one_line(quote)}"' + ("" if better is None else f' -> "{_one_line(better)}"')
+        for tag, quote, better in mistakes
+    ]
+    left = UNCHECKED_CHARACTERS
+    fitting: tuple[list[str], list[str]] = ([], [])
+    for found, part in zip((not_checked, old), fitting, strict=True):
+        for entry in found:
+            # The first entry of all always shows, so that a long one cannot wait for ever.
+            if left == UNCHECKED_CHARACTERS:
+                entry = entry[:UNCHECKED_CHARACTERS]
+            if len(entry) <= left:
+                part.append(entry)
+                left -= len(entry)
+    return tuple(fitting[0]), tuple(fitting[1])
+
+
+def _open_items(db: sqlite3.Connection) -> tuple[str, ...]:
+    """Give each saved word and each pattern with a wrong use."""
+    found = db.execute(
+        "SELECT key, label FROM items WHERE kind = 'word' OR EXISTS"
+        " (SELECT 1 FROM uses WHERE item_id = items.id AND result = 'wrong')"
+        " ORDER BY created_day DESC, id DESC LIMIT ?",
+        (OPEN_ITEMS,),
+    )
+    return tuple(f"{_one_line(key)} ({_one_line(label)})" for key, label in found)
+
+
+def _open_facts(db: sqlite3.Connection, kind: str) -> list[tuple[str | None, str]]:
+    found = db.execute(
+        "SELECT on_day, text FROM facts WHERE kind = ? AND closed_at IS NULL"
+        " ORDER BY created_at DESC, id DESC",
+        (kind,),
+    )
+    return [(on_day, _one_line(text)) for on_day, text in found]
+
+
+def _person(db: sqlite3.Connection, settings: dict[str, str]) -> tuple[str, ...]:
+    entries: list[str] = []
+    if language := settings.get("native_language"):
+        entries.append(f"Native language: {_one_line(language)}.")
+    if target := settings.get("target_level"):
+        entries.append(f"Target level: {target}.")
+    entries += [line for skill in _SKILLS if (line := _level(db, skill))]
+    for kind in ("interest", "goal", "wish"):
+        entries += [f"{kind.capitalize()}: {text}" for _, text in _open_facts(db, kind)]
+    if corrections := settings.get("corrections"):
+        entries.append(f"Corrections: {corrections}.")
+    return tuple(entries)
+
+
+def _level(db: sqlite3.Connection, skill: str) -> str | None:
+    """Give the newest test of a skill, else its newest estimate from texts."""
+    # The added text makes the first day of a month or of a year.
+    row = db.execute(
+        "SELECT band, source, test_name, taken_on FROM levels WHERE skill = ?"
+        " ORDER BY source = 'test' DESC,"
+        " substr(coalesce(taken_on, created_at) || '-01-01', 1, 10) DESC,"
+        " created_at DESC, id DESC LIMIT 1",
+        (skill,),
+    ).fetchone()
+    if row is None:
+        return None
+    band, source, test_name, taken_on = row
+    if source == "test":
+        details = ", ".join(_one_line(value) for value in (test_name, taken_on) if value)
+        told = f"from a test ({details})" if details else "from a test"
+        confidence = "high" if taken_on else "medium"
+    else:
+        told = "estimate from texts"
+        confidence = "medium" if _tasks_agree(db, skill) else "low"
+    return f"{skill.capitalize()} level: {band}, {told}, {confidence} confidence."
+
+
+def _tasks_agree(db: sqlite3.Connection, skill: str) -> bool:
+    """Tell if the two newest unaided tasks differ by one step at most."""
+    bands = [
+        _BANDS.index(band)
+        for (band,) in db.execute(
+            "SELECT band FROM levels WHERE skill = ? AND source = 'texts' AND unaided_task = 1"
+            " ORDER BY created_at DESC, id DESC LIMIT 2",
+            (skill,),
+        )
+    ]
+    return len(bands) == 2 and abs(bands[0] - bands[1]) <= 1
+
+
+def _stories(db: sqlite3.Connection) -> tuple[str, ...]:
+    return tuple(
+        text if on_day is None else f"{on_day}: {text}"
+        for on_day, text in _open_facts(db, "story")[:STORIES]
+    )
+
+
+def _situations(db: sqlite3.Connection) -> tuple[str, ...]:
+    # A closed situation was also used, so it counts.
+    found = db.execute(
+        "SELECT text FROM facts WHERE kind = 'situation' ORDER BY created_at DESC, id DESC LIMIT ?",
+        (SITUATIONS,),
+    )
+    return tuple(_one_line(text) for (text,) in found)

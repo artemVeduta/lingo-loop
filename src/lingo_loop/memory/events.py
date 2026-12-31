@@ -1,0 +1,175 @@
+"""The save of one host event."""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+from contextlib import suppress
+from dataclasses import dataclass, replace
+from datetime import datetime
+from pathlib import Path
+from typing import Literal
+
+from lingo_loop.memory.database import (
+    MemoryUnavailable,
+    learner_day,
+    reading,
+    time_text,
+    write,
+)
+from lingo_loop.memory.numbers import KEPT_REPLIES
+from lingo_loop.memory.state_text import read_state, render
+from lingo_loop.memory.text_filter import REMOVED, clean_text
+
+_ENGLISH_LETTER = re.compile("[A-Za-z]")
+
+
+@dataclass(frozen=True)
+class HostEvent:
+    """One event of a chat, in the form that each host reader gives."""
+
+    event: Literal["start", "message", "reply"]
+    host: str
+    chat_id: str
+    message_id: str | None = None
+    text: str = ""
+    compacted: bool = False
+
+
+def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEvent) -> str | None:
+    """Save the event, and give the state text when the model needs it."""
+    if event.event == "reply":
+        _save_reply(db, now, event)
+        return None
+    if event.event == "start":
+        with reading(path):
+            chat = _find_chat(db, event)
+        return _print_state(db, path, now, event, chat, present=None)
+    chat, message = _save_message(db, now, event)
+    with reading(path):
+        if not _is_old(db, now, chat):
+            return None
+    return _print_state(db, path, now, event, chat, present=message)
+
+
+def _storable(text: str) -> str:
+    # SQLite cannot store a lone surrogate, and this changes each one to "?".
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
+def _find_chat(db: sqlite3.Connection, event: HostEvent) -> int | None:
+    row = db.execute(
+        "SELECT id FROM chats WHERE host = ? AND host_chat_id = ?", (event.host, event.chat_id)
+    ).fetchone()
+    return None if row is None else row[0]
+
+
+def _chat(db: sqlite3.Connection, event: HostEvent, now: datetime) -> int:
+    db.execute(
+        "INSERT INTO chats (host, host_chat_id, changed_at) VALUES (?, ?, ?)"
+        " ON CONFLICT (host, host_chat_id) DO NOTHING",
+        (event.host, event.chat_id, time_text(now)),
+    )
+    chat = _find_chat(db, event)
+    assert chat is not None
+    return chat
+
+
+def _changed(db: sqlite3.Connection, chat: int, now: datetime) -> None:
+    db.execute("UPDATE chats SET changed_at = ? WHERE id = ?", (time_text(now), chat))
+
+
+def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tuple[int, int]:
+    """Store the message one time, and give the ids of its chat and of its row."""
+    text = clean_text(_storable(event.text))
+    state = "unchecked" if _ENGLISH_LETTER.search(text.replace(REMOVED, "")) else "not_evidence"
+    with write(db):
+        chat = _chat(db, event, now)
+        # Not `OR IGNORE`, which also hides a message with no id.
+        added = db.execute(
+            "INSERT INTO messages"
+            " (chat_id, host_message_id, origin, state, text, sent_at, day)"
+            " VALUES (?, ?, 'live', ?, ?, ?, ?) ON CONFLICT (chat_id, host_message_id) DO NOTHING",
+            (
+                chat,
+                event.message_id,
+                state,
+                text,
+                time_text(now),
+                learner_day(db, now).isoformat(),
+            ),
+        ).rowcount
+        if added:
+            _changed(db, chat, now)
+        (message,) = db.execute(
+            "SELECT id FROM messages WHERE chat_id = ? AND host_message_id = ?",
+            (chat, event.message_id),
+        ).fetchone()
+    return chat, message
+
+
+def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None:
+    """Store the reply, and keep only the last replies of its chat."""
+    text = _storable(event.text)
+    if not text.strip():
+        return
+    with write(db):
+        chat = _chat(db, event, now)
+        newest = db.execute(
+            "SELECT text FROM teacher_texts WHERE chat_id = ? AND kind = 'reply'"
+            " ORDER BY id DESC LIMIT 1",
+            (chat,),
+        ).fetchone()
+        # A host can report the end of one turn two times.
+        if newest == (text,):
+            return
+        db.execute(
+            "INSERT INTO teacher_texts (chat_id, kind, text, sent_at, day)"
+            " VALUES (?, 'reply', ?, ?, ?)",
+            (chat, text, time_text(now), learner_day(db, now).isoformat()),
+        )
+        db.execute(
+            "DELETE FROM teacher_texts WHERE chat_id = ?1 AND kind = 'reply' AND id NOT IN ("
+            "SELECT id FROM teacher_texts WHERE chat_id = ?1 AND kind = 'reply'"
+            " ORDER BY id DESC LIMIT ?2)",
+            (chat, KEPT_REPLIES),
+        )
+        _changed(db, chat, now)
+
+
+def _is_old(db: sqlite3.Connection, now: datetime, chat: int) -> bool:
+    """Tell if the model in this chat needs a new state text."""
+    state_at, state_day = db.execute(
+        "SELECT state_at, state_day FROM chats WHERE id = ?", (chat,)
+    ).fetchone()
+    if state_at is None or state_day != learner_day(db, now).isoformat():
+        return True
+    later = db.execute(
+        "SELECT 1 FROM chats WHERE id != ? AND changed_at > ?", (chat, state_at)
+    ).fetchone()
+    return later is not None
+
+
+def _print_state(
+    db: sqlite3.Connection,
+    path: Path,
+    now: datetime,
+    event: HostEvent,
+    chat: int | None,
+    *,
+    present: int | None,
+) -> str:
+    """Make the state text, and record that this chat has it."""
+    with reading(path):
+        state = read_state(db, now, chat, compacted=event.compacted, present=present)
+        day = learner_day(db, now).isoformat()
+    text = render(replace(state, host=event.host))
+    # The text is still good when only this record fails, and the next message prints it again.
+    with suppress(MemoryUnavailable), write(db):
+        db.execute(
+            "INSERT INTO chats (host, host_chat_id, changed_at, state_at, state_day)"
+            " VALUES (?, ?, ?, ?, ?) ON CONFLICT (host, host_chat_id)"
+            " DO UPDATE SET state_at = excluded.state_at, state_day = excluded.state_day",
+            (event.host, event.chat_id, time_text(now), time_text(now), day),
+        )
+    return text
