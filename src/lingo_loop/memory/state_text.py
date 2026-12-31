@@ -149,23 +149,26 @@ def _permitted(
         if earlier and "test_offer" not in settings:
             lines.append("Test offer, one time.")
     else:
-        day, shown, told = newest
-        if (today - day).days >= NEW_TEST_DAYS and _is_after_offer(
-            db, settings.get("new_test_offer"), day, shown, told
-        ):
-            lines.append(f"New test offer, one time. The newest test: {shown}.")
+        if _new_test_is_due(db, settings.get("new_test_offer"), newest, today):
+            lines.append(f"New test offer, one time. The newest test: {newest[1]}.")
     return tuple(lines)
 
 
-def _is_after_offer(
-    db: sqlite3.Connection, offered: str | None, day: date, shown: str, told: str
+def _new_test_is_due(
+    db: sqlite3.Connection, offered: str | None, newest: tuple[date, str, str], today: date
 ) -> bool:
-    """Tell if the learner took the newest test after the last offer of a new test."""
+    """Tell if the newest test is old and the learner took it after the last offer of a new one."""
+    day, shown, told = newest
+    if (today - day).days < NEW_TEST_DAYS:
+        return False
     if offered is None:
         return True
     offer_day = learner_day(db, datetime.fromisoformat(offered))
-    # The date of a test can name the day, the month or the year of the offer.
-    return offer_day < day or (told > offered and offer_day.isoformat().startswith(shown))
+    if offer_day < day:
+        return True
+    # The date of a test can name the month or the year of the offer, so the limit runs from it.
+    after = told > offered and offer_day.isoformat().startswith(shown)
+    return after and (today - offer_day).days >= NEW_TEST_DAYS
 
 
 def _newest_test(db: sqlite3.Connection) -> tuple[date, str, str] | None:
