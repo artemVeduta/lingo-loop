@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import cast
 
@@ -104,11 +105,25 @@ class FakeHostCommands:
         plugins: tuple[str, ...] = ("coding@market",),
         fails: bool = False,
         orca: FakeOrca | None = None,
+        trust: Sequence[dict[str, object]] | None = (),
     ) -> None:
         self.programs = programs
         self.plugins = plugins
         self.fails = fails
         self.orca = orca
+        self.trust = trust
+        """The hooks of the answer of Codex, or none for no answer."""
+        self.asked: list[str] = []
+
+    def ask(self, args: list[str], lines: list[str], accepts: Callable[[str], bool]) -> str:
+        assert args == ["codex", "app-server"]
+        self.asked = lines
+        if self.trust is None:
+            raise TutorError("The command `codex` gave no answer.", "Run it in a terminal.")
+        assert not accepts('{"method": "a notification"}')
+        answer = json.dumps({"id": 2, "result": {"data": [{"hooks": self.trust}]}})
+        assert accepts(answer)
+        return answer
 
     def which(self, program: str) -> Path | None:
         found = program in self.programs or (self.orca is not None and program == _ORCA[0])

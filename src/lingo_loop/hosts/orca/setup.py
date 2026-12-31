@@ -11,17 +11,21 @@ from typing import NamedTuple, cast
 from lingo_loop.errors import RUN_BOT_INSTALL, TutorError
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
-from lingo_loop.hosts.base import Check, MadeFile
+from lingo_loop.hosts.base import (
+    Check,
+    MadeFile,
+    fill_marks,
+    json_text,
+    program_checks,
+    read_object,
+)
 from lingo_loop.hosts.claude_code.setup import (
     EFFORT,
     MODEL,
     agent_file,
     claude_files,
-    fill_marks,
-    json_text,
     plugin_checks,
-    program_checks,
-    read_object,
+    started_programs,
 )
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import PRECHECK_SECONDS
@@ -340,7 +344,8 @@ class OrcaSetup:
         """Check the bot, its program and plugins, its automation and the last opener run."""
         bot = self._required_bot(folder, commands)
         settings = bot.folder / _SETTINGS
-        started = program_checks(settings, bot.folder / _SERVER)
+        server = bot.folder / _SERVER
+        started = program_checks(started_programs(settings, server), (settings, server))
         there = all(check.ok for check in started)
         return [
             Check(f"The bot {bot.name} is in Orca.", True),

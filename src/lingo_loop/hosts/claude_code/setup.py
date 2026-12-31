@@ -12,15 +12,23 @@ from typing import cast
 from lingo_loop.errors import RUN_INIT, TutorError
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
-from lingo_loop.hosts.base import Check, MadeFile
+from lingo_loop.hosts.base import (
+    Check,
+    MadeFile,
+    fill_marks,
+    hook_groups,
+    hook_programs,
+    json_text,
+    program_checks,
+    read_object,
+    server_entry,
+)
 from lingo_loop.learner_folder import LearnerFolder
-from lingo_loop.memory import HOST_HOOK_SECONDS
 from lingo_loop.teaching import teaching_text
 from lingo_loop.tool_server import TOOL_NAMES
 
 MODEL = "claude-sonnet-5-6"
 EFFORT = "medium"
-_EVENTS = {"SessionStart": "start", "UserPromptSubmit": "message", "Stop": "reply"}
 TOOLS = [f"mcp__tutor__{name}" for name in TOOL_NAMES]
 _AGENT = ".claude/agents/teacher.md"
 _SETTINGS = ".claude/settings.json"
@@ -50,11 +58,6 @@ def _excluded(at: Path) -> list[str]:
     return [str(config / "CLAUDE.md"), str(config / "rules" / "**"), *above]
 
 
-def fill_marks(text: str, folder: LearnerFolder, label: str) -> str:
-    """Give the text with the learner folder and the name of the host in place of its marks."""
-    return text.replace("{folder}", str(folder.root)).replace("{host}", label)
-
-
 def agent_file(body: str) -> str:
     """Give the file of the agent `teacher`, which has only our tools."""
     return (
@@ -68,47 +71,13 @@ def agent_file(body: str) -> str:
     )
 
 
-def _hook(folder: LearnerFolder, program: Path, host: str, event: str) -> list[object]:
-    args = [str(program), "hook", event, "--host", host, "--folder", str(folder.root)]
-    command = {"type": "command", "command": shlex.join(args), "timeout": HOST_HOOK_SECONDS}
-    return [{"hooks": [command]}]
-
-
-def json_text(value: object) -> str:
-    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
-
-
-def read_object(path: Path) -> dict[str, object]:
-    """Give the object of a made file, and nothing for a file that the file check reports."""
-    with suppress(OSError, ValueError):
-        found = json.loads(path.read_bytes())
-        if isinstance(found, dict):
-            return cast("dict[str, object]", found)
-    return {}
-
-
-def _programs(settings: Path, server: Path) -> set[Path]:
+def started_programs(settings: Path, server: Path) -> list[str]:
     """Give each program that the hooks and the tool server start."""
-    found: list[str] = []
-    # A person can change the files, so each form that is not ours gives no program.
-    with suppress(AttributeError, LookupError, TypeError, ValueError):
-        hooks = cast(
-            "dict[str, list[dict[str, list[dict[str, str]]]]]", read_object(settings)["hooks"]
-        )
-        found += [shlex.split(group[0]["hooks"][0]["command"])[0] for group in hooks.values()]
+    found = hook_programs(settings)
     with suppress(LookupError, TypeError):
         servers = cast("dict[str, dict[str, str]]", read_object(server)["mcpServers"])
         found.append(servers["tutor"]["command"])
-    return {Path(program) for program in found if Path(program).is_absolute()}
-
-
-def program_checks(settings: Path, server: Path) -> list[Check]:
-    programs = _programs(settings, server)
-    gone = sorted(program for program in programs if not program.is_file())
-    if gone:
-        subject = f"The program {gone[0]} that the teacher starts is not there."
-        return [Check(subject, False, RUN_INIT, (settings, server))]
-    return [Check("The program that the teacher starts is there.", True)] if programs else []
+    return found
 
 
 def _turned_off(settings: Path) -> set[str] | None:
@@ -141,7 +110,8 @@ def claude_files(
     gone = {
         plugin for name in (_SETTINGS, _LOCAL_SETTINGS) for plugin in _turned_off(at / name) or ()
     }
-    hooks = {name: _hook(folder, program, host, event) for name, event in _EVENTS.items()}
+    # The learner folder has the teaching text for Codex, but a bot folder has the rules of Orca.
+    codex = [str(d / "AGENTS.md") for d in (at, *at.parents)] if at == folder.root else []
     settings: dict[str, object] = {
         "agent": "teacher",
         "model": MODEL,
@@ -151,11 +121,10 @@ def claude_files(
         "enabledPlugins": dict.fromkeys(sorted({*_plugins(commands), *gone}), False),
         "enabledMcpjsonServers": ["tutor"],
         "permissions": {"defaultMode": "default", "allow": TOOLS},
-        "claudeMdExcludes": _excluded(at),
-        "hooks": hooks,
+        "claudeMdExcludes": [*_excluded(at), *codex],
+        "hooks": hook_groups(folder, program, host),
     }
-    args = ["mcp", "--host", host, "--folder", str(folder.root)]
-    return settings, {"mcpServers": {"tutor": {"command": str(program), "args": args}}}
+    return settings, {"mcpServers": {"tutor": server_entry(folder, program, host)}}
 
 
 class ClaudeCodeSetup:
@@ -201,7 +170,7 @@ class ClaudeCodeSetup:
         settings, server = folder.root / _SETTINGS, folder.root / _SERVER
         if not any(path.exists() for path in (folder.root / _AGENT, settings, server)):
             return []
-        started = program_checks(settings, server)
+        started = program_checks(started_programs(settings, server), (settings, server))
         if not self.find(folder, commands):
             action = "Install Claude Code, then run `tutor init`."
             return [Check("Claude Code is not found on this computer.", False, action), *started]

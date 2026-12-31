@@ -415,3 +415,123 @@ def test_runs_that_cannot_be_read(
     monkeypatch.setattr(orca, "run", lambda args: output if "runs" in args else real(args))
     (failure,) = _failures(folder, computer, program)
     assert "runs of Orca" in failure
+
+
+UNTRUSTED_FOLDER = "Codex does not trust the learner folder."
+UNTRUSTED_HOOKS = "Codex does not trust the hooks of the teacher."
+NOT_CHECKED = "The trust of Codex could not be checked."
+HOOK_NAMES = ("sessionStart", "userPromptSubmit", "stop")
+
+
+def _codex_hooks(path: Path, *statuses: str) -> list[dict[str, object]]:
+    """Give the hooks of an answer of `hooks/list`."""
+    return [
+        {"eventName": name, "sourcePath": str(path), "enabled": True, "trustStatus": status}
+        for name, status in zip(HOOK_NAMES, statuses, strict=False)
+    ]
+
+
+@pytest.fixture
+def codex(computer: FakeHostCommands, program: Path) -> LearnerFolder:
+    """Give a learner folder that has the teacher only in a trusted Codex."""
+    computer.programs = ("codex",)
+    folder = current_folder()
+    apply(make_plan(folder, [HOSTS["codex"]], computer, program), system_clock, "UTC")
+    ours = folder.root / ".codex" / "hooks.json"
+    computer.trust = _codex_hooks(ours, "trusted", "trusted", "trusted")
+    return folder
+
+
+@pytest.mark.parametrize(
+    "statuses, subject, action",
+    [
+        ((), UNTRUSTED_FOLDER, "trust the folder"),
+        (("trusted", "modified", "trusted"), UNTRUSTED_HOOKS, "trust the hooks"),
+        (("untrusted", "trusted", "trusted"), UNTRUSTED_HOOKS, "trust the hooks"),
+    ],
+)
+def test_codex_without_trust(
+    codex: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    statuses: tuple[str, ...],
+    subject: str,
+    action: str,
+) -> None:
+    other = _codex_hooks(codex.root / "other.json", "trusted", "trusted", "trusted")
+    computer.trust = other + _codex_hooks(codex.root / ".codex" / "hooks.json", *statuses)
+    (failure,) = _failures(codex, computer, program)
+    assert failure.startswith(f"{subject} | ") and action in failure
+
+
+def test_codex_with_trust(
+    codex: LearnerFolder, computer: FakeHostCommands, program: Path, home: Path
+) -> None:
+    link = home / "link"
+    link.symlink_to(codex.root)
+    ours = _codex_hooks(link / ".codex" / "hooks.json", "trusted", "managed", "trusted")
+    computer.trust = ours + _codex_hooks(codex.root / "other.json", "untrusted")
+    checks = run_checks(codex, computer, program)
+    assert all(check.ok for check in checks)
+    assert [check.subject for check in checks if check.subject.startswith("Codex trust")] == [
+        "Codex trusts the learner folder and the hooks of the teacher."
+    ]
+    requests = [json.loads(line) for line in computer.asked]
+    assert [request["method"] for request in requests] == [
+        "initialize", "initialized", "hooks/list"
+    ]
+    assert requests[-1]["params"] == {"cwds": [str(codex.root)]}
+
+
+def test_codex_gives_no_answer(
+    codex: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    computer.trust = None
+    (failure,) = _failures(codex, computer, program)
+    assert failure.startswith(f"{NOT_CHECKED} | ")
+
+
+def test_codex_gives_an_error(
+    codex: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(computer, "ask", lambda *args: '{"id": 2, "error": {}}')
+    (failure,) = _failures(codex, computer, program)
+    assert failure.startswith(f"{NOT_CHECKED} | ")
+
+
+@pytest.mark.parametrize("name", ["AGENTS.md", "AGENTS.override.md"])
+def test_a_global_rules_file_is_named(
+    codex: LearnerFolder, computer: FakeHostCommands, program: Path, home: Path, name: str
+) -> None:
+    path = home / ".codex" / name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text("Be brief.", encoding="utf-8")
+    (line,) = [c for c in run_checks(codex, computer, program) if str(path) in c.subject]
+    assert line.ok and "Codex also reads" in line.subject
+
+
+def test_a_folder_with_no_codex_file_gives_no_codex_line(
+    folder: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    computer.programs = ("claude", "codex")
+    assert all("Codex" not in check.subject for check in run_checks(folder, computer, program))
+    assert computer.asked == []
+
+
+def test_the_program_of_codex_that_moved(
+    codex: LearnerFolder, computer: FakeHostCommands, program: Path, home: Path
+) -> None:
+    program.unlink()
+    (failure,) = _failures(codex, computer, home / "new" / "tutor")
+    assert failure == f"The program {program} that the teacher starts is not there. | Run `tutor init`."
+
+
+def test_codex_is_gone(
+    codex: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    computer.programs = ()
+    (failure,) = _failures(codex, computer, program)
+    assert failure == "Codex is not found on this computer. | Install Codex, then run `tutor init`."

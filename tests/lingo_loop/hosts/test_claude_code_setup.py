@@ -45,7 +45,10 @@ def test_the_settings(home: Path) -> None:
     excludes = settings["claudeMdExcludes"]
     assert excludes[:2] == [str(home / ".claude" / "CLAUDE.md"), str(home / ".claude/rules/**")]
     rules = ("CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md", ".claude/rules/**")
-    assert excludes[2:] == [str(parent / rule) for parent in folder.parents for rule in rules]
+    above = [str(parent / rule) for parent in folder.parents for rule in rules]
+    agents = [str(at / "AGENTS.md") for at in (folder, *folder.parents)]
+    assert excludes[2:] == above + agents
+    assert str(folder / "CLAUDE.md") not in excludes
 
 
 def test_the_agent_has_only_the_four_tools(home: Path) -> None:

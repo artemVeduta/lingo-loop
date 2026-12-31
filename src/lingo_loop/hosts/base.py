@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import json
+import shlex
+from collections.abc import Collection
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, cast
 
+from lingo_loop.errors import RUN_INIT
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
 from lingo_loop.learner_folder import LearnerFolder
+from lingo_loop.memory import HOST_HOOK_SECONDS
+
+HOOK_EVENTS = {"SessionStart": "start", "UserPromptSubmit": "message", "Stop": "reply"}
+"""The hooks of Claude Code and Codex, each with our event."""
 
 
 @dataclass(frozen=True)
@@ -71,3 +80,63 @@ class HostSetup(Protocol):
     ) -> list[Check]:
         """Give the checks that only this host has."""
         ...
+
+
+def fill_marks(text: str, folder: LearnerFolder, label: str) -> str:
+    """Give the text with the learner folder and the name of the host in place of its marks."""
+    return text.replace("{folder}", str(folder.root)).replace("{host}", label)
+
+
+def json_text(value: object) -> str:
+    """Give the text of a made JSON file."""
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+
+
+def read_object(path: Path) -> dict[str, object]:
+    """Give the object of a made file, and nothing for a file that the file check reports."""
+    with suppress(OSError, ValueError):
+        found = json.loads(path.read_bytes())
+        if isinstance(found, dict):
+            return cast("dict[str, object]", found)
+    return {}
+
+
+def hook_line(folder: LearnerFolder, program: Path, host: str, event: str) -> str:
+    """Give the command of one hook, with no shell variable."""
+    args = [str(program), "hook", event, "--host", host, "--folder", str(folder.root)]
+    return shlex.join(args)
+
+
+def hook_groups(folder: LearnerFolder, program: Path, host: str) -> dict[str, object]:
+    """Give the hooks in the form that Claude Code and Codex read."""
+    groups: dict[str, object] = {}
+    for name, event in HOOK_EVENTS.items():
+        line = hook_line(folder, program, host, event)
+        command = {"type": "command", "command": line, "timeout": HOST_HOOK_SECONDS}
+        groups[name] = [{"hooks": [command]}]
+    return groups
+
+
+def hook_programs(path: Path) -> list[str]:
+    """Give the program of each hook of a made file."""
+    # A person can change the file, so each form that is not ours gives no program.
+    with suppress(AttributeError, LookupError, TypeError, ValueError):
+        hooks = cast("dict[str, list[dict[str, list[dict[str, str]]]]]", read_object(path)["hooks"])
+        return [shlex.split(group[0]["hooks"][0]["command"])[0] for group in hooks.values()]
+    return []
+
+
+def server_entry(folder: LearnerFolder, program: Path, host: str) -> dict[str, object]:
+    """Give the command and the arguments of the tool server."""
+    args = ["mcp", "--host", host, "--folder", str(folder.root)]
+    return {"command": str(program), "args": args}
+
+
+def program_checks(programs: Collection[str], explains: tuple[Path, ...]) -> list[Check]:
+    """Check each program that the hooks and the tool server of a host start."""
+    found = {Path(program) for program in programs if Path(program).is_absolute()}
+    gone = sorted(program for program in found if not program.is_file())
+    if gone:
+        subject = f"The program {gone[0]} that the teacher starts is not there."
+        return [Check(subject, False, RUN_INIT, explains)]
+    return [Check("The program that the teacher starts is there.", True)] if found else []

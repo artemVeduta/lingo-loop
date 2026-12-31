@@ -8,7 +8,7 @@ import pytest
 
 from lingo_loop import teaching
 from lingo_loop.errors import TutorError
-from lingo_loop.hosts.claude_code.setup import fill_marks
+from lingo_loop.hosts.base import fill_marks
 from lingo_loop.learner_folder import current_folder
 
 COPY = tomllib.loads(teaching.TEACHER.with_name("fixed_copy.toml").read_text(encoding="utf-8"))
