@@ -3,6 +3,8 @@ from __future__ import annotations
 import shutil
 import sqlite3
 import stat
+import subprocess
+import sys
 from contextlib import closing
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -214,3 +216,48 @@ def test_learner_day_uses_the_stored_zone(folder: LearnerFolder) -> None:
     with open_memory(folder, clock) as memory:
         assert database.learner_day(memory.db, moment) == date(2026, 3, 3)
     assert database.time_text(moment) == "2026-03-02T23:30:00.000000Z"
+
+
+def test_moved_mistake_keeps_a_tag_that_is_not_ours(folder: LearnerFolder) -> None:
+    prepare(folder)
+    with open_memory(folder, clock) as memory, database.write(memory.db):
+        memory.db.execute(
+            "INSERT INTO chats (id, host, host_chat_id, changed_at)"
+            " VALUES (1, 'old_lingo_loop', 'c', 't')"
+        )
+        memory.db.execute(
+            "INSERT INTO messages (id, chat_id, host_message_id, origin, text, sent_at, day)"
+            " VALUES (1, 1, 'm', 'moved', 'I saw cat', 't', 'd')"
+        )
+        memory.db.execute(
+            "INSERT INTO uses (message_id, result, quote, unaided, old_tag)"
+            " VALUES (1, 'wrong', 'saw cat', 0, 'article')"
+        )
+    assert query(folder.memory, "SELECT item_id, old_tag FROM uses") == [(None, "article")]
+
+
+def test_remainder_of_a_stopped_run_is_removed(folder: LearnerFolder) -> None:
+    folder.root.mkdir()
+    for suffix in (".new", ".new-wal", ".new-shm"):
+        folder.root.joinpath(f"memory.sqlite3{suffix}").write_bytes(b"half made")
+    assert prepare(folder) == Prepared("made", None)
+    assert [path.name for path in folder.root.iterdir()] == ["memory.sqlite3"]
+
+
+def test_killed_run_leaves_no_memory(folder: LearnerFolder) -> None:
+    code = """
+import os, sys
+from pathlib import Path
+from lingo_loop.learner_folder import LearnerFolder
+from lingo_loop.memory import database
+database._store_time_zone = lambda *args: os._exit(9)
+database.prepare_memory(LearnerFolder(Path(sys.argv[1])), database.system_clock, "Asia/Tokyo")
+"""
+    stopped = subprocess.run([sys.executable, "-c", code, str(folder.root)], check=False)
+    assert stopped.returncode == 9
+    assert not folder.memory.exists()
+    assert prepare(folder) == Prepared("made", None)
+    assert [path.name for path in folder.root.iterdir()] == ["memory.sqlite3"]
+    assert mode(folder.memory) == 0o600
+    assert query(folder.memory, "PRAGMA user_version") == [(1,)]
+    assert query(folder.memory, "PRAGMA journal_mode") == [("wal",)]

@@ -61,11 +61,7 @@ CREATE TABLE uses (
     better TEXT,
     changes_meaning INTEGER NOT NULL DEFAULT 0 CHECK (changes_meaning IN (0, 1)),
     unaided INTEGER NOT NULL CHECK (unaided IN (0, 1)),
-    old_tag TEXT CHECK (old_tag IN (
-        'articles', 'prepositions', 'tense', 'verb_form', 'agreement', 'countability',
-        'pronouns', 'word_order', 'vocabulary', 'collocation', 'spelling', 'punctuation',
-        'uncategorized'
-    )),
+    old_tag TEXT,
     note TEXT,
     UNIQUE (message_id, item_id, result, quote),
     CHECK (item_id IS NOT NULL OR (result = 'wrong' AND old_tag IS NOT NULL)),

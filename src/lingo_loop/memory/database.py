@@ -235,19 +235,29 @@ def _store_time_zone(db: sqlite3.Connection, time_zone: str, now: datetime) -> N
         )
 
 
+def _unfinished(path: Path) -> Path:
+    return path.with_name(f"{path.name}.new")
+
+
+def _remove_unfinished(path: Path) -> None:
+    """Remove the new memory that did not get its name, and its log files."""
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        Path(f"{_unfinished(path)}{suffix}").unlink(missing_ok=True)
+
+
 def _make(path: Path, time_zone: str, now: datetime) -> None:
-    _new_private_file(path)
+    """Make the memory under another name, so that a stopped run leaves no memory."""
+    new = _unfinished(path)
     try:
-        with reading(path), closing(_connect(path)) as db:
+        _new_private_file(new)
+        with reading(new), closing(_connect(new)) as db:
             db.execute("PRAGMA journal_mode = WAL")
             _run_steps(db, 0)
             _store_time_zone(db, time_zone, now)
-    except BaseException:
-        with closing(sqlite3.connect(path)) as db:
-            made: int = db.execute("PRAGMA user_version").fetchone()[0]
-        if made == 0:
-            path.unlink()
-        raise
+        # A hard link never replaces a file, and a rename does.
+        os.link(new, path)
+    finally:
+        _remove_unfinished(path)
 
 
 def _change(folder: LearnerFolder, time_zone: str, now: datetime) -> Prepared:
@@ -268,6 +278,7 @@ def prepare_memory(folder: LearnerFolder, clock: Clock, time_zone: str) -> Prepa
     now = clock()
     try:
         _private_folder(folder.root)
+        _remove_unfinished(folder.memory)
         if folder.memory.exists():
             return _change(folder, time_zone, now)
         _make(folder.memory, time_zone, now)
