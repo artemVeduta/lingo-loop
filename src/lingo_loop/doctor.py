@@ -12,6 +12,10 @@ from lingo_loop.installation import HostPlan, make_plan
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import MemoryDamaged, needed_version, open_memory
 
+_TROUBLESHOOTING_PAGE = (
+    "https://github.com/artemVeduta/lingo-loop/blob/main/docs/troubleshooting.md"
+)
+
 
 def _guarded(checks: Callable[[], list[Check]]) -> list[Check]:
     """Give a fault of the checks as one line, so that the other checks still run."""
@@ -39,7 +43,8 @@ def _memory(folder: LearnerFolder) -> list[Check]:
     except MemoryDamaged:
         copies = sorted(folder.backups.glob("memory-v*"))
         action = (
-            f"Restore the copy {copies[-1]} as the file {folder.memory}."
+            f'Follow "The memory is damaged" in {_TROUBLESHOOTING_PAGE} to restore the copy'
+            f" {copies[-1]} as the file {folder.memory}."
             if copies
             else f"Ask for help with the file {folder.memory}."
         )
@@ -48,7 +53,11 @@ def _memory(folder: LearnerFolder) -> list[Check]:
         f"The memory is good: version {needed_version()}, "
         f"messages of an unknown form: {health.unknown_form}."
     )
-    return [Check(subject, True)]
+    checks = [Check(subject, True)]
+    if health.cleanup_open:
+        rest = f"A text that you removed can still be in the file {folder.memory}."
+        checks.append(Check(rest, False, "Answer the teacher one time in your next lesson."))
+    return checks
 
 
 def _made_files(plan: HostPlan, explained: set[Path]) -> list[Check]:

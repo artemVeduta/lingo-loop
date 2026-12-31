@@ -44,8 +44,9 @@ Claude Code keeps its transcripts in its settings folder, usually `~/.claude`.
 ## Delete your data
 
 - In the chat, say "forget that". The teacher names what it will remove. After your yes, it
-  removes it from the memory and deletes the copies in `backups/`. The transcript of your app
-  still has the text.
+  removes it from the memory and deletes the copies in `backups/`. When the computer cannot
+  clean the file at once, a copy of the text can stay in the file until the next lesson.
+  `tutor doctor` names this. The transcript of your app still has the text.
 - To delete all, close your lessons and delete the learner folder:
 
 ```bash

@@ -46,3 +46,15 @@ made it. The new teacher has no session and no card drill.
 # Amendments
 
 <!-- Append dated entries; never rewrite the decision above. -->
+
+### 2026-12-31 — A mark for an open cleanup
+
+After a delete the file is written again and its log is emptied, so that no copy of the text
+stays. When another program holds the file at that moment, the rows are gone and the copy is not.
+
+- The answer follows the rows, so it is "forgotten".
+- The delete sets a mark in the file, the SQLite number `application_id`. The next `remember` or
+  `forget` finishes the cleanup and removes the mark. The structure keeps its version.
+- `tutor doctor` reports an open cleanup.
+
+Rejected: a separate answer for this state, because the learner can do nothing with it.

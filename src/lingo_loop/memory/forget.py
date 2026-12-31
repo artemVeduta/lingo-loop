@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory.calls import ForgetCall
-from lingo_loop.memory.database import compact, delete_copies, empty_log, reading, write
+from lingo_loop.memory.database import clean, delete_copies, open_cleanup, reading, write
 from lingo_loop.memory.names import by_first_words, by_text, holds, same_text, word_key
 from lingo_loop.memory.numbers import NAME_WORDS
 
@@ -149,6 +149,20 @@ def _preview(found: _Found) -> str:
     return "\n".join(lines)
 
 
+def _forget_now(db: sqlite3.Connection, folder: LearnerFolder, call: ForgetCall, yes: str) -> str:
+    """Delete the rows of the call in the open transaction, and give the answer."""
+    if not _said(db, yes):
+        return _NO_YES
+    found = _find(db, call)
+    if found.problems:
+        return "\n".join([_NOTHING, *found.problems])
+    _delete(db, found)
+    open_cleanup(db)
+    # Before the commit, so that a copy that stays stops the whole delete.
+    delete_copies(folder)
+    return f"forgotten: {_count(len(found.messages), 'message')}, {found.numbers()}"
+
+
 def forget(db: sqlite3.Connection, folder: LearnerFolder, call: ForgetCall) -> str:
     """Say what a call removes, and remove it when the learner said yes."""
     if call.yes is None:
@@ -156,14 +170,7 @@ def forget(db: sqlite3.Connection, folder: LearnerFolder, call: ForgetCall) -> s
             found = _find(db, call)
         return "\n".join([_NOTHING, *found.problems]) if found.problems else _preview(found)
     with write(db):
-        if not _said(db, call.yes):
-            return _NO_YES
-        found = _find(db, call)
-        if found.problems:
-            return "\n".join([_NOTHING, *found.problems])
-        _delete(db, found)
-        # Before the commit, so that a copy that stays stops the whole delete.
-        delete_copies(folder)
-    compact(db)
-    empty_log(db)
-    return f"forgotten: {_count(len(found.messages), 'message')}, {found.numbers()}"
+        answer = _forget_now(db, folder, call, call.yes)
+    # Also after a refusal, so that a second equal call finishes an open cleanup.
+    clean(db)
+    return answer

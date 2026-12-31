@@ -2,6 +2,9 @@
 
 ## 2026-12-31
 
+- **Update**: [Privacy](/privacy.md) and [Memory](/memory/index.md) say when a removed text can
+  stay in the file, and [A new memory file](/decisions/new-memory-file.md) has the amendment
+  about the mark for an open cleanup.
 - **Update**: [Message](/glossary/message.md) says what a call can take from a `not_evidence` message.
 - **Creation**: Added the decisions [One teacher with a quiet memory](/decisions/one-teacher-with-quiet-memory.md)
   and [A new memory file](/decisions/new-memory-file.md), the specification

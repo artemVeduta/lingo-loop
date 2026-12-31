@@ -30,6 +30,7 @@ from lingo_loop.memory.database import (
     MemoryUnavailable,
     Prepared,
     check,
+    cleanup_is_open,
     connect_current,
     needed_version,
     prepare_memory,
@@ -107,6 +108,7 @@ class Health:
     messages: int
     unknown_form: int
     moved: bool
+    cleanup_open: bool
 
 
 class Memory:
@@ -159,7 +161,8 @@ class Memory:
                 "SELECT count(*), count(*) FILTER (WHERE state = 'unknown_form'),"
                 " EXISTS (SELECT 1 FROM chats WHERE host = 'old_lingo_loop') FROM messages"
             ).fetchone()
-        return Health(messages, unknown_form, bool(moved))
+            open_now = cleanup_is_open(self.db)
+        return Health(messages, unknown_form, bool(moved), open_now)
 
 
 def open_memory(folder: LearnerFolder, clock: Clock = system_clock) -> Memory:

@@ -70,6 +70,7 @@ def test_claude_page_has(fact: str) -> None:
         "~/lingo-loop/memory.sqlite3",
         "## Delete your data",
         "keeps its own transcript",
+        "a copy of the text can stay in the file until the next lesson",
     ],
 )
 def test_privacy_page_has(fact: str) -> None:

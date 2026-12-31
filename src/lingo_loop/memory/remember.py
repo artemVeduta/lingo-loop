@@ -22,7 +22,7 @@ from lingo_loop.memory.calls import (
     Setting,
     Word,
 )
-from lingo_loop.memory.database import learner_day, time_text, write
+from lingo_loop.memory.database import clean, learner_day, time_text, write
 from lingo_loop.memory.names import (
     by_first_words,
     by_text,
@@ -616,4 +616,5 @@ def remember(db: sqlite3.Connection, now: datetime, call: RememberCall) -> str:
     with write(db):
         save = _Save(db, now)
         save.run(call)
+    clean(db)
     return "\n".join(["ok, but not stored:", *save.refused]) if save.refused else "ok"

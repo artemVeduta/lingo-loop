@@ -98,7 +98,12 @@ def test_damaged_memory_with_a_copy(folder: LearnerFolder) -> None:
     copy.touch()
     _damage(folder)
     result = _doctor()
-    assert f"Restore the copy {copy} as the file {folder.memory}.\n" in result.stdout
+    page = "https://github.com/artemVeduta/lingo-loop/blob/main/docs/troubleshooting.md"
+    action = (
+        f'Follow "The memory is damaged" in {page} to restore the copy {copy}'
+        f" as the file {folder.memory}.\n"
+    )
+    assert action in result.stdout
     assert "Ask for help" not in result.stdout
 
 
@@ -181,3 +186,16 @@ def test_messages_of_an_unknown_form_are_counted(folder: LearnerFolder) -> None:
         )
     db.close()
     assert "messages of an unknown form: 2." in _doctor().stdout
+
+
+def test_an_open_cleanup_is_named(
+    folder: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    db = sqlite3.connect(folder.memory)
+    db.execute("PRAGMA application_id = 1")
+    db.close()
+    assert _failures(folder, computer, program) == [
+        f"A text that you removed can still be in the file {folder.memory}."
+        " | Answer the teacher one time in your next lesson."
+    ]
+    assert "OK  The memory is good" in _doctor().stdout

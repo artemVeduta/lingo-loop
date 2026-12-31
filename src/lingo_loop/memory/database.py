@@ -112,16 +112,26 @@ def write(db: sqlite3.Connection) -> Generator[None]:
                     db.execute("ROLLBACK")
 
 
-def empty_log(db: sqlite3.Connection) -> None:
-    # A reader that holds the log longer than the lock time keeps it until the next call.
-    with _failures():
-        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+def open_cleanup(db: sqlite3.Connection) -> None:
+    """Mark in the transaction of a delete that the file still needs its cleanup."""
+    db.execute("PRAGMA application_id = 1")
 
 
-def compact(db: sqlite3.Connection) -> None:
-    """Write the file again, because `secure_delete` leaves copies that SQLite made when it moved rows."""
-    with _failures():
+def cleanup_is_open(db: sqlite3.Connection) -> bool:
+    return db.execute("PRAGMA application_id").fetchone() != (0,)
+
+
+def clean(db: sqlite3.Connection) -> None:
+    """Finish an open cleanup, or leave it for the next call when the file is in use."""
+    # The rows are gone already, so a failure here must not change the answer of the caller.
+    with suppress(sqlite3.Error):
+        if not cleanup_is_open(db):
+            return
+        # `secure_delete` leaves copies that SQLite made when it moved rows.
         db.execute("VACUUM")
+        (busy, *_) = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+        if not busy:
+            db.execute("PRAGMA application_id = 0")
 
 
 def storable(text: str) -> str:

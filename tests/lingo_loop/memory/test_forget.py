@@ -134,6 +134,59 @@ def test_forget_with_a_locked_memory() -> None:
     assert failure.value.status_line == CANNOT_KEEP
 
 
+def cleanup_open() -> bool:
+    with memory_at(NOON) as memory:
+        return memory.health().cleanup_open
+
+
+def test_a_locked_file_after_the_delete_still_answers_forgotten() -> None:
+    story()
+    with closing(sqlite3.connect(current_folder().memory, isolation_level=None)) as other:
+
+        def lock(statement: str) -> None:
+            if statement == "VACUUM":
+                other.execute("BEGIN IMMEDIATE")
+
+        with memory_at(NOON) as memory:
+            memory.db.set_trace_callback(lock)
+            answer = memory.forget(ForgetCall(facts=[FACT], yes="forget it"))
+
+    assert answer == "forgotten: 1 message, 2 mistakes, 1 fact, 0 words"
+    assert cleanup_open()
+
+    assert remember(settings=[{"name": "corrections", "value": "more"}]) == "ok"
+
+    assert not holds(b"trumpet")
+    assert not cleanup_open()
+
+
+def test_a_reader_that_holds_the_log() -> None:
+    story()
+    with closing(sqlite3.connect(current_folder().memory, isolation_level=None)) as other:
+        other.execute("BEGIN")
+        other.execute("SELECT count(*) FROM messages").fetchone()
+        assert forget(facts=[FACT], yes="forget it").startswith("forgotten: 1 message")
+        assert cleanup_open()
+
+    assert "fits no row" in forget(facts=[FACT], yes="forget it")
+
+    assert not holds(b"trumpet")
+    assert not cleanup_open()
+
+
+def test_a_delete_that_stops_opens_no_cleanup() -> None:
+    story()
+    before = tables()
+    (current_folder().backups / "x").mkdir(parents=True)
+
+    with pytest.raises(MemoryUnavailable) as failure:
+        forget(facts=[FACT], yes="forget it")
+
+    assert failure.value.status_line == CANNOT_KEEP
+    assert tables() == before
+    assert not cleanup_open()
+
+
 def test_forget_with_no_yes_only_says() -> None:
     story()
     before = tables()
