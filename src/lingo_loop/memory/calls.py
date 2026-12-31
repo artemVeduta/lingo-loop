@@ -7,6 +7,7 @@ from typing import Annotated, Literal, Self, cast
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from lingo_loop.memory.database import storable
+from lingo_loop.memory.numbers import FACT_CHARACTERS, NAME_WORDS
 from lingo_loop.memory.patterns import ErrorTag
 
 # A plain `str`, so that code names a wrong tag and keeps the other entries.
@@ -30,75 +31,110 @@ class _Input(BaseModel):
 
 
 class Mistake(_Input):
-    quote: str
-    better: str
-    pattern: str
-    changes_meaning: bool = False
-    helped: bool = False
-    word: str | None = None
-    label: str | None = None
-    tag: Tag | None = None
+    quote: str = Field(description="the words of the learner that have the mistake, as typed")
+    better: str = Field(description="the same words without the mistake")
+    pattern: str = Field(description="key of the pattern: a common key, or a new one")
+    changes_meaning: bool = Field(False, description="true when the mistake changes the meaning")
+    helped: bool = Field(False, description="true when the learner had help with these words")
+    word: str | None = Field(None, description="a saved word that was used wrong")
+    label: str | None = Field(None, description="plain label, only for a new pattern")
+    tag: Tag | None = Field(None, description="error tag, only for a new pattern")
 
 
 class RightUse(_Input):
-    quote: str
-    item: str
-    helped: bool = False
+    quote: str = Field(description="the words of the learner that are right, as typed")
+    item: str = Field(description="key of an open pattern or word")
+    helped: bool = Field(False, description="true when the learner had help with these words")
 
 
 class Word(_Input):
-    word: str
-    meaning: str | None = None
-    asked: bool = True
+    word: str = Field(description="the word or phrase")
+    meaning: str | None = Field(None, description="its meaning")
+    asked: bool = Field(
+        True, description="false when the teacher selected the word, not the learner"
+    )
 
 
 class Fact(_Input):
-    kind: Literal["interest", "goal", "story", "situation", "wish"]
-    text: str
-    on_day: str | None = None
-    replaces: str | None = None
+    kind: Literal["interest", "goal", "story", "situation", "wish"] = Field(
+        description="kind of the fact"
+    )
+    text: str = Field(description=f"the fact, at most {FACT_CHARACTERS} characters")
+    on_day: str | None = Field(None, description="day of the fact, as YYYY-MM-DD")
+    replaces: str | None = Field(None, description="text of the stored fact that this one corrects")
 
 
 class Level(_Input):
-    skill: Skill
-    band: Band
-    source: Literal["test", "texts"]
-    test_name: str | None = None
-    taken_on: str | None = None
-    unaided_task: bool = False
+    skill: Skill = Field(description="the skill")
+    band: Band = Field(description="CEFR band")
+    source: Literal["test", "texts"] = Field(
+        description="test: a test result; texts: an estimate from texts, for writing only"
+    )
+    test_name: str | None = Field(None, description="name of the test")
+    taken_on: str | None = Field(
+        None, description="date of the test, as YYYY, YYYY-MM or YYYY-MM-DD"
+    )
+    unaided_task: bool = Field(
+        False, description="true when the level comes from a task with no help"
+    )
 
 
 class Setting(_Input):
-    name: Literal["native_language", "time_zone", "target_level", "corrections"]
-    value: str
+    name: Literal["native_language", "time_zone", "target_level", "corrections"] = Field(
+        description="name of the setting"
+    )
+    value: str = Field(
+        description="native_language: a language name or two-letter code; time_zone: an IANA name; "
+        "target_level: A1 to C2; corrections: fewer, usual or more"
+    )
 
 
 class OldMistake(_Input):
-    tag: Tag
-    quote: str
-    pattern: str
-    label: str | None = None
+    tag: Tag = Field(description="tag of the old mistake")
+    quote: str = Field(description="quote of the old mistake")
+    pattern: str = Field(description="key of the pattern: a common key, or a new one")
+    label: str | None = Field(None, description="plain label, only for a new pattern")
 
 
 class RememberCall(_Input):
-    messages: list[str] = []
-    mistakes: list[Mistake] = []
-    right_uses: list[RightUse] = []
-    words: list[Word] = []
-    facts: list[Fact] = []
-    closed: list[str] = []
-    levels: list[Level] = []
-    settings: list[Setting] = []
-    offers_made: list[Literal["language"]] = []
-    taken_back: list[str] = []
-    old_mistakes: list[OldMistake] = []
+    messages: list[str] = Field(
+        [],
+        description=f"for each checked message, the first {NAME_WORDS} words that the learner typed, "
+        "or the complete message when it is shorter",
+    )
+    mistakes: list[Mistake] = Field([], description="mistakes of the learner")
+    right_uses: list[RightUse] = Field(
+        [], description="right uses of open patterns and saved words"
+    )
+    words: list[Word] = Field([], description="words to save")
+    facts: list[Fact] = Field([], description="new or corrected facts about the learner")
+    closed: list[str] = Field(
+        [], description="texts of facts that are finished or not true any more"
+    )
+    levels: list[Level] = Field([], description="test results and level estimates")
+    settings: list[Setting] = Field([], description="settings that the learner told")
+    offers_made: list[Literal["language"]] = Field([], description="offers that the teacher made")
+    taken_back: list[str] = Field(
+        [], description="quotes of stored mistakes that were not mistakes"
+    )
+    old_mistakes: list[OldMistake] = Field(
+        [], description="old mistakes with no pattern, each with its pattern"
+    )
 
 
 class ForgetCall(_Input):
-    messages: list[str] = []
-    facts: list[str] = []
-    words: list[str] = []
-    yes: str | None = None
+    messages: list[str] = Field(
+        [],
+        description=f"for each message to remove, its first {NAME_WORDS} words, "
+        "or the complete message when it is shorter",
+    )
+    facts: list[str] = Field([], description="texts of the facts to remove")
+    words: list[str] = Field([], description="saved words to remove")
+    yes: str | None = Field(
+        None,
+        description="words of yes from the newest message of the learner; "
+        "without them, nothing is removed",
+    )
 
     @model_validator(mode="after")
     def _named(self) -> Self:
@@ -108,10 +144,14 @@ class ForgetCall(_Input):
 
 
 class RecallCall(_Input):
-    what: Literal["state"]
+    what: Literal["state"] = Field(description="state: the learner state of this moment")
 
 
 class ImportCall(_Input):
-    action: Literal["count", "import"]
-    sources: list[str] = []
-    yes: str | None = None
+    action: Literal["count", "import"] = Field(description="count the messages, or import them")
+    sources: list[str] = Field(
+        [],
+        description="sources: claude_code, codex, opencode, hermes, openclaw; "
+        "empty means all for count and is refused for import",
+    )
+    yes: str | None = Field(None, description="words of yes of the learner, necessary for import")
