@@ -1,41 +1,17 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from pydantic import ValidationError
 
-from lingo_loop.memory import ForgetCall, FoundMessage, FoundSource, ImportCall
+from lingo_loop.memory import ForgetCall, FoundSource
 
-from .conftest import memory_at, rows, take
+from .conftest import call, memory_at, rows, source, take, yes_import
 
 MORNING = "2026-03-02T10:00:00Z"
-OLD = datetime(2026, 1, 5, 12, 0, tzinfo=UTC)
 IMPORTED = "SELECT count(*) FROM messages WHERE origin = 'imported'"
-
-
-def source(name: str, *texts: str, after: timedelta = timedelta()) -> FoundSource:
-    """Make a source with one minute between the messages and the last text as the newest."""
-    return FoundSource(
-        name,
-        tuple(
-            FoundMessage(text, OLD + after + timedelta(minutes=n)) for n, text in enumerate(texts)
-        ),
-    )
-
-
-def call(*found: FoundSource, provider: str | None = "anthropic", **fields: object) -> str:
-    with memory_at(MORNING) as memory:
-        return memory.import_messages(
-            ImportCall.model_validate(fields), found, "claude_code", provider
-        )
-
-
-def yes_import(*found: FoundSource) -> str:
-    """Say yes in the chat, and import all the given sources."""
-    take(MORNING, "message", "yes please")
-    return call(*found, action="import", sources=[s.name for s in found], yes="yes please")
 
 
 def plans(count: int, name: str = "plan") -> list[str]:

@@ -23,6 +23,8 @@ class _Found:
     """The rows that one call removes or changes, and the names that do not fit."""
 
     messages: list[tuple[int, str, str]]
+    # None when the call does not ask for the imported messages.
+    imported: list[int] | None
     uses: list[int]
     mistakes: int
     facts: list[int]
@@ -72,6 +74,10 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
             # A short name is the complete message, so a longer one does not fit.
             fits = [row for row in fits if forms[row] == start] or fits
         messages.update(_one(name, [(row, forms[row]) for row in fits], problems))
+    imported: set[int] = set()
+    if call.imported:
+        sql = "SELECT id FROM messages WHERE origin = 'imported' AND state != 'forgotten'"
+        imported = {row for (row,) in db.execute(sql)}
     facts: set[int] = set()
     all_facts = db.execute("SELECT id, kind, text, message_id FROM facts").fetchall()
     for name in call.facts:
@@ -81,6 +87,8 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
             facts.add(fact)
             if kind == "story" and message in stored:
                 messages.add(message)
+    # A message that is also named keeps its row and its fingerprint.
+    named, messages = messages, messages | imported
     facts.update(fact for fact, _, _, message in all_facts if message in messages)
     words: set[int] = set()
     all_words = db.execute("SELECT id, key, message_id FROM items WHERE kind = 'word'").fetchall()
@@ -95,7 +103,8 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
     gone = [use for use in uses if use[2] in messages or use[1] in words]
     kinds = dict(db.execute("SELECT id, kind FROM items"))
     return _Found(
-        messages=[(row, *stored[row]) for row in stored if row in messages],
+        messages=[(row, *stored[row]) for row in stored if row in named],
+        imported=sorted(imported - named) if call.imported else None,
         uses=[use for use, *_ in gone],
         # The row of a saved word repeats the mistake of a pattern.
         mistakes=sum(
@@ -110,7 +119,8 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
 
 
 def _delete(db: sqlite3.Connection, found: _Found) -> None:
-    messages = [(row,) for row, _, _ in found.messages]
+    imported = found.imported or []
+    messages = [(row,) for row in [*(row for row, _, _ in found.messages), *imported]]
     db.executemany(
         "UPDATE messages SET text = '', state = 'forgotten', fingerprint = ? WHERE id = ?",
         [(fingerprint(text), row) for row, _, text in found.messages],
@@ -131,12 +141,26 @@ def _delete(db: sqlite3.Connection, found: _Found) -> None:
     # A teacher text can repeat the story, and a state text in a chat can show it.
     db.execute("DELETE FROM teacher_texts")
     db.execute("UPDATE chats SET state_at = NULL, state_day = NULL")
+    if found.imported is None:
+        return
+    chats = {
+        db.execute("DELETE FROM messages WHERE id = ? RETURNING chat_id", (row,)).fetchone()
+        for row in imported
+    }
+    db.executemany(
+        "DELETE FROM chats WHERE id = ?"
+        " AND NOT EXISTS (SELECT 1 FROM messages WHERE chat_id = chats.id)",
+        chats,
+    )
+    db.execute("DELETE FROM settings WHERE name = 'import_consent'")
 
 
 def _preview(found: _Found) -> str:
     lines = [f"{_NOTHING} With the yes of the learner, this goes:"]
     for _, day, text in found.messages:
         lines.append(f'- message of {day}: "{" ".join(text.split()[:NAME_WORDS])}"')
+    if found.imported is not None:
+        lines.append(f"- {_count(len(found.imported), 'imported message')}")
     lines.append(found.numbers())
     return "\n".join(lines)
 
@@ -152,7 +176,8 @@ def _forget_now(db: sqlite3.Connection, folder: LearnerFolder, call: ForgetCall,
     open_cleanup(db)
     # Before the commit, so that a copy that stays stops the whole delete.
     delete_copies(folder)
-    return f"forgotten: {_count(len(found.messages), 'message')}, {found.numbers()}"
+    gone = len(found.messages) + len(found.imported or [])
+    return f"forgotten: {_count(gone, 'message')}, {found.numbers()}"
 
 
 def forget(db: sqlite3.Connection, folder: LearnerFolder, call: ForgetCall) -> str:

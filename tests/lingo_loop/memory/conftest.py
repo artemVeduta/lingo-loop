@@ -1,11 +1,20 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 
 from lingo_loop.learner_folder import current_folder
-from lingo_loop.memory import HostEvent, Memory, open_memory, prepare_memory
+from lingo_loop.memory import (
+    FoundMessage,
+    FoundSource,
+    HostEvent,
+    ImportCall,
+    Memory,
+    open_memory,
+    prepare_memory,
+)
 
 STAMP = "2026-03-01T09:00:00.000000Z"
+OLD = datetime(2026, 1, 5, 12, 0, tzinfo=UTC)
 
 
 def memory_at(moment: str) -> Memory:
@@ -172,3 +181,26 @@ def said(day: str, text: str | None = None, origin: str = "live") -> int:
     if found:
         return int(str(found[0][0]))
     return add_message(text, origin, f"2026-{day}T09:00:00.000000Z")
+
+
+def source(name: str, *texts: str, after: timedelta = timedelta()) -> FoundSource:
+    """Make a source with one minute between the messages and the last text as the newest."""
+    return FoundSource(
+        name,
+        tuple(
+            FoundMessage(text, OLD + after + timedelta(minutes=n)) for n, text in enumerate(texts)
+        ),
+    )
+
+
+def call(*found: FoundSource, provider: str | None = "anthropic", **fields: object) -> str:
+    with memory_at("2026-03-02T10:00:00Z") as memory:
+        return memory.import_messages(
+            ImportCall.model_validate(fields), found, "claude_code", provider
+        )
+
+
+def yes_import(*found: FoundSource) -> str:
+    """Say yes in the chat, and import all the given sources."""
+    take("2026-03-02T10:00:00Z", "message", "yes please")
+    return call(*found, action="import", sources=[s.name for s in found], yes="yes please")

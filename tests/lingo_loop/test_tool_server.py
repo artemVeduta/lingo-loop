@@ -135,7 +135,7 @@ def test_wrong_type_names_the_field(folder: LearnerFolder) -> None:
     assert texts[1] == "mistakes.0.quote: Input should be a valid string"
     assert texts[2].startswith("what: ")
     assert texts[3].startswith("what: ")
-    assert texts[4] == "name at least one of messages, facts and words"
+    assert texts[4] == "name at least one of messages, facts, words and imported"
     assert not any("zebra" in text or "7471" in text for text in texts)
 
 

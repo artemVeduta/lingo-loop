@@ -151,6 +151,7 @@ class ForgetCall(_Input):
     )
     facts: list[str] = Field([], description="texts of the facts to remove")
     words: list[str] = Field([], description="saved words to remove")
+    imported: bool = Field(False, description="true to remove all imported messages")
     yes: str | None = Field(
         None,
         description="words of yes from the newest message of the learner; "
@@ -159,8 +160,8 @@ class ForgetCall(_Input):
 
     @model_validator(mode="after")
     def _named(self) -> Self:
-        if not (self.messages or self.facts or self.words):
-            raise ValueError("name at least one of messages, facts and words")
+        if not (self.messages or self.facts or self.words or self.imported):
+            raise ValueError("name at least one of messages, facts, words and imported")
         return self
 
 

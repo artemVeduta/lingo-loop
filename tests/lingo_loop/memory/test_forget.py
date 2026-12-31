@@ -12,7 +12,7 @@ from lingo_loop.memory import CANNOT_KEEP, ForgetCall, HostEvent, MemoryUnavaila
 from lingo_loop.memory.database import copy_memory
 from lingo_loop.memory.text_filter import fingerprint
 
-from .conftest import insert, memory_at, rows, take
+from .conftest import add_setting, call, insert, memory_at, rows, source, take, yes_import
 
 MORNING = "2026-03-02T10:00:00Z"
 NOON = "2026-03-02T12:00:00Z"
@@ -439,3 +439,113 @@ def test_a_machine_message_is_no_yes(yes: str, machine_text: str, answer: str) -
         memory.take_event(machine)
 
     assert forget(facts=[FACT], yes="forget it").startswith(answer)
+
+
+LATER = "2026-03-02T13:00:00Z"
+IMPORTED_TEXTS = [f"I am agree with plan number {n}." for n in range(3)]
+PIANO = "I has a very old red piano."
+BICYCLE = "I has a very old red bicycle"
+TRUMPET = "My neighbour plays the trumpet at night"
+ROWS = "SELECT text, state FROM messages WHERE origin = 'imported' ORDER BY id"
+
+
+def imported_with_a_mistake() -> None:
+    """Import 3 messages, store one mistake and a teacher text, then the yes of the learner."""
+    yes_import(source("codex", *IMPORTED_TEXTS))
+    add_setting("import_offer", '"2026-03-02"')
+    remember(batches=[1], mistakes=[mistake("am agree")])
+    take(MORNING, "reply", "You agree with the plan!")
+    take(NOON, "message", YES, chat="2")
+
+
+def import_again(*texts: str, name: str = "codex") -> str:
+    take(LATER, "message", "yes, import again")
+    return call(source(name, *texts), action="import", sources=[name], yes="yes, import again")
+
+
+def test_forget_the_imported_messages() -> None:
+    imported_with_a_mistake()
+    before = tables()
+
+    preview = forget(imported=True)
+
+    assert "3 imported messages\n1 mistake, 0 facts, 0 words" in preview
+    assert "agree" not in preview
+    assert tables() == before
+
+    answer = forget(imported=True, yes="forget it")
+
+    assert answer == "forgotten: 3 messages, 1 mistake, 0 facts, 0 words"
+    assert rows(ROWS) == []
+    for table in ("uses", "items", "teacher_texts"):
+        assert rows(f"SELECT * FROM {table}") == []
+    assert rows("SELECT * FROM chats WHERE host_chat_id = 'import'") == []
+    assert rows("SELECT name FROM settings WHERE name LIKE 'import%' ORDER BY name") == [
+        ("import_offer",)
+    ]
+    assert not holds(b"agree with plan")
+
+
+def test_a_new_yes_imports_them_again() -> None:
+    imported_with_a_mistake()
+    forget(imported=True, yes="forget it")
+
+    assert import_again(*IMPORTED_TEXTS).startswith("stored: 3\n")
+
+    assert sorted(rows(ROWS)) == [(text, "unchecked") for text in IMPORTED_TEXTS]
+
+
+def test_a_message_forgotten_alone_stays_forgotten() -> None:
+    yes_import(source("codex", BICYCLE, PIANO))
+    take(NOON, "message", YES, chat="2")
+    forget(messages=[BICYCLE], yes="forget it")
+
+    assert forget(imported=True, yes="forget it").startswith("forgotten: 1 message,")
+    assert rows("SELECT count(*) FROM chats WHERE host_chat_id = 'import'") == [(1,)]
+    import_again(BICYCLE, PIANO)
+
+    assert rows(ROWS) == [("", "forgotten"), (PIANO, "unchecked")]
+
+
+def test_a_name_in_the_same_call_keeps_the_fingerprint() -> None:
+    yes_import(source("codex", BICYCLE, PIANO))
+    take(NOON, "message", YES, chat="2")
+
+    answer = forget(messages=[BICYCLE], imported=True, yes="forget it")
+
+    assert answer.startswith("forgotten: 2 messages,")
+    assert rows("SELECT fingerprint FROM messages WHERE origin = 'imported'") == [
+        (fingerprint(BICYCLE),)
+    ]
+
+
+@pytest.mark.parametrize(
+    "found",
+    [
+        (TRUMPET, BICYCLE),
+        ("MY NEIGHBOUR plays the trumpet - at night!", "i has a very old, red bicycle?"),
+    ],
+    ids=["same form", "other capitals and marks"],
+)
+def test_a_forgotten_text_comes_back_from_no_source(found: tuple[str, str]) -> None:
+    take(MORNING, "message", TRUMPET, message_id="live")
+    yes_import(source("codex", BICYCLE))
+    take(NOON, "message", YES, chat="2")
+    forget(messages=[TRUMPET, BICYCLE], yes="forget it")
+
+    later = source("claude_code", *found)
+    assert call(later, action="count").startswith("Claude Code: 0\n")
+    assert import_again(*found, name="claude_code").startswith("stored: 0\n")
+
+    assert not holds(b"trumpet")
+    assert not holds(b"bicycle")
+
+
+def test_no_imported_message() -> None:
+    take(MORNING, "message", TRUMPET, message_id="live")
+    take(NOON, "message", YES)
+
+    answer = forget(imported=True, yes="forget it")
+
+    assert answer == "forgotten: 0 messages, 0 mistakes, 0 facts, 0 words"
+    assert rows("SELECT text FROM messages ORDER BY id") == [(TRUMPET,), (YES,)]
