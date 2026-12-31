@@ -1,0 +1,247 @@
+from __future__ import annotations
+
+import sqlite3
+from contextlib import closing
+from random import Random
+
+import pytest
+from pydantic import ValidationError
+
+from lingo_loop.learner_folder import current_folder
+from lingo_loop.memory import CANNOT_KEEP, ForgetCall, MemoryUnavailable, RememberCall
+from lingo_loop.memory.database import copy_memory
+
+from .conftest import insert, memory_at, rows, take
+
+MORNING = "2026-03-02T10:00:00Z"
+NOON = "2026-03-02T12:00:00Z"
+STORY = "My neighbour play trumpet in night and I am very angry."
+FACT = "the neighbour plays the trumpet at night"
+YES = "Yes, forget it."
+
+
+def forget(**call: object) -> str:
+    with memory_at(NOON) as memory:
+        return memory.forget(ForgetCall.model_validate(call))
+
+
+def remember(**call: object) -> str:
+    with memory_at(MORNING) as memory:
+        return memory.remember(RememberCall.model_validate(call))
+
+
+def tables() -> list[list[tuple[object, ...]]]:
+    names = ("chats", "messages", "items", "uses", "facts", "levels", "teacher_texts", "settings")
+    return [rows(f"SELECT * FROM {name}") for name in names]
+
+
+def mistake(
+    quote: str, pattern: str = "article-first-mention", **more: object
+) -> dict[str, object]:
+    return {"quote": quote, "better": f"the {quote}", "pattern": pattern} | more
+
+
+def holds(part: bytes) -> bool:
+    """Tell if a file below the learner folder has the bytes."""
+    return any(part in p.read_bytes() for p in current_folder().root.rglob("*") if p.is_file())
+
+
+def story(answer: str = YES) -> None:
+    """Store the story with 2 mistakes, 1 fact and a teacher text, then the answer of the learner."""
+    # A host gives an id of its own, so the default id of `take` would keep the story.
+    take(MORNING, "message", STORY, message_id="story")
+    remember(
+        messages=[STORY],
+        mistakes=[
+            mistake(
+                "neighbour play trumpet", "agreement-third-person-s", label="x", tag="agreement"
+            ),
+            mistake("in night"),
+        ],
+        facts=[{"kind": "story", "text": FACT}],
+    )
+    take(MORNING, "reply", "Oh, a trumpet at night!")
+    take(NOON, "message", answer, chat="2")
+
+
+def test_forget_a_story() -> None:
+    story()
+    with memory_at(NOON) as memory:
+        copy_memory(memory.db, memory.folder, 1, memory.clock())
+    assert holds(b"trumpet")
+
+    answer = forget(facts=[FACT], yes="forget it")
+
+    assert answer == "forgotten: 1 message, 2 mistakes, 1 fact, 0 words"
+    assert rows("SELECT text, state FROM messages ORDER BY id LIMIT 1") == [("", "forgotten")]
+    for table in ("items", "uses", "facts", "teacher_texts"):
+        assert rows(f"SELECT * FROM {table}") == []
+    assert rows("SELECT DISTINCT state_at, state_day FROM chats") == [(None, None)]
+    assert not holds(b"trumpet")
+
+
+def test_no_copy_of_a_moved_row_stays() -> None:
+    # With this seed and these sizes, the file keeps a copy when it is not written again.
+    random = Random(68)
+    take(MORNING, "reply", "Hello.")
+    add = (
+        "INSERT INTO messages (chat_id, host_message_id, origin, text, sent_at, day)"
+        " VALUES (1, ?, 'live', ?, ?, '2026-03-02')"
+    )
+    with memory_at(MORNING) as memory:
+        for number in range(60):
+            if number == 30:
+                memory.db.execute(add, ("story", "My trumpet " + "trumpet " * 30, "1"))
+            memory.db.execute(add, (f"m{number}", "x" * random.randint(5, 900), "1"))
+            if number and random.random() < 0.5:
+                memory.db.execute(
+                    "UPDATE messages SET text = ? WHERE host_message_id = ?",
+                    ("y" * random.randint(5, 1500), f"m{random.randrange(number)}"),
+                )
+        memory.db.execute(add, ("yes", "yes", "2"))
+        memory.forget(ForgetCall(messages=["My trumpet trumpet"], yes="yes"))
+
+    assert not holds(b"trumpet")
+
+
+def test_a_forgotten_message_stays_empty() -> None:
+    story()
+    forget(messages=["My neighbour play trumpet in"], yes="forget it")
+
+    take(NOON, "message", STORY, message_id="story")
+
+    assert rows("SELECT text, state FROM messages ORDER BY id LIMIT 1") == [("", "forgotten")]
+
+
+@pytest.mark.parametrize("yes", ["yes forget it", "", "n"])
+def test_a_yes_that_the_learner_did_not_write(yes: str) -> None:
+    story("no")
+    before = tables()
+
+    answer = forget(facts=[FACT], yes=yes)
+
+    assert answer.startswith("Nothing is removed")
+    assert tables() == before
+
+
+def test_forget_with_a_locked_memory() -> None:
+    story()
+    with closing(sqlite3.connect(current_folder().memory, isolation_level=None)) as other:
+        other.execute("BEGIN IMMEDIATE")
+        with pytest.raises(MemoryUnavailable) as failure:
+            forget(facts=[FACT], yes="forget it")
+
+    assert failure.value.status_line == CANNOT_KEEP
+
+
+def test_forget_with_no_yes_only_says() -> None:
+    story()
+    before = tables()
+
+    answer = forget(facts=[FACT])
+
+    assert '2026-03-02: "My neighbour play trumpet in"' in answer
+    assert "2 mistakes, 1 fact, 0 words" in answer
+    assert tables() == before
+
+
+def test_a_name_that_fits_two_facts() -> None:
+    take(MORNING, "message", "My exam is in May.")
+    remember(
+        facts=[
+            {"kind": "goal", "text": "the exam is in May"},
+            {"kind": "situation", "text": "the exam room is new"},
+        ]
+    )
+    take(NOON, "message", YES)
+    before = tables()
+
+    answer = forget(facts=["exam"], yes="forget it")
+
+    assert '"exam" fits more than one row' in answer
+    assert tables() == before
+
+
+def test_a_name_that_fits_no_row_stops_the_others() -> None:
+    story()
+    before = tables()
+
+    answer = forget(facts=[FACT], words=["bargain"], yes="forget it")
+
+    assert '"bargain" fits no row' in answer
+    assert tables() == before
+
+
+def test_a_fact_that_is_no_story_keeps_its_message() -> None:
+    take(MORNING, "message", "I like jazz very much.")
+    remember(facts=[{"kind": "interest", "text": "likes jazz"}])
+    take(NOON, "message", YES)
+
+    assert forget(facts=["likes jazz"], yes="forget it").startswith("forgotten: 0 messages")
+
+    assert rows("SELECT count(*) FROM facts") == [(0,)]
+    assert rows("SELECT count(*) FROM messages WHERE state = 'forgotten'") == [(0,)]
+
+
+def test_the_same_text_two_times_goes_two_times() -> None:
+    take(MORNING, "message", STORY, message_id="story")
+    take(NOON, "message", STORY, chat="2", message_id="again")
+    take(NOON, "message", YES)
+
+    forget(messages=["My neighbour play trumpet in"], yes="forget it")
+
+    assert not holds(b"trumpet")
+
+
+def test_a_word_goes_with_its_uses() -> None:
+    take(MORNING, "message", PHONE)
+    remember(
+        messages=[PHONE],
+        words=[{"word": "bargain"}],
+        mistakes=[mistake("a bargan", word="bargain")],
+    )
+    take(NOON, "message", YES)
+
+    assert forget(words=["a Bargain"], yes="forget it") == (
+        "forgotten: 0 messages, 1 mistake, 0 facts, 1 word"
+    )
+
+    assert rows("SELECT kind FROM items") == [("pattern",)]
+    assert rows("SELECT count(*) FROM uses") == [(1,)]
+    assert rows("SELECT state FROM messages ORDER BY id LIMIT 1") == [("checked",)]
+
+
+PHONE = "Yesterday I bought new phone, a bargan."
+
+
+def test_a_pattern_with_another_use_stays() -> None:
+    story()
+    take(NOON, "message", "I sleep bad in night.")
+    remember(messages=["I sleep bad"], mistakes=[mistake("sleep bad in night")])
+    take(NOON, "message", YES)
+
+    forget(messages=["My neighbour play trumpet in"], yes="forget it")
+
+    assert rows("SELECT key FROM items") == [("article-first-mention",)]
+    assert rows("SELECT quote FROM uses") == [("sleep bad in night",)]
+
+
+def test_a_word_with_a_use_elsewhere_loses_its_sentence() -> None:
+    take(MORNING, "message", "The trumpet is loud.")
+    remember(messages=["The trumpet"], words=[{"word": "loud"}, {"word": "trumpet"}])
+    take(MORNING, "message", "It is loud here.")
+    remember(messages=["It is loud"], right_uses=[{"quote": "loud here", "item": "loud"}])
+    insert("levels", skill="writing", band="B1", source="texts", message_id=1, created_at="x")
+    with memory_at(MORNING) as memory:
+        memory.db.execute("UPDATE items SET sentence = 'The trumpet is loud.'")
+    take(NOON, "message", YES)
+
+    forget(messages=["The trumpet is loud"], yes="forget it")
+
+    assert rows("SELECT key, sentence, message_id FROM items") == [("loud", None, None)]
+    assert rows("SELECT count(*) FROM levels") == [(0,)]
+
+
+def test_a_call_needs_a_name() -> None:
+    with pytest.raises(ValidationError):
+        ForgetCall.model_validate({"yes": "yes"})

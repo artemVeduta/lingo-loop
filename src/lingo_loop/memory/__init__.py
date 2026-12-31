@@ -10,9 +10,12 @@ from typing import Self
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory.calls import (
     Fact,
+    ForgetCall,
+    ImportCall,
     Level,
     Mistake,
     OldMistake,
+    RecallCall,
     RememberCall,
     RightUse,
     Setting,
@@ -31,7 +34,10 @@ from lingo_loop.memory.database import (
     system_clock,
 )
 from lingo_loop.memory.events import HostEvent, take_event
+from lingo_loop.memory.forget import forget
+from lingo_loop.memory.imports import FoundMessage, import_messages
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
+from lingo_loop.memory.recall import recall
 from lingo_loop.memory.remember import remember
 
 __all__ = [
@@ -41,14 +47,18 @@ __all__ = [
     "Clock",
     "ErrorTag",
     "Fact",
+    "ForgetCall",
+    "FoundMessage",
     "Health",
     "HostEvent",
+    "ImportCall",
     "Level",
     "Memory",
     "MemoryUnavailable",
     "Mistake",
     "OldMistake",
     "Prepared",
+    "RecallCall",
     "RememberCall",
     "RightUse",
     "Setting",
@@ -94,6 +104,18 @@ class Memory:
     def remember(self, call: RememberCall) -> str:
         """Store what the model reports before its reply, and give the answer for the model."""
         return remember(self.db, self.clock(), call)
+
+    def forget(self, call: ForgetCall) -> str:
+        """Say what the call removes, and remove it when the learner said yes."""
+        return forget(self.db, self.folder, call)
+
+    def recall(self, call: RecallCall) -> str:
+        """Give the model what it asks to read."""
+        return recall(self.db, self.folder.memory, self.clock(), call)
+
+    def import_messages(self, found: list[FoundMessage]) -> int:
+        """Store the found messages that are new, and give their number."""
+        return import_messages(self.db, self.clock(), found)
 
     def health(self) -> Health:
         check(self.db, self.folder.memory)

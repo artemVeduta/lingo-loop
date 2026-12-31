@@ -44,7 +44,7 @@ def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEve
         return None
     if event.event == "start":
         with reading(path):
-            chat = _find_chat(db, event)
+            chat = _find_chat(db, event.host, event.chat_id)
         return _print_state(db, path, now, event, chat, present=None)
     chat, message = _save_message(db, now, event)
     with reading(path):
@@ -53,34 +53,40 @@ def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEve
     return _print_state(db, path, now, event, chat, present=message)
 
 
-def _find_chat(db: sqlite3.Connection, event: HostEvent) -> int | None:
+def _find_chat(db: sqlite3.Connection, host: str, chat_id: str) -> int | None:
     row = db.execute(
-        "SELECT id FROM chats WHERE host = ? AND host_chat_id = ?", (event.host, event.chat_id)
+        "SELECT id FROM chats WHERE host = ? AND host_chat_id = ?", (host, chat_id)
     ).fetchone()
     return None if row is None else row[0]
 
 
-def _chat(db: sqlite3.Connection, event: HostEvent, now: datetime) -> int:
+def chat_row(db: sqlite3.Connection, host: str, chat_id: str, now: datetime) -> int:
+    """Give the row of a chat, and make it first if it is not there."""
     db.execute(
         "INSERT INTO chats (host, host_chat_id, changed_at) VALUES (?, ?, ?)"
         " ON CONFLICT (host, host_chat_id) DO NOTHING",
-        (event.host, event.chat_id, time_text(now)),
+        (host, chat_id, time_text(now)),
     )
-    chat = _find_chat(db, event)
+    chat = _find_chat(db, host, chat_id)
     assert chat is not None
     return chat
 
 
-def _changed(db: sqlite3.Connection, chat: int, now: datetime) -> None:
+def mark_changed(db: sqlite3.Connection, chat: int, now: datetime) -> None:
     db.execute("UPDATE chats SET changed_at = ? WHERE id = ?", (time_text(now), chat))
+
+
+def first_state(text: str) -> str:
+    """Give the state of a new message from its filtered text."""
+    return "unchecked" if _ENGLISH_LETTER.search(text.replace(REMOVED, "")) else "not_evidence"
 
 
 def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tuple[int, int]:
     """Store the message one time, and give the ids of its chat and of its row."""
     text = clean_text(storable(event.text))
-    state = "unchecked" if _ENGLISH_LETTER.search(text.replace(REMOVED, "")) else "not_evidence"
+    state = first_state(text)
     with write(db):
-        chat = _chat(db, event, now)
+        chat = chat_row(db, event.host, event.chat_id, now)
         # Not `OR IGNORE`, which also hides a message with no id.
         added = db.execute(
             "INSERT INTO messages"
@@ -96,7 +102,7 @@ def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tu
             ),
         ).rowcount
         if added:
-            _changed(db, chat, now)
+            mark_changed(db, chat, now)
         (message,) = db.execute(
             "SELECT id FROM messages WHERE chat_id = ? AND host_message_id = ?",
             (chat, event.message_id),
@@ -110,7 +116,7 @@ def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None
     if not text.strip():
         return
     with write(db):
-        chat = _chat(db, event, now)
+        chat = chat_row(db, event.host, event.chat_id, now)
         newest = db.execute(
             "SELECT text FROM teacher_texts WHERE chat_id = ? AND kind = 'reply'"
             " ORDER BY id DESC LIMIT 1",
@@ -130,7 +136,7 @@ def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None
             " ORDER BY id DESC LIMIT ?2)",
             (chat, KEPT_REPLIES),
         )
-        _changed(db, chat, now)
+        mark_changed(db, chat, now)
 
 
 def _is_old(db: sqlite3.Connection, now: datetime, chat: int) -> bool:

@@ -23,7 +23,15 @@ from lingo_loop.memory.calls import (
     Word,
 )
 from lingo_loop.memory.database import learner_day, time_text, write
-from lingo_loop.memory.names import language_name, pattern_key, same_text, word_key
+from lingo_loop.memory.names import (
+    by_first_words,
+    by_text,
+    holds,
+    language_name,
+    pattern_key,
+    same_text,
+    word_key,
+)
 from lingo_loop.memory.numbers import (
     FACT_CHARACTERS,
     PATTERNS_IN_LESSON,
@@ -36,11 +44,6 @@ from lingo_loop.memory.schedule import free_day
 _NO_MESSAGE = "there is no message for it"
 _NO_QUOTE = "the quote is in no message that this call names"
 _DATE = re.compile(r"\d{4}(-\d\d(-\d\d)?)?")
-
-
-def _holds(form: str, part: str) -> bool:
-    """Tell if `part` is in `form` as complete words, both in the form of `same_text`."""
-    return bool(part) and f" {part} " in f" {form} "
 
 
 def _is_date(text: str) -> bool:
@@ -115,11 +118,9 @@ class _Save:
         free = [
             m for m in self.messages if m.state in ("unchecked", "checked") and m not in self.named
         ]
-        starts = [m for m in free if f"{m.form} ".startswith(f"{words} ")]
-        # A removed paste can come before the first words.
-        found = starts or [m for m in free if _holds(m.form, words)]
+        found = by_first_words(words, ((m, m.form) for m in free))
         if not found:
-            if not any(_holds(m.form, words) for m in self.named):
+            if not any(holds(m.form, words) for m in self.named):
                 self.refuse(first_words, "no message starts with these words")
             return
         unchecked = [m for m in found if m.state == "unchecked"]
@@ -239,14 +240,14 @@ class _Save:
     def _quoted(self, quote: str) -> list[_Message]:
         """Give the messages that can own a quote, the newest one last."""
         form = same_text(quote)
-        named = sorted((m for m in self.named if _holds(m.form, form)), key=lambda m: m.age)
+        named = sorted((m for m in self.named if holds(m.form, form)), key=lambda m: m.age)
         if named:
             return named[-1:]
         today = self.today.isoformat()
         return [
             m
             for m in self.messages
-            if m.state == "checked" and m.day == today and _holds(m.form, form)
+            if m.state == "checked" and m.day == today and holds(m.form, form)
         ]
 
     def _stored(self, item: int, messages: Sequence[_Message], result: str, quote: str) -> bool:
@@ -421,18 +422,10 @@ class _Save:
 
     def _facts(self, name: str, *, closed: bool) -> tuple[list[int], list[int]]:
         """Give the facts with a text equal to the name, and the ones that only contain it."""
-        form = same_text(name)
-        equal: list[int] = []
-        containing: list[int] = []
-        for fact, text in self.db.execute(
+        found = self.db.execute(
             "SELECT id, text FROM facts WHERE (closed_at IS NOT NULL) = ?", (closed,)
-        ):
-            found = same_text(text)
-            if found == form:
-                equal.append(fact)
-            elif _holds(found, form):
-                containing.append(fact)
-        return equal, containing
+        )
+        return by_text(name, found)
 
     def fact(self, entry: Fact) -> None:
         text = " ".join(entry.text.split())

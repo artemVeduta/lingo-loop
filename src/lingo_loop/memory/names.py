@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Iterable
 
 _NOT_IN_KEY = re.compile(r"[\W_]+")
 _APOSTROPHES = str.maketrans(dict.fromkeys("’‘ʼ′`´", "'"))
@@ -59,6 +60,33 @@ def same_text(text: str) -> str:
     folded = unicodedata.normalize("NFC", text.casefold()).translate(_APOSTROPHES)
     kept = "".join(c if c == "'" or unicodedata.category(c)[0] in "LMN" else " " for c in folded)
     return " ".join(_LOOSE_APOSTROPHE.sub(" ", kept).split())
+
+
+def holds(form: str, part: str) -> bool:
+    """Tell if `part` is in `form` as complete words, both in the form of `same_text`."""
+    return bool(part) and f" {part} " in f" {form} "
+
+
+def by_first_words[T](words: str, found: Iterable[tuple[T, str]]) -> list[T]:
+    """Give the things whose form starts with the words, else the ones that hold them."""
+    pairs = list(found)
+    starts = [thing for thing, form in pairs if f"{form} ".startswith(f"{words} ")]
+    # A removed paste can come before the first words.
+    return starts or [thing for thing, form in pairs if holds(form, words)]
+
+
+def by_text[T](name: str, found: Iterable[tuple[T, str]]) -> tuple[list[T], list[T]]:
+    """Give the things with a text equal to the name, and the ones that only contain it."""
+    form = same_text(name)
+    equal: list[T] = []
+    containing: list[T] = []
+    for thing, text in found:
+        other = same_text(text)
+        if other == form:
+            equal.append(thing)
+        elif holds(other, form):
+            containing.append(thing)
+    return equal, containing
 
 
 def language_name(value: str) -> str:

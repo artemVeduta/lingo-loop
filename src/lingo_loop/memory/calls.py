@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, cast
+from typing import Annotated, Literal, Self, cast
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from lingo_loop.memory.database import storable
 from lingo_loop.memory.patterns import ErrorTag
@@ -92,3 +92,26 @@ class RememberCall(_Input):
     offers_made: list[Literal["language"]] = []
     taken_back: list[str] = []
     old_mistakes: list[OldMistake] = []
+
+
+class ForgetCall(_Input):
+    messages: list[str] = []
+    facts: list[str] = []
+    words: list[str] = []
+    yes: str | None = None
+
+    @model_validator(mode="after")
+    def _named(self) -> Self:
+        if not (self.messages or self.facts or self.words):
+            raise ValueError("name at least one of messages, facts and words")
+        return self
+
+
+class RecallCall(_Input):
+    what: Literal["state"]
+
+
+class ImportCall(_Input):
+    action: Literal["count", "import"]
+    sources: list[str] = []
+    yes: str | None = None

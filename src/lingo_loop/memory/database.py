@@ -115,6 +115,12 @@ def empty_log(db: sqlite3.Connection) -> None:
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
 
+def compact(db: sqlite3.Connection) -> None:
+    """Write the file again, because `secure_delete` leaves copies that SQLite made when it moved rows."""
+    with _failures():
+        db.execute("VACUUM")
+
+
 def storable(text: str) -> str:
     """Change each lone surrogate to "?", because SQLite cannot store it."""
     return text.encode("utf-8", "replace").decode("utf-8")
@@ -219,6 +225,15 @@ def copy_memory(db: sqlite3.Connection, folder: LearnerFolder, version: int, now
     except (OSError, sqlite3.Error) as error:
         raise _cannot_keep(f"The copy {copy} cannot be made: {error}.") from error
     return copy
+
+
+def delete_copies(folder: LearnerFolder) -> None:
+    """Delete each copy of the memory, because a copy also has what the learner deletes."""
+    try:
+        for copy in folder.backups.glob("*"):
+            copy.unlink()
+    except OSError as error:
+        raise _cannot_keep(f"The copies in {folder.backups} cannot be deleted: {error}.") from error
 
 
 def _run_steps(db: sqlite3.Connection, version: int) -> None:
