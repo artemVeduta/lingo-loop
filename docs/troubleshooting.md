@@ -52,6 +52,7 @@ Each line starts with `FAIL`. Do the action below it.
 | Codex, Hermes or OpenClaw is not found on this computer. | Install the app, then run `tutor init`. |
 | Codex does not trust the learner folder. | Start `codex` in the learner folder and answer yes to trust the folder. |
 | Codex does not trust the hooks of the teacher. | Start `codex` in the learner folder and trust all three hooks. |
+| A hook of the teacher is turned off in Codex. | Start `codex` in the learner folder, enter `/hooks`, and turn on all three hooks of the teacher. |
 | The trust of Codex could not be checked. | Run `codex` in a terminal to see the cause, then run `tutor doctor` again. Update Codex when it is old. |
 | The program ... that the teacher starts is not there. | Run `tutor init`. |
 | The file ... is not there, or is not as I made it. | Run `tutor init`. A changed file stays with the ending `.old`. |

@@ -7,7 +7,7 @@ import shlex
 import tomllib
 from contextlib import suppress
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from lingo_loop.errors import TutorError
 from lingo_loop.host_commands import HostCommands
@@ -32,6 +32,8 @@ _CONFIG = ".codex/config.toml"
 # Codex cuts `AGENTS.md` at 32 KiB, and the teaching text is longer.
 _DOC_BYTES = 65536
 _TRUSTED = ("trusted", "managed")
+# Codex gives a tool server only a few variables, so name each one that finds the folder of an app.
+_ENV_VARS = ["CODEX_HOME", "CLAUDE_CONFIG_DIR", "HERMES_HOME", "XDG_DATA_HOME"]
 
 
 def _config_text(folder: LearnerFolder, program: Path, host: str) -> str:
@@ -48,6 +50,7 @@ def _config_text(folder: LearnerFolder, program: Path, host: str) -> str:
         "\n[features]\nmemories = false\n"
         "\n[memories]\ngenerate_memories = false\nuse_memories = false\n"
         f"\n[mcp_servers.tutor]\n{server}"
+        f"env_vars = {json.dumps(_ENV_VARS)}\n"
         'default_tools_approval_mode = "approve"\n'
     )
 
@@ -74,8 +77,8 @@ def _is_answer(line: str) -> bool:
     return isinstance(data, dict) and cast("dict[str, object]", data).get("id") == 2
 
 
-def _statuses(folder: LearnerFolder, commands: HostCommands) -> list[str]:
-    """Give the trust of each of our hooks, which Codex tells with no model call."""
+def _hooks(folder: LearnerFolder, commands: HostCommands) -> list[tuple[str, bool]]:
+    """Give the trust of each of our hooks and if it is on, which Codex tells with no model call."""
     requests: list[dict[str, object]] = [
         {
             "id": 1,
@@ -89,24 +92,32 @@ def _statuses(folder: LearnerFolder, commands: HostCommands) -> list[str]:
     answer = commands.ask(["codex", "app-server"], lines, _is_answer)
     ours = (folder.root / _HOOKS).resolve()
     try:
-        hooks = cast("list[dict[str, str]]", json.loads(answer)["result"]["data"][0]["hooks"])
-        return [h["trustStatus"] for h in hooks if Path(h["sourcePath"]).resolve() == ours]
+        hooks = cast("list[dict[str, Any]]", json.loads(answer)["result"]["data"][0]["hooks"])
+        return [
+            (h["trustStatus"], h["enabled"])
+            for h in hooks
+            if Path(h["sourcePath"]).resolve() == ours
+        ]
     except (ValueError, LookupError, TypeError) as error:
         raise TutorError("I cannot read the hooks of Codex.", "Update Codex.") from error
 
 
 def _trust_check(folder: LearnerFolder, commands: HostCommands) -> Check:
     try:
-        statuses = _statuses(folder, commands)
+        hooks = _hooks(folder, commands)
     except TutorError:
         action = "Run `codex` in a terminal to see the cause, then run `tutor doctor` again."
         return Check("The trust of Codex could not be checked.", False, action)
-    if not statuses:
+    if not hooks:
         action = f"Run `{_start(folder)}` and answer yes to trust the folder."
         return Check("Codex does not trust the learner folder.", False, action)
-    if any(status not in _TRUSTED for status in statuses):
+    if any(status not in _TRUSTED for status, _ in hooks):
         action = f"Run `{_start(folder)}` and trust the hooks: all three."
         return Check("Codex does not trust the hooks of the teacher.", False, action)
+    if not all(enabled for _, enabled in hooks):
+        steps = "enter `/hooks`, and turn on all three hooks of the teacher."
+        action = f"Run `{_start(folder)}`, {steps}"
+        return Check("A hook of the teacher is turned off in Codex.", False, action)
     return Check("Codex trusts the learner folder and the hooks of the teacher.", True)
 
 

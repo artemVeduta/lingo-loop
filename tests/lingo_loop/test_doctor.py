@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+import shlex
 import sqlite3
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from pathlib import Path
 from typing import cast
 
@@ -424,10 +425,17 @@ NOT_CHECKED = "The trust of Codex could not be checked."
 HOOK_NAMES = ("sessionStart", "userPromptSubmit", "stop")
 
 
-def _codex_hooks(path: Path, *statuses: str) -> list[dict[str, object]]:
+def _codex_hooks(
+    path: Path, *statuses: str, off: Collection[str] = ()
+) -> list[dict[str, object]]:
     """Give the hooks of an answer of `hooks/list`."""
     return [
-        {"eventName": name, "sourcePath": str(path), "enabled": True, "trustStatus": status}
+        {
+            "eventName": name,
+            "sourcePath": str(path),
+            "enabled": name not in off,
+            "trustStatus": status,
+        }
         for name, status in zip(HOOK_NAMES, statuses, strict=False)
     ]
 
@@ -463,6 +471,26 @@ def test_codex_without_trust(
     computer.trust = other + _codex_hooks(codex.root / ".codex" / "hooks.json", *statuses)
     (failure,) = _failures(codex, computer, program)
     assert failure.startswith(f"{subject} | ") and action in failure
+
+
+@pytest.mark.parametrize("second", ["trusted", "untrusted"])
+def test_codex_with_a_hook_that_is_off(
+    codex: LearnerFolder, computer: FakeHostCommands, program: Path, second: str
+) -> None:
+    computer.trust = _codex_hooks(
+        codex.root / ".codex" / "hooks.json",
+        "trusted", second, "trusted",
+        off=("userPromptSubmit",),
+    )
+    (failure,) = _failures(codex, computer, program)
+    if second == "untrusted":
+        assert failure.startswith(f"{UNTRUSTED_HOOKS} | ")
+    else:
+        start = f"cd {shlex.quote(str(codex.root))} && codex"
+        assert failure == (
+            "A hook of the teacher is turned off in Codex. | "
+            f"Run `{start}`, enter `/hooks`, and turn on all three hooks of the teacher."
+        )
 
 
 def test_codex_with_trust(
@@ -557,7 +585,7 @@ def test_all_works_with_the_new_hosts(
     computer.programs = ("codex", "openclaw")
     computer.hermes = True
     hooks = str(current_folder().root / ".codex" / "hooks.json")
-    computer.trust = [{"sourcePath": hooks, "trustStatus": "trusted"}] * 3
+    computer.trust = [{"sourcePath": hooks, "enabled": True, "trustStatus": "trusted"}] * 3
     monkeypatch.setattr(init, "RealHostCommands", lambda: computer)
     monkeypatch.setattr(init, "tutor_program", lambda: program)
     providers = ["--provider", "codex", "--provider", "hermes", "--provider", "openclaw"]
