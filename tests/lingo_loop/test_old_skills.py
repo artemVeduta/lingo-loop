@@ -224,3 +224,45 @@ def test_no_old_file(home: Path) -> None:
     assert find_old_files() == OldFiles([], [])
     assert _remove() == Removed()
     assert list(home.iterdir()) == []
+
+
+@pytest.mark.parametrize("link, real", [(".codex", ".claude"), (".claude", ".codex")])
+def test_two_apps_share_a_folder(home: Path, link: str, real: str) -> None:
+    [book] = write_old(home / real, "claude_code", "0.1.5", only=BOOK)
+    [judge] = write_old(home / real, "claude_code", "0.1.5", only="skills/tutor-judge/")
+    judge.write_bytes(b"mine")
+    (home / link).mkdir()
+    (home / link / "skills").symlink_to(home / real / "skills")
+
+    found = find_old_files()
+    done = remove_old_files(found.remove)
+
+    assert found == OldFiles([book], [judge])
+    assert done == Removed(removed=[book])
+    assert not book.exists()
+    assert (home / link / "skills").is_symlink()
+
+
+def test_two_apps_link_to_one_folder_of_the_person(home: Path) -> None:
+    [book] = write_old(home / "dotfiles", "claude_code", "0.1.5", only=BOOK)
+    for app in (".claude", ".codex"):
+        (home / app).mkdir()
+        (home / app / "skills").symlink_to(home / "dotfiles" / "skills")
+
+    assert find_old_files() == OldFiles([], [home / ".claude" / BOOK])
+    assert book.exists()
+
+
+@pytest.mark.parametrize("link", [BOOK, "skills/tutor-book"])
+def test_a_lower_link_to_a_file_of_another_app_stays(home: Path, link: str) -> None:
+    [book] = write_old(home / ".claude", "claude_code", "0.1.5", only=BOOK)
+    at = home / ".codex" / link
+    at.parent.mkdir(parents=True)
+    at.symlink_to(home / ".claude" / link)
+
+    found = find_old_files()
+    remove_old_files(found.remove)
+
+    assert found == OldFiles([book], [home / ".codex" / BOOK])
+    assert not book.exists()
+    assert at.is_symlink()

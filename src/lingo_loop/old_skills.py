@@ -71,21 +71,25 @@ def _is_old(path: Path, depth: int, hashes: list[str]) -> bool | None:
 
 def find_old_files() -> OldFiles:
     """Give the old files that can go and the ones that stay, each file one time."""
-    found = OldFiles([], [])
-    seen: set[str] = set()
+    found: dict[str, tuple[tuple[bool, bool], Path]] = {}
     for app, folders in _folders().items():
         for folder in folders:
-            real = os.path.realpath(folder)
             for target, hashes in (_KNOWN["skills"] | _KNOWN[app]).items():
-                key = os.path.join(real, target)
-                if key in seen:
-                    continue
+                first, *rest = Path(target).parts
                 path = folder / target
-                old = _is_old(path, len(Path(target).parts), hashes)
-                if old is not None:
-                    seen.add(key)
-                    (found.remove if old else found.kept).append(path)
-    return found
+                old = _is_old(path, len(rest) + 1, hashes)
+                if old is None:
+                    continue
+                # Apps can share the first folder by a link, but a lower link is a file of its own.
+                key = os.path.join(os.path.realpath(folder / first), *rest)
+                # A file that can go wins, then the path that does not go through the link.
+                rank = (old, not os.path.islink(folder / first))
+                if key not in found or rank > found[key][0]:
+                    found[key] = (rank, path)
+    return OldFiles(
+        [path for (old, _), path in found.values() if old],
+        [path for (old, _), path in found.values() if not old],
+    )
 
 
 def _remove_empty_folders(path: Path) -> None:
