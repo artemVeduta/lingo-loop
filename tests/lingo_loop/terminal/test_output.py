@@ -56,3 +56,15 @@ def test_long_command_says_what_it_does(monkeypatch: pytest.MonkeyPatch) -> None
     result = CliRunner().invoke(_command(Result(True, "Done."), wait=0.2), ["--json"])
     assert result.stderr == "Working.\n"
     assert json.loads(result.stdout)["ok"] is True
+
+
+def test_a_command_that_asks_has_no_line_of_its_own(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(output, "SLOW_SECONDS", 0.01)
+
+    @click.command()
+    @prints_result(None)
+    def command() -> Result:
+        threading.Event().wait(0.1)
+        return Result(True, "Done.")
+
+    assert CliRunner().invoke(command, []).output == "Done.\n"

@@ -3,7 +3,8 @@ from __future__ import annotations
 import functools
 import json
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager, nullcontext
 from dataclasses import asdict, dataclass, field
 
 import click
@@ -32,22 +33,30 @@ def _print(result: Result, as_json: bool) -> None:
             click.echo(line)
 
 
-def prints_result[**P](working: str) -> Callable[[Callable[P, Result]], Callable[..., None]]:
-    """Print the `Result` of a click command, and say `working` when the command is slow."""
+@contextmanager
+def says_when_slow(working: str) -> Generator[None]:
+    """Print `working` when the block takes longer than `SLOW_SECONDS`."""
+    timer = threading.Timer(SLOW_SECONDS, click.echo, [working], {"err": True})
+    timer.daemon = True
+    timer.start()
+    try:
+        yield
+    finally:
+        timer.cancel()
+
+
+def prints_result[**P](working: str | None) -> Callable[[Callable[P, Result]], Callable[..., None]]:
+    """Print the `Result` of a click command, and say `working`, if given, when it is slow."""
 
     def decorate(function: Callable[P, Result]) -> Callable[..., None]:
         @functools.wraps(function)
         def command(*args: P.args, **kwargs: P.kwargs) -> None:
             as_json = bool(kwargs.pop("as_json"))
-            timer = threading.Timer(SLOW_SECONDS, click.echo, [working], {"err": True})
-            timer.daemon = True
-            timer.start()
             try:
-                result = function(*args, **kwargs)
+                with says_when_slow(working) if working else nullcontext():
+                    result = function(*args, **kwargs)
             except TutorError as error:
                 result = Result(False, error.summary, action=error.action)
-            finally:
-                timer.cancel()
             _print(result, as_json)
             if not result.ok:
                 raise click.exceptions.Exit(1)

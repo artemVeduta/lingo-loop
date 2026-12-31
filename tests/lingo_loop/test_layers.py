@@ -17,6 +17,7 @@ ORDER = (
     "hook",
     "tool_server",
     "teaching",
+    "hosts/base",
     "hosts/setup",
     "installation",
     "old_history",
@@ -50,7 +51,7 @@ def _of(name: str, package: str) -> bool:
 def _rank(name: str) -> int:
     parts = name.split(".")[1:]
     if parts[0] == "hosts":
-        part = next(f"hosts/{p}" for p in parts[1:] if p in {"events", "history", "setup"})
+        part = next(f"hosts/{p}" for p in parts[1:] if p in {"events", "history", "base", "setup"})
     else:
         part = parts[0]
     return ORDER.index(part)

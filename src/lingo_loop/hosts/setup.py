@@ -1,0 +1,10 @@
+"""The hosts that `tutor init` can set up."""
+
+from __future__ import annotations
+
+from lingo_loop.hosts.base import Check, HostSetup, MadeFile
+from lingo_loop.hosts.claude_code.setup import ClaudeCodeSetup
+
+__all__ = ["HOSTS", "Check", "HostSetup", "MadeFile"]
+
+HOSTS: dict[str, HostSetup] = {host.name: host for host in (ClaudeCodeSetup(),)}

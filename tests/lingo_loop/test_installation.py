@@ -1,0 +1,181 @@
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from lingo_loop import installation, teaching
+from lingo_loop.errors import TutorError
+from lingo_loop.installation import Applied, Plan, apply, computer_time_zone, make_plan
+from lingo_loop.learner_folder import current_folder
+from lingo_loop.memory import system_clock
+from tests.lingo_loop.fakes import FakeHostCommands
+
+PROGRAM = Path("/opt/lingo/bin/tutor")
+MADE = (".claude/agents/teacher.md", ".claude/settings.json", ".mcp.json")
+
+
+def _plan() -> Plan:
+    return make_plan(current_folder(), ["claude_code"], FakeHostCommands(), PROGRAM)
+
+
+def _init() -> Applied:
+    return apply(_plan(), system_clock, "Europe/Lisbon")
+
+
+def _tree(root: Path, without: Path | None = None) -> dict[str, bytes]:
+    return {
+        path.relative_to(root).as_posix(): path.read_bytes() if path.is_file() else b""
+        for path in root.rglob("*")
+        if without is None or not path.is_relative_to(without)
+    }
+
+
+@pytest.fixture
+def tmp_teacher(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    path = tmp_path / "teacher.md"
+    path.write_text("Speak slowly.\n", encoding="utf-8")
+    monkeypatch.setattr(teaching, "TEACHER", path)
+    return path
+
+
+def test_a_plan_changes_nothing(home: Path) -> None:
+    host = _plan().hosts[0]
+    assert (host.state, host.blocked) == ("ready to install", None)
+    assert _tree(home) == {}
+
+
+def test_the_states(home: Path) -> None:
+    assert _init().changed
+    assert _plan().hosts[0].state == "installed"
+    (current_folder().root / ".mcp.json").unlink()
+    assert _plan().hosts[0].state == "needs repair"
+    missing = make_plan(current_folder(), ["claude_code"], FakeHostCommands(programs=()), PROGRAM)
+    assert (missing.hosts[0].state, missing.hosts[0].files) == ("not found on this computer", [])
+
+
+def test_a_second_apply_changes_nothing() -> None:
+    _init()
+    applied = _init()
+    assert (applied.changed, applied.moved_aside, applied.prepared.state) == (False, [], "ready")
+
+
+def test_the_list_has_relative_paths_and_hashes() -> None:
+    _init()
+    made = json.loads(current_folder().made_files.read_text(encoding="utf-8"))
+    assert sorted(made) == sorted(MADE)
+    assert all(len(value) == 64 for value in made.values())
+
+
+def test_a_new_rule_reaches_the_made_file(tmp_teacher: Path) -> None:
+    _init()
+    tmp_teacher.write_text("Speak quickly.\n", encoding="utf-8")
+    applied = _init()
+    text = (current_folder().root / MADE[0]).read_text(encoding="utf-8")
+    assert "Speak quickly." in text and "Speak slowly." not in text
+    assert applied.changed and applied.moved_aside == []
+
+
+def test_a_moved_folder(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _init()
+    old = current_folder().root
+    new = home / "moved"
+    old.rename(new)
+    monkeypatch.setenv("LINGO_LOOP_HOME", str(new))
+    applied = _init()
+    for name in MADE:
+        text = (new / name).read_text(encoding="utf-8")
+        assert str(new) in text and str(old) not in text
+    assert applied.moved_aside == []
+    assert list(new.rglob("*.old")) == []
+
+
+@pytest.mark.parametrize("name", MADE)
+def test_a_foreign_file_stops_the_host(name: str) -> None:
+    root = current_folder().root
+    (root / name).parent.mkdir(parents=True)
+    (root / name).write_text("mine", encoding="utf-8")
+    plan = _plan()
+    assert plan.hosts[0].blocked == root / name
+    apply(plan, system_clock, "Europe/Lisbon")
+    assert (root / name).read_text(encoding="utf-8") == "mine"
+    assert [made for made in MADE if (root / made).exists()] == [name]
+
+
+def test_a_changed_made_file_stays_beside() -> None:
+    _init()
+    settings = current_folder().root / ".claude" / "settings.json"
+    made = settings.read_text(encoding="utf-8")
+    settings.write_text("{}", encoding="utf-8")
+    applied = _init()
+    assert settings.read_text(encoding="utf-8") == made
+    assert settings.with_name("settings.json.old").read_text(encoding="utf-8") == "{}"
+    assert applied.moved_aside == [settings]
+
+
+def test_an_unknown_name_writes_nothing(home: Path, tmp_teacher: Path) -> None:
+    tmp_teacher.write_text("$missing_words", encoding="utf-8")
+    with pytest.raises(TutorError):
+        _init()
+    assert _tree(home) == {"teacher.md": b"$missing_words"}
+
+
+def test_nothing_outside_the_learner_folder(home: Path) -> None:
+    (home / ".claude").mkdir()
+    (home / ".claude" / "settings.json").write_text("{}", encoding="utf-8")
+    (home / "code").mkdir()
+    (home / "code" / "main.py").write_text("pass", encoding="utf-8")
+    before = _tree(home, without=current_folder().root)
+    _init()
+    assert _tree(home, without=current_folder().root) == before
+
+
+def test_a_stop_in_the_middle_is_repaired(monkeypatch: pytest.MonkeyPatch) -> None:
+    real = os.replace
+    calls: list[object] = []
+
+    def stops(source: str, target: Path) -> None:
+        calls.append(target)
+        if len(calls) == 3:
+            raise OSError("disk full")
+        real(source, target)
+
+    monkeypatch.setattr(os, "replace", stops)
+    with pytest.raises(TutorError):
+        _init()
+    monkeypatch.setattr(os, "replace", real)
+    applied = _init()
+    assert applied.moved_aside == []
+    assert _plan().hosts[0].state == "installed"
+    assert sorted(path.name for path in current_folder().root.rglob("*") if path.is_file()) == [
+        ".mcp.json", "made-files.json", "memory.sqlite3", "settings.json", "teacher.md"
+    ]
+
+
+def test_a_damaged_list_stops() -> None:
+    _init()
+    current_folder().made_files.write_text("no", encoding="utf-8")
+    with pytest.raises(TutorError):
+        _plan()
+
+
+@pytest.mark.parametrize(
+    "zone, found",
+    [("Europe/Sofia", "Europe/Sofia"), (":Europe/Sofia", "Europe/Sofia"), ("No/Zone", "UTC")],
+)
+def test_time_zone_of_the_variable(
+    monkeypatch: pytest.MonkeyPatch, zone: str, found: str
+) -> None:
+    monkeypatch.setenv("TZ", zone)
+    assert computer_time_zone() == found
+
+
+def test_time_zone_of_the_link(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    link = home / "localtime"
+    link.symlink_to("/usr/share/zoneinfo/Europe/Sofia")
+    monkeypatch.setattr(installation, "LOCALTIME", link)
+    assert computer_time_zone() == "Europe/Sofia"
+    monkeypatch.setattr(installation, "LOCALTIME", home / "nothing")
+    assert computer_time_zone() == "UTC"
