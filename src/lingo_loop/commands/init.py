@@ -113,6 +113,14 @@ def moved_lines(applied: Applied) -> list[str]:
     ]
 
 
+def _block_if_absent(host: HostPlan) -> HostPlan:
+    """Block a named app that is absent, but not the bot, which has its own line."""
+    if host.state != NOT_FOUND or host.host == OrcaSetup.name:
+        return host
+    action = f"Install {host.label}, then run `tutor init` again."
+    return replace(host, blocked=TutorError(f"{host.label} is not found on this computer.", action))
+
+
 def _prepare(plan: Plan, commands: HostCommands) -> Plan:
     """Let each host with files make what must be there, and block a host that cannot."""
     hosts: list[HostPlan] = []
@@ -189,11 +197,14 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         return _BOT_NOT_CHANGED if any(h.name == OrcaSetup.name for h in hosts) else _NO_HOST
     asks = not (providers and yes)
     if asks:
-        check_can_ask("tutor init --provider claude_code --yes")
+        named = " ".join(f"--provider {name}" for name in providers or ("claude_code",))
+        check_can_ask(f"tutor init {named} --yes")
     program = tutor_program()
     with says_when_slow("I am looking at your computer."):
         plan = make_plan(folder, hosts, commands, program)
-    # Only an installed bot is a host that can be absent here, and the menu drops it.
+    if providers:
+        plan = replace(plan, hosts=[_block_if_absent(host) for host in plan.hosts])
+    # An absent bot does not make the result a failure, and the menu drops it from the plan.
     lost = [
         f"{_BOT_NOT_CHANGED.summary} {_SEE_WHY}"
         for host in plan.hosts

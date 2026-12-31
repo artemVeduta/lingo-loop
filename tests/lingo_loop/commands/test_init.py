@@ -117,21 +117,30 @@ def test_the_path_without_a_menu(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize(
-    "terminal, args",
+    "terminal, args, names",
     [
-        (False, ["init"]),
-        (False, ["init", "--provider", "claude_code"]),
-        (False, ["init", "--yes"]),
-        (True, ["init", "--json"]),
+        (False, ["init"], "claude_code"),
+        (False, ["init", "--provider", "claude_code"], "claude_code"),
+        (False, ["init", "--yes"], "claude_code"),
+        (True, ["init", "--json"], "claude_code"),
+        (False, ["init", "--provider", "codex"], "codex"),
+        (False, ["init", "--provider", "codex", "--provider", "hermes"], "codex hermes"),
     ],
 )
 def test_no_terminal_and_no_yes(
-    home: Path, monkeypatch: pytest.MonkeyPatch, terminal: bool, args: list[str]
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    computer: Computer,
+    terminal: bool,
+    args: list[str],
+    names: str,
 ) -> None:
+    computer(programs=("claude", "codex"), hermes=True)
     monkeypatch.setattr(init, "has_terminal", lambda: terminal)
     result = _run(monkeypatch, args=args)
     assert result.exit_code == 1
-    assert "tutor init --provider claude_code --yes" in result.stdout
+    asked = " ".join(f"--provider {name}" for name in names.split())
+    assert f"tutor init {asked} --yes" in result.stdout
     assert list(home.iterdir()) == []
 
 
@@ -730,6 +739,35 @@ def test_a_soul_of_the_person(
     assert commands.hermes_calls == []
     assert _rules("codex").is_file()
     assert _start("codex") in result.stdout
+
+
+def test_a_named_app_that_is_absent(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer
+) -> None:
+    computer(programs=("codex",))
+    result = _run(monkeypatch, args=_of("codex", "hermes"))
+    assert result.exit_code == 1, result.output
+    assert _rules("codex").is_file()
+    assert result.stdout.splitlines().count("Hermes is not found on this computer.") == 1
+    assert "Install Hermes, then run `tutor init` again." in result.stdout
+    assert not _profile("hermes").exists()
+
+    result = _run(monkeypatch, args=_of("codex", "hermes"))
+    assert result.exit_code == 1, result.output
+    assert result.stdout.startswith("Your other apps are up to date.\n")
+
+
+def test_an_absent_and_a_blocked_app(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer
+) -> None:
+    computer(programs=("codex", "openclaw"))
+    soul = _write(_soul("openclaw"), "My own soul.")
+    result = _run(monkeypatch, args=_of(*NEW_HOSTS))
+    assert result.exit_code == 1, result.output
+    lines = result.stdout.splitlines()
+    assert len([line for line in lines if "Hermes is not found" in line]) == 1
+    assert len([line for line in lines if f"the file {soul} is not from" in line]) == 1
+    assert _rules("codex").is_file()
 
 
 def test_nothing_to_change(monkeypatch: pytest.MonkeyPatch, computer: Computer) -> None:
