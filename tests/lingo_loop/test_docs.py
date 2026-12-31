@@ -13,6 +13,7 @@ from ruamel.yaml import YAML
 
 from lingo_loop.cli import main
 from lingo_loop.hosts.setup import HOSTS
+from tests.lingo_loop.old_releases import COMMITS, released
 
 ROOT = Path(__file__).resolve().parents[2]
 CLAUDE = ROOT / "docs" / "install" / "claude.md"
@@ -272,8 +273,29 @@ def test_each_link_of_the_docs_resolves(page: Path) -> None:
     assert not broken
 
 
-@pytest.mark.parametrize("page", (CLAUDE, CODEX, HERMES, OPENCLAW), ids=lambda page: page.stem)
-def test_the_page_of_each_host_names_the_old_plugin(page: Path) -> None:
+_OLD_PLUGINS = (
+    (CLAUDE, "claude_code", "plugins/lingo-loop/plugin.json", "name", "plugin"),
+    (CODEX, "codex", "plugins/lingo-loop/plugin.json", "name", "plugin"),
+    (HERMES, "hermes", "profiles/lingo-loop/distribution.yaml", "name", "profile"),
+    (OPENCLAW, "openclaw", "plugins/lingo-loop/openclaw.plugin.json", "id", "plugin"),
+)
+
+
+@pytest.mark.parametrize(
+    ("page", "app", "manifest", "key", "kind"), _OLD_PLUGINS, ids=[row[1] for row in _OLD_PLUGINS]
+)
+def test_the_page_of_each_host_names_the_old_plugin(
+    page: Path, app: str, manifest: str, key: str, kind: str
+) -> None:
     words = _words(page)
     assert "`tutor init` removes the unchanged files of version 0.1" in words
     assert "plugin list of the app is a step for you" in words
+    # A JSON manifest is also YAML, so one reader serves all four apps.
+    names = {
+        YAML(typ="safe").load(data)[key]
+        for version in COMMITS
+        if (data := released(app, manifest, version))
+    }
+    assert names
+    for name in names:
+        assert f"the {kind} `{name}`" in words

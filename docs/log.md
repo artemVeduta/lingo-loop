@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Claude Code](/install/claude.md) and [Codex](/install/codex.md) name the old plugin of
+  version 0.1 as the app shows it, `language-tutor`.
 - **Update**: [Evals](/evals/index.md) has the results of the final check with their rates, the
   causes of the three red results, the real prices, and what is not proved.
 - **Update**: [Set up the teacher in an Orca bot](/install/bot.md) says that the bot writes first
