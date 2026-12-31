@@ -79,7 +79,9 @@ def _password_words(words: list[str], marked: bool) -> int:
     """Count the first words that are one password, which can have several words."""
     closed = _first(words, lambda word: word.rstrip(".!?:")[-1:] in tuple(_QUOTES)) + 1
     quoted = words[0][0] in _QUOTES and closed <= len(words)
-    words = words[: closed if quoted else _first(words, _SENTENCE_END.search) + 1]
+    words = words[
+        : closed if quoted else _first(words, lambda word: bool(_SENTENCE_END.search(word))) + 1
+    ]
     if quoted or marked:
         return 0 if all(map(_is_common, words)) else len(words)
     if not _is_common(words[0]):
