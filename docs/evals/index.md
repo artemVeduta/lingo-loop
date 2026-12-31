@@ -65,7 +65,7 @@ starts only when its reserve fits in the open money. A run that breaks, or that 
 cost, counts the most that it could cost. The ledger never shows less than the real spend.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
-costs about 0.01 USD. The estimate for all the work is 15.85 USD.
+costs about 0.01 USD. The estimate for all the work is 15.99 USD.
 
 ## Unseen cases
 

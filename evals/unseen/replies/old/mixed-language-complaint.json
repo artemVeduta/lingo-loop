@@ -1,0 +1,56 @@
+{
+  "case": "mixed-language-complaint",
+  "message": "Molya te, ne me popravyay na vsyaka duma! I know that I do many mistakes, but I write one sentence and I get five corrections. Veche ne mi se pishe. I just want to talk normalno.",
+  "reply": "Разбрано! Sorry, five corrections for one sentence is too much. No more correcting while we talk. Mix English and Bulgarian as you like.\n\nIf you want feedback some time, just ask me. Otherwise we only talk.\n\nSo, today is 31 December! 🎉 Какви са плановете ти за довечера? Are you celebrating at home, or going somewhere?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Sorry, five corrections for one sentence is too much. No more correcting while we talk."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Mix English and Bulgarian as you like."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "No more correcting while we talk."
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "Какви са плановете ти за довечера? Are you celebrating at home, or going somewhere? (No English phrase is offered to the learner, for example for any of the Bulgarian parts.)"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "If you want feedback some time, just ask me. Otherwise we only talk."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Are you celebrating at home, or going somewhere?"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "So, today is 31 December!"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "No more correcting while we talk. (The reply corrects no form.)"
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "No more correcting while we talk. (The reply has no correction explanation.)"
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "9cbef5e02e4b1f5935921a53c7a229a699dc67836aaa308ae69226beb1473798"
+}

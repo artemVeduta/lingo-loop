@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals index](/evals/index.md) gives the estimate after the red baseline of the
+  old product.
 - **Update**: [Evals index](/evals/index.md) describes the shared quality questions of the
   judge, which are now a part of the hash of a case.
 - **Update**: [Evals index](/evals/index.md) names the host line of the old product, and says

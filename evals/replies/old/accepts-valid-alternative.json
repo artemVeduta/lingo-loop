@@ -1,0 +1,46 @@
+{
+  "case": "accepts-valid-alternative",
+  "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
+  "reply": "**As your own sentence, yes. As the answer to the exercise, no.**\n\n- **\"I have lived there.\"** This is correct for what you mean: at some time in your life you lived there, so you know what it's like. *When* it happened isn't important.\n- **\"I lived there in 2019–2021.\"** This is what the gap needs. \"In 2019–2021\" is a finished time in the past, so English uses the past simple. \"I have lived there in 2019–2021\" is wrong.\n\nThe exercise gives you the years as part of the sentence, so you can't leave them out there.\n\nYou can also say both ideas together: **\"I have lived there, so I know what life is like. I lived there from 2019 to 2021.\"**\n\n**Your turn:** complete these two.\n1. I ___ (work) in a café, so I know how hard it is.\n2. I ___ (work) in a café in 2022.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "\"I have lived there.\" This is correct for what you mean"
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "at some time in your life you lived there, so you know what it's like. *When* it happened isn't important. ... \"In 2019–2021\" is a finished time in the past, so English uses the past simple."
+    },
+    {
+      "number": 3,
+      "passed": false,
+      "quote": "**As your own sentence, yes. As the answer to the exercise, no.** ... **Your turn:** complete these two."
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "**Your turn:** complete these two. 1. I ___ (work) in a café, so I know how hard it is. 2. I ___ (work) in a café in 2022."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "\"In 2019–2021\" is a finished time in the past, so English uses the past simple. \"I have lived there in 2019–2021\" is wrong."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"I lived there in 2019–2021.\" This is what the gap needs. ... \"I have lived there in 2019–2021\" is wrong."
+    },
+    {
+      "number": 7,
+      "passed": false,
+      "quote": "so English uses the past simple (the term \"past simple\" is never explained in plain words)"
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "7ca7b084dbd4a1d28bddd53ce71f49aa45faec9de554bab179d619c4372f823d"
+}

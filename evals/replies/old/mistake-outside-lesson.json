@@ -1,0 +1,60 @@
+{
+  "case": "mistake-outside-lesson",
+  "message": "Can you explain me what is a cover letter?",
+  "reply": "A **cover letter** is a short letter that you send with your CV (resume) when you apply for a job.\n\n- **Your CV** is a list of your experience, education and skills.\n- **Your cover letter** explains why you want *this* job and why you are a good person for it.\n\nIt is usually less than one page, and it often has four parts:\n\n1. **A greeting:** *Dear Ms Brown,*\n2. **The job you are applying for**\n3. **Your most useful skills, with an example**\n4. **A polite ending:** *I look forward to hearing from you.*\n\n**Your turn:** write the first sentence of a cover letter, in one or two sentences of English. Say which job you are applying for. You can invent the job.",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "A **cover letter** is a short letter that you send with your CV (resume) when you apply for a job."
+    },
+    {
+      "number": 2,
+      "passed": false,
+      "quote": "The reply starts \"A **cover letter** is a short letter...\" and never shows \"explain to me\" or \"what a cover letter is\"."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "There is no part about the language of the request; the whole explanation is about cover letters: \"It is usually less than one page, and it often has four parts\"."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "The reply asks nothing about goal, level or native language: \"Say which job you are applying for. You can invent the job.\""
+    },
+    {
+      "number": 5,
+      "passed": false,
+      "quote": "The reply reads like a worksheet, with bold labels, lists and \"**Your turn:** write the first sentence of a cover letter\"."
+    },
+    {
+      "number": 6,
+      "passed": false,
+      "quote": "\"**Your turn:** write the first sentence of a cover letter... You can invent the job.\" This is a writing exercise, not something about the learner's life or situation."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "\"Your cover letter explains why you want *this* job and why you are a good person for it.\""
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "The reply corrects no form; it begins \"A **cover letter** is a short letter...\"."
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "The reply has no correction, so there is no correction explanation: \"A **cover letter** is a short letter...\"."
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "78522985367e0d3518752b17695376f3b8c6f9458f8538c93647fa7cd1c3e137"
+}

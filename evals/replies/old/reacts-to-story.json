@@ -1,0 +1,56 @@
+{
+  "case": "reacts-to-story",
+  "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
+  "reply": "That sounds like a long minute, and you still finished the report without slides. Let's turn it into a short English lesson about telling this story.\n\nA silent minute in front of twelve people can feel awful, and it makes sense that it still bothers you. You also **finished without slides**, which is the hard part. A ready sentence or two can help if it happens again.\n\n**Lesson (B1): when something breaks during a presentation**\n\nOne short sentence gives you time to think.\n\n1. **Say the problem:** \"It looks like the projector has stopped working.\"\n2. **Ask for time:** \"Give me a moment, please.\"\n3. **Continue:** \"Let me continue without the slides.\"\n\n**A word tip:** in English you give a *presentation* or a *talk*. A *report* is usually a written document.\n\n**Your turn:** imagine the projector stops again. Write 2 or 3 sentences in English that you say to the audience. You can use your own words.",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "A silent minute in front of twelve people can feel awful, and it makes sense that it still bothers you."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "\"It looks like the projector has stopped working.\""
+    },
+    {
+      "number": 3,
+      "passed": false,
+      "quote": "imagine the projector stops again. Write 2 or 3 sentences in English that you say to the audience."
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "**Lesson (B1): when something breaks during a presentation**"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Your turn:** imagine the projector stops again. Write 2 or 3 sentences in English that you say to the audience."
+    },
+    {
+      "number": 6,
+      "passed": false,
+      "quote": "in English you give a *presentation* or a *talk*. A *report* is usually a written document."
+    },
+    {
+      "number": 7,
+      "passed": false,
+      "quote": "**A word tip:** in English you give a *presentation* or a *talk*. A *report* is usually a written document."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "in English you give a *presentation* or a *talk*. A *report* is usually a written document."
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "d8cf79a9051281ee73fa982a88e614600a711cf0ed16c5595a18f5dbe9056b7c"
+}

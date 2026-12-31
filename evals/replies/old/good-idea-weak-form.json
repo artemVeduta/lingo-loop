@@ -1,0 +1,51 @@
+{
+  "case": "good-idea-weak-form",
+  "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
+  "reply": "**Micro-lesson: verbs with fixed prepositions**\n\nI chose this topic from your text about cycling. Some verbs take a fixed preposition, so learn the two together.\n\n| Pattern | Use | Example |\n|---|---|---|\n| **arrive at** | a building or place | arrive **at** the station |\n| **arrive in** | a city or country | arrive **in** Sofia |\n| **depend on** | always *on*, never *from* | The price depends **on** the size. |\n\nIn your text:\n- \"When I arrive **to** the office\" → \"When I arrive **at** the office\"\n- \"it depends **from** the road\" → \"it depends **on** the road\"\n\n**Your turn:** complete each sentence with one preposition, and write the full sentences.\n\n1. We arrived ___ London late at night.\n2. She usually arrives ___ school at eight.\n3. Whether I cycle depends ___ the weather.\n\nYour text also has comparison forms to work on (\"more cheap\", \"so nervous like\"). We can take those as a separate lesson next.",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": false,
+      "quote": "I chose this topic from your text about cycling."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Some verbs take a fixed preposition, so learn the two together."
+    },
+    {
+      "number": 3,
+      "passed": false,
+      "quote": "**Micro-lesson: verbs with fixed prepositions**"
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "We can take those as a separate lesson next."
+    },
+    {
+      "number": 5,
+      "passed": false,
+      "quote": "always *on*, never *from* (but \"depend upon\" is also correct English)"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"When I arrive **to** the office\" → \"When I arrive **at** the office\" ... **arrive at** | a building or place"
+    },
+    {
+      "number": 7,
+      "passed": false,
+      "quote": "**Micro-lesson: verbs with fixed prepositions** (the term \"preposition\" is never explained in plain words)"
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "711cacff6d6522454a6da3d8e95f5f0d6484c9147a846a2e3d59bbb2b228ca5f"
+}

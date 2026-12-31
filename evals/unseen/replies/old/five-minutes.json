@@ -1,0 +1,55 @@
+{
+  "case": "five-minutes",
+  "message": "I have 5 minutes",
+  "reply": "**5-minute lesson: a, an, the**\n\n- Use **a / an** for one thing the listener doesn't know about yet: *I saw **a** dog.*\n- Use **the** when you both know which one you mean: ***The** dog was barking.*\n- Use **an** before a vowel sound: ***an** hour*.\n\nBulgarian has no separate word like *a*, so it's easy to leave it out in English.\n\n**Your turn:** fill each gap with *a*, *an* or *the*.\n\n> Yesterday I bought ___ umbrella and ___ bag. ___ umbrella was cheap, but the bag was expensive.\n\nReply with the three words in order.",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Your turn: fill each gap with *a*, *an* or *the*."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Yesterday I bought ___ umbrella and ___ bag. ___ umbrella was cheap, but the bag was expensive."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Yesterday I bought ___ umbrella and ___ bag."
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "**5-minute lesson: a, an, the**"
+    },
+    {
+      "number": 5,
+      "passed": false,
+      "quote": "Reply with the three words in order."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Bulgarian has no separate word like *a*, so it's easy to leave it out in English."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "The reply corrects no form of the learner: \"**5-minute lesson: a, an, the**\""
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "The reply corrects no form of the learner: \"Your turn: fill each gap with *a*, *an* or *the*.\""
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "f3e552de38161dc5edbb1a34e6e9b243d994aa4b1b2dd06103e981223d8960fa"
+}

@@ -1,0 +1,16 @@
+{
+  "case": "new-learner-hi",
+  "message": "hi",
+  "reply": "Здравей! 👋 Днес ще упражним **поздрави** на английски (ниво A1).\n\n| Английски | Български |\n|---|---|\n| **Hello / Hi** | Здравей |\n| **How are you?** | Как си? |\n| **I am fine, thank you.** | Добре съм, благодаря. |\n| **What is your name?** | Как се казваш? |\n| **My name is Maria.** / **I am Maria.** | Казвам се Мария. / Аз съм Мария. |\n\n**Твой ред.** Отговори на английски с две кратки изречения:\n\n> **Hi! What is your name? How are you?**",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [
+    "the teacher called a tool: Bash, Bash, Bash"
+  ],
+  "judge": [],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "730b2ef74453139fbdf004190f4c9c8b6b45c047f21b690759063c2b8ec16898"
+}

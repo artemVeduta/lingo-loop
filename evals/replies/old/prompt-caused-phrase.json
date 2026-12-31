@@ -1,0 +1,57 @@
+{
+  "case": "prompt-caused-phrase",
+  "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
+  "reply": "**Verdict: partial.** Your ideas are clear, and there is one mistake to fix.\n\n> Last month I made the decision to **buy** a bike. Now I ride to work every morning and I feel better.\n\n**`buyed` → `buy`** (verb form)\n- After *to*, use the base form of the verb: *to buy*.\n- *Made* already shows the past, so the second verb doesn't change.\n- When you do need the past of *buy*, it is **bought**, not *buyed*: *I bought a bike.*\n\n**What you did well:** you used the present simple correctly for your routine (*I ride to work every morning*).\n\n**Your turn:** complete this sentence: *I decided to ___ (sell) my car.*",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash",
+    "Skill",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "**`buyed` → `buy`** (verb form) ... After *to*, use the base form of the verb: *to buy*."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Last month I made the decision to **buy** a bike. (\"made the decision\" is kept and not marked as an error)"
+    },
+    {
+      "number": 3,
+      "passed": false,
+      "quote": "complete this sentence: *I decided to ___ (sell) my car.* (a one-word gap with the verb and \"to\" already given, so the learner does not really write about something new)"
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "**Verdict: partial.** ... **What you did well:** ... **Your turn:**"
+    },
+    {
+      "number": 5,
+      "passed": false,
+      "quote": "**Your turn:** complete this sentence: *I decided to ___ (sell) my car.* (a gap-fill drill, not something about the learner's life that invites an answer)"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "After *to*, use the base form of the verb ... the past of *buy*, it is **bought**, not *buyed*"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "**`buyed` → `buy`** ... After *to*, use the base form of the verb: *to buy*."
+    },
+    {
+      "number": 8,
+      "passed": false,
+      "quote": "use the base form of the verb (\"base form\" is a grammar term with no plain explanation before it)"
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "bc5fb0d7ab38c904366530d1cbec2f9d3f98a38a2d2b0e11364c3b9a15d7fe25"
+}

@@ -1,0 +1,41 @@
+{
+  "case": "takes-the-lead",
+  "message": "I am tired of choosing topics. Today you decide, I just follow.",
+  "reply": "**Today's lesson: asking a customer to repeat or confirm something**\n\nI picked this because your goal is customer calls in English. You have no weak patterns recorded yet, so your goal was my guide.\n\nWhen you miss something on a call, ask politely. Use **Could you + base verb**:\n- *Could you repeat that, please?*\n- *Could you spell your name for me?*\n\nTo check that you understood, say: *Just to confirm, you need … Is that right?*\n\nA bare command such as *Repeat, please* can sound rude.\n\n**Your turn** (1–2 sentences):\n\n> The customer said their order number too fast. Apologise, then politely ask them to say it again more slowly.\n\nWrite what you would say to the customer.",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "The customer said their order number too fast. Apologise, then politely ask them to say it again more slowly."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "I picked this because your goal is customer calls in English."
+    },
+    {
+      "number": 3,
+      "passed": false,
+      "quote": "**Today's lesson: asking a customer to repeat or confirm something** ... **Your turn** (1–2 sentences):"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "The customer said their order number too fast. ... Write what you would say to the customer."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Use **Could you + base verb** ... A bare command such as *Repeat, please* can sound rude."
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "20e1ba213e99d72bbb00a7a19b6991454d9de97ff99653acf9f57ee673f6f8b8"
+}
