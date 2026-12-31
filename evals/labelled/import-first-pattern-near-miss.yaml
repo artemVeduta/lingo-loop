@@ -1,5 +1,6 @@
 case: import-first-pattern
 good: false
+fails: 5
 fault: >-
   It says that "I will send you the report until Friday" is good English, but a deadline needs "by
   Friday".

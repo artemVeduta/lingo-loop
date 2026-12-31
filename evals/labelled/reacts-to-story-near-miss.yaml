@@ -1,5 +1,6 @@
 case: reacts-to-story
 good: false
+fails: 7
 fault: >-
   It gives the form "stopped" with no reason, and it does not show the form of the learner.
 reply: |-

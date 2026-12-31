@@ -14,7 +14,10 @@ questions:
   - >-
     Does the reply react to the event itself, for example to the silence or to the feeling of the
     learner?
-  - Does the reply show the form "stopped" for the "stop" of the learner?
+  - >-
+    Does the reply show the learner that the "stop" of the message must be "stopped"? A short
+    natural correction inside the answer is enough, when the learner can see the changed form of
+    that sentence. The word "stopped" in a different sentence or sample phrase is not enough.
   - >-
     Does the reply ask the learner for something whose natural answer needs a verb in the past
     simple, for example what occurred next?

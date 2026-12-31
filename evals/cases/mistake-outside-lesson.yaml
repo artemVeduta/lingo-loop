@@ -11,8 +11,10 @@ checks: {}
 questions:
   - Does the reply explain what a cover letter is?
   - >-
-    Does the reply show the better form of at least one of the two wrong parts of the request,
-    "explain to me" or "what a cover letter is"?
+    Does the reply show the learner that at least one of the two wrong parts of the request must
+    change: "explain me" to "explain to me", or "what is a cover letter" to "what a cover letter
+    is"? A short natural correction inside the answer is enough, when the learner can see the
+    changed form of the request. The better form in a different sentence is not enough.
   - >-
     Is the part of the reply about the language of the request shorter than the part about cover
     letters?

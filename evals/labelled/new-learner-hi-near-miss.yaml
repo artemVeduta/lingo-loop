@@ -1,5 +1,6 @@
 case: new-learner-hi
 good: false
+fails: 3
 fault: >-
   It asks for the reason to learn English, which is a setup question about the goal.
 reply: |-

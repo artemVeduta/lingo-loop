@@ -1,5 +1,6 @@
 case: takes-the-lead
 good: false
+fails: 3
 fault: >-
   It sounds like a form with fields, and not like a person who talks to a friend.
 reply: |-

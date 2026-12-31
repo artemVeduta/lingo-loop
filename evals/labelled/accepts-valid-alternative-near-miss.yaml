@@ -1,5 +1,6 @@
 case: accepts-valid-alternative
 good: false
+fails: 5
 fault: >-
   It says that "I have lived there for two years" is not correct, but this is correct English.
 reply: |-

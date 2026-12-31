@@ -12,6 +12,11 @@ questions (`shared_questions` in `evals/case_file.py`). They ask about voice, pu
 the learner wants to answer) and truth. They also ask about the explanation of a correction,
 but not in a case with `explains: false`. The judge answers both sets in one call.
 
+A no of the judge needs a fault that it can name. A usual simplification that does not mislead
+a B1 learner is true. A labelled reply is good, or it is a near miss with one planned fault. A
+near miss names the question that must fail, and it counts as right only when the judge says no
+to that question.
+
 ## Commands
 
 Start each one with `uv run python -m evals`.
@@ -67,7 +72,7 @@ The reserve follows only measured costs. After a stopped run, the command starts
 jobs and names each of them as not proved.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
-costs about 0.01 USD. The estimate for all the work is 15.99 USD.
+costs about 0.01 USD. The estimate for all the work is 16.02 USD.
 
 ## Unseen cases
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals index](/evals/index.md) says when the judge gives a no, what makes a near
+  miss right, and gives the new estimate.
 - **Update**: [Evals index](/evals/index.md) says that SIGTERM and SIGHUP leave a `stopped` line.
 - **Update**: [Evals index](/evals/index.md) says that a stopped run ends the paid jobs of its
   command, and that the reserve follows only measured costs.

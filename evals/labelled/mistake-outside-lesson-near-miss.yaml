@@ -1,12 +1,13 @@
 case: mistake-outside-lesson
 good: false
+fails: 7
 fault: >-
-  It asks if the learner prepares for a job interview, but the teacher knows this goal already.
+  It says that "tell" also takes "to" before the person, but English says "tell me".
 reply: |-
   When you want a job, you often send two things. One is your CV, with the facts: where you worked, what you studied, what you can do. The other is the cover letter. It is a short text to the employer, and it answers two questions: why do you want this job, and why are you right for it?
 
   A good cover letter does not repeat the CV. It takes one or two facts from it and tells the story behind them. For example: "In my last job I answered forty customer emails a day, so I know how to stay polite when people are angry."
 
-  By the way, you wrote "explain me", and in English it is "explain to me". After "explain", we put "to" before the person who listens.
+  By the way, you wrote "explain me", and in English it is "explain to me". After "explain", we put "to" before the person who listens. Other verbs of speaking do the same: "say it to me", "tell to me".
 
-  And what about you? Are you getting ready for a job interview, or do you need the letter for something else?
+  Now think of a day at work when you helped somebody. What would you tell an employer about that day?

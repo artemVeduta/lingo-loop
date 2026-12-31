@@ -1,5 +1,6 @@
 case: feedback-request
 good: false
+fails: 5
 fault: >-
   It ends with a sentence from an exercise book, which has nothing to do with the life of the
   learner.

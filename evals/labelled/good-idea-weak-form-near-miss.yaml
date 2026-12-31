@@ -1,10 +1,11 @@
 case: good-idea-weak-form
 good: false
+fails: 5
 fault: >-
-  It teaches two language points, "cheaper" and "arrive at", and the question permits only one.
+  It says that a city also takes "at" after "arrive", but English says "arrive in London".
 reply: |-
   You never look for a parking space: I think many drivers would love to say that!
 
-  Let me help you make your argument stronger. You wrote "more cheap than a car". A short word like "cheap" usually gets -er in English, so it is "cheaper than a car". You also wrote "when I arrive to the office". "To" is right with "go" and "come", but with "arrive" a building takes "at", so it is "when I arrive at the office".
+  One small word can make your text sound more natural. You wrote "when I arrive to the office", and in English it is "when I arrive at the office". "To" is right with "go" and "come", because they show the way to a place. "Arrive" is about the end of the way, so it takes "at". It is the same for a building and for a city: "I arrived at the station", "I arrived at London".
 
   Now imagine a colleague with two small children. She says: "I must take them to school first. How can I come by bike?" What do you tell her?

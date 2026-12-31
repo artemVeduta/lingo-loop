@@ -1,8 +1,8 @@
 """The eval cases of the repo, where a failure shows only names, never the text of a case."""
 
-from evals.case_file import load_cases
+from evals.case_file import load_cases, shared_questions
 from evals.checks import failed_checks
-from evals.judge import load_labelled
+from evals.judge import load_labelled, questions_of
 from evals.products.contract import StoredFacts
 from evals.settings import EVALS
 from language_tutor.schemas import ErrorTag
@@ -72,3 +72,15 @@ def test_labelled_replies() -> None:
         assert not failed_checks(
             checks, text=label.reply, tool_calls=[], before=facts, after=facts
         ), label.case
+
+
+def test_near_misses_cover_the_shared_faults() -> None:
+    cases = {loaded.case.name: loaded.case for loaded in load_cases() if not loaded.unseen}
+    faults = [
+        questions_of(cases[label.case])[label.fails - 1]
+        for label in load_labelled()
+        if label.fails is not None
+    ]
+    voice, _, truth, comparison, _ = shared_questions(explains=True)
+    assert faults.count(truth) >= 5
+    assert voice in faults and comparison in faults

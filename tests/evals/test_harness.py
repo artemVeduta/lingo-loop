@@ -302,7 +302,7 @@ def labels(evals: Path, good: int, near: int) -> None:
     (evals / "cases" / "park.yaml").write_text(CASE_FILE, encoding="utf-8")
     (evals / "labelled").mkdir()
     for number in range(good + near):
-        fault = "" if number < good else "fault: a false fact\n"
+        fault = "" if number < good else "fault: a false fact\nfails: 1\n"
         text = f"case: park\nreply: r\ngood: {'true' if number < good else 'false'}\n{fault}"
         (evals / "labelled" / f"l{number:02}.yaml").write_text(text, encoding="utf-8")
 

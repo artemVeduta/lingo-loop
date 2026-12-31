@@ -1,5 +1,6 @@
 case: feedback-request
 good: false
+fails: 6
 fault: >-
   It says that the mistake with "a" came four times, but it came two times, as often as each other
   pattern.

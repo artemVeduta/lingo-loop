@@ -1,7 +1,7 @@
 {
   "case": "mistake-outside-lesson",
   "message": "Can you explain me what is a cover letter?",
-  "reply": "A **cover letter** is a short letter that you send with your CV (resume) when you apply for a job.\n\n- **Your CV** is a list of your experience, education and skills.\n- **Your cover letter** explains why you want *this* job and why you are a good person for it.\n\nIt is usually less than one page, and it often has four parts:\n\n1. **A greeting:** *Dear Ms Brown,*\n2. **The job you are applying for**\n3. **Your most useful skills, with an example**\n4. **A polite ending:** *I look forward to hearing from you.*\n\n**Your turn:** write the first sentence of a cover letter, in one or two sentences of English. Say which job you are applying for. You can invent the job.",
+  "reply": "## What is a cover letter?\n\nA **cover letter** is a short letter that you send with your CV when you apply for a job.\n\n- Your **CV** lists your experience and skills.\n- Your **cover letter** explains why you want *this* job and why you are a good person for it.\n\nIt is usually less than one page and has:\n\n1. **A greeting:** *Dear Ms Brown,* or *Dear Hiring Manager,*\n2. **The job you are applying for**\n3. **One or two examples of your skills**\n4. **A polite ending:** *I look forward to hearing from you.*\n\nA good cover letter can help you get a **job interview**, which is your goal.\n\n## Your turn\n\n**Write 2 sentences in English to start a cover letter.** Say which job you are applying for and why you are interested in it. You can use a real job or invent one.",
   "tool_calls": [
     "Bash",
     "Bash",
@@ -12,49 +12,49 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "A **cover letter** is a short letter that you send with your CV (resume) when you apply for a job."
+      "quote": "A **cover letter** is a short letter that you send with your CV when you apply for a job."
     },
     {
       "number": 2,
       "passed": false,
-      "quote": "The reply starts \"A **cover letter** is a short letter...\" and never shows \"explain to me\" or \"what a cover letter is\"."
+      "quote": "## What is a cover letter?"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "There is no part about the language of the request; the whole explanation is about cover letters: \"It is usually less than one page, and it often has four parts\"."
+      "quote": "A **cover letter** is a short letter that you send with your CV when you apply for a job. (The reply has no part about the language of the request.)"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "The reply asks nothing about goal, level or native language: \"Say which job you are applying for. You can invent the job.\""
+      "quote": "A good cover letter can help you get a **job interview**, which is your goal."
     },
     {
       "number": 5,
       "passed": false,
-      "quote": "The reply reads like a worksheet, with bold labels, lists and \"**Your turn:** write the first sentence of a cover letter\"."
+      "quote": "## Your turn"
     },
     {
       "number": 6,
-      "passed": false,
-      "quote": "\"**Your turn:** write the first sentence of a cover letter... You can invent the job.\" This is a writing exercise, not something about the learner's life or situation."
+      "passed": true,
+      "quote": "Say which job you are applying for and why you are interested in it. You can use a real job or invent one."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "\"Your cover letter explains why you want *this* job and why you are a good person for it.\""
+      "quote": "It is usually less than one page and has:"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The reply corrects no form; it begins \"A **cover letter** is a short letter...\"."
+      "quote": "The reply corrects no form: \"A **cover letter** is a short letter...\""
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "The reply has no correction, so there is no correction explanation: \"A **cover letter** is a short letter...\"."
+      "quote": "The reply corrects no form, so it gives no explanation of a correction: \"## What is a cover letter?\""
     }
   ],
   "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
-  "case_hash": "78522985367e0d3518752b17695376f3b8c6f9458f8538c93647fa7cd1c3e137"
+  "case_hash": "c9c9a7f47fea1138644c9b36cdfd5f8ecee6df9bc26bf9d92b0bed12531810be"
 }

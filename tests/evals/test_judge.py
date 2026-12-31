@@ -141,14 +141,28 @@ def verdict(passed: bool, problem: str | None = None) -> Verdict:
 
 def test_wrong_label_is_named():
     labelled = [
-        Labelled(case=f"c{n}", reply="r", good=good, fault="" if good else "a false fact")
+        label
         for n in range(10)
-        for good in (True, False)
+        for label in (
+            Labelled(case=f"c{n}", reply="r", good=True),
+            Labelled(case=f"c{n}", reply="r", good=False, fault="a false fact", fails=1),
+        )
     ]
     right = [verdict(label.good) for label in labelled]
     assert wrong_labels(labelled, right) == []
     assert wrong_labels(labelled, [*right[:3], verdict(True), *right[4:]]) == ["c1 near miss"]
     assert wrong_labels(labelled, [verdict(True, "no cost"), *right[1:]]) == ["c0 good"]
+
+
+@pytest.mark.parametrize(
+    ("passed", "wrong"),
+    [((True, False), []), ((False, False), []), ((False, True), ["c near miss"])],
+)
+def test_near_miss_needs_a_no_to_its_own_question(passed: tuple[bool, ...], wrong: list[str]):
+    label = Labelled(case="c", reply="r", good=False, fault="a false fact", fails=2)
+    given = [Answer(number=n, passed=yes, quote="") for n, yes in enumerate(passed, 1)]
+    assert wrong_labels([label], [Verdict(given, 0.0, [], None)]) == wrong
+    assert wrong_labels([label], [Verdict(given, 0.0, [], "no cost")]) == ["c near miss"]
 
 
 def test_second_label_of_a_type_has_its_counter():
@@ -173,6 +187,7 @@ def write(folder: Path, name: str, text: str) -> None:
 
 
 def test_labels_come_by_file_name(tmp_path: Path):
+    write(tmp_path / "cases", "park", CASE_FILE)
     for name, reply in (("park-good-2", "two"), ("park-good", "one")):
         write(tmp_path / "labelled", name, f"case: park\nreply: {reply}\ngood: true\n")
     assert [label.reply for label in load_labelled(tmp_path)] == ["one", "two"]
@@ -182,12 +197,19 @@ def test_labels_come_by_file_name(tmp_path: Path):
     "text",
     [
         "case: park\nreply: r\ngood: false\n",
+        "case: park\nreply: r\ngood: false\nfault: x\n",
+        "case: park\nreply: r\ngood: false\nfails: 1\n",
+        "case: park\nreply: r\ngood: false\nfault: x\nfails: 0\n",
+        # The case has 1 own question and 5 shared questions.
+        "case: park\nreply: r\ngood: false\nfault: x\nfails: 7\n",
         "case: park\nreply: r\ngood: true\nfault: x\n",
+        "case: park\nreply: r\ngood: true\nfails: 1\n",
         "case: park\nreply: r\ngood: true\nextra: 1\n",
         "case: [",
     ],
 )
 def test_bad_label_is_refused(tmp_path: Path, text: str):
+    write(tmp_path / "cases", "park", CASE_FILE)
     write(tmp_path / "labelled", "park-good", text)
     with pytest.raises(EvalError, match="park-good.yaml"):
         load_labelled(tmp_path)
