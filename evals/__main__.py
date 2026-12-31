@@ -1,8 +1,10 @@
 """The commands of the evals: `run`, `judge-check` and `report`."""
 
 import argparse
+import signal
 import sys
 from pathlib import Path
+from types import FrameType
 
 from evals import EvalError
 from evals.case_file import LoadedCase, load_cases
@@ -20,6 +22,8 @@ from evals.judge import ask_judge
 from evals.ledger import Kind, Ledger, LedgerLine, estimate, is_stale
 from evals.products.old import OldProduct
 from evals.settings import EVALS, LIMIT_USD
+
+_STOP_SIGNALS = (signal.SIGTERM, signal.SIGHUP)
 
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
@@ -136,6 +140,21 @@ def _report(ledger: Ledger, product: OldProduct, evals: Path) -> int:
     return 0
 
 
+def _stop(number: int, _frame: FrameType | None) -> None:
+    """End the command as an interrupt does, so that a paid run is killed and has its line."""
+    for each in _STOP_SIGNALS:
+        # A second signal must not break the write of the line.
+        signal.signal(each, signal.SIG_IGN)
+    raise SystemExit(128 + number)
+
+
+def _catch_stop_signals() -> None:
+    for each in _STOP_SIGNALS:
+        # A signal that the caller ignores, for example with `nohup`, stays ignored.
+        if signal.getsignal(each) != signal.SIG_IGN:
+            signal.signal(each, _stop)
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -145,6 +164,7 @@ def main(
 ) -> int:
     """Run one command, and give its exit code."""
     args = _parse(argv)
+    _catch_stop_signals()
     product = product or OldProduct()
     ledger = Ledger(evals / "ledger.jsonl")
     try:

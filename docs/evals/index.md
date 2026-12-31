@@ -82,5 +82,6 @@ ledger note holds no text of the case or of the reply.
 - `stale` - the lesson text, the case file or a shared question of the case changed after the
   result.
 - `invalid` - the run does not count, because of a denied tool call or a bad judge answer.
-- `stopped` - the run did not end, for example at a time limit or an interrupt.
+- `stopped` - the run did not end, for example at a time limit, an interrupt, or a
+  SIGTERM or SIGHUP signal.
 - `not run` - the ledger has no result.
