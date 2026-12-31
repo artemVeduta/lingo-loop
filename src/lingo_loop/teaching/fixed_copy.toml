@@ -1,7 +1,7 @@
 cannot_keep = "By the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal."
 cannot_read = "By the way, I can't reach my notes from our earlier lessons right now; if it happens again, run `tutor doctor` in a terminal."
 ask_language = "What's your first language? Then I can compare the two when it helps."
-forget_question = "I'll forget your story about the neighbour, and the two mistakes I noticed in it. OK?"
+forget_question = "I'll forget your story about the neighbour, and everything I noticed in it. OK?"
 forgotten = "Done, I've forgotten it. The text is still in this window and in your {host} chat history."
 kept = "OK, I'll keep it."
 forget_failed = "I couldn't remove it, so I still have it. Run `tutor doctor` in a terminal, then ask me again."
