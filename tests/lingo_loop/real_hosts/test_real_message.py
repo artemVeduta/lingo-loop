@@ -70,6 +70,15 @@ def _in_container(host: str, wheel: Path) -> dict[str, Any]:
     return json.loads(done.stdout.splitlines()[-1])
 
 
+def _said(request: dict[str, Any]) -> list[tuple[str, str]]:
+    """Give the role and the content of each message of the learner and of the teacher."""
+    return [
+        (message["role"], json.dumps(message["content"]))
+        for message in request["messages"]
+        if message["role"] in ("user", "assistant")
+    ]
+
+
 @pytest.mark.parametrize("host", IMAGES)
 def test_one_chat_in_a_container(host: str, built_wheel: Path) -> None:
     found = _in_container(host, built_wheel)
@@ -78,13 +87,20 @@ def test_one_chat_in_a_container(host: str, built_wheel: Path) -> None:
     sent = [MESSAGE, *LATER[host]]
     assert found["replies"] == [[REPLY]] * len(sent)
     assert found["messages"] == [["live", text] for text in sent]
-    # The memory keeps one of two equal replies.
+    assert len(found["chats"]) == 1
+    # The memory keeps one of two equal replies of a chat.
     assert found["teacher_texts"] == [["reply", REPLY]]
 
     request, *later = found["requests"]
     assert len(later) == len(LATER[host])
-    # The host keeps the state text in the chat, so each later request has it one time.
-    for following in later:
+    # The host keeps the chat and its state text, so each later request has all that was said.
+    turns = [turn for text in sent for turn in (("user", text), ("assistant", REPLY))]
+    for number, following in enumerate(later, start=1):
+        expected = turns[: 2 * number + 1]
+        # OpenClaw puts a message of its own before the chat.
+        said = _said(following)[-len(expected) :]
+        assert [role for role, _ in said] == [role for role, _ in expected]
+        assert all(text in content for (_, content), (_, text) in zip(said, expected, strict=True))
         assert json.dumps(following["messages"]).count(STATE) == 1
     prefix = "mcp__tutor__" if host == "hermes" else "tutor__"
     tools = sorted(tool["function"]["name"] for tool in request["tools"])

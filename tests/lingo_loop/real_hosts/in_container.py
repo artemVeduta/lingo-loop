@@ -227,6 +227,7 @@ def main() -> None:
         "requests": list(stub.requests),
         "replies": rows(host.history, host.replies),
         "messages": rows(memory, "SELECT origin, text FROM messages"),
+        "chats": rows(memory, "SELECT DISTINCT chat_id FROM messages"),
         "teacher_texts": rows(memory, "SELECT kind, text FROM teacher_texts"),
         "settings": host.settings(),
         "doctor": json.loads(run(TUTOR, "doctor", "--json")),
