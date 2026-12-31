@@ -1,11 +1,13 @@
-"""The three operations through which the evals see a teacher."""
+"""The three operations through which the evals see a teacher, and a chat of many turns."""
 
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
 from evals.case_file import Case, History
 from evals.claude_code import ClaudeRun
+from evals.settings import RUN_SECONDS
 
 
 @dataclass(frozen=True)
@@ -53,4 +55,20 @@ class Product(Protocol):
 
     def read_facts(self, folder: Path) -> StoredFacts:
         """Read the facts that the product stored in the folder."""
+        ...
+
+
+class Chat(Protocol):
+    def send(self, text: str, seconds: int = RUN_SECONDS) -> ClaudeRun:
+        """Send one message of the learner in this chat."""
+        ...
+
+    def compact(self) -> ClaudeRun:
+        """Compact the chat."""
+        ...
+
+
+class ChatProduct(Product, Protocol):
+    def chat(self, folder: Path, max_usd: float) -> AbstractContextManager[Chat]:
+        """Open a chat of many turns, which has one money limit."""
         ...

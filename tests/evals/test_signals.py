@@ -56,7 +56,7 @@ def test_stop_signal_kills_the_paid_run_and_leaves_its_line(
 def test_signal_that_the_caller_ignores_stays_ignored(tmp_path: Path):
     before = signal.signal(signal.SIGHUP, signal.SIG_IGN)
     try:
-        assert main(["report"], evals=tmp_path, product=StubProduct()) == 0  # type: ignore[arg-type]
+        assert main(["report"], evals=tmp_path, products={"old": StubProduct()}) == 0  # type: ignore[dict-item]
         assert signal.getsignal(signal.SIGHUP) == signal.SIG_IGN
     finally:
         signal.signal(signal.SIGHUP, before)

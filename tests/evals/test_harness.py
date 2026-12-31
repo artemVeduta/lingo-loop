@@ -21,13 +21,14 @@ from evals.harness import (
 from evals.judge import Answer, Verdict, judge_hash, labelled_hash, result_hash
 from evals.ledger import DECIDED, Ledger, LedgerLine
 from evals.products.contract import StoredFacts
+from evals.settings import TEACHER_MODEL
 
 RUN = ClaudeRun(
     text="Good. You went to the park.",
     tool_calls=[ToolCall("Bash", "{}")],
     denied=[],
     usd=0.20,
-    models=["teacher"],
+    models=[TEACHER_MODEL],
     host_version="2.0",
     stopped=None,
     structured=None,
@@ -128,7 +129,7 @@ def test_one_case_gives_one_line_with_the_text_hash(tmp_path: Path):  # r93
     assert line.text_hash == product.text_hash() and line.case_hash == result_hash("case")
     assert (line.runs, line.result) == (1, "green")
     assert line.usd == pytest.approx(0.22)
-    assert line.models == ["teacher", "judge"] and line.host_version == "2.0"
+    assert line.models == [TEACHER_MODEL, "judge"] and line.host_version == "2.0"
     assert product.sent == [pytest.approx(0.50)]
     (raw,) = (tmp_path / "runs").iterdir()
     assert raw.name.endswith("-park.jsonl") and raw.read_text(encoding="utf-8") == RUN.raw
@@ -443,3 +444,10 @@ def test_judge_check_with_a_problem_before_the_first_call_costs_nothing(tmp_path
     with pytest.raises(EvalError):
         judge_check(ledger, judge=judge, evals=tmp_path)
     assert ledger.lines() == []
+
+
+def test_a_run_of_another_model_is_invalid(tmp_path: Path):
+    judge = StubJudge(True, True)
+    line = one_line(tmp_path, StubProduct(replace(RUN, models=["other"])), judge)
+    assert (line.result, line.note) == ("invalid", "the teacher model is not in: other")
+    assert judge.calls == 0

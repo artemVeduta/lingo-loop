@@ -5,14 +5,19 @@ import os
 import shutil
 import signal
 import subprocess
+import tempfile
+import threading
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass, replace
 from pathlib import Path
+from types import TracebackType
+from typing import Self
 
 from pydantic import BaseModel
 
 from evals import EvalError
+from evals.settings import RUN_SECONDS
 
 # Seconds between SIGTERM and SIGKILL.
 _KILL_SECONDS = 5
@@ -47,6 +52,8 @@ class ClaudeRun:
     stopped: str | None
     structured: object | None
     raw: str
+    # In order, "text" or the tool name of each block of the teacher.
+    blocks: tuple[str, ...] = ()
 
 
 Runner = Callable[..., ClaudeRun]
@@ -136,6 +143,11 @@ def parse_stream(raw: str) -> ClaudeRun:
         stopped=_stop_reason(result),
         structured=result.structured_output if result else None,
         raw=raw,
+        blocks=tuple(
+            "text" if block.type == "text" else block.name
+            for block in blocks
+            if block.type in ("text", "tool_use")
+        ),
     )
 
 
@@ -176,6 +188,22 @@ def _finish(process: subprocess.Popen[str], seconds: int) -> tuple[str, str, boo
     return *process.communicate(), True
 
 
+def _options(max_usd: float, options: list[str]) -> list[str]:
+    """Give the options that each run has, and then the options of the caller."""
+    return [
+        *("--max-budget-usd", str(max_usd), "--setting-sources", "project"),
+        *("--strict-mcp-config", "--permission-mode", "dontAsk", "--no-session-persistence"),
+        *("--output-format", "stream-json", "--verbose", *options),
+    ]
+
+
+def _with_errors(run: ClaudeRun, errors: str) -> ClaudeRun:
+    """Add the error text to the reason of a run that has no cost."""
+    if run.usd is None and errors.strip():
+        return replace(run, stopped=f"{run.stopped}: {errors.strip()}")
+    return run
+
+
 def run_claude(
     prompt: str,
     *,
@@ -190,9 +218,7 @@ def run_claude(
     """Run one prompt in the folder with the given complete environment."""
     command = [
         *("claude", "-p", prompt, "--model", model, "--effort", effort),
-        *("--max-budget-usd", str(max_usd), "--setting-sources", "project"),
-        *("--strict-mcp-config", "--permission-mode", "dontAsk", "--no-session-persistence"),
-        *("--output-format", "stream-json", "--verbose", *options),
+        *_options(max_usd, options),
     ]
     with subprocess.Popen(
         command,
@@ -214,6 +240,119 @@ def run_claude(
     run = parse_stream(output)
     if late:
         return replace(run, stopped="time limit")
-    if run.usd is None and errors.strip():
-        return replace(run, stopped=f"{run.stopped}: {errors.strip()}")
-    return run
+    return _with_errors(run, errors)
+
+
+class ClaudeChat:
+    """One process that takes many messages, so that all turns are in one chat."""
+
+    def __init__(
+        self, folder: Path, *, max_usd: float, options: list[str], env: dict[str, str]
+    ) -> None:
+        self._folder = folder
+        self._max_usd = max_usd
+        self._command = [
+            *("claude", "-p", "--input-format", "stream-json"),
+            *_options(max_usd, options),
+        ]
+        self._env = env
+        self._spent = 0.0
+        self._version = ""
+        self._ended = False
+
+    def __enter__(self) -> Self:
+        # A file, because a full pipe of errors that nobody reads stops the process.
+        self._errors = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
+        self._process = subprocess.Popen(
+            self._command,
+            cwd=self._folder,
+            env=self._env,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=self._errors,
+            encoding="utf-8",
+            errors="replace",
+            start_new_session=True,
+        )
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> None:
+        process = self._process
+        assert process.stdin is not None and process.stdout is not None
+        try:
+            if kind is None:
+                with suppress(OSError):
+                    process.stdin.close()
+                with suppress(subprocess.TimeoutExpired):
+                    process.wait(_KILL_SECONDS)
+        finally:
+            # A paid run and its children must not stay alive, also after an interrupt.
+            _signal_group(process, signal.SIGKILL)
+            process.wait()
+            with suppress(OSError):
+                process.stdin.close()
+            process.stdout.close()
+            self._errors.close()
+
+    @property
+    def pid(self) -> int:
+        return self._process.pid
+
+    def _stop(self, late: threading.Event) -> None:
+        """Stop the process group at the time limit of a turn."""
+        late.set()
+        _signal_group(self._process, signal.SIGTERM)
+        with suppress(subprocess.TimeoutExpired):
+            self._process.wait(_KILL_SECONDS)
+        # A child that ignores SIGTERM keeps the output open.
+        _signal_group(self._process, signal.SIGKILL)
+
+    def _turn(self, text: str) -> str:
+        """Send one message, and give the lines up to its result line or to the end."""
+        stdin, stdout = self._process.stdin, self._process.stdout
+        assert stdin is not None and stdout is not None
+        message = {"type": "user", "message": {"role": "user", "content": text}}
+        # A process that is gone has no result line, which the caller reports.
+        with suppress(OSError):
+            stdin.write(json.dumps(message, ensure_ascii=False) + "\n")
+            stdin.flush()
+        lines: list[str] = []
+        for line in iter(stdout.readline, ""):
+            lines.append(line)
+            if any(each.type == "result" for each in _lines(line)):
+                break
+        return "".join(lines)
+
+    def send(self, text: str, seconds: int = RUN_SECONDS) -> ClaudeRun:
+        """Give one turn, whose cost is the cost of this turn only."""
+        if self._ended or self._spent >= self._max_usd:
+            return replace(parse_stream(""), usd=0.0, stopped="the chat has ended")
+        late = threading.Event()
+        timer = threading.Timer(seconds, self._stop, [late])
+        timer.start()
+        try:
+            raw = self._turn(text)
+        finally:
+            timer.cancel()
+            timer.join()
+        run = parse_stream(raw)
+        self._version = run.host_version or self._version
+        run = replace(run, host_version=self._version)
+        if run.usd is not None:
+            # The host reports the cost of all turns together.
+            run, self._spent = replace(run, usd=run.usd - self._spent), run.usd
+        if late.is_set():
+            run = replace(run, stopped="time limit")
+        elif run.usd is None:
+            self._errors.seek(0)
+            run = _with_errors(run, self._errors.read())
+        self._ended = run.stopped is not None
+        return run
+
+    def compact(self) -> ClaudeRun:
+        return self.send("/compact")

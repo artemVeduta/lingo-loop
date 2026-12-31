@@ -164,5 +164,5 @@ def test_clone_without_the_old_commit_gives_one_line(
     monkeypatch.setattr(old, "REPO", repo)
     with pytest.raises(EvalError, match=old.OLD_COMMIT):
         OldProduct().text_hash()
-    assert main(["report"], evals=tmp_path, product=OldProduct()) == 1
+    assert main(["report"], evals=tmp_path, products={"old": OldProduct()}) == 1
     assert capsys.readouterr().err.count("\n") == 1

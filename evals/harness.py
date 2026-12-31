@@ -26,7 +26,7 @@ from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, Result, is_stale
 from evals.products.contract import Product
 from evals.products.old import OldProduct, closed_window_red
 from evals.saved_reply import redact, save_reply
-from evals.settings import EVALS, JUDGE_USD, RESERVE_USD
+from evals.settings import EVALS, JUDGE_USD, RESERVE_USD, TEACHER_MODEL
 
 FLOWS = ("mistake-returns", "return-after-break")
 # The kind, the name and the product of the ledger line of `judge-check`.
@@ -204,6 +204,9 @@ def case_job(
                 if run.stopped or run.usd is None:
                     result, public = "stopped", "the run stopped"
                     note = run.stopped or "no reported cost"
+                elif TEACHER_MODEL not in run.models:
+                    result, public = "invalid", "wrong model"
+                    note = f"the teacher model is not in: {', '.join(run.models)}"
                 elif run.denied:
                     result, public = "invalid", "denied call"
                     note = f"denied: {', '.join(run.denied)}"

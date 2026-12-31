@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -45,7 +46,7 @@ class Stubs:
         self.judge = StubJudge(True, True)
 
     def __call__(self, *argv: str) -> int:
-        return main(list(argv), evals=self.evals, product=self.product, judge=self.judge)  # type: ignore[arg-type]
+        return main(list(argv), evals=self.evals, products={"old": self.product}, judge=self.judge)  # type: ignore[dict-item]
 
 
 @pytest.fixture
@@ -97,6 +98,32 @@ def test_run_refuses_the_name_of_an_unseen_case(evals: Stubs, capsys: pytest.Cap
     assert evals("run", "--product", "old", "hidden") == 1
     assert "`--baseline`" in capsys.readouterr().err
     assert evals.product.sent == []
+
+
+def test_an_unseen_case_of_the_new_teacher_is_refused(
+    evals: Stubs, capsys: pytest.CaptureFixture[str]
+):
+    write_case(evals.evals / "unseen", "hidden")
+    add_line(evals.evals)
+    new = StubProduct()
+    new.name = "new"
+    products: Any = {"new": new}
+    assert main(["run", "--product", "new", "hidden"], evals=evals.evals, products=products) == 1
+    assert "`--baseline`" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        main(["run", "--product", "new", "--baseline"], evals=evals.evals, products=products)
+    assert new.sent == []
+
+
+def test_report_shows_both_products(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "cases", "park")
+    new = StubProduct()
+    new.name = "new"
+    products: Any = {"old": evals.product, "new": new}
+    assert main(["report"], evals=evals.evals, products=products) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert "park old not run" in out and "park new not run" in out
+    assert "mistake-returns old not run" in out and "mistake-returns new not run" not in out
 
 
 def test_run_refuses_an_unknown_name(evals: Stubs, capsys: pytest.CaptureFixture[str]):
