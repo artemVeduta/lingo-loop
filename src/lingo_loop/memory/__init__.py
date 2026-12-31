@@ -38,7 +38,7 @@ from lingo_loop.memory.database import (
     reading,
     system_clock,
 )
-from lingo_loop.memory.events import NOT_OWNER, PRIVATE, HostEvent, take_event
+from lingo_loop.memory.events import NOT_OWNER, HostEvent, take_event
 from lingo_loop.memory.forget import forget
 from lingo_loop.memory.imports import FoundMessage, FoundSource, import_messages, store_counts
 from lingo_loop.memory.names import language_name, word_key
@@ -66,7 +66,6 @@ __all__ = [
     "HOST_HOOK_SECONDS",
     "NOT_OWNER",
     "PATTERNS",
-    "PRIVATE",
     "REMOVED",
     "Band",
     "Clock",

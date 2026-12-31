@@ -331,11 +331,28 @@ def test_the_reply_to_a_stranger_is_not_kept(line: str) -> None:
     assert _texts() == []
 
 
-def test_the_private_line_is_not_kept_after_a_double_end_of_the_turn() -> None:
-    _foreign(MORNING, "This bot is private.", "stranger")
-    _bot(LATER, "reply", "This bot is private.")
+@pytest.mark.parametrize(
+    ("kind", "line"), [("other", "Nothing is waiting."), ("stranger", "This bot is private.")]
+)
+def test_a_double_end_of_a_foreign_turn_stores_nothing(kind: str, line: str) -> None:
+    _foreign(MORNING, line, kind)
+    _bot(MORNING, "reply", line)
 
     assert _texts() == []
+    assert not _notice_is_stored()
+
+    _bot(LATER, "message", "hi")
+    _bot(LATER, "reply", "Hello! What is new?")
+
+    assert _texts() == [("reply", "Hello! What is new?")]
+    assert _notice_is_stored()
+
+
+def test_an_opener_run_ends_a_foreign_turn() -> None:
+    _foreign(MORNING)
+    _opener(LATER)
+
+    assert _texts() == [("opener", LANDLORD)]
 
 
 def test_an_empty_reply_keeps_a_foreign_turn() -> None:

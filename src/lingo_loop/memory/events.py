@@ -25,8 +25,7 @@ from lingo_loop.memory.openers import delete_answered
 from lingo_loop.memory.state_text import read_state, render
 from lingo_loop.memory.text_filter import REMOVED, clean_text
 
-PRIVATE = "This bot is private."
-NOT_OWNER = f'NOT THE OWNER. Say only: "{PRIVATE}"'
+NOT_OWNER = 'NOT THE OWNER. Say only: "This bot is private."'
 # Orca posts nothing for this text.
 _NO_REPLY = "NO_REPLY"
 _ENGLISH_LETTER = re.compile("[A-Za-z]")
@@ -186,9 +185,10 @@ def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tu
 
 
 def _end_turn(db: sqlite3.Connection, chat: int) -> str:
-    """Give whose turn the reply ends, so that one opener run gives one opener."""
+    """Give whose turn the reply is in, and end an opener run, so that it gives one opener."""
     (turn,) = db.execute("SELECT turn FROM chats WHERE id = ?", (chat,)).fetchone()
-    db.execute("UPDATE chats SET turn = 'learner' WHERE id = ?", (chat,))
+    # A host can report the end of one turn two times, so a reply does not end the turn `other`.
+    db.execute("UPDATE chats SET turn = 'learner' WHERE id = ? AND turn = 'opener'", (chat,))
     return turn
 
 
@@ -201,8 +201,7 @@ def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None
     with write(db):
         chat = chat_row(db, event.host, event.chat_id, now)
         turn = _end_turn(db, chat)
-        # A host that ends the turn of a stranger two times gives the private line as a usual reply.
-        if turn == "other" or text.strip() in (_NO_REPLY, PRIVATE):
+        if turn == "other" or text.strip() == _NO_REPLY:
             return
         kind = "opener" if turn == "opener" else "reply"
         newest = db.execute(
