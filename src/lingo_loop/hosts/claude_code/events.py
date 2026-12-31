@@ -11,10 +11,10 @@ from urllib.parse import urlsplit
 from lingo_loop.memory import REMOVED, HostEvent
 
 _HOST = "claude_code"
-_PASTE = re.compile(r'<pasted_content id="([^"]*)">.*?</pasted_content id="\1">', re.DOTALL)
+PASTE = re.compile(r'<pasted_content id="([^"]*)">.*?</pasted_content id="\1">', re.DOTALL)
 
 # A tag with a hyphen, or `channel`, is a wrapper of the host around a text that is not typed.
-_WRAPPER = re.compile(
+WRAPPER = re.compile(
     r"\s*<([a-z]+(?:-[a-z]+)+|channel)(?:\s[^>]*)?>.*?</\1>",
     re.DOTALL,
 )
@@ -49,8 +49,8 @@ def read_event(event: str, raw: str) -> HostEvent | None:
             compacted = fields.get("source") == "compact"
             return HostEvent("start", _HOST, chat, compacted=compacted, provider=provider)
         case "message", {"session_id": str(chat), "prompt_id": str(key), "prompt": str(text)}:
-            typed = _PASTE.sub(REMOVED, text)
-            unknown = _WRAPPER.match(text) is not None
+            typed = PASTE.sub(REMOVED, text)
+            unknown = WRAPPER.match(text) is not None
             return HostEvent(
                 "message", _HOST, chat, key, typed, unknown_form=unknown, provider=provider
             )

@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from lingo_loop.hosts.claude_code.history import read_history
+from lingo_loop.hosts.history import CannotRead
+from lingo_loop.learner_folder import current_folder
+from lingo_loop.message_sources import find_messages
+
+from ..histories import WORK, claude_history, claude_transcript, queued, typed
+from ..memory.conftest import rows, yes_import
+
+
+@pytest.fixture
+def root(home: Path) -> Path:
+    return home / ".claude"
+
+
+def texts() -> list[str]:
+    return [message.text for _, message in read_history()]
+
+
+def test_only_typed_records_count(root: Path) -> None:
+    person = "I am agree with the plan number one."
+    app = "I am agree with the plan number two."
+    later = "I am agree with the plan number three."
+    other = "I am agree with a text of a machine."
+    claude_transcript(
+        root,
+        typed(person),
+        typed([{"type": "text", "text": app}], entrypoint="orca", origin=None, promptSource="sdk"),
+        queued(later),
+        typed(other, entrypoint="sdk-cli", promptSource="sdk"),
+        typed(other, isSidechain=True),
+        typed(other, isMeta=True),
+        typed(other, isCompactSummary=True),
+        typed(other, origin={"kind": "peer"}),
+        typed(other, origin={"kind": "task-notification"}),
+        typed(other, entrypoint="orca", origin={"kind": "peer"}, promptSource="sdk"),
+        queued(other, origin={"kind": "peer"}),
+        queued(other, "cli"),
+        queued(other, commandMode="task-notification"),
+        typed(f"<command-name>{other}</command-name>"),
+        typed([{"type": "tool_result", "content": other}]),
+        typed(f"[Orca: a note] {other}"),
+        typed(other, origin=None),
+        typed(other, cwd="/tmp/work"),
+        typed(other, cwd=str(current_folder().root)),
+        typed(other, cwd=f"{current_folder().root}/below"),
+    )
+    claude_transcript(root, typed(other), name="chat/subagents/agent.jsonl")
+
+    (found,) = find_messages(current_folder(), ["claude_code"])
+
+    assert [message.text for message in found.messages] == [person, app, later]
+    assert found.messages[0].sent_at == datetime(2026, 3, 1, 9, tzinfo=UTC)
+
+
+def test_the_wrapper_of_a_paste_and_the_marks(root: Path) -> None:
+    claude_transcript(
+        root,
+        typed('Look at <pasted_content id="1">a paste</pasted_content id="1"> now'),
+        typed([{"type": "text", "text": "See [Image #1] here"}, {"type": "image"}]),
+    )
+    claude_history(root, "Read [...Truncated text #2 +9 lines...] now")
+
+    assert sorted(texts()) == ["Look at [removed] now", "Read [removed] now", "See [removed] here"]
+
+
+def test_two_places_are_one_source(root: Path) -> None:
+    a = "I am agree with the plan of A."
+    b = "I am agree with the plan of B."
+    c = "I am agree with the plan of C."
+    claude_history(
+        root,
+        a,
+        b,
+        "/model and then some more words for the count",
+        {
+            "display": "Please look at this [Pasted text #1 +20 lines] before Friday.",
+            "pastedContents": {"1": {"content": "The secret words of the paste stay here."}},
+        },
+        {"display": "I am agree with a temporary plan today.", "project": "/tmp/x"},
+    )
+    claude_transcript(root, typed(b), typed(c, entrypoint="orca", origin=None, promptSource="sdk"))
+
+    yes_import(*find_messages(current_folder(), ["claude_code"]))
+
+    assert sorted(
+        str(t) for (t,) in rows("SELECT text FROM messages WHERE origin = 'imported'")
+    ) == [
+        a,
+        b,
+        c,
+        "Please look at this [removed] before Friday.",
+    ]
+
+
+def test_a_record_with_no_time_is_skipped(root: Path) -> None:
+    claude_transcript(
+        root, typed("no time", timestamp=None), typed("bad", timestamp="x"), typed("good")
+    )
+    claude_history(root, {"display": "no time", "timestamp": None})
+
+    assert texts() == ["good"]
+
+
+def test_one_broken_line(root: Path) -> None:
+    claude_transcript(root, typed("one"), '{"broken', "[1]", typed("two"))
+
+    assert texts() == ["one", "two"]
+
+
+def test_nothing_can_be_read(root: Path) -> None:
+    claude_transcript(root, "no json")
+
+    with pytest.raises(CannotRead):
+        texts()
+
+
+def test_no_folder_and_an_empty_folder(root: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        texts()
+    root.mkdir()
+    assert texts() == []
+
+
+def test_the_folder_is_the_working_folder(root: Path) -> None:
+    claude_history(root, "one")
+
+    assert [folder for folder, _ in read_history()] == [WORK]
