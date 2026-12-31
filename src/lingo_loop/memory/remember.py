@@ -40,6 +40,7 @@ from lingo_loop.memory.numbers import (
 )
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
 from lingo_loop.memory.schedule import free_day
+from lingo_loop.memory.text_filter import REMOVED
 
 # True for a use when an equal old mistake of its message has a pattern.
 HAS_SORTED_TWIN = (
@@ -48,6 +49,7 @@ HAS_SORTED_TWIN = (
 )
 _NO_MESSAGE = "there is no message for it"
 _NO_QUOTE = "the quote is in no message that this call names"
+_REMOVED_FORM = f"{same_text(REMOVED)} "
 _DATE = re.compile(r"\d{4}(-\d\d(-\d\d)?)?")
 
 
@@ -149,12 +151,19 @@ class _Save:
             for m in self.messages
             if m.state in ("unchecked", "checked", "not_evidence") and m not in self.named
         ]
-        unchecked = by_first_words(words, ((m, m.form) for m in free if m.state == "unchecked"))
-        found = unchecked or by_first_words(words, ((m, m.form) for m in free))
+        # A removed paste before the first words must not let a checked message win.
+        after_paste = [
+            m
+            for m in free
+            if m.state == "unchecked"
+            and f"{m.form.removeprefix(_REMOVED_FORM)} ".startswith(f"{words} ")
+        ]
+        found = after_paste or by_first_words(words, ((m, m.form) for m in free))
         if not found:
             if not any(holds(m.form, words) for m in self.named):
                 self.refuse(first_words, "no message starts with these words")
             return
+        unchecked = [m for m in found if m.state == "unchecked"]
         message = unchecked[0] if unchecked else found[-1]
         self.db.execute(
             "UPDATE messages SET state = 'checked' WHERE id = ? AND state = 'unchecked'",

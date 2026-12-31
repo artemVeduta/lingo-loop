@@ -796,3 +796,13 @@ def test_a_machine_message_owns_no_word() -> None:
     remember(NOON, words=[{"word": "bargain"}])
 
     assert rows("SELECT message_id FROM items") == [(1,)]
+
+
+def test_a_repeat_leaves_a_new_message_that_only_holds_the_words() -> None:
+    take(MORNING, "message", "I am tired")
+    assert remember(messages=["I am tired"]) == "ok"
+    take(LATER, "message", "Sorry, I am tired because I not slept")
+
+    assert remember(NOON, messages=["I am tired"]) == "ok"
+
+    assert rows("SELECT state FROM messages ORDER BY id") == [("checked",), ("unchecked",)]
