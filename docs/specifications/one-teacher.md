@@ -48,7 +48,9 @@ event form, which also names the AI provider when the host knows it. A failed ho
 of the learner goes to the model.
 In a bot chat that got no learner state yet, the learner state comes after the status line when
 the message cannot be saved but the memory can be read.
-The kinds `other` and `stranger` get no status line.
+The kinds `other` and `stranger` get no status line. A failed run of the kind `opener` prints the
+line `NO_OPENER` of `memory/events.py` in its place, so that no opener goes out that
+`tutor nudge check` cannot see.
 
 The reader of a bot (`hosts/orca/events.py`) gives each message event one kind:
 

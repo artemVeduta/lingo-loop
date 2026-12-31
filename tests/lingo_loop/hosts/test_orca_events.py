@@ -245,6 +245,31 @@ def test_a_header_inside_the_markers_is_no_header(folder: LearnerFolder) -> None
     assert messages(folder) == [(f"{guest}\nI buyed a new phone.", "unchecked")]
 
 
+TYPED_BLOCK = "[Orca: their message]\n<<<\nI buyed a phone.\n>>>"
+FORWARD_BLOCK = "[Orca: their message]\n<<<\nForwarded message.\n>>>"
+FORWARDED_FILE = FORWARD_BLOCK.replace(
+    "\n>>>", "\n\n[image: desk.jpg (image/jpeg, 5120 bytes), saved at /tmp/x/desk.jpg]\n>>>"
+)
+FORWARD_END = (
+    "\n\nThey forwarded the message above. Do what they asked you to do with it."
+)
+
+
+@pytest.mark.parametrize(
+    "blocks",
+    [
+        f"{TYPED_BLOCK}\n{FORWARD_BLOCK}",
+        f"{FORWARD_BLOCK}\n{TYPED_BLOCK}{FORWARD_END}",
+        f"{FORWARDED_FILE}\n{TYPED_BLOCK}{FORWARD_END}",
+    ],
+    ids=["typed_first", "forward_first", "forwarded_file"],
+)
+def test_a_forward_keeps_the_typed_words(folder: LearnerFolder, blocks: str) -> None:
+    header = prompt_of("telegram").split("[Orca: their message]")[0]
+    hook(folder, "message", with_prompt(header + blocks))
+    assert messages(folder) == [("I buyed a phone.", "unchecked")]
+
+
 @pytest.mark.parametrize("name", ["telegram_file", "telegram_forward"])
 def test_a_file_is_no_word(folder: LearnerFolder, name: str) -> None:
     hook(folder, "message", fixture(name))

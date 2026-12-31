@@ -28,6 +28,7 @@ from lingo_loop.memory.text_filter import REMOVED, clean_text
 NOT_OWNER = 'NOT THE OWNER. Say only: "This bot is private."'
 # Orca posts nothing for this text.
 _NO_REPLY = "NO_REPLY"
+NO_OPENER = f"NO OPENER. Write only: {_NO_REPLY}"
 _ENGLISH_LETTER = re.compile("[A-Za-z]")
 
 

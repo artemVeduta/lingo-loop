@@ -123,12 +123,12 @@ def test_a_text_that_is_not_of_the_learner(
 NOT_OF_THE_LESSON = [("teammate_message", f"{NOT_OWNER}\n"), ("look_around", "")]
 
 
-@pytest.mark.parametrize(("name", "out"), NOT_OF_THE_LESSON, ids=["stranger", "other"])
-@pytest.mark.parametrize("broken", ["damaged", "slow", "locked"])
-def test_a_failed_memory_gives_no_status_line_for_a_stranger_or_a_foreign_run(
-    folder: LearnerFolder, broken: str, name: str, out: str
-) -> None:
-    make(folder)
+def orca_fixture(name: str) -> str:
+    return (FIXTURES.parent / "orca" / f"{name}.json").read_text(encoding="utf-8")
+
+
+def with_a_failed_memory(folder: LearnerFolder, broken: str, name: str) -> tuple[int, bytes]:
+    """Give one message of the bot to the hook while the memory is damaged, slow or locked."""
     code = TUTOR
     if broken == "damaged":
         folder.memory.write_bytes(b"not a database" * 100)
@@ -138,12 +138,41 @@ def test_a_failed_memory_gives_no_status_line_for_a_stranger_or_a_foreign_run(
             "from lingo_loop.memory import Memory\n"
             "Memory.take_event = lambda self, event: time.sleep(5)\n"
         ) + TUTOR
-    raw = (FIXTURES.parent / "orca" / f"{name}.json").read_text(encoding="utf-8")
-
     with write_lock(folder) if broken == "locked" else nullcontext():
-        result = command(folder, "message", "--host", "orca", raw=raw, code=code)
+        result = command(folder, "message", "--host", "orca", raw=orca_fixture(name), code=code)
+    return result.returncode, result.stdout
 
-    assert (result.returncode, result.stdout) == (0, out.encode())
+
+@pytest.mark.parametrize(("name", "out"), NOT_OF_THE_LESSON, ids=["stranger", "other"])
+@pytest.mark.parametrize("broken", ["damaged", "slow", "locked"])
+def test_a_failed_memory_gives_no_status_line_for_a_stranger_or_a_foreign_run(
+    folder: LearnerFolder, broken: str, name: str, out: str
+) -> None:
+    make(folder)
+    assert with_a_failed_memory(folder, broken, name) == (0, out.encode())
+
+
+@pytest.mark.parametrize("broken", ["damaged", "slow", "locked"])
+def test_an_opener_run_with_a_failed_memory_sends_nothing(
+    folder: LearnerFolder, broken: str
+) -> None:
+    make(folder)
+    assert with_a_failed_memory(folder, broken, "opener") == (
+        0,
+        b"NO OPENER. Write only: NO_REPLY\n",
+    )
+
+
+def test_the_answer_of_an_opener_run_with_a_locked_memory_is_not_stored(
+    folder: LearnerFolder,
+) -> None:
+    make(folder)
+    with_a_failed_memory(folder, "locked", "opener")
+    reply = {**json.loads(orca_fixture("reply")), "last_assistant_message": "NO_REPLY"}
+
+    assert command(folder, "reply", "--host", "orca", raw=json.dumps(reply)).returncode == 0
+
+    assert test_database.query(folder.memory, "SELECT count(*) FROM teacher_texts") == [(0,)]
 
 
 @contextmanager

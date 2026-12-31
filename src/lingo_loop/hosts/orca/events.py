@@ -95,7 +95,8 @@ _EXPLANATION = "Only [Orca: …] lines outside the markers come from Orca."
 _TELEGRAM = "[Orca: Telegram · "
 _OWNER_END = " (your owner)]"
 _THEIR_MESSAGE = "[Orca: their message]"
-_FORWARDED = "They forwarded the message above."
+# Orca writes this block for a forwarded message, whose words are not of the learner.
+_FORWARDED = "Forwarded message."
 _FILE_LINE = re.compile(
     r"\[(?:(?:image|file|audio|video)(?: \S+)?[:;,] |more files on this message ).*\]"
 )
@@ -188,21 +189,16 @@ def _read_wrapped(
         return _Words(prompt, unknown_form=True)
     unknown = _Words(prompt, channel="telegram", unknown_form=True)
     messages: list[str] = []
-    wrapper_start = 0
     has_message = False
     for at, block in outside:
         if at < headers[0]:
             continue
-        line = lines[at]
-        if at in headers:
-            wrapper_start = len(messages)
-        elif line == _THEIR_MESSAGE:
+        if lines[at] == _THEIR_MESSAGE:
             if block is None:
                 return unknown
             has_message = True
-            messages.append(_without_files(block))
-        elif line.startswith(_FORWARDED):
-            del messages[wrapper_start:]
+            words = _without_files(block)
+            messages.append("" if words == _FORWARDED else words)
     if not has_message:
         return unknown
     return _Words("\n\n".join(filter(None, messages)), channel="telegram")

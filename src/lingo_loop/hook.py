@@ -11,6 +11,7 @@ from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import (
     CANNOT_KEEP,
     CANNOT_READ,
+    NO_OPENER,
     NOT_OWNER,
     Clock,
     MemoryUnavailable,
@@ -39,6 +40,7 @@ def run_hook(
     at_limit: Callable[[str], None] = lambda line: None,
 ) -> str:
     """Give one event to the memory, and never raise, because a hook must not harm the chat."""
+    failed_opener = ""
     try:
         found = _READERS[host](event, raw)
         if found is None:
@@ -52,7 +54,11 @@ def run_hook(
             with suppress(Exception), open_memory(folder, clock) as memory:
                 memory.take_event(found)
             return line
+        if found.kind == "opener":
+            # The check before the next opener cannot see an opener that the memory did not record.
+            failed_opener = NO_OPENER
+            at_limit(NO_OPENER)
         with open_memory(folder, clock) as memory:
             return memory.take_event(found) or ""
     except Exception as error:
-        return failure_line(event, error)
+        return failed_opener or failure_line(event, error)
