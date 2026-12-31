@@ -35,6 +35,7 @@ def save_reply(
     *,
     folder: Path,
     text_hash: str,
+    case_hash: str,
     evals: Path = EVALS,
 ) -> Path:
     """Write the reply of one case and what the checks and the judge said about it."""
@@ -49,7 +50,7 @@ def save_reply(
             answer.model_dump() | {"quote": redact(answer.quote, folder)} for answer in answers
         ],
         "text_hash": text_hash,
-        "case_hash": loaded.hash,
+        "case_hash": case_hash,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

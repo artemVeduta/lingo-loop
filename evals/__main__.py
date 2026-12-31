@@ -18,7 +18,7 @@ from evals.harness import (
     judge_is_trusted,
     run_jobs,
 )
-from evals.judge import ask_judge
+from evals.judge import ask_judge, result_hash
 from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, estimate, is_stale
 from evals.products.old import OldProduct
 from evals.settings import EVALS, LIMIT_USD
@@ -120,7 +120,7 @@ def _state(line: LedgerLine | None, text_hash: str, case_hash: str) -> str:
 def _report(ledger: Ledger, product: OldProduct, evals: Path) -> int:
     text_hash = product.text_hash()
     rows: list[tuple[Kind, str, str]] = [
-        *(("case", loaded.case.name, loaded.hash) for loaded in load_cases(evals)),
+        *(("case", loaded.case.name, result_hash(loaded.hash)) for loaded in load_cases(evals)),
         *(("flow", name, "") for name in FLOWS),
     ]
     for kind, name, case_hash in rows:

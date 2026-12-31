@@ -18,7 +18,7 @@ from evals.harness import (
     judge_is_trusted,
     run_jobs,
 )
-from evals.judge import Answer, Verdict, judge_hash, labelled_hash
+from evals.judge import Answer, Verdict, judge_hash, labelled_hash, result_hash
 from evals.ledger import DECIDED, Ledger, LedgerLine
 from evals.products.contract import StoredFacts
 
@@ -125,7 +125,7 @@ def one_line(
 def test_one_case_gives_one_line_with_the_text_hash(tmp_path: Path):  # r93
     product = StubProduct()
     line = one_line(tmp_path, product, StubJudge(True, True))
-    assert line.text_hash == product.text_hash() and line.case_hash == "case"
+    assert line.text_hash == product.text_hash() and line.case_hash == result_hash("case")
     assert (line.runs, line.result) == (1, "green")
     assert line.usd == pytest.approx(0.22)
     assert line.models == ["teacher", "judge"] and line.host_version == "2.0"
@@ -135,7 +135,7 @@ def test_one_case_gives_one_line_with_the_text_hash(tmp_path: Path):  # r93
     saved = json.loads((tmp_path / "replies" / "old" / "park.json").read_text(encoding="utf-8"))
     assert saved["reply"] == RUN.text and saved["tool_calls"] == ["Bash"]
     assert [answer["passed"] for answer in saved["judge"]] == [True, True]
-    assert (saved["text_hash"], saved["case_hash"]) == ("text", "case")
+    assert (saved["text_hash"], saved["case_hash"]) == ("text", result_hash("case"))
 
 
 def test_failed_question_is_red(tmp_path: Path):

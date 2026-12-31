@@ -19,6 +19,7 @@ from evals.judge import (
     judge_hash,
     labelled_hash,
     load_labelled,
+    result_hash,
     wrong_labels,
 )
 from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, Result, is_stale
@@ -151,7 +152,7 @@ def case_job(
 ) -> Job:
     """Make the job of one case: one run of the teacher, the free checks, then the judge."""
     case, unseen = loaded.case, loaded.unseen
-    text_hash = product.text_hash()
+    text_hash, case_hash = product.text_hash(), result_hash(loaded.hash)
     red = product.free_red(case)
 
     def line(
@@ -169,7 +170,7 @@ def case_job(
             case.name,
             product.name,
             text_hash=text_hash,
-            case_hash=loaded.hash,
+            case_hash=case_hash,
             result=result,
             usd=usd,
             runs=runs,
@@ -238,6 +239,7 @@ def case_job(
                         verdict.answers if verdict else [],
                         folder=folder,
                         text_hash=text_hash,
+                        case_hash=case_hash,
                         evals=evals,
                     )
                 return line(
@@ -258,7 +260,7 @@ def case_job(
                 raise RuntimeError(str(error)) from error
             raise
 
-    return Job("case", case.name, product.name, start, text_hash, loaded.hash, free=bool(red))
+    return Job("case", case.name, product.name, start, text_hash, case_hash, free=bool(red))
 
 
 def closed_window_jobs(product: OldProduct) -> list[Job]:

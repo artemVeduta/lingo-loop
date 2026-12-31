@@ -35,6 +35,7 @@ def test_reply_file_has_no_private_data(tmp_path: Path, monkeypatch: pytest.Monk
         [Answer(number=1, passed=True, quote=text)],
         folder=folder,
         text_hash="text",
+        case_hash="case",
         evals=tmp_path,
     )
     assert path == tmp_path / "replies" / "old" / "park.json"

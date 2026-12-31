@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals index](/evals/index.md) says that a false statement can also be about another
+  language or about a meaning, and that a change of the judge makes a result `stale`.
 - **Update**: [Evals index](/evals/index.md) says which run gives the saved reply, where the raw
   output of an unseen case is, and that the estimate follows only measured costs.
 - **Update**: [Evals index](/evals/index.md) says when the judge gives a no, what makes a near

@@ -13,7 +13,8 @@ the learner wants to answer) and truth. They also ask about the explanation of a
 but not in a case with `explains: false`. The judge answers both sets in one call.
 
 A no of the judge needs a fault that it can name. A usual simplification that does not mislead
-a B1 learner is true. A labelled reply is good, or it is a near miss with one planned fault. A
+a B1 learner is true. A false statement can also be about another language or about the meaning
+of a sentence. A labelled reply is good, or it is a near miss with one planned fault. A
 near miss names the question that must fail, and it counts as right only when the judge says no
 to that question.
 
@@ -86,8 +87,8 @@ ledger note holds no text of the case or of the reply.
 
 - `green`, `red` - the reply passes or fails the checks and the judge.
 - `guard` - the old product passes the case. The case then guards against a loss.
-- `stale` - the lesson text, the case file or a shared question of the case changed after the
-  result.
+- `stale` - the lesson text, the case file, a shared question of the case, or the text or the
+  model of the judge changed after the result.
 - `invalid` - the run does not count, because of a denied tool call or a bad judge answer.
 - `stopped` - the run did not end, for example at a time limit, an interrupt, or a
   SIGTERM or SIGHUP signal.

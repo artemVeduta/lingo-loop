@@ -181,6 +181,23 @@ def test_another_shared_question_makes_a_result_stale(
     assert names(evals.evals).count("park") == 2
 
 
+@pytest.mark.parametrize("name", ["JUDGE_TEXT", "JUDGE_MODEL"])
+def test_another_judge_makes_a_result_stale(
+    evals: Stubs, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, name: str
+):  # r149
+    write_case(evals.evals / "cases", "park")
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "park") == 0
+    assert evals("report") == 0
+    assert "park old guard" in capsys.readouterr().out.splitlines()
+    monkeypatch.setattr(f"evals.judge.{name}", "other")
+    assert evals("report") == 0
+    assert "park old stale" in capsys.readouterr().out.splitlines()
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "--baseline") == 0
+    assert names(evals.evals).count("park") == 2
+
+
 @pytest.mark.parametrize(
     ("changes", "state"),
     [({"guard": True}, "guard"), ({}, "green"), ({"result": "stopped"}, "stopped")],
