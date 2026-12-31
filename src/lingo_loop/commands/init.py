@@ -27,6 +27,7 @@ from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import open_memory, system_clock
 from lingo_loop.message_sources import find_messages
 from lingo_loop.old_history import find_old_history
+from lingo_loop.old_skills import find_old_files
 from lingo_loop.teaching import fixed_copy
 from lingo_loop.terminal.menu import MenuItem, choose, confirm
 from lingo_loop.terminal.output import Result, prints_result, says_when_slow
@@ -68,22 +69,38 @@ def _blocked_action(plan: Plan) -> str | None:
     return "\n".join(actions) or None
 
 
+def _old_plan_lines(plan: Plan) -> list[str]:
+    if plan.old is None:
+        return []
+    lines: list[str] = []
+    if plan.old.remove:
+        lines.append("I will remove these old files of lingo-loop 0.1:")
+        lines += [f"  {path}" for path in plan.old.remove]
+    return lines + [
+        f"I will leave this old file, because it was changed or is a link: {path}"
+        for path in plan.old.kept
+    ]
+
+
 def plan_lines(plan: Plan, new_memory: bool) -> list[str]:
-    lines = ["I will write these files:"]
-    if new_memory:
-        lines.append(f"  {plan.folder.memory}")
-    lines += [f"  {file.path}" for host in plan.hosts for file in host.files if file.write]
-    lines += [
+    made = [f"  {plan.folder.memory}"] if new_memory else []
+    made += [f"  {file.path}" for host in plan.hosts for file in host.files if file.write]
+    made += [
         f"  {config.path} (only the settings of the teacher)"
         for host in plan.hosts
         for config in host.configs
     ]
-    return lines + _blocked_lines(plan)
+    lines = ["I will write these files:", *made] if made else []
+    return lines + _old_plan_lines(plan) + _blocked_lines(plan)
 
 
 def writes(plan: Plan, new_memory: bool) -> bool:
-    return new_memory or any(
-        host.configs or any(file.write for file in host.files) for host in plan.hosts
+    """Tell if the plan writes or removes a file, which needs a yes."""
+    removes = plan.old is not None and bool(plan.old.remove)
+    return (
+        new_memory
+        or removes
+        or any(host.configs or any(file.write for file in host.files) for host in plan.hosts)
     )
 
 
@@ -111,6 +128,24 @@ def moved_lines(applied: Applied) -> list[str]:
     return [
         f"The file {path} had another text. I made it again, and the old text is in {path}.old."
         for path in applied.moved_aside
+    ]
+
+
+def _old_lines(plan: Plan, applied: Applied) -> list[str]:
+    """Name each old file that went, stayed or could not go."""
+    lines: list[str] = []
+    if applied.old.removed:
+        lines.append("I removed these old files of lingo-loop 0.1:")
+        lines += [f"  {path}" for path in applied.old.removed]
+    planned = plan.old.kept if plan.old else []
+    lines += [
+        f"I left this old file, because it was changed or is a link: {path}. "
+        "Delete it if you do not need it."
+        for path in dict.fromkeys([*planned, *applied.old.kept])
+    ]
+    return lines + [
+        f"I could not remove this old file: {path} ({error}). Delete it yourself."
+        for path, error in applied.old.failed
     ]
 
 
@@ -245,6 +280,7 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         plan = replace(plan, hosts=[host for host in plan.hosts if host.host in keys])
     if not any(host.files for host in plan.hosts):
         return _nothing_to_set_up(plan)
+    plan = replace(plan, old=find_old_files())
     new_memory = not folder.memory.exists()
     notice = memory_notice(folder) if new_memory else []
     if not yes and writes(plan, new_memory):
@@ -264,5 +300,5 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
     elif failures:
         unchanged = "Each file is up to date."
     summary, lines = _done_lines(plan, applied, unchanged)
-    lines += [*steps, *failures, *lost, *_move_lines(folder)]
+    lines += [*_old_lines(plan, applied), *steps, *failures, *lost, *_move_lines(folder)]
     return Result(not blocked, summary, [*lines, *blocked, *notice], _blocked_action(plan))

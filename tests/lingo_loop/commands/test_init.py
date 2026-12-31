@@ -25,6 +25,7 @@ from tests.lingo_loop.commands.test_bot import install_bot, make_folder
 from tests.lingo_loop.fakes import HERMES_TOOLSETS, FakeHostCommands, FakeHostSetup, FakeOrca
 from tests.lingo_loop.histories import claude_history, codex_session
 from tests.lingo_loop.memory import test_database
+from tests.lingo_loop.old_releases import write_old
 from tests.lingo_loop.test_hook import fixture, hook
 
 DOWN, ESC, ENTER, CTRL_C = "\x1b[B", "\x1b", "\r", "\x03"
@@ -698,19 +699,6 @@ def test_the_host_memory_and_the_old_skills_are_off(
     assert {key: _value(config, key) for key in OFF[host]} == OFF[host]
 
 
-def test_the_old_skills_stay(
-    home: Path, monkeypatch: pytest.MonkeyPatch, computer: Computer
-) -> None:
-    _three(computer)
-    for folder in (".codex", ".hermes", ".openclaw"):
-        _write(home / folder / "skills" / "tutor-setup" / "SKILL.md", f"old skill of {folder}\n")
-    _write(home / ".hermes" / "profiles" / "lingo-loop" / "SOUL.md", "old profile\n")
-    old = _files(home)
-    result = _run(monkeypatch, args=_of(*NEW_HOSTS))
-    assert result.exit_code == 0, result.output
-    assert {path: path.read_bytes() for path in old} == old
-
-
 @pytest.mark.parametrize("host", PROFILE_HOSTS)
 def test_no_host_config_in_the_list(
     monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
@@ -898,3 +886,200 @@ def test_a_note_in_a_made_file(
     assert path.read_text(encoding="utf-8") == good
     assert len([line for line in result.stdout.splitlines() if f"{path}.old" in line]) == 1
     assert path.with_name(f"{path.name}.old").read_text(encoding="utf-8").endswith("my note\n")
+
+
+PLAN_GO = "I will remove these old files of lingo-loop 0.1:"
+PLAN_STAY = "I will leave this old file, because it was changed or is a link: "
+WENT = "I removed these old files of lingo-loop 0.1:"
+WRITE = "I will write these files:"
+QUESTION = "Do you want to apply this plan?"
+SAY_YES = (ENTER, DOWN, ENTER)
+
+
+def _old(folder: str, app: str = "claude_code", skill: str = "tutor-setup") -> Path:
+    """Write one unchanged old skill below a folder of the home."""
+    (path,) = write_old(Path.home() / folder, app, "0.1.5", f"skills/{skill}/SKILL.md")
+    return path
+
+
+def _changed_old(skill: str = "tutor-book") -> Path:
+    path = _old(".claude", skill=skill)
+    path.write_text("my own skill\n", encoding="utf-8")
+    return path
+
+
+def _stays_line(path: Path) -> str:
+    return (
+        f"I left this old file, because it was changed or is a link: {path}. "
+        "Delete it if you do not need it."
+    )
+
+
+def test_the_old_files_of_each_app_go(monkeypatch: pytest.MonkeyPatch) -> None:
+    paths = [_old(".claude"), _old(".codex", "codex")]
+    result = _run(monkeypatch, *SAY_YES)
+    assert result.exit_code == 0, result.output
+    plan, _, done = result.stdout.partition(QUESTION)
+    lines = plan.splitlines()
+    at = lines.index(PLAN_GO)
+    assert lines[at + 1 : at + 3] == [f"  {path}" for path in paths]
+    lines = done.splitlines()
+    at = lines.index(WENT)
+    assert lines[at + 1 : at + 3] == [f"  {path}" for path in paths]
+    assert not any(path.exists() for path in paths)
+
+
+@pytest.mark.parametrize(
+    "app, default, variable, value, other",
+    [
+        ("claude_code", ".claude", "CLAUDE_CONFIG_DIR", "other", "other"),
+        ("hermes", ".hermes", "HERMES_HOME", "other/profiles/work", "other/profiles/work"),
+        ("openclaw", ".openclaw", "OPENCLAW_HOME", "other", "other/.openclaw"),
+    ],
+)
+def test_the_folder_of_a_variable(
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    app: str,
+    default: str,
+    variable: str,
+    value: str,
+    other: str,
+) -> None:
+    monkeypatch.setenv(variable, str(home / value))
+    paths = [_old(default, app), _old(other, app)]
+    result = _run(monkeypatch, *SAY_YES)
+    assert result.exit_code == 0, result.output
+    assert not any(path.exists() for path in paths)
+
+
+def test_only_old_files_are_left(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _run(monkeypatch, args=YES).exit_code == 0
+    path = _old(".claude")
+    result = _run(monkeypatch, *SAY_YES)
+    assert result.exit_code == 0, result.output
+    assert f"{PLAN_GO}\n  {path}\n{QUESTION}" in result.stdout
+    assert WRITE not in result.stdout
+    assert not path.exists()
+
+
+@pytest.mark.parametrize("keys", [(ENTER, ENTER), (ENTER, ESC)], ids=["no", "escape"])
+def test_a_stop_removes_nothing(monkeypatch: pytest.MonkeyPatch, keys: tuple[str, ...]) -> None:
+    paths = write_old(Path.home() / ".claude", "claude_code", "0.1.5", "skills/")
+    result = _run(monkeypatch, *keys)
+    assert result.exit_code == 1
+    assert PLAN_GO in result.stdout
+    assert all(path.exists() for path in paths)
+
+
+@pytest.mark.parametrize(
+    "programs, keys",
+    [((), ()), (("claude",), (" ", ENTER, ESC))],
+    ids=["no_app", "none_selected"],
+)
+def test_no_app_removes_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+    computer: Computer,
+    programs: tuple[str, ...],
+    keys: tuple[str, ...],
+) -> None:
+    computer(programs=programs)
+    path = _old(".claude")
+    result = _run(monkeypatch, *keys)
+    assert result.exit_code == 1, result.output
+    assert str(path) not in result.stdout
+    assert path.exists()
+
+
+@pytest.mark.parametrize("fault", ["files_fail", "prepare_fails"])
+def test_each_app_blocked_removes_nothing(
+    fake: FakeHostSetup, computer: Computer, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    computer(programs=())
+    setattr(fake, fault, True)
+    path = _old(".claude")
+    result = _run(monkeypatch, *SAY_YES)
+    assert result.exit_code == 1, result.output
+    assert WENT not in result.stdout
+    assert path.exists()
+
+
+def test_the_json_names_each_old_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    path, changed = _old(".claude"), _changed_old()
+    result = _run(monkeypatch, args=[*YES, "--json"])
+    assert result.exit_code == 0, result.output
+    details = json.loads(result.stdout)["details"]
+    assert f"  {path}" in details
+    assert details.count(_stays_line(changed)) == 1
+    assert not path.exists() and changed.exists()
+
+
+def test_a_file_that_changes_at_the_question_stays(monkeypatch: pytest.MonkeyPatch) -> None:
+    path, changed = _old(".claude"), _changed_old()
+
+    def yes_after_an_edit(lines: list[str]) -> bool:
+        assert f"{PLAN_STAY}{changed}" in lines
+        path.write_text("an edit\n", encoding="utf-8")
+        return True
+
+    monkeypatch.setattr(init, "approves", yes_after_an_edit)
+    result = _run(monkeypatch, ENTER)
+    assert result.exit_code == 0, result.output
+    lines = result.stdout.splitlines()
+    assert [lines.count(_stays_line(p)) for p in (path, changed)] == [1, 1]
+    assert WENT not in lines
+    assert path.exists()
+
+
+def test_a_file_that_cannot_go_does_not_stop_the_setup(monkeypatch: pytest.MonkeyPatch) -> None:
+    stuck, path = _old(".claude"), _old(".claude", skill="tutor-book")
+    unlink = Path.unlink
+
+    # A patch and not the rights of the folder, because they do not stop root.
+    def refuses(self: Path, missing_ok: bool = False) -> None:
+        if self == stuck:
+            raise PermissionError("no right")
+        unlink(self, missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", refuses)
+    result = _run(monkeypatch, *SAY_YES)
+    assert result.exit_code == 0, result.output
+    line = f"I could not remove this old file: {stuck} (no right). Delete it yourself."
+    assert line in result.stdout.splitlines()
+    assert stuck.exists() and not path.exists()
+    assert current_folder().memory.exists()
+
+
+def test_no_old_file_gives_no_line(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    result = _run(monkeypatch, *SAY_YES)
+    assert result.exit_code == 0, result.output
+    assert not re.search(r"\bold\b", result.stdout.replace(str(home), ""))
+
+
+def test_a_changed_old_file_is_left(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _run(monkeypatch, args=YES).exit_code == 0
+    changed = _changed_old()
+    result = _run(monkeypatch, ENTER)
+    assert result.exit_code == 0, result.output
+    assert QUESTION not in result.stdout
+    start = f"cd {current_folder().root} && claude"
+    assert result.stdout.endswith(f"{UPDATED}\n{start}\n{_stays_line(changed)}\n")
+    assert changed.exists()
+
+
+def test_the_old_data_stays(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    kept = [
+        _write(home / ".local" / "state" / "language-tutor" / "history.sqlite3", "a history"),
+        _write(home / ".config" / "language-tutor" / "profile.yaml", "level_target: B1\n"),
+        _write(home / ".config" / "language-tutor" / "preferences.yaml", "tone: calm\n"),
+        _write(
+            home / ".claude" / "plugins" / "installed_plugins.json",
+            '{"plugins": {"lingo-loop@lingo-loop": []}}',
+        ),
+    ]
+    before = [path.read_bytes() for path in kept]
+    path = _old(".claude")
+    result = _run(monkeypatch, *SAY_YES)
+    assert result.exit_code == 0, result.output
+    assert not path.exists()
+    assert [path.read_bytes() for path in kept] == before

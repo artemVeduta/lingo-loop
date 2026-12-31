@@ -13,6 +13,7 @@ from lingo_loop.installation import Applied, Plan, apply, computer_time_zone, ma
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import system_clock
 from tests.lingo_loop.fakes import FakeHostCommands, FakeHostSetup
+from tests.lingo_loop.old_releases import write_old
 
 PROGRAM = Path("/opt/lingo/bin/tutor")
 MADE = (".claude/agents/teacher.md", ".claude/settings.json", ".mcp.json")
@@ -62,6 +63,12 @@ def test_a_second_apply_changes_nothing() -> None:
     _init()
     applied = _init()
     assert (applied.changed, applied.moved_aside, applied.prepared.state) == (False, [], "ready")
+
+
+def test_a_plan_with_no_old_files_removes_nothing(home: Path) -> None:
+    (path,) = write_old(home / ".claude", "claude_code", "0.1.5", "skills/tutor-setup/")
+    assert _init().old.removed == []
+    assert path.exists()
 
 
 def test_the_list_has_relative_paths_and_hashes() -> None:
@@ -164,7 +171,11 @@ def test_a_stop_in_the_middle_is_repaired(monkeypatch: pytest.MonkeyPatch) -> No
     assert applied.moved_aside == []
     assert _plan().hosts[0].state == "installed"
     assert sorted(path.name for path in current_folder().root.rglob("*") if path.is_file()) == [
-        ".mcp.json", "made-files.json", "memory.sqlite3", "settings.json", "teacher.md"
+        ".mcp.json",
+        "made-files.json",
+        "memory.sqlite3",
+        "settings.json",
+        "teacher.md",
     ]
 
 
@@ -179,9 +190,7 @@ def test_a_damaged_list_stops() -> None:
     "zone, found",
     [("Europe/Sofia", "Europe/Sofia"), (":Europe/Sofia", "Europe/Sofia"), ("No/Zone", "UTC")],
 )
-def test_time_zone_of_the_variable(
-    monkeypatch: pytest.MonkeyPatch, zone: str, found: str
-) -> None:
+def test_time_zone_of_the_variable(monkeypatch: pytest.MonkeyPatch, zone: str, found: str) -> None:
     monkeypatch.setenv("TZ", zone)
     assert computer_time_zone() == found
 
