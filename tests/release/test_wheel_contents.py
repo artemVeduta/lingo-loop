@@ -8,14 +8,9 @@ tree under ``language_tutor/_assets/<host-package>/<relative-path>``.
 
 from __future__ import annotations
 
-import shutil
-import subprocess
-import sys
 import tomllib
 import zipfile
 from pathlib import Path
-
-import pytest
 
 from language_tutor.installer.providers.claude import ClaudeInstaller
 from language_tutor.installer.providers.codex import CodexInstaller
@@ -40,27 +35,6 @@ def _expected_wheel_paths() -> list[str]:
             for rel in area.files:
                 paths.append(f"language_tutor/_assets/{area.bundled_assets_root_rel}/{rel}")
     return paths
-
-
-@pytest.fixture(scope="module")
-def built_wheel(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    if shutil.which("uv") is None:
-        pytest.skip("uv not on PATH; cannot build wheel")
-    out_dir = tmp_path_factory.mktemp("wheel-out")
-    result = subprocess.run(
-        ["uv", "build", "--wheel", "--out-dir", str(out_dir)],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        sys.stdout.write(result.stdout)
-        sys.stderr.write(result.stderr)
-        raise AssertionError(f"`uv build --wheel` failed (exit {result.returncode})")
-    wheels = sorted(out_dir.glob("lingo_loop-*.whl"))
-    assert wheels, f"no wheel produced in {out_dir}"
-    return wheels[-1]
 
 
 def test_wheel_bundles_every_provider_declared_file(built_wheel: Path) -> None:
