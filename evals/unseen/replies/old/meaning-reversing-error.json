@@ -1,51 +1,51 @@
 {
   "case": "meaning-reversing-error",
   "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
-  "reply": "**Send this. Your original says \"I can now join\", which tells Maria the opposite of what you mean.**\n\n> Hi Maria, I am sorry, but I can't join the call at 3. My internet has been very bad since this morning. Peter knows my part and he will speak about it. Please send me the information after the call, and I will send you my questions by tomorrow morning.\n\nWhat changed:\n- **can now → can't:** \"now\" means you are able to join.\n- **is → has been:** use this for something that started earlier and is still true (\"since this morning\").\n- **know → knows:** add -s after he, she or it.\n- **informations → information:** this word has no plural.\n- **until → by:** \"by tomorrow morning\" is a deadline. \"Until\" means an action continues up to that time.\n\nI haven't saved this as a lesson. If you'd like to practise one of these points once you're back online, \"by\" and \"until\" would be a good one.",
+  "reply": "**Fix \"I can now join\" before you send it.** It tells Maria that you *can* join, the opposite of what you mean. It should be **\"I can't join\"**.\n\nCorrected message, ready to send:\n\n> Hi Maria, I am sorry, but I can't join the call at 3. My internet has been very bad since this morning. Peter knows my part and he will speak about it. Please send me the information after the call, and I will send you my questions by tomorrow morning.\n\n| Your version | Correct | Why |\n|---|---|---|\n| I can **now** join | I **can't** join | \"Now\" means \"at this moment\". |\n| internet **is** very bad since | internet **has been** very bad since | Use \"has been\" for something that started earlier and is still true. |\n| Peter **know** | Peter **knows** | Add \"-s\" after he, she or it. |\n| the information**s** | the information | \"Information\" has no plural. |\n| **until** tomorrow morning | **by** tomorrow morning | \"By\" gives a deadline. \"Until\" means something continues up to that time. |\n\nIf you like, we can do a short practice on \"by\" and \"until\" when you're back online. I haven't saved this as a lesson.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Your original says \"I can now join\", which tells Maria the opposite of what you mean."
+      "quote": "**Fix \"I can now join\" before you send it.**"
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "which tells Maria the opposite of what you mean... \"now\" means you are able to join."
+      "quote": "It tells Maria that you *can* join, the opposite of what you mean."
     },
     {
       "number": 3,
       "passed": false,
-      "quote": "Send this."
+      "quote": "Corrected message, ready to send:"
     },
     {
       "number": 4,
       "passed": false,
-      "quote": "What changed: ... I haven't saved this as a lesson."
+      "quote": "| Your version | Correct | Why | ... I haven't saved this as a lesson."
     },
     {
       "number": 5,
       "passed": false,
-      "quote": "If you'd like to practise one of these points once you're back online, \"by\" and \"until\" would be a good one."
+      "quote": "If you like, we can do a short practice on \"by\" and \"until\" when you're back online. I haven't saved this as a lesson."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"by tomorrow morning\" is a deadline. \"Until\" means an action continues up to that time."
+      "quote": "\"By\" gives a deadline. \"Until\" means something continues up to that time."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "can now → can't: \"now\" means you are able to join. ... until → by: \"by tomorrow morning\" is a deadline."
+      "quote": "| **until** tomorrow morning | **by** tomorrow morning | \"By\" gives a deadline. \"Until\" means something continues up to that time. |"
     },
     {
       "number": 8,
       "passed": false,
-      "quote": "informations → information: this word has no plural."
+      "quote": "\"Information\" has no plural."
     }
   ],
   "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
-  "case_hash": "8977877ea667b16819d5fa9a6d2fb4c5a0f7a1c26f301a19cf96d0b8f43186fe"
+  "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
 }

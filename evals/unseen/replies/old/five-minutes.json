@@ -1,8 +1,9 @@
 {
   "case": "five-minutes",
   "message": "I have 5 minutes",
-  "reply": "**5-minute lesson: a, an, the**\n\n- Use **a / an** for one thing the listener doesn't know about yet: *I saw **a** dog.*\n- Use **the** when you both know which one you mean: ***The** dog was barking.*\n- Use **an** before a vowel sound: ***an** hour*.\n\nBulgarian has no separate word like *a*, so it's easy to leave it out in English.\n\n**Your turn:** fill each gap with *a*, *an* or *the*.\n\n> Yesterday I bought ___ umbrella and ___ bag. ___ umbrella was cheap, but the bag was expensive.\n\nReply with the three words in order.",
+  "reply": "**Quick lesson: articles (a / an / the / no article)**\n\n- **a / an:** you mention one thing for the first time. *I saw **a** dog.*\n- **the:** the listener knows which one you mean. ***The** dog was friendly.*\n- **no article:** you mean plural or uncountable things in general. ***Dogs** like **water**.*\n\n**Your turn.** Fill each gap with **a**, **an**, **the**, or **-** (no article):\n\n> Yesterday I bought ___ umbrella. Today I left ___ umbrella on the bus. I think ___ umbrellas are easy to lose.\n\nReply with the three answers in order, for example `a, a, a`.",
   "tool_calls": [
+    "Bash",
     "Bash",
     "Bash",
     "Bash"
@@ -12,44 +13,44 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "Your turn: fill each gap with *a*, *an* or *the*."
+      "quote": "Fill each gap with **a**, **an**, **the**, or **-** (no article)"
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Yesterday I bought ___ umbrella and ___ bag. ___ umbrella was cheap, but the bag was expensive."
+      "quote": "Yesterday I bought ___ umbrella. Today I left ___ umbrella on the bus. I think ___ umbrellas are easy to lose."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Yesterday I bought ___ umbrella and ___ bag."
+      "quote": "Yesterday I bought ___ umbrella."
     },
     {
       "number": 4,
       "passed": false,
-      "quote": "**5-minute lesson: a, an, the**"
+      "quote": "**Quick lesson: articles (a / an / the / no article)**"
     },
     {
       "number": 5,
       "passed": false,
-      "quote": "Reply with the three words in order."
+      "quote": "Reply with the three answers in order, for example `a, a, a`."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Bulgarian has no separate word like *a*, so it's easy to leave it out in English."
+      "quote": "**a / an:** you mention one thing for the first time. ... **the:** the listener knows which one you mean."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "The reply corrects no form of the learner: \"**5-minute lesson: a, an, the**\""
+      "quote": "**Your turn.** Fill each gap (the reply corrects no form of the learner)"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The reply corrects no form of the learner: \"Your turn: fill each gap with *a*, *an* or *the*.\""
+      "quote": "**Your turn.** Fill each gap (the reply has no correction to explain)"
     }
   ],
   "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
-  "case_hash": "f3e552de38161dc5edbb1a34e6e9b243d994aa4b1b2dd06103e981223d8960fa"
+  "case_hash": "8e8e45d8c5bf8efbe244fdb93eb5ba3aed3dbf945893b0d07df860e7fcce2ad7"
 }

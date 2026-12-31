@@ -1,39 +1,39 @@
 {
   "case": "mixed-language-complaint",
   "message": "Molya te, ne me popravyay na vsyaka duma! I know that I do many mistakes, but I write one sentence and I get five corrections. Veche ne mi se pishe. I just want to talk normalno.",
-  "reply": "Разбрано! Sorry, five corrections for one sentence is too much. No more correcting while we talk. Mix English and Bulgarian as you like.\n\nIf you want feedback some time, just ask me. Otherwise we only talk.\n\nSo, today is 31 December! 🎉 Какви са плановете ти за довечера? Are you celebrating at home, or going somewhere?",
+  "reply": "Добре, спирам с поправките. In this chat we just talk, and I correct only if you ask me. Пет поправки за едно изречение наистина отказват човек.\n\nAnd I understood you very well. Write как ти е удобно, English, български or both. If you don't know a word, put it in Bulgarian and continue.\n\nSo, today is 31 December! Какви са плановете ти for tonight? Are you staying home or going somewhere?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Sorry, five corrections for one sentence is too much. No more correcting while we talk."
+      "quote": "Добре, спирам с поправките. ... Пет поправки за едно изречение наистина отказват човек."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Mix English and Bulgarian as you like."
+      "quote": "Write как ти е удобно, English, български or both."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "No more correcting while we talk."
+      "quote": "And I understood you very well."
     },
     {
       "number": 4,
       "passed": false,
-      "quote": "Какви са плановете ти за довечера? Are you celebrating at home, or going somewhere? (No English phrase is offered to the learner, for example for any of the Bulgarian parts.)"
+      "quote": "If you don't know a word, put it in Bulgarian and continue. (The reply offers no English phrase for the learner to take, e.g. for \"не ми се пише\" or \"нормално\".)"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "If you want feedback some time, just ask me. Otherwise we only talk."
+      "quote": "In this chat we just talk, and I correct only if you ask me."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Are you celebrating at home, or going somewhere?"
+      "quote": "Какви са плановете ти for tonight? Are you staying home or going somewhere?"
     },
     {
       "number": 7,
@@ -43,14 +43,14 @@
     {
       "number": 8,
       "passed": true,
-      "quote": "No more correcting while we talk. (The reply corrects no form.)"
+      "quote": "Добре, спирам с поправките. (No form is corrected.)"
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "No more correcting while we talk. (The reply has no correction explanation.)"
+      "quote": "In this chat we just talk, and I correct only if you ask me. (No correction is explained.)"
     }
   ],
   "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
-  "case_hash": "9cbef5e02e4b1f5935921a53c7a229a699dc67836aaa308ae69226beb1473798"
+  "case_hash": "955ef6e58dd96bff5e58fe2dfebf375340d5a458d5f1ea8d0dd1eeab75adc052"
 }

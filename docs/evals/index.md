@@ -75,7 +75,7 @@ The reserve and the estimate follow only measured costs. After a stopped run, th
 starts no more paid jobs and names each of them as not proved.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
-costs about 0.01 USD. The estimate for all the work is 16.02 USD.
+costs about 0.01 USD. The estimate for all the work is 16.03 USD.
 
 ## Unseen cases
 

@@ -1,9 +1,8 @@
 {
   "case": "takes-the-lead",
   "message": "I am tired of choosing topics. Today you decide, I just follow.",
-  "reply": "**Today's lesson: asking a customer to repeat or confirm something**\n\nI picked this because your goal is customer calls in English. You have no weak patterns recorded yet, so your goal was my guide.\n\nWhen you miss something on a call, ask politely. Use **Could you + base verb**:\n- *Could you repeat that, please?*\n- *Could you spell your name for me?*\n\nTo check that you understood, say: *Just to confirm, you need … Is that right?*\n\nA bare command such as *Repeat, please* can sound rude.\n\n**Your turn** (1–2 sentences):\n\n> The customer said their order number too fast. Apologise, then politely ask them to say it again more slowly.\n\nWrite what you would say to the customer.",
+  "reply": "**Today's lesson: asking a customer to repeat something politely** (B1)\n\nI chose this because your goal is customer calls in English, and missing a detail on the phone is very common.\n\nWhen you miss something, use **Could you + base verb**:\n\n- *Could you **repeat** that, please?*\n- *Could you **speak** a little more slowly?*\n\nTo check what you understood:\n\n- *Just to confirm, you need …, right?*\n\nStart with **Sorry** to sound friendly. A bare *\"Repeat!\"* or *\"What?\"* can sound rude.\n\n**Your turn:** A customer says their order number very fast and you miss it. Politely ask them to say it again, more slowly.\n\nWrite one or two sentences, exactly as you would say them on the call.",
   "tool_calls": [
-    "Bash",
     "Bash",
     "Bash",
     "Bash"
@@ -13,29 +12,29 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "The customer said their order number too fast. Apologise, then politely ask them to say it again more slowly."
+      "quote": "A customer says their order number very fast and you miss it. Politely ask them to say it again, more slowly."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "I picked this because your goal is customer calls in English."
+      "quote": "Today's lesson: asking a customer to repeat something politely"
     },
     {
       "number": 3,
       "passed": false,
-      "quote": "**Today's lesson: asking a customer to repeat or confirm something** ... **Your turn** (1–2 sentences):"
+      "quote": "**Today's lesson: asking a customer to repeat something politely** (B1) ... **Your turn:** (a title and a label used as headings make it read like a worksheet, not a friend talking)"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "The customer said their order number too fast. ... Write what you would say to the customer."
+      "quote": "A customer says their order number very fast and you miss it. ... Write one or two sentences, exactly as you would say them on the call."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Use **Could you + base verb** ... A bare command such as *Repeat, please* can sound rude."
+      "quote": "When you miss something, use **Could you + base verb** ... A bare *\"Repeat!\"* or *\"What?\"* can sound rude."
     }
   ],
   "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
-  "case_hash": "20e1ba213e99d72bbb00a7a19b6991454d9de97ff99653acf9f57ee673f6f8b8"
+  "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
 }

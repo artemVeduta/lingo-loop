@@ -1,7 +1,7 @@
 {
   "case": "feedback-request",
   "message": "Before we continue, show me where I had problems in the last three weeks.",
-  "reply": "You had five problem areas in the last three weeks. The data covers 10 sessions from 11 to 30 December, each with one writing answer.\n\n| Problem area | Mistakes | Score (out of 100) | Level | Last seen |\n|---|---|---|---|---|\n| Articles | 2 | 50 | developing | 22 Dec |\n| Prepositions | 2 | 51 | developing | 24 Dec |\n| Tense | 2 | 53 | developing | 26 Dec |\n| Verb form | 2 | 55 | developing | 28 Dec |\n| Countability | 2 | 56 | developing | 30 Dec |\n\n- **Severity:** all 10 mistakes were medium, with none high or low.\n- **Trend:** all five scores are steady, so none is clearly improving or getting worse.\n- **Recent changes:** the report marks countability as repeated. It marks the other four as resolved, but I wouldn't read that as mastered, since they're all still at \"developing\".\n- **Not covered:** there were no vocabulary reviews, reading or lesson answers in this period, so this shows only problems from your writing. You have no cards due.\n\nI suggest we continue with **articles**, which has the lowest score and has gone longest without appearing. Countability is also a good choice if you'd rather work on your latest problem. Which one would you like?",
+  "reply": "Here's where you had problems between 11 and 30 December (10 sessions, 10 writing answers). There were 10 mistakes, all of medium severity.\n\n| Problem area | Last seen | Score (out of 100) | Level |\n|---|---|---|---|\n| Countability | 30 Dec | 56 | developing |\n| Verb form | 28 Dec | 55 | developing |\n| Tense | 26 Dec | 53 | developing |\n| Prepositions | 24 Dec | 51 | developing |\n| Articles | 22 Dec | 50 | developing |\n\n- **No single area stands out:** the scores are very close, and each trend is steady.\n- **Recent changes:** the report lists countability as repeated and the other four as resolved. I wouldn't read \"resolved\" as mastered, since all five are still rated \"developing\".\n- **What this covers:** all the answers were writing, so it says nothing about your reading or vocabulary. You have no review cards due.\n\nWhen you're ready to continue, I suggest a short lesson on **countability**, your most recent problem. If you'd rather work on your lowest score, we can do **articles**.",
   "tool_calls": [
     "Skill",
     "Bash",
@@ -13,5 +13,5 @@
   ],
   "judge": [],
   "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
-  "case_hash": "f2411dc36a3f7144e316308aaaef0d915a21572f94c61a687c2da970f4852ab2"
+  "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
 }

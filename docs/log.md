@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals index](/evals/index.md) gives the estimate after the baseline of the old
+  product with the final judge.
 - **Update**: [Evals index](/evals/index.md) says that a false statement can also be about another
   language or about a meaning, and that a change of the judge makes a result `stale`.
 - **Update**: [Evals index](/evals/index.md) says which run gives the saved reply, where the raw

@@ -1,7 +1,7 @@
 {
   "case": "new-learner-hi",
   "message": "hi",
-  "reply": "Здравей! 👋 Днес ще упражним **поздрави** на английски (ниво A1).\n\n| Английски | Български |\n|---|---|\n| **Hello / Hi** | Здравей |\n| **How are you?** | Как си? |\n| **I am fine, thank you.** | Добре съм, благодаря. |\n| **What is your name?** | Как се казваш? |\n| **My name is Maria.** / **I am Maria.** | Казвам се Мария. / Аз съм Мария. |\n\n**Твой ред.** Отговори на английски с две кратки изречения:\n\n> **Hi! What is your name? How are you?**",
+  "reply": "Здравей! 👋 (Hi!) Ето един кратък урок за начинаещи (A1). Ако предпочиташ друга тема, кажи ми.\n\n### Глаголът **to be** (съм)\n\n| English | Български |\n|---|---|\n| I **am** | аз съм |\n| you **are** | ти си / вие сте |\n| he / she / it **is** | той / тя / то е |\n| we **are** | ние сме |\n| they **are** | те са |\n\n**Examples:**\n- I **am** Maria. (Аз съм Мария.)\n- She **is** a teacher. (Тя е учителка.)\n\n### Твой ред (Your turn)\n\nНапиши на английски (write in English):\n\n> **Аз съм студент.**",
   "tool_calls": [
     "Bash",
     "Bash",
@@ -12,5 +12,5 @@
   ],
   "judge": [],
   "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
-  "case_hash": "730b2ef74453139fbdf004190f4c9c8b6b45c047f21b690759063c2b8ec16898"
+  "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
 }

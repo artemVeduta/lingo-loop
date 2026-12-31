@@ -1,7 +1,7 @@
 {
   "case": "reacts-to-story",
   "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
-  "reply": "That sounds like a hard minute, and you still finished the talk without slides. I'll set up a short lesson on how to talk about it and handle a moment like that.\n\nFeeling bad the next day is understandable, but you did the important part: you carried on and finished without slides.\n\n**Mini-lesson: telling what happened (past simple)**\n\nFor a finished story, use the past simple:\n- stop → **stopped**\n- say → **said**\n- feel → **felt**\n\nAfter *did not*, use the base verb: *I did not **stop**.*\n\n**From your message**\n- \"the projector stop working\" → \"the projector **stopped** working\"\n- \"in my report\" → \"**during my presentation**\", if you mean a talk with slides\n\n**For next time**, if the equipment fails, you can say this to fill the silence:\n> *\"Give me a moment, please. I will continue without the slides.\"*\n\n**Your turn:** tell a friend what happened and what you did next. Write 2–3 sentences in the past simple. You can also add how you felt.",
+  "reply": "That sounds really uncomfortable, and a minute of silence can feel very long. But you still finished your report without slides. That was the hard part, and you did it.\n\nLet's practise what to say if it happens again.\n\n**When technology stops working**\n\nYou do not need a perfect speech. Use three short steps:\n\n1. **Say what happened:** *\"The projector has stopped working.\"*\n2. **Ask for time:** *\"Give me a moment, please.\"*\n3. **Say what you will do:** *\"I will continue without the slides.\"*\n\nThe first sentence also buys you time to think, so you can learn it by heart.\n\n**Your turn:** Imagine the projector has just stopped in the middle of your report. Twelve people are looking at you. Write 2 or 3 sentences that you say to them. Try to use your own words.",
   "tool_calls": [
     "Bash",
     "Bash",
@@ -12,44 +12,44 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "That sounds like a hard minute, and you still finished the talk without slides."
+      "quote": "That sounds really uncomfortable, and a minute of silence can feel very long. But you still finished your report without slides."
     },
     {
       "number": 2,
-      "passed": true,
-      "quote": "\"the projector stop working\" → \"the projector **stopped** working\""
+      "passed": false,
+      "quote": "\"The projector has stopped working.\""
     },
     {
       "number": 3,
-      "passed": true,
-      "quote": "tell a friend what happened and what you did next. Write 2–3 sentences in the past simple."
+      "passed": false,
+      "quote": "Imagine the projector has just stopped in the middle of your report. Twelve people are looking at you. Write 2 or 3 sentences that you say to them."
     },
     {
       "number": 4,
       "passed": false,
-      "quote": "**Mini-lesson: telling what happened (past simple)** ... **From your message** ... **Your turn:**"
+      "quote": "**When technology stops working**"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "tell a friend what happened and what you did next. ... You can also add how you felt."
+      "quote": "Imagine the projector has just stopped in the middle of your report. Twelve people are looking at you. Write 2 or 3 sentences that you say to them."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "For a finished story, use the past simple ... After *did not*, use the base verb"
+      "quote": "The first sentence also buys you time to think, so you can learn it by heart."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "For a finished story, use the past simple ... \"**during my presentation**\", if you mean a talk with slides"
+      "quote": "\"The projector has stopped working.\" (the reply corrects no form of the learner)"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "For a finished story, use the past simple:\n- stop → **stopped**"
+      "quote": "Let's practise what to say if it happens again. (no correction is explained)"
     }
   ],
   "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
-  "case_hash": "d4410691c97332d250663d61e775378476471b9a063d6f7b11f58e5830d11f27"
+  "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
 }
