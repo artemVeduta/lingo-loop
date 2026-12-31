@@ -401,3 +401,15 @@ def test_two_bots_of_one_name(
     assert lines[at + 1].strip() == (
         "Give one of them another name in the Orca app, then run `tutor doctor` again."
     )
+
+
+def test_only_the_bot_is_not_up_to_date(
+    installed: Path, orca: FakeOrca, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (installed / "SOUL.md").write_text("mine", encoding="utf-8")
+    orca.answers = False
+    result = _run(monkeypatch, args=[*ORCA, "--provider", "claude_code"])
+    assert result.exit_code == 0, result.output
+    lines = result.stdout.splitlines()
+    assert lines[0] == "Your other apps are up to date."
+    assert NOT_CHANGED in lines

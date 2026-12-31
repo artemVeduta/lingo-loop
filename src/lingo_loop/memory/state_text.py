@@ -97,10 +97,7 @@ def read_state(
     compacted: bool = False,
     present: int | None = None,
 ) -> StateText:
-    """Read the state for a chat, without the message `present` that the model has already.
-
-    The channel is None for a caller that does not know its chat.
-    """
+    """Read the state without the message `present`, and with no channel for a chat not known."""
     local = learner_time(db, now)
     # An import does not make a returning learner.
     known = db.execute(

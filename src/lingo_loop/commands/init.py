@@ -118,12 +118,11 @@ def _finish(plan: Plan, commands: HostCommands, program: Path) -> tuple[list[str
     return steps, failures
 
 
-def _done_lines(plan: Plan, applied: Applied, failed: bool) -> tuple[str, list[str]]:
-    """Give the summary and the lines of the hosts that are set up."""
+def _done_lines(plan: Plan, applied: Applied, unchanged: str) -> tuple[str, list[str]]:
+    """Give the summary, which is `unchanged` for no new file, and the lines of the set up hosts."""
     hosts = [HOSTS[host.host] for host in plan.hosts if host.files]
     if not applied.changed:
-        summary = "Each file is up to date." if failed else "Everything is up to date."
-        return summary, [host.next_steps(plan.folder)[-1] for host in hosts]
+        return unchanged, [host.next_steps(plan.folder)[-1] for host in hosts]
     lines: list[str] = []
     for host in hosts:
         lines += [*host.next_steps(plan.folder), "Then write anything, for example: hi"]
@@ -196,7 +195,12 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
     with says_when_slow("I am setting up your teacher."):
         applied = set_up(plan)
         steps, failures = _finish(plan, commands, program)
-    summary, lines = _done_lines(plan, applied, bool(failures))
+    unchanged = "Everything is up to date."
+    if lost:
+        unchanged = "Your other apps are up to date."
+    elif failures:
+        unchanged = "Each file is up to date."
+    summary, lines = _done_lines(plan, applied, unchanged)
     lines += [*steps, *failures, *lost, *_move_lines(folder)]
     action = _MOVE_FILE if blocked else None
     return Result(not blocked, summary, [*lines, *blocked, *notice], action)
