@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 
 from lingo_loop.memory.database import learner_time
+from lingo_loop.memory.items import Item, bring_back, read_items
 from lingo_loop.memory.numbers import (
     KEPT_REPLIES,
     LAST_MESSAGE_CHARACTERS,
@@ -47,11 +48,13 @@ class StateText:
     last_exchange: tuple[str, ...] = ()
     not_checked: tuple[str, ...] = ()
     old_mistakes: tuple[str, ...] = ()
+    bring_back: tuple[str, ...] = ()
     open_items: tuple[str, ...] = ()
     person: tuple[str, ...] = ()
     stories: tuple[str, ...] = ()
     situations: tuple[str, ...] = ()
     permitted: tuple[str, ...] = ()
+    learned: tuple[str, ...] = ()
     host: str | None = None
 
 
@@ -65,11 +68,13 @@ def render(state: StateText) -> str:
         ("LAST EXCHANGE", list(state.last_exchange)),
         ("NOT CHECKED", list(state.not_checked)),
         ("OLD MISTAKES WITH NO PATTERN", list(state.old_mistakes)),
+        ("BRING BACK", list(state.bring_back)),
         ("OPEN", list(state.open_items)),
         ("ABOUT THE LEARNER", list(state.person)),
         ("STORIES", list(state.stories)),
         ("RECENT SITUATIONS", list(state.situations)),
         ("PERMITTED NOW", list(state.permitted)),
+        ("LEARNED", list(state.learned)),
     ]
     while True:
         lines = [_FIRST_LINE]
@@ -98,16 +103,21 @@ def read_state(
     settings: dict[str, str] = dict(db.execute("SELECT name, value FROM settings"))
     not_checked, old_mistakes = _unchecked(db, present)
     ask = "native_language" not in settings and "language_question" not in settings
+    today = local.date()
+    items = read_items(db)
+    returning = bring_back(items, today)
     return StateText(
         today=f"{local:%Y-%m-%d, %A, %H:%M}. {learner}",
         last_exchange=_last_exchange(db, now, chat_id if compacted else None, present),
         not_checked=not_checked,
         old_mistakes=old_mistakes,
-        open_items=_open_items(db),
+        bring_back=tuple(_returning(item) for item in returning),
+        open_items=_open_items(items, returning),
         person=_person(db, settings),
         stories=_stories(db),
         situations=_situations(db),
         permitted=(_ASK_LANGUAGE,) if ask else (),
+        learned=_learned(db, items, today),
     )
 
 
@@ -185,15 +195,40 @@ def _unchecked(
     return tuple(fitting[0]), tuple(fitting[1])
 
 
-def _open_items(db: sqlite3.Connection) -> tuple[str, ...]:
-    """Give each saved word and each pattern with a wrong use."""
-    found = db.execute(
-        "SELECT key, label FROM items WHERE kind = 'word' OR EXISTS"
-        " (SELECT 1 FROM uses WHERE item_id = items.id AND result = 'wrong')"
-        " ORDER BY created_day DESC, id DESC LIMIT ?",
-        (OPEN_ITEMS,),
+def _named(item: Item) -> str:
+    sign = ", explained" if item.explained else ""
+    return f"{_one_line(item.key)} ({_one_line(item.label)}){sign}"
+
+
+def _returning(item: Item) -> str:
+    """Name an item with the sentence of its last mistake, if it has one."""
+    wrong = item.wrong
+    return f'{_named(item)}: "{wrong[-1].sentence}"' if wrong else _named(item)
+
+
+def _open_items(items: tuple[Item, ...], returning: tuple[Item, ...]) -> tuple[str, ...]:
+    """Give each item that is not learned and does not come back now."""
+    found = (
+        _named(item)
+        for item in items
+        if item not in returning and (at := item.standing()) is not None and at.learned_on is None
     )
-    return tuple(f"{_one_line(key)} ({_one_line(label)})" for key, label in found)
+    return tuple(found)[:OPEN_ITEMS]
+
+
+def _learned(db: sqlite3.Connection, items: tuple[Item, ...], today: date) -> tuple[str, ...]:
+    """Give the items that became learned today or on the last earlier day with a message."""
+    (last,) = db.execute(
+        "SELECT max(day) FROM messages WHERE origin = 'live' AND day < ?", (today.isoformat(),)
+    ).fetchone()
+    since = today if last is None else date.fromisoformat(last)
+    return tuple(
+        _named(item)
+        for item in items
+        if (at := item.standing()) is not None
+        and at.learned_on is not None
+        and at.learned_on >= since
+    )
 
 
 def _open_facts(db: sqlite3.Connection, kind: str) -> list[tuple[str | None, str]]:

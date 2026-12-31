@@ -1,4 +1,4 @@
-"""The keys of items, the form in which texts are compared, and the names of languages."""
+"""The keys of items, the compare form and the sentences of texts, and the names of languages."""
 
 from __future__ import annotations
 
@@ -6,7 +6,10 @@ import re
 import unicodedata
 from collections.abc import Iterable
 
+from lingo_loop.memory import numbers
+
 _NOT_IN_KEY = re.compile(r"[\W_]+")
+_SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
 _APOSTROPHES = str.maketrans(dict.fromkeys("’‘ʼ′`´", "'"))
 _LOOSE_APOSTROPHE = re.compile(r"(?<![^\W_])'|'(?![^\W_])")
 _ARTICLES = ("to", "a", "an", "the")
@@ -65,6 +68,24 @@ def same_text(text: str) -> str:
 def holds(form: str, part: str) -> bool:
     """Tell if `part` is in `form` as complete words, both in the form of `same_text`."""
     return bool(part) and f" {part} " in f" {form} "
+
+
+def sentence_with(text: str, quote: str) -> str:
+    """Give the sentence of the text that has the quote, else the quote, on one line."""
+    form = same_text(quote)
+    found = next(
+        (
+            sentence
+            for line in text.splitlines()
+            for sentence in _SENTENCE_END.split(line)
+            if holds(same_text(sentence), form)
+        ),
+        None,
+    )
+    shown = " ".join((found or "").split())
+    if shown and len(shown) <= numbers.SENTENCE_CHARACTERS:
+        return shown
+    return " ".join(quote.split())[: numbers.SENTENCE_CHARACTERS]
 
 
 def by_first_words[T](words: str, found: Iterable[tuple[T, str]]) -> list[T]:

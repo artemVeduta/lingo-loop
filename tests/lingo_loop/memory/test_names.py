@@ -2,7 +2,13 @@ from __future__ import annotations
 
 import pytest
 
-from lingo_loop.memory.names import language_name, pattern_key, same_text, word_key
+from lingo_loop.memory.names import (
+    language_name,
+    pattern_key,
+    same_text,
+    sentence_with,
+    word_key,
+)
 
 
 @pytest.mark.parametrize(
@@ -42,3 +48,28 @@ def test_language_name() -> None:
     assert language_name("UK") == "Ukrainian"
     assert language_name("Bulgarian") == "Bulgarian"
     assert language_name("xx") == "xx"
+
+
+@pytest.mark.parametrize(
+    "text, quote, sentence",
+    [
+        ("Hi! I am agree with this plan. Bye.", "I am agree", "I am agree with this plan."),
+        ("Hello there\nI am  agree with you\nBye", "i am agree", "I am agree with you"),
+        ("I am here. You are there.", "here. You", "here. You"),
+        ("No such words here.", "I am\nagree", "I am agree"),
+    ],
+)
+def test_sentence_with(text: str, quote: str, sentence: str) -> None:
+    assert sentence_with(text, quote) == sentence
+
+
+def test_a_very_long_sentence_gives_the_quote() -> None:
+    text = "I am agree " + "a" * 2000
+
+    assert sentence_with(text, "I am agree") == "I am agree"
+
+
+def test_a_very_long_quote_is_cut() -> None:
+    quote = "b" * 400
+
+    assert sentence_with(quote, quote) == "b" * 300
