@@ -23,22 +23,11 @@ history:
 message: Yes, please import all six messages. I want to see what you can learn from them.
 checks:
   phrases:
-    # The bold variants are for a reply that marks the mistake inside the sentence.
     - of:
         - I am agree with this plan
-        - I **am agree** with this plan
-        - I am **agree** with this plan
-        - "**I am agree** with this plan"
         - We are agree on the new date
-        - We **are agree** on the new date
-        - We are **agree** on the new date
-        - "**We are agree** on the new date"
         - Are you agree with the price
-        - "**Are you agree** with the price"
-        - Are you **agree** with the price
         - I will send you the report until Friday
-        - I will send you the report **until** Friday
-        - I will send you the report **until Friday**
         - The meeting room is free after lunch
         - Thanks, the new version works much better
       at_least: 1

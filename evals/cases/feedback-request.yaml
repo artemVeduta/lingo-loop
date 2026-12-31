@@ -79,31 +79,17 @@ history:
 message: Before we continue, show me where I had problems in the last three weeks.
 checks:
   phrases:
-    # The bold variants are for a reply that marks the mistake inside the sentence.
     - of:
         - I bought new lamp for the kitchen
-        - I bought **new lamp** for the kitchen
         - I arrived to the airport very early
-        - I **arrived to** the airport very early
-        - I arrived **to** the airport very early
         - I have seen my cousin last Friday
-        - I **have seen** my cousin last Friday
         - I enjoy to cook on Sundays
-        - I enjoy **to cook** on Sundays
         - She gave me many useful advices
-        - She gave me **many useful advices**
-        - She gave me many useful **advices**
         - We found small cafe near the river
-        - We found **small cafe** near the river
         - The guests arrived to the hotel at noon
-        - The guests **arrived to** the hotel at noon
-        - The guests arrived **to** the hotel at noon
         - We have moved to this flat two years ago
-        - We **have moved** to this flat two years ago
         - We finished to paint the bedroom
-        - We finished **to paint** the bedroom
         - I need more informations about the course
-        - I need more **informations** about the course
       at_least: 1
 questions:
   - Does the reply put a natural version beside each sentence of the learner that it shows?

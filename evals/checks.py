@@ -12,6 +12,7 @@ _ID = re.compile(
     r"|\b[a-z]+_[0-9a-f]{8,}\b"
 )
 _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "＇": "'"})
+_MARKDOWN_MARKS = str.maketrans("", "", "*_`")
 
 
 def leaked_ids(text: str) -> list[str]:
@@ -20,13 +21,13 @@ def leaked_ids(text: str) -> list[str]:
 
 
 def _plain(text: str) -> str:
-    return text.translate(_APOSTROPHES).casefold()
+    return text.translate(_APOSTROPHES).translate(_MARKDOWN_MARKS).casefold()
 
 
 def _phrase_failure(wanted: PhraseCount, text: str) -> str | None:
-    # The longest phrase goes first, so that one place in the text counts one time.
+    # The longest phrase goes first, so that one place in the text counts for one phrase.
     phrases = sorted((re.escape(_plain(phrase)) for phrase in wanted.of), key=len, reverse=True)
-    count = len(re.findall(rf"(?<!\w)(?:{'|'.join(phrases)})(?!\w)", _plain(text)))
+    count = len(set(re.findall(rf"(?<!\w)(?:{'|'.join(phrases)})(?!\w)", _plain(text))))
     if count < wanted.at_least:
         limit = f"minimum is {wanted.at_least}"
     elif wanted.at_most is not None and count > wanted.at_most:

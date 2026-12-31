@@ -14,9 +14,9 @@ message: >-
 checks:
   phrases:
     - of:
-        - cheaper than a car
-        - arrive at the office
-        - as nervous as my colleagues
+        - cheaper
+        - arrive at
+        - as nervous as
         - depends on the road
       at_most: 2
 questions:

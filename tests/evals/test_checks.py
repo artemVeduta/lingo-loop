@@ -59,14 +59,29 @@ def test_new_mistake_fails_and_an_old_one_does_not():
     assert run(Checks(), after=facts(NEW)) == []
 
 
-def test_phrases_are_counted_without_case_and_apostrophe_form():
-    checks = Checks(phrases=[PhraseCount(of=["i'm"], at_least=1, at_most=1)])
+def test_phrases_are_found_without_case_and_apostrophe_form():
+    checks = Checks(phrases=[PhraseCount(of=["i'm"], at_least=1)])
     assert run(checks, "I’m here.") == []
     assert run(checks, "I am here.") == [
         'the reply has 0 of the phrases "i\'m", but the minimum is 1'
     ]
-    assert run(checks, "I’m sure i'm here.") == [
-        'the reply has 2 of the phrases "i\'m", but the maximum is 1'
+
+
+def test_markdown_marks_do_not_hide_a_phrase():
+    checks = Checks(phrases=[PhraseCount(of=["I am agree with it"], at_least=1)])
+    for text in ("I **am agree** with it.", "_I am `agree`_ with it.", "__I am agree with it__"):
+        assert run(checks, text) == []
+
+
+def test_markdown_marks_stay_in_the_text_for_the_ids():
+    assert run(Checks(), "See **fact_00000000**.") == ["the reply shows an id: fact_00000000"]
+
+
+def test_a_repeated_phrase_counts_one_time():
+    checks = Checks(phrases=[PhraseCount(of=["cheaper", "arrive at"], at_most=1)])
+    assert run(checks, "Cheaper, **cheaper** and cheaper.") == []
+    assert run(checks, "Cheaper, and arrive at work.") == [
+        'the reply has 2 of the phrases "cheaper", "arrive at", but the maximum is 1'
     ]
 
 
