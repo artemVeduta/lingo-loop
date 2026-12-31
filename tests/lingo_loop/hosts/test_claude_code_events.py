@@ -114,6 +114,7 @@ def test_a_text_of_the_learner_is_a_known_form(prompt: str) -> None:
         ({}, "anthropic"),
         ({"ANTHROPIC_BASE_URL": "https://api.anthropic.com"}, "anthropic"),
         ({"ANTHROPIC_BASE_URL": "https://proxy.example"}, None),
+        ({"ANTHROPIC_BASE_URL": "http://[broken"}, None),
         *(
             ({f"CLAUDE_CODE_USE_{name}": "1"}, None)
             for name in ("BEDROCK", "VERTEX", "FOUNDRY", "MANTLE", "ANTHROPIC_AWS", "GATEWAY")

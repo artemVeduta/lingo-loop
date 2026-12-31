@@ -29,9 +29,11 @@ def ai_provider() -> str | None:
     if any(os.environ.get(f"CLAUDE_CODE_USE_{name}", "").lower() in _ON for name in _CLOUDS):
         return None
     address = os.environ.get("ANTHROPIC_BASE_URL")
-    if address and urlsplit(address).hostname != "api.anthropic.com":
+    try:
+        host = urlsplit(address).hostname if address else "api.anthropic.com"
+    except ValueError:
         return None
-    return "anthropic"
+    return "anthropic" if host == "api.anthropic.com" else None
 
 
 def read_event(event: str, raw: str) -> HostEvent | None:
