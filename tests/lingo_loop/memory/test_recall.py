@@ -13,9 +13,11 @@ from .conftest import (
     add_right,
     add_setting,
     add_wrong,
+    call,
     entries,
     memory_at,
     said,
+    source,
     take,
 )
 from .test_remember import remember
@@ -27,7 +29,8 @@ ZONE = "- Time zone: Europe/Lisbon."
 
 def _recall(what: str) -> str:
     with memory_at(NOON) as memory:
-        return memory.recall(RecallCall.model_validate({"what": what}))
+        call = RecallCall.model_validate({"what": what})
+        return memory.recall(call, "claude_code", "anthropic")
 
 
 def _agree(label: str = "agree without am") -> int:
@@ -48,7 +51,9 @@ def test_recall_gives_the_state_text() -> None:
     state = _recall("state")
 
     assert entries(state, "NOT CHECKED") == ["I has a dog."]
-    assert entries(state, "TODAY") == ["2026-03-02, Monday, 12:00. Returning learner."]
+    assert entries(state, "TODAY") == [
+        "2026-03-02, Monday, 12:00. Returning learner. Host: Claude Code. AI provider: Anthropic."
+    ]
 
 
 @pytest.mark.parametrize(
@@ -156,7 +161,7 @@ def test_about_me_has_the_person_and_the_hard_forms() -> None:
 
     assert _recall("about_me").split("\n") == [
         "- Native language: Polish.",
-        "- Writing level: B1, estimate from texts, low confidence.",
+        "- Writing level: B1, estimate from 1 text (2026-03-01), low confidence.",
         "- Interest: likes climbing",
         ZONE,
         "- Story: 2026-03-05: The landlord has not answered.",
@@ -197,3 +202,79 @@ def test_a_taken_back_mistake_leaves_no_trace(way: str) -> None:
         answer = _recall(what)
         assert "agree-verb" not in answer
         assert "agree without am" not in answer
+
+
+def test_level_of_each_skill() -> None:
+    first, second = said("03-01"), said("03-02")
+    add_level("reading", "B2", "test", first, test_name="EF SET", taken_on="2026-05")
+    add_level("listening", "B2", "test", first, test_name="EF SET")
+    add_level("writing", "B1", "texts", first, created_at="2026-03-01T09:00:00.000000Z")
+    add_level("writing", "B1", "texts", second, created_at="2026-03-02T09:00:00.000000Z")
+
+    assert _recall("level").split("\n") == [
+        "- Reading level: B2, from a test (EF SET, 2026-05), high confidence.",
+        "- Listening level: B2, from a test (EF SET), medium confidence.",
+        "- Writing level: B1, estimate from 2 texts (2026-03-02), low confidence.",
+        "- Speaking level: unknown.",
+    ]
+
+
+def test_no_level() -> None:
+    assert _recall("level").split("\n") == [
+        f"- {skill} level: unknown." for skill in ("Reading", "Listening", "Writing", "Speaking")
+    ]
+
+
+def test_confidence() -> None:
+    first, second = said("03-01"), said("03-02")
+    add_level("reading", "B2", "test", first, taken_on="2026-05")
+    add_level("listening", "B2", "test", first)
+    add_level("writing", "B1", "texts", first, unaided_task=1)
+    add_level("writing", "B2", "texts", second, unaided_task=1, created_at=NOON)
+
+    reading, listening, writing, _ = _recall("level").split("\n")
+
+    assert reading.endswith(", high confidence.")
+    assert listening.endswith(", medium confidence.")
+    assert writing.endswith(", medium confidence.")
+
+
+def test_a_test_wins() -> None:
+    message = said("03-01")
+    add_level("writing", "B2", "test", message, created_at="2026-03-01T09:00:00.000000Z")
+    add_level("writing", "B1", "texts", message, created_at=NOON)
+
+    assert _recall("level").split("\n")[2] == (
+        "- Writing level: B2, from a test, medium confidence."
+    )
+
+
+def test_the_next_batch() -> None:
+    texts = [f"I has the dog number {number} at home" for number in range(150)]
+    take(MORNING, "message", "yes")
+    call(source("claude_code", *texts), action="import", sources=["claude_code"], yes="yes")
+    remember(NOON, batches=[1])
+
+    lines = _recall("imported").split("\n")
+
+    assert lines[0] == "batch 2:"
+    # The import takes the newest messages first, so batch 2 has the oldest ones.
+    assert lines[1:] == [f"- 2026-01-05: {text}" for text in reversed(texts[:50])]
+
+
+def test_no_imported_message() -> None:
+    take(MORNING, "message", "I has a dog.")
+
+    assert _recall("imported") == "no imported message is left to read"
+
+
+def test_an_imported_sentence_is_the_old_one() -> None:
+    pattern = _agree()
+    old = add_message("I am agree with this plan.", "imported", "2026-02-02T09:00:00.000000Z")
+    add_wrong(old, pattern, "I am agree", "I agree")
+    _right_agree(pattern, "03-02", "I agree with you.")
+
+    assert _recall("progress") == (
+        '- agree without am: 2026-02-02 "I am agree with this plan.";'
+        ' 2026-03-02 "I agree with you.", unaided'
+    )

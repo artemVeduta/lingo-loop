@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 
 import pytest
@@ -43,7 +44,10 @@ def test_empty_memory() -> None:
         "LEARNER STATE. This replaces each older learner state in this chat."
     )
     assert _headings(state) == ["TODAY", "PERMITTED NOW"]
-    assert entries(state, "TODAY") == ["2026-03-02, Monday, 11:00. New learner. Host: Claude Code."]
+    assert entries(state, "TODAY") == [
+        "2026-03-02, Monday, 11:00. New learner. Host: Claude Code. "
+        "AI provider: not known, set up in Claude Code."
+    ]
     assert entries(state, "PERMITTED NOW") == ["Ask one time for the native language."]
 
 
@@ -91,7 +95,7 @@ def test_the_person_and_what_is_open() -> None:
         "Native language: Polish.",
         "Target level: C1.",
         "Reading level: B2, from a test (IELTS, 2025-05), high confidence.",
-        "Writing level: B1, estimate from texts, low confidence.",
+        "Writing level: B1, estimate from 1 text (2026-03-01), low confidence.",
         "Speaking level: B1, from a test, medium confidence.",
         "Interest: Chess.",
         "Goal: A job in Dublin.",
@@ -111,7 +115,7 @@ def test_two_near_unaided_tasks_give_medium_confidence() -> None:
     add_level("writing", "B1", "texts", message, unaided_task=1)
     add_level("writing", "B2", "texts", message, unaided_task=1, created_at=LATER)
 
-    assert "Writing level: B2, estimate from texts, medium confidence." in entries(
+    assert "Writing level: B2, estimate from 1 text (2026-03-02), medium confidence." in entries(
         _state(), "ABOUT THE LEARNER"
     )
 
@@ -486,3 +490,106 @@ def test_a_long_text_keeps_bring_back() -> None:
 
     assert entries(state, "BRING BACK")
     assert "LEARNED" not in state.split("\n")
+
+
+LANGUAGE = "Ask one time for the native language."
+TEST_OFFER = "Test offer, one time."
+
+
+def _offers(moment: str = LATER) -> list[str]:
+    """Give the offers of a new chat, without the question for the native language."""
+    return [line for line in entries(_state(moment), "PERMITTED NOW") if line != LANGUAGE]
+
+
+def _counts(**sources: int) -> None:
+    add_setting("import_counts", json.dumps({"counted_at": STAMP, "sources": sources}))
+
+
+def _import_line(found: str) -> str:
+    return (
+        f"Import offer, one time. Found: {found}. Limit: 300."
+        " AI provider: not known, set up in Claude Code."
+    )
+
+
+@pytest.mark.parametrize(
+    ("sources", "found"),
+    [
+        ({"claude_code": 640}, "Claude Code 640"),
+        ({"codex": 30, "claude_code": 640, "opencode": 0}, "Claude Code 640, Codex 30"),
+        ({"claude_code": 5}, None),
+        ({"claude_code": 19}, None),
+        ({"claude_code": 20}, "Claude Code 20"),
+        ({"claude_code": 12, "codex": 8}, "Claude Code 12, Codex 8"),
+        ({}, None),
+    ],
+)
+def test_import_offer(sources: dict[str, int], found: str | None) -> None:
+    if sources:
+        _counts(**sources)
+
+    assert _offers() == ([] if found is None else [_import_line(found)])
+
+
+@pytest.mark.parametrize("day", ["03-02", "03-03"])
+def test_an_offer_comes_one_time(day: str) -> None:
+    _counts(claude_code=640)
+    take(MORNING, "message", PHONE)
+    remember(MORNING, messages=[PHONE], offers_made=["import"])
+
+    assert not any(line.startswith("Import offer") for line in _offers(_on(day)))
+
+
+def test_test_offer() -> None:
+    add_message("imported one", "imported", "2026-02-01T10:00:00.000000Z")
+    take(_on("03-01"), "message", PHONE)
+    add_level("writing", "B1", "texts", said("03-01", PHONE))
+
+    assert _offers(_on("03-01", "12:00")) == []
+    assert _offers(_on("03-02")) == [TEST_OFFER]
+
+
+@pytest.mark.parametrize("stop", ["result", "offer"])
+def test_no_test_offer(stop: str) -> None:
+    message = said("03-01")
+    if stop == "result":
+        add_level("reading", "B2", "test", message, taken_on="2026-03")
+    else:
+        add_setting("test_offer", STAMP)
+
+    assert _offers() == []
+
+
+@pytest.mark.parametrize(
+    ("taken_on", "moment", "shown"),
+    [
+        ("2026-05", "2026-07-29T11:00:00Z", None),
+        ("2026-05", "2026-07-30T11:00:00Z", "2026-05"),
+        ("2026", "2026-04-01T11:00:00Z", "2026"),
+        (None, "2026-05-29T11:00:00Z", None),
+        (None, "2026-05-30T11:00:00Z", "2026-03-01"),
+    ],
+)
+def test_new_test_offer(taken_on: str | None, moment: str, shown: str | None) -> None:
+    add_level("reading", "B2", "test", said("03-01"), taken_on=taken_on)
+    add_level("listening", "B1", "test", said("03-01"), taken_on="2024")
+
+    expected = [] if shown is None else [f"New test offer, one time. The newest test: {shown}."]
+    assert _offers(moment) == expected
+
+
+@pytest.mark.parametrize(("offered", "permitted"), [("04-30", True), ("05-02", False)])
+def test_an_older_offer_does_not_stop_a_new_test_offer(offered: str, permitted: bool) -> None:
+    add_level("reading", "B2", "test", said("03-01"), taken_on="2026-05")
+    add_setting("new_test_offer", f"2026-{offered}T09:00:00.000000Z")
+
+    assert bool(_offers("2026-07-30T11:00:00Z")) is permitted
+
+
+@pytest.mark.parametrize(("origin", "learner"), [("imported", "New"), ("moved", "Returning")])
+def test_who_is_a_returning_learner(origin: str, learner: str) -> None:
+    add_message("an old one", origin, "2026-02-01T10:00:00.000000Z")
+
+    (today,) = entries(_state(), "TODAY")
+
+    assert f" {learner} learner." in today

@@ -10,22 +10,62 @@ from pathlib import Path
 from lingo_loop.memory import numbers
 from lingo_loop.memory.calls import RecallCall
 from lingo_loop.memory.database import learner_time, reading
+from lingo_loop.memory.imports import batch_lines
 from lingo_loop.memory.items import Item, ItemUse, by_need, read_items
-from lingo_loop.memory.state_text import one_line, person_lines, read_state, render, stories
+from lingo_loop.memory.state_text import (
+    level_lines,
+    one_line,
+    person_lines,
+    read_state,
+    render,
+    stories,
+)
 
 
-def recall(db: sqlite3.Connection, path: Path, now: datetime, call: RecallCall) -> str:
+def recall(
+    db: sqlite3.Connection,
+    path: Path,
+    now: datetime,
+    call: RecallCall,
+    host: str,
+    provider: str | None,
+) -> str:
     """Give what the call names."""
-    answers = {"state": _state, "progress": _progress, "about_me": _about_me}
     with reading(path):
-        return answers[call.what](db, now)
+        match call.what:
+            case "state":
+                return render(read_state(db, now, None, host=host, provider=provider))
+            case "progress":
+                return _progress(db)
+            case "level":
+                return _levels(db)
+            case "about_me":
+                return _about_me(db, now)
+            case "imported":
+                return _imported(db)
 
 
-def _state(db: sqlite3.Connection, now: datetime) -> str:
-    return render(read_state(db, now, None))
+def _levels(db: sqlite3.Connection) -> str:
+    """Give one line for each skill, also for a skill with no evidence."""
+    return "\n".join(
+        f"- {line or f'{skill.capitalize()} level: unknown.'}"
+        for skill, line in level_lines(db).items()
+    )
 
 
-def _progress(db: sqlite3.Connection, now: datetime) -> str:
+def _imported(db: sqlite3.Connection) -> str:
+    """Give the lowest batch that has unchecked messages, with the newest message first."""
+    found: list[tuple[int, str, str]] = db.execute(
+        "SELECT batch, day, text FROM messages WHERE state = 'unchecked' AND batch ="
+        " (SELECT min(batch) FROM messages WHERE state = 'unchecked')"
+        " ORDER BY sent_at DESC, id DESC"
+    ).fetchall()
+    if not found:
+        return "no imported message is left to read"
+    return "\n".join(batch_lines(found[0][0], ((day, text) for _, day, text in found)))
+
+
+def _progress(db: sqlite3.Connection) -> str:
     """Give the pairs with the newest right use first, else the newest good messages."""
     pairs = [pair for item in read_items(db) if (pair := _pair(item)) is not None]
     pairs.sort(key=lambda pair: pair[2].age, reverse=True)

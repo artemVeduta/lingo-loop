@@ -13,7 +13,14 @@ import pytest
 
 from lingo_loop.hook import run_hook
 from lingo_loop.learner_folder import LearnerFolder
-from lingo_loop.memory import CANNOT_KEEP, CANNOT_READ, prepare_memory
+from lingo_loop.memory import (
+    CANNOT_KEEP,
+    CANNOT_READ,
+    FoundMessage,
+    FoundSource,
+    open_memory,
+    prepare_memory,
+)
 from tests.lingo_loop.memory import test_database
 
 FIXTURES = Path(__file__).parent / "fixtures" / "claude_code"
@@ -207,3 +214,34 @@ def test_light_start(folder: LearnerFolder) -> None:
     loaded = {line.rsplit("|", 1)[-1].strip() for line in result.stderr.decode().splitlines()}
     assert "lingo_loop.hook" in loaded
     assert not {name for name in loaded if name.split(".")[0] in {"mcp", "language_tutor"}}
+
+
+@pytest.mark.parametrize(
+    ("environment", "provider"),
+    [
+        ({}, "Anthropic"),
+        ({"ANTHROPIC_BASE_URL": "https://proxy.example"}, "not known, set up in Claude Code"),
+        ({"CLAUDE_CODE_USE_BEDROCK": "1"}, "not known, set up in Claude Code"),
+        ({"CLAUDE_CODE_USE_VERTEX": "1"}, "not known, set up in Claude Code"),
+    ],
+)
+def test_the_offer_names_the_provider(
+    environment: dict[str, str],
+    provider: str,
+    folder: LearnerFolder,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for name, value in environment.items():
+        monkeypatch.setenv(name, value)
+    make(folder)
+    found = tuple(FoundMessage(f"I has the dog number {n} at home", NOW) for n in range(640))
+    with open_memory(folder, clock) as memory:
+        memory.store_counts([FoundSource("claude_code", found)])
+
+    state = hook(folder, "start", fixture("start"))
+
+    assert (
+        f"- Import offer, one time. Found: Claude Code 640. Limit: 300. AI provider: {provider}.\n"
+        in state + "\n"
+    )
+    assert ("Anthropic" in state) is (provider == "Anthropic")

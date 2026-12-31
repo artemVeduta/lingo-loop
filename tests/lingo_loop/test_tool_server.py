@@ -126,7 +126,7 @@ def test_wrong_type_names_the_field(folder: LearnerFolder) -> None:
         ("remember", {"messages": "zebra words"}),
         ("remember", {"mistakes": [mistake]}),
         ("recall", {"what": "zebra"}),
-        ("recall", {"what": "level"}),
+        ("recall", {"what": "lesson"}),
         ("forget", {}),
     )
     assert [is_error for is_error, _ in found] == [True] * 5
@@ -167,7 +167,7 @@ def test_other_fault_gives_a_plain_line(folder: LearnerFolder) -> None:
     make(folder)
     broken = (
         "from lingo_loop.memory import Memory\n"
-        "def fail(self, call): raise RuntimeError('/secret/path')\n"
+        "def fail(self, *args): raise RuntimeError('/secret/path')\n"
         "Memory.recall = fail\n"
     )
     found = answers(

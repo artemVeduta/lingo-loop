@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from typing import cast
+from urllib.parse import urlsplit
 
 from lingo_loop.memory import REMOVED, HostEvent
 
@@ -17,6 +19,20 @@ _WRAPPER = re.compile(
     re.DOTALL,
 )
 
+_CLOUDS = ("BEDROCK", "VERTEX", "FOUNDRY", "MANTLE", "ANTHROPIC_AWS", "GATEWAY")
+# The values that Claude Code reads as a switch that is on.
+_ON = {"1", "true", "yes", "on"}
+
+
+def ai_provider() -> str | None:
+    """Give `anthropic`, or nothing when the settings send the text to another place."""
+    if any(os.environ.get(f"CLAUDE_CODE_USE_{name}", "").lower() in _ON for name in _CLOUDS):
+        return None
+    address = os.environ.get("ANTHROPIC_BASE_URL")
+    if address and urlsplit(address).hostname != "api.anthropic.com":
+        return None
+    return "anthropic"
+
 
 def read_event(event: str, raw: str) -> HostEvent | None:
     """Give the event of the hook input, or nothing for an input of another form."""
@@ -27,14 +43,18 @@ def read_event(event: str, raw: str) -> HostEvent | None:
     if not isinstance(data, dict):
         return None
     fields = cast("dict[str, object]", data)
+    provider = ai_provider()
     match event, fields:
         case "start", {"session_id": str(chat)}:
-            return HostEvent("start", _HOST, chat, compacted=fields.get("source") == "compact")
+            compacted = fields.get("source") == "compact"
+            return HostEvent("start", _HOST, chat, compacted=compacted, provider=provider)
         case "message", {"session_id": str(chat), "prompt_id": str(key), "prompt": str(text)}:
             typed = _PASTE.sub(REMOVED, text)
             unknown = _WRAPPER.match(text) is not None
-            return HostEvent("message", _HOST, chat, key, typed, unknown_form=unknown)
+            return HostEvent(
+                "message", _HOST, chat, key, typed, unknown_form=unknown, provider=provider
+            )
         case "reply", {"session_id": str(chat), "last_assistant_message": str(text)}:
-            return HostEvent("reply", _HOST, chat, text=text)
+            return HostEvent("reply", _HOST, chat, text=text, provider=provider)
         case _:
             return None

@@ -110,7 +110,8 @@ def test_new_learner_day_prints_a_new_state() -> None:
 
     assert state is not None
     assert entries(state, "TODAY") == [
-        "2026-07-02, Thursday, 00:10. New learner. Host: Claude Code."
+        "2026-07-02, Thursday, 00:10. New learner. Host: Claude Code. "
+        "AI provider: not known, set up in Claude Code."
     ]
 
 
@@ -118,7 +119,9 @@ def test_chat_with_no_state_gets_it_with_the_message() -> None:
     state = take(MORNING, "message", "I have new laptop", host="codex")
 
     assert state is not None
-    assert entries(state, "TODAY") == ["2026-03-02, Monday, 10:00. New learner. Host: Codex."]
+    assert entries(state, "TODAY") == [
+        "2026-03-02, Monday, 10:00. New learner. Host: Codex. AI provider: not known, set up in Codex."
+    ]
     assert "I have new laptop" not in state
 
 

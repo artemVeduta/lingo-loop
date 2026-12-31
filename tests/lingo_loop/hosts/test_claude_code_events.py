@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from lingo_loop.hosts.claude_code.events import read_event
+from lingo_loop.hosts.claude_code.events import ai_provider, read_event
 from lingo_loop.memory import HostEvent
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "claude_code"
@@ -18,17 +18,31 @@ def fixture(name: str) -> str:
 @pytest.mark.parametrize(
     ("name", "expected"),
     [
-        ("start", HostEvent("start", "claude_code", "chat-1")),
-        ("compact", HostEvent("start", "claude_code", "chat-1", compacted=True)),
+        ("start", HostEvent("start", "claude_code", "chat-1", provider="anthropic")),
+        (
+            "compact",
+            HostEvent("start", "claude_code", "chat-1", compacted=True, provider="anthropic"),
+        ),
         (
             "message",
             HostEvent(
-                "message", "claude_code", "chat-1", "prompt-1", "Yesterday I bought new phone."
+                "message",
+                "claude_code",
+                "chat-1",
+                "prompt-1",
+                "Yesterday I bought new phone.",
+                provider="anthropic",
             ),
         ),
         (
             "reply",
-            HostEvent("reply", "claude_code", "chat-1", text="You can say: I bought a new phone."),
+            HostEvent(
+                "reply",
+                "claude_code",
+                "chat-1",
+                text="You can say: I bought a new phone.",
+                provider="anthropic",
+            ),
         ),
     ],
 )
@@ -92,3 +106,26 @@ def test_a_wrapper_of_the_host_is_an_unknown_form(prompt: str) -> None:
 )
 def test_a_text_of_the_learner_is_a_known_form(prompt: str) -> None:
     assert not _message(prompt).unknown_form
+
+
+@pytest.mark.parametrize(
+    ("environment", "expected"),
+    [
+        ({}, "anthropic"),
+        ({"ANTHROPIC_BASE_URL": "https://api.anthropic.com"}, "anthropic"),
+        ({"ANTHROPIC_BASE_URL": "https://proxy.example"}, None),
+        *(
+            ({f"CLAUDE_CODE_USE_{name}": "1"}, None)
+            for name in ("BEDROCK", "VERTEX", "FOUNDRY", "MANTLE", "ANTHROPIC_AWS", "GATEWAY")
+        ),
+        ({"CLAUDE_CODE_USE_BEDROCK": "0"}, "anthropic"),
+        ({"CLAUDE_CODE_USE_POWERSHELL_TOOL": "1"}, "anthropic"),
+    ],
+)
+def test_ai_provider(
+    environment: dict[str, str], expected: str | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name, value in environment.items():
+        monkeypatch.setenv(name, value)
+
+    assert ai_provider() == expected

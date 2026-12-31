@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from lingo_loop.memory.database import learner_time
+from lingo_loop.memory.database import learner_day, learner_time
 from lingo_loop.memory.items import Item, bring_back, read_items
 from lingo_loop.memory.names import HOST_LABELS
 from lingo_loop.memory.numbers import (
+    IMPORT_MESSAGES,
     KEPT_REPLIES,
     LAST_MESSAGE_CHARACTERS,
+    NEW_TEST_DAYS,
+    OFFER_MESSAGES,
     OLD_MISTAKES,
     OPEN_ITEMS,
     SITUATIONS,
@@ -21,6 +25,7 @@ from lingo_loop.memory.numbers import (
     UNCHECKED_CHARACTERS,
     UNCHECKED_MESSAGES,
 )
+from lingo_loop.memory.providers import provider_name
 from lingo_loop.memory.remember import HAS_SORTED_TWIN
 
 _FIRST_LINE = "LEARNER STATE. This replaces each older learner state in this chat."
@@ -48,16 +53,12 @@ class StateText:
     situations: tuple[str, ...] = ()
     permitted: tuple[str, ...] = ()
     learned: tuple[str, ...] = ()
-    host: str | None = None
 
 
 def render(state: StateText) -> str:
     """Give the plain text, and drop entries from the end when it is too long."""
-    today = state.today
-    if state.host is not None:
-        today = f"{today} Host: {HOST_LABELS[state.host]}."
     parts = [
-        ("TODAY", [today]),
+        ("TODAY", [state.today]),
         ("LAST EXCHANGE", list(state.last_exchange)),
         ("NOT CHECKED", list(state.not_checked)),
         ("OLD MISTAKES WITH NO PATTERN", list(state.old_mistakes)),
@@ -86,21 +87,29 @@ def read_state(
     now: datetime,
     chat_id: int | None,
     *,
+    host: str,
+    provider: str | None,
     compacted: bool = False,
     present: int | None = None,
 ) -> StateText:
     """Read the state for a chat, without the message `present` that the model has already."""
     local = learner_time(db, now)
-    known = db.execute("SELECT 1 FROM messages WHERE id IS NOT ?", (present,)).fetchone()
+    # An import does not make a returning learner.
+    known = db.execute(
+        "SELECT 1 FROM messages WHERE origin != 'imported' AND id IS NOT ?", (present,)
+    ).fetchone()
     learner = "Returning learner." if known else "New learner."
     settings: dict[str, str] = dict(db.execute("SELECT name, value FROM settings"))
     not_checked, old_mistakes = _unchecked(db, present)
-    ask = "native_language" not in settings and "language_question" not in settings
+    company = provider_name(provider, host)
     today = local.date()
     items = read_items(db)
     returning = bring_back(items, today)
     return StateText(
-        today=f"{local:%Y-%m-%d, %A, %H:%M}. {learner}",
+        today=(
+            f"{local:%Y-%m-%d, %A, %H:%M}. {learner}"
+            f" Host: {HOST_LABELS[host]}. AI provider: {company}."
+        ),
         last_exchange=_last_exchange(db, now, chat_id if compacted else None, present),
         not_checked=not_checked,
         old_mistakes=old_mistakes,
@@ -109,9 +118,59 @@ def read_state(
         person=person_lines(db, settings),
         stories=stories(db)[:STORIES],
         situations=_situations(db),
-        permitted=(_ASK_LANGUAGE,) if ask else (),
+        permitted=_permitted(db, settings, today, company),
         learned=_learned(db, items, today),
     )
+
+
+def _permitted(
+    db: sqlite3.Connection, settings: dict[str, str], today: date, company: str
+) -> tuple[str, ...]:
+    """Give the line of each offer that the teacher can make now."""
+    lines: list[str] = []
+    if "native_language" not in settings and "language_question" not in settings:
+        lines.append(_ASK_LANGUAGE)
+    if "import_offer" not in settings and "import_counts" in settings:
+        counts: dict[str, int] = json.loads(settings["import_counts"])["sources"]
+        if sum(counts.values()) >= OFFER_MESSAGES:
+            found = ", ".join(
+                f"{label} {counts[name]}" for name, label in HOST_LABELS.items() if counts.get(name)
+            )
+            lines.append(
+                f"Import offer, one time. Found: {found}. Limit: {IMPORT_MESSAGES}."
+                f" AI provider: {company}."
+            )
+    newest = _newest_test(db)
+    if newest is None:
+        # A live message of an earlier day makes today the second learner day or a later one.
+        earlier = db.execute(
+            "SELECT 1 FROM messages WHERE origin = 'live' AND day < ?", (today.isoformat(),)
+        ).fetchone()
+        if earlier and "test_offer" not in settings:
+            lines.append("Test offer, one time.")
+    else:
+        day, shown = newest
+        offered = settings.get("new_test_offer")
+        if (today - day).days >= NEW_TEST_DAYS and (
+            offered is None or learner_day(db, datetime.fromisoformat(offered)) < day
+        ):
+            lines.append(f"New test offer, one time. The newest test: {shown}.")
+    return tuple(lines)
+
+
+def _newest_test(db: sqlite3.Connection) -> tuple[date, str] | None:
+    """Give the day of the newest test result and the date that names it."""
+    found: list[tuple[date, str]] = []
+    for taken_on, created_at in db.execute(
+        "SELECT taken_on, created_at FROM levels WHERE source = 'test'"
+    ):
+        if taken_on is None:
+            day = learner_day(db, datetime.fromisoformat(created_at))
+            found.append((day, day.isoformat()))
+        else:
+            # The added text makes the first day of a month or of a year.
+            found.append((date.fromisoformat(f"{taken_on}-01-01"[:10]), taken_on))
+    return max(found, default=None)
 
 
 def one_line(text: str) -> str:
@@ -239,7 +298,7 @@ def person_lines(db: sqlite3.Connection, settings: dict[str, str]) -> tuple[str,
         entries.append(f"Native language: {one_line(language)}.")
     if target := settings.get("target_level"):
         entries.append(f"Target level: {target}.")
-    entries += [line for skill in _SKILLS if (line := _level(db, skill))]
+    entries += [line for line in level_lines(db).values() if line]
     for kind in ("interest", "goal", "wish"):
         entries += [f"{kind.capitalize()}: {text}" for _, text in _open_facts(db, kind)]
     if corrections := settings.get("corrections"):
@@ -247,11 +306,16 @@ def person_lines(db: sqlite3.Connection, settings: dict[str, str]) -> tuple[str,
     return tuple(entries)
 
 
+def level_lines(db: sqlite3.Connection) -> dict[str, str | None]:
+    """Give the level line of each skill, or nothing for a skill with no evidence."""
+    return {skill: _level(db, skill) for skill in _SKILLS}
+
+
 def _level(db: sqlite3.Connection, skill: str) -> str | None:
     """Give the newest test of a skill, else its newest estimate from texts."""
     # The added text makes the first day of a month or of a year.
     row = db.execute(
-        "SELECT band, source, test_name, taken_on FROM levels WHERE skill = ?"
+        "SELECT band, source, test_name, taken_on, created_at FROM levels WHERE skill = ?"
         " ORDER BY source = 'test' DESC,"
         " substr(coalesce(taken_on, created_at) || '-01-01', 1, 10) DESC,"
         " created_at DESC, id DESC LIMIT 1",
@@ -259,13 +323,18 @@ def _level(db: sqlite3.Connection, skill: str) -> str | None:
     ).fetchone()
     if row is None:
         return None
-    band, source, test_name, taken_on = row
+    band, source, test_name, taken_on, created_at = row
     if source == "test":
         details = ", ".join(one_line(value) for value in (test_name, taken_on) if value)
         told = f"from a test ({details})" if details else "from a test"
         confidence = "high" if taken_on else "medium"
     else:
-        told = "estimate from texts"
+        (count,) = db.execute(
+            "SELECT count(DISTINCT message_id) FROM levels WHERE skill = ? AND source = 'texts'",
+            (skill,),
+        ).fetchone()
+        day = learner_day(db, datetime.fromisoformat(created_at))
+        told = f"estimate from {count} text{'' if count == 1 else 's'} ({day})"
         confidence = "medium" if _tasks_agree(db, skill) else "low"
     return f"{skill.capitalize()} level: {band}, {told}, {confidence} confidence."
 

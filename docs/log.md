@@ -3,6 +3,8 @@
 ## 2026-12-31
 
 - **Update**: [The one teacher](/specifications/one-teacher.md) says what `recall` gives.
+- **Update**: [The one teacher](/specifications/one-teacher.md) says that `recall` gives the level
+  and imported batches, and that the learner state permits the offers.
 - **Update**: [Memory](/memory/index.md), [The one teacher](/specifications/one-teacher.md),
   [state text](/glossary/state-text.md), [item](/glossary/item.md),
   [unaided](/glossary/unaided.md) and [Evals index](/evals/index.md) say how old mistakes and

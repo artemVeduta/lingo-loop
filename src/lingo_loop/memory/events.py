@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import sqlite3
 from contextlib import suppress
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -37,6 +37,7 @@ class HostEvent:
     text: str = ""
     compacted: bool = False
     unknown_form: bool = False
+    provider: str | None = None
 
 
 def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEvent) -> str | None:
@@ -179,9 +180,17 @@ def _print_state(
 ) -> str:
     """Make the state text, and record that this chat has it."""
     with reading(path):
-        state = read_state(db, now, chat, compacted=event.compacted, present=present)
+        state = read_state(
+            db,
+            now,
+            chat,
+            host=event.host,
+            provider=event.provider,
+            compacted=event.compacted,
+            present=present,
+        )
         day = learner_day(db, now).isoformat()
-    text = render(replace(state, host=event.host))
+    text = render(state)
     # The text is still good when only this record fails, and the next message prints it again.
     with suppress(MemoryUnavailable), write(db):
         db.execute(

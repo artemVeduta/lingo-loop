@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -13,4 +14,7 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("LINGO_LOOP_HOME", str(tmp_path / "lingo-loop"))
     for name in ("TZ", "LANGUAGE_TUTOR_HOME", "XDG_STATE_HOME", "XDG_CONFIG_HOME"):
         monkeypatch.delenv(name, raising=False)
+    for name in list(os.environ):
+        if name == "ANTHROPIC_BASE_URL" or name.startswith("CLAUDE_CODE_USE_"):
+            monkeypatch.delenv(name)
     return tmp_path

@@ -144,9 +144,9 @@ class Memory:
         """Say what the call removes, and remove it when the learner said yes."""
         return forget(self.db, self.folder, call)
 
-    def recall(self, call: RecallCall) -> str:
+    def recall(self, call: RecallCall, host: str, provider: str | None) -> str:
         """Give the model what it asks to read."""
-        return recall(self.db, self.folder.memory, self.clock(), call)
+        return recall(self.db, self.folder.memory, self.clock(), call, host, provider)
 
     def import_messages(
         self, call: ImportCall, found: Sequence[FoundSource], host: str, provider: str | None

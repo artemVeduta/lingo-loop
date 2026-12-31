@@ -166,10 +166,12 @@ class ForgetCall(_Input):
 
 
 class RecallCall(_Input):
-    what: Literal["state", "progress", "about_me"] = Field(
+    what: Literal["state", "progress", "level", "about_me", "imported"] = Field(
         description="state: the learner state of this moment; "
         "progress: old and new sentences of the learner; "
-        "about_me: what the memory knows about the learner, with the hard forms and their sentences"
+        "level: the level of each of the four skills; "
+        "about_me: what the memory knows about the learner, with the hard forms and their sentences; "
+        "imported: the next batch of imported messages that you did not read"
     )
 
 

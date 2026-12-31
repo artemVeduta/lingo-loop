@@ -15,6 +15,7 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 from pydantic import BaseModel, ValidationError
 
+from lingo_loop.hosts.claude_code import events as claude_code
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import (
     PATTERNS,
@@ -54,9 +55,10 @@ _TOOLS = {
     ),
     "recall": _Tool(
         "Reading the memory",
-        "Reads the memory: the state, the progress, or what it knows about the learner.",
+        "Reads the memory: the state, the progress, the levels, a batch of imported messages,"
+        " or what it knows about the learner.",
         RecallCall,
-        Memory.recall,
+        lambda memory, call: memory.recall(call, "claude_code", claude_code.ai_provider()),
     ),
     "forget": _Tool(
         "Forgetting",
