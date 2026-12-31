@@ -79,7 +79,13 @@ def test_the_teaching_text_has_each_sentence_for_the_chat() -> None:
         "call recall with about_me",
         "It's too early for a fair comparison.",
         "When they did not ask, say nothing about progress",
-        "the words from your notes are enough",
+        '"Maybe" is not a yes',
+        "import_messages",
+        "the last part of the reply after their first finished task",
+        "never in one reply with the import offer",
+        "call recall with level",
+        "call recall with imported",
+        "a quote of an old mistake is no new mistake",
     ],
 )
 def test_the_text_has_the_rule(phrase: str) -> None:
