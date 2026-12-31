@@ -83,6 +83,14 @@ def test_run_refuses_an_untrusted_judge(evals: Stubs, capsys: pytest.CaptureFixt
     assert evals.product.sent == [] and names(evals.evals) == []
 
 
+def test_report_does_not_trust_a_judge_with_a_wrong_label(
+    evals: Stubs, capsys: pytest.CaptureFixture[str]
+):  # r145
+    add_line(evals.evals, result="red", note="wrong: park good")
+    assert evals("report") == 0
+    assert "judge: not trusted" in capsys.readouterr().out.splitlines()
+
+
 def test_run_refuses_the_name_of_an_unseen_case(evals: Stubs, capsys: pytest.CaptureFixture[str]):
     write_case(evals.evals / "unseen", "hidden")
     add_line(evals.evals)

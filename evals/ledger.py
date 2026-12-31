@@ -11,6 +11,7 @@ from evals import EvalError
 from evals.settings import LIMIT_USD, RESERVE_USD
 
 Result = Literal["green", "red", "invalid", "stopped"]
+DECIDED: tuple[Result, ...] = ("green", "red")
 Kind = Literal["case", "flow", "judge"]
 
 # Part of the work, price key, number of runs and assumed price of one run.
@@ -55,6 +56,11 @@ def _price_key(kind: Kind, product: str) -> str:
     return f"{product} case" if kind == "case" else kind
 
 
+def _measured(lines: list[LedgerLine]) -> list[LedgerLine]:
+    """Leave out each stopped line, because its cost can be a reserve and not a measured price."""
+    return [line for line in lines if line.result != "stopped"]
+
+
 class Ledger:
     """The append-only ledger file and the money that it leaves open."""
 
@@ -87,11 +93,10 @@ class Ledger:
 
     def reserve(self, kind: Kind, product: str) -> float:
         """Give the money to keep open for the next run of this kind and product."""
-        # The cost of a stopped run can be its own reserve, which is not a measured price.
         costs = [
             line.usd
-            for line in self.lines()
-            if (line.kind, line.product) == (kind, product) and line.result != "stopped"
+            for line in _measured(self.lines())
+            if (line.kind, line.product) == (kind, product)
         ]
         return max(RESERVE_USD[_price_key(kind, product)], 2 * max(costs, default=0.0))
 
@@ -112,7 +117,7 @@ def estimate(lines: list[LedgerLine]) -> list[EstimateRow]:
     for part, key, runs, assumed in _PARTS:
         prices = [
             line.usd / line.runs
-            for line in lines
+            for line in _measured(lines)
             if line.runs > 0 and _price_key(line.kind, line.product) == key
         ]
         price = sum(prices) / len(prices) if prices else assumed

@@ -38,8 +38,7 @@ def save_reply(
     evals: Path = EVALS,
 ) -> Path:
     """Write the reply of one case and what the checks and the judge said about it."""
-    home = evals / "unseen" if loaded.unseen else evals
-    path = home / "replies" / product / f"{loaded.case.name}.json"
+    path = loaded.home(evals) / "replies" / product / f"{loaded.case.name}.json"
     saved = {
         "case": loaded.case.name,
         "message": redact(loaded.case.message, folder),

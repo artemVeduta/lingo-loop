@@ -86,6 +86,10 @@ class LoadedCase:
     hash: str
     unseen: bool
 
+    def home(self, evals: Path) -> Path:
+        """Give the folder that holds the files of this case."""
+        return evals / "unseen" if self.unseen else evals
+
 
 def shared_questions(*, explains: bool) -> list[str]:
     """Give the shared questions, with those about a correction only when the case explains."""

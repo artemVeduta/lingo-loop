@@ -21,7 +21,7 @@ from evals.judge import (
     load_labelled,
     wrong_labels,
 )
-from evals.ledger import Kind, Ledger, LedgerLine, Result, is_stale
+from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, Result, is_stale
 from evals.products.contract import Product
 from evals.products.old import OldProduct, closed_window_red
 from evals.saved_reply import redact, save_reply
@@ -190,7 +190,7 @@ def case_job(
                 before = product.read_facts(folder)
                 run = product.send(folder, case.message, reserve - JUDGE_USD)
                 paid = True
-                _raw_file(evals, case.name).write_text(run.raw, encoding="utf-8")
+                _raw_file(loaded.home(evals), case.name).write_text(run.raw, encoding="utf-8")
                 after = product.read_facts(folder)
 
                 usd = reserve if run.usd is None else run.usd
@@ -229,16 +229,17 @@ def case_job(
                         result, public = "red", f"failed questions: {numbers}"
                         note = public
 
-                save_reply(
-                    loaded,
-                    product.name,
-                    run,
-                    failed,
-                    verdict.answers if verdict else [],
-                    folder=folder,
-                    text_hash=text_hash,
-                    evals=evals,
-                )
+                if result in DECIDED:
+                    save_reply(
+                        loaded,
+                        product.name,
+                        run,
+                        failed,
+                        verdict.answers if verdict else [],
+                        folder=folder,
+                        text_hash=text_hash,
+                        evals=evals,
+                    )
                 return line(
                     result,
                     usd,

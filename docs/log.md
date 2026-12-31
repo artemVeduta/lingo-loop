@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals index](/evals/index.md) says which run gives the saved reply, where the raw
+  output of an unseen case is, and that the estimate follows only measured costs.
 - **Update**: [Evals index](/evals/index.md) says when the judge gives a no, what makes a near
   miss right, and gives the new estimate.
 - **Update**: [Evals index](/evals/index.md) says that SIGTERM and SIGHUP leave a `stopped` line.

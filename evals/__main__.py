@@ -19,7 +19,7 @@ from evals.harness import (
     run_jobs,
 )
 from evals.judge import ask_judge
-from evals.ledger import Kind, Ledger, LedgerLine, estimate, is_stale
+from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, estimate, is_stale
 from evals.products.old import OldProduct
 from evals.settings import EVALS, LIMIT_USD
 
@@ -56,7 +56,7 @@ def _is_current(ledger: Ledger, job: Job) -> bool:
     line = ledger.newest(job.kind, job.name, job.product)
     return (
         line is not None
-        and line.result in ("green", "red")
+        and line.result in DECIDED
         and not is_stale(line, text_hash=job.text_hash, case_hash=job.case_hash)
     )
 

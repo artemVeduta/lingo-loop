@@ -125,3 +125,8 @@ def test_estimate_uses_real_prices_when_there_are_some() -> None:
         pytest.approx(3.00),
     )
     assert rows["work on the text"].price_usd == 0.05
+
+
+def test_estimate_does_not_read_an_assumed_cost() -> None:
+    stopped = [line(kind="flow", result="stopped", usd=2.0), line(result="stopped", usd=0.60)]
+    assert sum(row.usd for row in estimate(stopped)) == pytest.approx(17.36)

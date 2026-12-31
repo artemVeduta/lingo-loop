@@ -74,3 +74,4 @@ dmypy.json
 .codex
 claude.manifest.json
 evals/runs/
+evals/unseen/runs/

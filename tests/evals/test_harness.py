@@ -19,7 +19,7 @@ from evals.harness import (
     run_jobs,
 )
 from evals.judge import Answer, Verdict, judge_hash, labelled_hash
-from evals.ledger import Ledger, LedgerLine
+from evals.ledger import DECIDED, Ledger, LedgerLine
 from evals.products.contract import StoredFacts
 
 RUN = ClaudeRun(
@@ -270,9 +270,37 @@ def test_problem_after_the_run_counts_the_reserve(tmp_path: Path):
 def test_note_of_an_unseen_case_has_no_text(
     tmp_path: Path, run: ClaudeRun, judge: StubJudge, note: str
 ):
-    assert one_line(tmp_path, StubProduct(run), judge, unseen=True).note == note
-    assert (tmp_path / "unseen" / "replies" / "old" / "park.json").is_file()
-    assert not (tmp_path / "replies").exists()
+    line = one_line(tmp_path, StubProduct(run), judge, unseen=True)
+    assert line.note == note
+    saved = tmp_path / "unseen" / "replies" / "old" / "park.json"
+    assert saved.is_file() == (line.result in DECIDED)
+    assert len(list((tmp_path / "unseen" / "runs").iterdir())) == 1
+    assert not (tmp_path / "replies").exists() and not (tmp_path / "runs").exists()
+
+
+@pytest.mark.parametrize(
+    ("run", "judge"),
+    [
+        (replace(RUN, text="", denied=["Bash: x"]), StubJudge(True)),
+        (replace(RUN, text="", stopped="overloaded"), StubJudge(True)),
+        (RUN, StubJudge(problem="no structured answer")),
+    ],
+)
+def test_run_that_does_not_count_keeps_the_saved_reply(
+    tmp_path: Path, run: ClaudeRun, judge: StubJudge
+):
+    path = tmp_path / "replies" / "old" / "park.json"
+    ledger = ledger_in(tmp_path)
+
+    def start(run: ClaudeRun, judge: StubJudge) -> None:
+        run_jobs([case_job(loaded(), StubProduct(run), judge=judge, evals=tmp_path)], ledger)
+
+    start(run, judge)
+    assert not path.exists()
+    start(RUN, StubJudge(False, True))
+    valid = path.read_text(encoding="utf-8")
+    start(run, judge)
+    assert path.read_text(encoding="utf-8") == valid
 
 
 @pytest.mark.parametrize("error", [EvalError("tutor setup: secret"), ValueError("secret")])

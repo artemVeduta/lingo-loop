@@ -41,9 +41,11 @@ Start each one with `uv run python -m evals`.
 - `evals/ledger.py`, `evals/ledger.jsonl` - the public cost ledger.
 - `evals/saved_reply.py` - the reply files, with private data replaced.
 - `evals/cases/`, `evals/replies/`, `evals/labelled/` - cases, saved replies and labelled
-  replies.
-- `evals/unseen/` - the unseen cases and their replies.
-- `evals/runs/` - the raw output of each run. Git ignores it, and it can hold private text.
+  replies. A saved reply is the one of the last `green` or `red` run of its case.
+- `evals/unseen/` - the unseen cases and their replies. `evals/unseen/runs/` has the raw output
+  of these cases, and git ignores it.
+- `evals/runs/` - the raw output of each other run. Git ignores it, and it can hold private
+  text.
 
 ## Operations of a product
 
@@ -68,8 +70,8 @@ The stored facts have this shape:
 All paid runs together stay inside 25 USD. Each result adds one line to the ledger. A job
 starts only when its reserve fits in the open money. A run that breaks, or that reports no
 cost, counts the most that it could cost. The ledger never shows less than the real spend.
-The reserve follows only measured costs. After a stopped run, the command starts no more paid
-jobs and names each of them as not proved.
+The reserve and the estimate follow only measured costs. After a stopped run, the command
+starts no more paid jobs and names each of them as not proved.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
 costs about 0.01 USD. The estimate for all the work is 16.02 USD.
