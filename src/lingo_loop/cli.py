@@ -10,6 +10,7 @@ class RootGroup(click.Group):
     """The root command, which loads the module of a command only when the command runs."""
 
     COMMANDS: ClassVar[dict[str, str]] = {
+        "bot": "bot",
         "doctor": "doctor",
         "hook": "hook",
         "init": "init",

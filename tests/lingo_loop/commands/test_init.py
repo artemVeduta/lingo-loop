@@ -36,7 +36,7 @@ def computer(monkeypatch: pytest.MonkeyPatch) -> Computer:
         monkeypatch.setattr(init, "RealHostCommands", lambda: FakeHostCommands(**facts))  # pyright: ignore[reportArgumentType]
 
     has()
-    monkeypatch.setattr(init, "_has_terminal", lambda: True)
+    monkeypatch.setattr(init, "has_terminal", lambda: True)
     return has
 
 
@@ -117,7 +117,7 @@ def test_the_path_without_a_menu(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_no_terminal_and_no_yes(
     home: Path, monkeypatch: pytest.MonkeyPatch, terminal: bool, args: list[str]
 ) -> None:
-    monkeypatch.setattr(init, "_has_terminal", lambda: terminal)
+    monkeypatch.setattr(init, "has_terminal", lambda: terminal)
     result = _run(monkeypatch, args=args)
     assert result.exit_code == 1
     assert "tutor init --provider claude_code --yes" in result.stdout

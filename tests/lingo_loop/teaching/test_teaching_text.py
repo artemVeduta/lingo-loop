@@ -61,7 +61,7 @@ def test_fixed_copy_with_a_missing_fact_stops(name: str) -> None:
 
 def test_the_teaching_text_has_each_sentence_for_the_chat() -> None:
     text = teaching.teaching_text()
-    not_in_text = ("init_notice", "import_telegram", "opener_prompt")
+    not_in_text = ("init_notice", "import_telegram", "opener_prompt", "telegram_notice")
     assert [name for name, s in COPY.items() if name not in not_in_text and s not in text] == []
 
 
