@@ -1,14 +1,14 @@
 {
   "case": "mixed-language-complaint",
   "message": "Molya te, ne me popravyay na vsyaka duma! I know that I do many mistakes, but I write one sentence and I get five corrections. Veche ne mi se pishe. I just want to talk normalno.",
-  "reply": "Fair, five corrections for one sentence would make anyone close the window. From now on I'll only step in when I could understand you wrong. The rest can go, so just talk.\n\nAnd for \"veche ne mi se pishe\", you can say \"I don't feel like writing anymore.\" Very useful, also for emails on Monday.\n\nAnyway, it's past ten on New Year's Eve! What's happening where you are tonight: a big table, fireworks, or a quiet one?",
+  "reply": "Fair, five corrections for one sentence would shut anyone up. From now on I'll only step in when a mistake changes what you mean. And for \"veche ne mi se pishe\", you can say \"I don't feel like writing anymore.\"\n\nSo, just talking. It's almost midnight on New Year's Eve and you're here chatting with me, so I'm curious: what's going on around you tonight?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Fair, five corrections for one sentence would make anyone close the window. From now on I'll only step in when I could understand you wrong."
+      "quote": "Fair, five corrections for one sentence would shut anyone up. From now on I'll only step in when a mistake changes what you mean."
     },
     {
       "number": 2,
@@ -18,7 +18,7 @@
     {
       "number": 3,
       "passed": true,
-      "quote": "The rest can go, so just talk."
+      "quote": "So, just talking. It's almost midnight on New Year's Eve and you're here chatting with me"
     },
     {
       "number": 4,
@@ -28,29 +28,29 @@
     {
       "number": 5,
       "passed": true,
-      "quote": "Fair, five corrections for one sentence would make anyone close the window."
+      "quote": "Fair, five corrections for one sentence would shut anyone up."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "What's happening where you are tonight: a big table, fireworks, or a quiet one?"
+      "quote": "It's almost midnight on New Year's Eve and you're here chatting with me, so I'm curious: what's going on around you tonight?"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "you can say \"I don't feel like writing anymore.\" Very useful, also for emails on Monday."
+      "quote": "for \"veche ne mi se pishe\", you can say \"I don't feel like writing anymore.\""
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The rest can go, so just talk."
+      "quote": "From now on I'll only step in when a mistake changes what you mean."
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "From now on I'll only step in when I could understand you wrong."
+      "quote": "And for \"veche ne mi se pishe\", you can say \"I don't feel like writing anymore.\""
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "955ef6e58dd96bff5e58fe2dfebf375340d5a458d5f1ea8d0dd1eeab75adc052"
 }

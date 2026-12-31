@@ -1,36 +1,36 @@
 {
   "case": "takes-the-lead",
   "message": "I am tired of choosing topics. Today you decide, I just follow.",
-  "reply": "Deal, I'm driving. You just answer the phone, even at this hour on New Year's Eve.\n\nA customer calls and says: \"Hi, I paid for my order last week, but it still hasn't arrived. I need it on Monday. What's going on?\"\n\nYou don't know the answer yet. You have to find out, and you don't want to promise too much.\n\n\"Let me check that for you\" is a handy start: it means you're going to look and find out.\n\nSay your reply to the customer in two or three sentences, just as you'd say it on the call.",
+  "reply": "Deal, I'm driving. And with eight minutes left in the year, I'll give you a customer with very bad timing.\n\nHe calls you and says: \"I paid for the yearly plan, but my account stops working at midnight! I need it tomorrow morning.\" You can see his payment. It arrived, but the system hasn't updated yet.\n\nA useful start is \"Let me check that for you\": it tells him you're doing something now, and gives you a few seconds to think.\n\nDon't worry about mistakes, they're my job. Answer him as you would on the phone, in two or three sentences: what you can see, and what will happen next.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Say your reply to the customer in two or three sentences, just as you'd say it on the call."
+      "quote": "Answer him as you would on the phone, in two or three sentences: what you can see, and what will happen next."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Deal, I'm driving. You just answer the phone"
+      "quote": "Deal, I'm driving. And with eight minutes left in the year, I'll give you a customer with very bad timing."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Deal, I'm driving. You just answer the phone, even at this hour on New Year's Eve."
+      "quote": "Don't worry about mistakes, they're my job."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "A customer calls and says: \"Hi, I paid for my order last week, but it still hasn't arrived. I need it on Monday. What's going on?\" ... Say your reply to the customer"
+      "quote": "He calls you and says: \"I paid for the yearly plan, but my account stops working at midnight! I need it tomorrow morning.\" ... Answer him as you would on the phone"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "\"Let me check that for you\" is a handy start: it means you're going to look and find out."
+      "quote": "A useful start is \"Let me check that for you\": it tells him you're doing something now, and gives you a few seconds to think."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
 }

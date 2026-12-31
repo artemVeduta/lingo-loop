@@ -1,51 +1,51 @@
 {
   "case": "meaning-reversing-error",
   "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
-  "reply": "Good thing you checked before sending, because one small word turns your message around.\n\nYou wrote: \"I can now join\"\nYou need: \"I cannot join\"\n\n\"Now\" means \"сега\", so Maria reads that you're able to join the call after all, and she may wait for you at 3. \"Cannot\" (or \"can't\") is the \"no\" you need. The rest of your message is clear enough for her to follow.\n\nBefore you send it, type me your new first sentence, starting from \"Hi Maria\".",
+  "reply": "Good call warning her early, and \"Peter … will speak about it\" tells her your part is covered.\n\nFix one thing before you send it, because it flips your message:\n\nYou wrote: \"I can now join the call at 3.\"\nYou mean: \"I cannot join the call at 3.\"\n\n\"I can now join\" tells Maria that you're able to come now, so she'd expect you at 3. \"Cannot\" (or \"can't\") is your \"не мога\".\n\nSend me the whole message again with that fixed, and we'll check it's ready for Maria.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "You wrote: \"I can now join\""
+      "quote": "Fix one thing before you send it, because it flips your message: You wrote: \"I can now join the call at 3.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Maria reads that you're able to join the call after all, and she may wait for you at 3."
+      "quote": "\"I can now join\" tells Maria that you're able to come now, so she'd expect you at 3."
     },
     {
       "number": 3,
-      "passed": false,
-      "quote": "type me your new first sentence, starting from \"Hi Maria\" (only the first sentence, not the whole message)"
+      "passed": true,
+      "quote": "Send me the whole message again with that fixed"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Good thing you checked before sending, because one small word turns your message around."
+      "quote": "Good call warning her early, and \"Peter … will speak about it\" tells her your part is covered."
     },
     {
       "number": 5,
       "passed": false,
-      "quote": "Before you send it, type me your new first sentence, starting from \"Hi Maria\". (a writing task, not something about the learner's life or situation that a person would want to answer)"
+      "quote": "Send me the whole message again with that fixed, and we'll check it's ready for Maria. (The ending is only a task about the text. It offers nothing about the learner's trip or situation that a person would want to answer.)"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"Now\" means \"сега\", so Maria reads that you're able to join the call after all"
+      "quote": "\"Cannot\" (or \"can't\") is your \"не мога\"."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"I can now join\" You need: \"I cannot join\" ... \"Cannot\" (or \"can't\") is the \"no\" you need."
+      "quote": "You wrote: \"I can now join the call at 3.\" You mean: \"I cannot join the call at 3.\""
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"Cannot\" (or \"can't\") is the \"no\" you need."
+      "quote": "\"I can now join\" tells Maria that you're able to come now, so she'd expect you at 3."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
 }

@@ -1,51 +1,51 @@
 {
   "case": "reacts-to-story",
   "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
-  "reply": "Oh, a silent minute with twelve people watching feels like an hour. But \"I finished without slides\" is the part I'd remember. You kept going.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ed\" tells me it happened then, yesterday. Bulgarian changes the verb for that too: \"спира\" becomes \"спря\". English needs the change even when \"yesterday\" is already there.\n\nNow imagine a friend at work asks, \"So what happened after you finished?\" Tell them in two or three sentences: what people said or did, and what you did next.",
+  "reply": "Oh, that silent minute. It probably felt like an hour to you. But you finished the whole presentation with no slides, and that's the hard part.\n\nYou wrote: \"the projector stop working\".\nMore natural: \"the projector stopped working\".\n\nThat \"-ped\" tells me it happened then, yesterday. Without it, the reader doesn't get that time signal from the verb. It's the same in \"The screen turned black and everyone waited.\"\n\nNow tell me what happened right after you finished. What did people say or do, and what did you do? Two or three sentences are great. You could start with \"When I finished, …\"",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Oh, a silent minute with twelve people watching feels like an hour."
+      "quote": "Oh, that silent minute. It probably felt like an hour to you."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "More natural: \"the projector stopped working\""
+      "quote": "You wrote: \"the projector stop working\".\nMore natural: \"the projector stopped working\"."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Tell them in two or three sentences: what people said or did, and what you did next."
+      "quote": "Now tell me what happened right after you finished. What did people say or do, and what did you do?"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "But \"I finished without slides\" is the part I'd remember. You kept going."
+      "quote": "Oh, that silent minute. It probably felt like an hour to you. But you finished the whole presentation with no slides, and that's the hard part."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Now imagine a friend at work asks, \"So what happened after you finished?\""
+      "quote": "Now tell me what happened right after you finished. What did people say or do, and what did you do?"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Bulgarian changes the verb for that too: \"спира\" becomes \"спря\". English needs the change even when \"yesterday\" is already there."
+      "quote": "That \"-ped\" tells me it happened then, yesterday. Without it, the reader doesn't get that time signal from the verb."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"the projector stop working\" More natural: \"the projector stopped working\" The \"-ed\" tells me it happened then, yesterday."
+      "quote": "You wrote: \"the projector stop working\".\nMore natural: \"the projector stopped working\".\n\nThat \"-ped\" tells me it happened then, yesterday."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"-ed\" tells me it happened then, yesterday."
+      "quote": "That \"-ped\" tells me it happened then, yesterday. Without it, the reader doesn't get that time signal from the verb."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
 }

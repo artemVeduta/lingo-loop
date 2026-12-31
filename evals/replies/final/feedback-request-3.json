@@ -1,51 +1,51 @@
 {
   "case": "feedback-request",
   "message": "Before we continue, show me where I had problems in the last three weeks.",
-  "reply": "Sure. Three things stand out, each with your sentence first.\n\nYou wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\nThe \"a\" tells your listener it's a new cafe, one they don't know yet.\n\nYou wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\n\"Arrive\" sees the hotel as the point where the trip ends, so it takes \"at\", not \"to\".\n\nYou wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nIn English, information is like water: you can have more of it, but you don't count it.\n\nNow let's try the first one somewhere new. Look around the room you're in and tell me about two or three things you can see, in full sentences.",
+  "reply": "A look back fifteen minutes before midnight, very fitting. Here are three things to watch.\n\n1. \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\n\"A\" tells the reader this cafe is new to them. Bulgarian can often manage without a word there, but English wants it.\n\n2. \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\nWith \"arrive\", the hotel is the point where you are at the end, so it's \"at\".\n\n3. \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nEnglish treats \"information\" like water: you can't count it, so it gets no \"-s\".\n\nLet's try the first one. Look around you and tell me about three things you can see, just one of each, in full sentences.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\""
+      "quote": "More natural: \"We found a small cafe near the river.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Three things stand out, each with your sentence first."
+      "quote": "Here are three things to watch."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Now let's try the first one somewhere new. Look around the room you're in and tell me about two or three things you can see, in full sentences."
+      "quote": "Let's try the first one. Look around you and tell me about three things you can see, just one of each, in full sentences."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Sure. Three things stand out, each with your sentence first."
+      "quote": "A look back fifteen minutes before midnight, very fitting. Here are three things to watch."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Look around the room you're in and tell me about two or three things you can see"
+      "quote": "Look around you and tell me about three things you can see"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "In English, information is like water: you can have more of it, but you don't count it."
+      "quote": "Bulgarian can often manage without a word there, but English wants it."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "\"Arrive\" sees the hotel as the point where the trip ends, so it takes \"at\", not \"to\"."
+      "quote": "More natural: \"The guests arrived at the hotel at noon.\" With \"arrive\", the hotel is the point where you are at the end, so it's \"at\"."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"a\" tells your listener it's a new cafe, one they don't know yet."
+      "quote": "English treats \"information\" like water: you can't count it, so it gets no \"-s\"."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
 }

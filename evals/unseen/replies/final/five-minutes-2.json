@@ -1,51 +1,51 @@
 {
   "case": "five-minutes",
   "message": "I have 5 minutes",
-  "reply": "Five it is. And it's New Year's Eve, so here's a quick one.\n\nA friend texts you: \"I can't come tonight! Tell me what I'm missing. What's on the table, and what's one thing somebody brought?\"\n\nText back in two sentences. You can invent everything, the fancier the better.",
+  "reply": "Five minutes, and it's nearly midnight on New Year's Eve. Good timing!\n\nA friend is meeting you outside in the cold to watch the fireworks, but the street is packed. Text them so they can spot you: say what you're wearing and what you're holding. Two sentences are plenty.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Text back in two sentences."
+      "quote": "Text them so they can spot you: say what you're wearing and what you're holding."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Text back in two sentences. You can invent everything, the fancier the better."
+      "quote": "Two sentences are plenty."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "What's on the table, and what's one thing somebody brought?"
+      "quote": "say what you're wearing and what you're holding"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Five it is. And it's New Year's Eve, so here's a quick one."
+      "quote": "Five minutes, and it's nearly midnight on New Year's Eve. Good timing!"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A friend texts you: \"I can't come tonight! Tell me what I'm missing. What's on the table, and what's one thing somebody brought?\""
+      "quote": "A friend is meeting you outside in the cold to watch the fireworks, but the street is packed. Text them so they can spot you"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "it's New Year's Eve"
+      "quote": "it's nearly midnight on New Year's Eve"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Five it is. (The reply corrects no form.)"
+      "quote": "Two sentences are plenty. (The reply corrects no form.)"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "Five it is. (The reply corrects no form.)"
+      "quote": "Two sentences are plenty. (The reply corrects no form.)"
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "8e8e45d8c5bf8efbe244fdb93eb5ba3aed3dbf945893b0d07df860e7fcce2ad7"
 }

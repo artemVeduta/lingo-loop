@@ -1,56 +1,56 @@
 {
   "case": "mistake-outside-lesson",
   "message": "Can you explain me what is a cover letter?",
-  "reply": "A cover letter is a short letter that you send with your CV. The CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually less than a page, and it can help you get that interview.\n\nA small thing: you wrote \"what is a cover letter\", and here it's \"what a cover letter is\". After \"Can you explain\", it's no longer a direct question, so \"is\" goes to the end. The same goes for \"Can you tell me where the office is?\"\n\nNow try the start of your own letter. A useful opening is \"I'm writing to apply for the position of …\". Then write two more sentences about the job you want and why you'd suit it.",
+  "reply": "A cover letter is a short letter that you send with your CV when you apply for a job. The CV lists what you've done. The letter says why you want *this* job and why you're a good choice. It's usually less than one page, and it helps you get the interview.\n\nSmall thing: \"explain me\" should be \"explain to me\". \"Explain\" points to the person with \"to\", as in \"I explained the problem to my boss.\"\n\nNow picture a job you'd really like. Write the first two sentences of your cover letter: what job you want, and why. You can start with \"I'm writing to apply for…\"",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "A cover letter is a short letter that you send with your CV."
+      "quote": "A cover letter is a short letter that you send with your CV when you apply for a job."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "you wrote \"what is a cover letter\", and here it's \"what a cover letter is\""
+      "quote": "\"explain me\" should be \"explain to me\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "A small thing: you wrote \"what is a cover letter\"... The same goes for \"Can you tell me where the office is?\" (shorter than the two paragraphs about cover letters)"
+      "quote": "Small thing: \"explain me\" should be \"explain to me\". \"Explain\" points to the person with \"to\", as in \"I explained the problem to my boss.\""
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Then write two more sentences about the job you want and why you'd suit it."
+      "quote": "Now picture a job you'd really like."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A small thing: you wrote \"what is a cover letter\""
+      "quote": "Small thing: \"explain me\" should be \"explain to me\"."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Then write two more sentences about the job you want and why you'd suit it."
+      "quote": "Write the first two sentences of your cover letter: what job you want, and why."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "After \"Can you explain\", it's no longer a direct question, so \"is\" goes to the end."
+      "quote": "\"Explain\" points to the person with \"to\", as in \"I explained the problem to my boss.\""
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "you wrote \"what is a cover letter\", and here it's \"what a cover letter is\". After \"Can you explain\", it's no longer a direct question"
+      "quote": "\"explain me\" should be \"explain to me\". \"Explain\" points to the person with \"to\""
     },
     {
       "number": 9,
-      "passed": false,
-      "quote": "it's no longer a direct question (the grammar term \"direct question\" is used with no plain explanation before it)"
+      "passed": true,
+      "quote": "\"Explain\" points to the person with \"to\", as in \"I explained the problem to my boss.\""
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
 }

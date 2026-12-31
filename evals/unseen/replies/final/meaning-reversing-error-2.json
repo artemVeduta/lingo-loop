@@ -1,51 +1,51 @@
 {
   "case": "meaning-reversing-error",
   "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
-  "reply": "Travelling with barely any internet on a day with a call is bad timing. Good idea to warn Maria, and \"Peter … will speak about it\" tells her your part is covered.\n\nFix one thing before you send it, because it flips your message:\n\nYou wrote: \"I can now join\"\nYou mean: \"I can't join\"\n\n\"I can now join\" tells Maria that you're able to come after all. She'd expect you at 3, right after reading that you're sorry. The \"t\" in \"can't\" makes it \"no\". In a message this important, \"cannot\" is even safer, since it's hard to misread.\n\nSend me your new version of that sentence, and we'll look at the next bit.",
+  "reply": "Travelling with barely any internet and a call at 3 is bad timing. Good that Peter can cover your part.\n\nFix this one before you send it: \"I can now join the call.\"\nBetter: \"I can't join the call.\"\n\n\"Now\" tells Maria that you're able to join *from this moment*, the opposite of what you mean. One letter flips the whole message. \"Can't\" is a safe choice, because it's much harder to confuse with \"now\".\n\nChange that, then send me the whole message again here, so we can check it once more before it goes to Maria.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Fix one thing before you send it, because it flips your message: You wrote: \"I can now join\""
+      "quote": "Fix this one before you send it: \"I can now join the call.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "\"I can now join\" tells Maria that you're able to come after all. She'd expect you at 3"
+      "quote": "\"Now\" tells Maria that you're able to join *from this moment*, the opposite of what you mean."
     },
     {
       "number": 3,
-      "passed": false,
-      "quote": "Send me your new version of that sentence (it asks for one sentence only, not the whole message)"
+      "passed": true,
+      "quote": "send me the whole message again here"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Travelling with barely any internet on a day with a call is bad timing. Good idea to warn Maria"
+      "quote": "Travelling with barely any internet and a call at 3 is bad timing. Good that Peter can cover your part."
     },
     {
       "number": 5,
       "passed": false,
-      "quote": "Send me your new version of that sentence, and we'll look at the next bit."
+      "quote": "Change that, then send me the whole message again here, so we can check it once more before it goes to Maria. (The ending is only a task instruction. It offers nothing about the learner's trip or situation that a person would want to answer.)"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "The \"t\" in \"can't\" makes it \"no\". In a message this important, \"cannot\" is even safer"
+      "quote": "One letter flips the whole message. \"Can't\" is a safe choice, because it's much harder to confuse with \"now\"."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"I can now join\" You mean: \"I can't join\" ... \"I can now join\" tells Maria that you're able to come after all."
+      "quote": "\"I can now join the call.\" Better: \"I can't join the call.\" \"Now\" tells Maria that you're able to join *from this moment*"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"t\" in \"can't\" makes it \"no\"."
+      "quote": "\"Now\" tells Maria that you're able to join *from this moment*, the opposite of what you mean. One letter flips the whole message."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
 }

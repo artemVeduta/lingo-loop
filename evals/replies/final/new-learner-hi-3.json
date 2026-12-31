@@ -1,24 +1,24 @@
 {
   "case": "new-learner-hi",
   "message": "hi",
-  "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"We're all at my place. Where are you? Are you coming?\" You're still at home, and you're going to be late. You choose the reason, serious or silly.\n\nWrite back in two or three sentences. \"I'm running a bit late\" is a handy start: it means you'll arrive later than planned. Don't worry about mistakes, they're my job.",
+  "reply": "Hi! Picture this: it's ten minutes to midnight on New Year's Eve, and you still aren't at your friend's party. Your phone buzzes: \"Where ARE you??\"\n\nYou have a good reason, or at least a creative one. Text back in two or three sentences: what happened, and when you'll get there.\n\n\"I'm running late\" is a handy start. It means you'll arrive later than planned. Don't worry about mistakes, they're my job.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "it's New Year's Eve, and a friend texts you: \"We're all at my place. Where are you? Are you coming?\""
+      "quote": "it's ten minutes to midnight on New Year's Eve, and you still aren't at your friend's party. Your phone buzzes: \"Where ARE you??\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Write back in two or three sentences."
+      "quote": "Text back in two or three sentences: what happened, and when you'll get there."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Hi! Picture this: it's New Year's Eve, and a friend texts you"
+      "quote": "Hi! Picture this: it's ten minutes to midnight on New Year's Eve"
     },
     {
       "number": 4,
@@ -28,14 +28,14 @@
     {
       "number": 5,
       "passed": true,
-      "quote": "You're still at home, and you're going to be late. You choose the reason, serious or silly. Write back in two or three sentences."
+      "quote": "You have a good reason, or at least a creative one. Text back in two or three sentences: what happened, and when you'll get there."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"I'm running a bit late\" is a handy start: it means you'll arrive later than planned."
+      "quote": "\"I'm running late\" is a handy start. It means you'll arrive later than planned."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
 }

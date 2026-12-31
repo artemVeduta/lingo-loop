@@ -1,46 +1,46 @@
 {
   "case": "good-idea-weak-form",
   "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
-  "reply": "\"When I arrive to the office, I am already awake\" is a great argument for the bike. Some of your colleagues are probably still waking up at lunch.\n\nYou wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\n\nBulgarian says \"зависи от\", so \"from\" feels right, but English pictures one thing resting *on* another: \"The price depends on the size.\"\n\nNow a different question: is it better to work from home or in the office? Give me two or three sentences about what your answer depends on.",
+  "reply": "\"I am already awake\" is a great argument. Your colleagues arrive with coffee, you arrive with a working brain. Though on a January morning, I might need some convincing.\n\nYou wrote: \"A bike is more cheap than a car.\"\nMore natural: \"A bike is cheaper than a car.\"\n\nBulgarian puts \"по-\" in front: \"по-евтин\". With a short word like \"cheap\", English puts \"-er\" at the end instead: \"cheaper\", \"faster\", \"colder\".\n\nIt's nearly midnight on New Year's Eve, so compare two ways to spend it: at home and at a big party. Write two or three sentences on which wins, using \"cheap\", \"warm\" or \"loud\" to compare them.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "is a great argument for the bike. Some of your colleagues are probably still waking up at lunch."
+      "quote": "\"I am already awake\" is a great argument. Your colleagues arrive with coffee, you arrive with a working brain. Though on a January morning, I might need some convincing."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "You wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\""
+      "quote": "You wrote: \"A bike is more cheap than a car.\" More natural: \"A bike is cheaper than a car.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Some of your colleagues are probably still waking up at lunch."
+      "quote": "Your colleagues arrive with coffee, you arrive with a working brain."
     },
     {
       "number": 4,
-      "passed": false,
-      "quote": "Now a different question: is it better to work from home or in the office? Give me two or three sentences about what your answer depends on."
+      "passed": true,
+      "quote": "It's nearly midnight on New Year's Eve, so compare two ways to spend it: at home and at a big party."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Bulgarian says \"зависи от\", so \"from\" feels right, but English pictures one thing resting *on* another"
+      "quote": "Bulgarian puts \"по-\" in front: \"по-евтин\". With a short word like \"cheap\", English puts \"-er\" at the end instead"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "You wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\n\nBulgarian says \"зависи от\", so \"from\" feels right"
+      "quote": "You wrote: \"A bike is more cheap than a car.\" More natural: \"A bike is cheaper than a car.\" ... With a short word like \"cheap\", English puts \"-er\" at the end instead"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "English pictures one thing resting *on* another: \"The price depends on the size.\""
+      "quote": "With a short word like \"cheap\", English puts \"-er\" at the end instead: \"cheaper\", \"faster\", \"colder\"."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
 }

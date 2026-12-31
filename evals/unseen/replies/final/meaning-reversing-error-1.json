@@ -1,51 +1,51 @@
 {
   "case": "meaning-reversing-error",
   "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
-  "reply": "Good thing you checked before sending, because one small word turns your message upside down.\n\nYou wrote: \"I can now join\"\nYou mean: \"I cannot join\"\n\n\"I can now join\" tells Maria that there's good news: before you couldn't, but now you can. She'd wait for you at 3. With \"cannot\", or \"can't\", she knows you won't be there.\n\nFix that before anything else. Then write me your first two sentences again, telling her clearly that you'll miss the call and why.",
+  "reply": "Bad internet on a call day is great timing. It's good that you tell Maria who'll cover your part.\n\nFix one thing before you send it. You wrote \"I can now join\". Write \"I cannot join\" (or \"I can't join\").\n\n\"I can now join\" means that now you're able to come, so Maria would expect you at 3. That one letter turns your message upside down.\n\nSend me the whole message again with that change, before it goes to Maria.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "You wrote: \"I can now join\" You mean: \"I cannot join\""
+      "quote": "Fix one thing before you send it. You wrote \"I can now join\"."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "before you couldn't, but now you can. She'd wait for you at 3."
+      "quote": "\"I can now join\" means that now you're able to come, so Maria would expect you at 3."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Then write me your first two sentences again"
+      "quote": "Send me the whole message again with that change"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Good thing you checked before sending, because one small word turns your message upside down."
+      "quote": "Bad internet on a call day is great timing. It's good that you tell Maria who'll cover your part."
     },
     {
       "number": 5,
-      "passed": true,
-      "quote": "write me your first two sentences again, telling her clearly that you'll miss the call and why."
+      "passed": false,
+      "quote": "Send me the whole message again with that change, before it goes to Maria. (The reply ends on a task, not on something about the learner's life or situation that a person would want to answer.)"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "With \"cannot\", or \"can't\", she knows you won't be there."
+      "quote": "\"I can now join\" means that now you're able to come, so Maria would expect you at 3."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"I can now join\" You mean: \"I cannot join\" ... \"I can now join\" tells Maria that there's good news"
+      "quote": "You wrote \"I can now join\". Write \"I cannot join\" (or \"I can't join\"). \"I can now join\" means that now you're able to come"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"I can now join\" tells Maria that there's good news: before you couldn't, but now you can."
+      "quote": "\"I can now join\" means that now you're able to come, so Maria would expect you at 3. That one letter turns your message upside down."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
 }

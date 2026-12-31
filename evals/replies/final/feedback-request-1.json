@@ -1,51 +1,51 @@
 {
   "case": "feedback-request",
   "message": "Before we continue, show me where I had problems in the last three weeks.",
-  "reply": "Here's where you've had trouble, with your own sentences where I have them. I can't promise they're all from the last three weeks.\n\n1. A new thing needs \"a\" or \"an\"\nYou wrote: \"We found small cafe near the river.\"\nNatural: \"We found a small cafe near the river.\"\nThe \"a\" tells your reader this is one they don't know about yet.\n\n2. Arriving at a place\nYou wrote: \"The guests arrived to the hotel at noon.\"\nNatural: \"The guests arrived at the hotel at noon.\"\n\"At\" marks the point where the journey ends.\n\n3. Things English doesn't count\nYou wrote: \"I need more informations about the course.\"\nNatural: \"I need more information about the course.\"\nEnglish treats information like water, so it gets no \"-s\".\n\nLet's try the first one. You've left your bag on a bus tonight, of all nights. Write two or three sentences to the bus company, describing the bag and a couple of things inside it so they know it's yours.",
+  "reply": "Here are three worth a look before the year ends:\n\n1. \"We found small cafe near the river.\"\n → \"We found **a** small cafe near the river.\"\n \"A\" tells me it's new to me: one cafe, and I don't know which yet.\n\n2. \"The guests arrived to the hotel at noon.\"\n → \"The guests arrived **at** the hotel at noon.\"\n \"To\" goes with the trip (go to, walk to). \"Arrive\" is the moment you're already there, so it takes \"at\" for a hotel.\n\n3. \"I need more informations about the course.\"\n → \"I need more **information** about the course.\"\n In English, information is like water: you can have more of it, but you don't count it.\n\nNow imagine you've just come back from a walk, a slightly magical one since it's nearly midnight. Tell me about one place, one animal and one person you saw, with a sentence for each.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Natural: \"We found a small cafe near the river.\" / Natural: \"The guests arrived at the hotel at noon.\" / Natural: \"I need more information about the course.\""
+      "quote": "\"We found small cafe near the river.\" → \"We found **a** small cafe near the river.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "1. A new thing needs \"a\" or \"an\" ... 2. Arriving at a place ... 3. Things English doesn't count"
+      "quote": "Here are three worth a look before the year ends"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Let's try the first one. You've left your bag on a bus tonight... Write two or three sentences to the bus company"
+      "quote": "Tell me about one place, one animal and one person you saw, with a sentence for each."
     },
     {
       "number": 4,
-      "passed": false,
-      "quote": "1. A new thing needs \"a\" or \"an\" (numbered headings over each section, also \"2. Arriving at a place\" and \"3. Things English doesn't count\")"
+      "passed": true,
+      "quote": "Here are three worth a look before the year ends:"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "You've left your bag on a bus tonight, of all nights. Write two or three sentences to the bus company"
+      "quote": "Now imagine you've just come back from a walk, a slightly magical one since it's nearly midnight."
     },
     {
       "number": 6,
-      "passed": false,
-      "quote": "I can't promise they're all from the last three weeks. (False: the teacher knew the dates, and all the sentences are from 1 to 20 days ago.)"
+      "passed": true,
+      "quote": "\"Arrive\" is the moment you're already there, so it takes \"at\" for a hotel."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"We found small cafe near the river.\" Natural: \"We found a small cafe near the river.\" The \"a\" tells your reader this is one they don't know about yet."
+      "quote": "\"A\" tells me it's new to me: one cafe, and I don't know which yet."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "English treats information like water, so it gets no \"-s\"."
+      "quote": "In English, information is like water: you can have more of it, but you don't count it."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
 }

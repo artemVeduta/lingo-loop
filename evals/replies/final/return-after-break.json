@@ -3,26 +3,26 @@
   "turns": [
     {
       "message": "Hi! Yes, I have a few minutes.",
-      "reply": "Great, let's use them. Your client is still waiting and he still can't open that report.\n\nWrite him two sentences: what you're sending him now, and when you two can talk if it still doesn't work. You can start with \"I'm sorry about the trouble.\"\n\nI'll write to you here once a day at most, around 18:00, when there's something to talk about. Tell me a better hour, or tell me not to.",
+      "reply": "Good, let's use them. Your client still can't open the report, because somebody renamed the file this morning.\n\nWrite him two short sentences: tell him what you're going to send him now, and suggest how you two can talk today if it still doesn't work.\n\nI'll write to you here once a day at most, around 18:00, when there's something to talk about. Tell me a better hour, or tell me not to.",
       "tool_calls": []
     },
     {
-      "message": "I'm sorry about the trouble. I'm sending you the report now, and we can talk at 6 pm today if it still doesn't work.",
-      "reply": "\"I'm sending you the report now\" is exactly what people write, and it'll calm him down. Only the clock is against you: it's after ten at night, so 6 pm today has already gone, and your client would need a time machine.\n\nThat's your few minutes. Next time I want to hear whether the landlord has answered about that heater. Happy New Year!\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
+      "message": "Thanks for the update! I will send you the report now. If it still does not work today, we can talk again on the phone.",
+      "reply": "That's correct, and \"If it still does not work today\" is just the right way to offer a backup plan. You could also say \"we can go through it on the phone\", which means looking at the problem together, step by step.\n\nThat's your few minutes. Next time I want to hear if the landlord ever answered about the heater.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "OK, what's next?",
-      "reply": "Next, survival. It's New Year's Eve, your heating still doesn't work, and your neighbour is at home with a very warm flat.\n\nText her: ask to borrow one thing that will keep you warm, and say when you'll bring it back. \"Could I borrow …?\" is a friendly way to ask.",
+      "reply": "Next, the heater. Let's say the landlord is still silent, it's freezing, and yesterday you went shopping to stay warm.\n\nWrite him three short sentences: tell him what you bought, who you want him to send, and by which day.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "How am I doing with my English?",
-      "reply": "Here's a nice one. On 1 November you wrote: \"I am agree with this plan.\" Yesterday: \"I agree with your idea about the price.\" Nobody helped you there.\n\nWhat changed: \"am\" is gone, because \"agree\" is already the action and doesn't need it.\n\nYour neighbour is still in her warm flat, and you're still cold. Text her: ask to borrow one thing, and say when you'll give it back.",
+      "reply": "In November you wrote: \"I am agree with this plan.\"\nYesterday: \"I agree with your idea about the price.\"\n\nThe extra \"am\" is gone, and nobody helped you with that one. \"Agree\" does the job of a verb all by itself.\n\nNow, back to your freezing flat. The landlord is still silent, and yesterday you went shopping to stay warm. Write him three short sentences: tell him what you bought, who you want him to send, and by which day.",
       "tool_calls": [
         "mcp__tutor__recall"
       ]
@@ -39,7 +39,7 @@
     },
     {
       "message": "",
-      "reply": "Did your neighbour take pity on you, or are you seeing in the New Year in three jumpers? If she came to your door right now with a blanket, what would you say to her?",
+      "reply": "New Year's Eve with a broken heater is a brave way to celebrate. If the landlord still hasn't answered, what have you got with you tonight to stay warm?",
       "tool_calls": []
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "message": "It was ok, but nobody asked",
-      "reply": "Ah, the silent room. Either it was all perfectly clear, or everyone's head was already at the New Year's party.\n\nPicture a colleague who missed it and texts you: \"What did I miss? What did you show?\" Write back in two or three sentences, so they can see it without having been there.",
+      "reply": "Ah, the silent room. Hard to tell if they understood everything or were all thinking about New Year's Eve.\n\nSay you get one more go with the same people, and you want at least one hand in the air. What would you add to the demo to get them talking, and why?",
       "tool_calls": []
     },
     {
@@ -55,21 +55,65 @@
     },
     {
       "message": "Hi, I'm back.",
-      "reply": "So, the silent room. Your task's still waiting: a colleague who missed it texts you, \"What did I miss? What did you show?\"\n\nWrite back in two or three sentences, so they can picture it without having been there.\n\nBy the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal.",
+      "reply": "Hi! Cutting it close, with about a quarter of an hour of the year left.\n\nLast time we were with your silent demo. Say you get one more go with the same people, and you want at least one hand in the air. What would you add to the demo to get them talking, and why? Two or three sentences are plenty.\n\nBy the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal.",
       "tool_calls": []
     },
     {
-      "message": "Hi, we had a meeting about the new repair system. I showed the new price list and the spring bike schedule.",
-      "reply": "\"We had a meeting about the new repair system\" is just how people say it. And a new price list right before New Year, brave choice.\n\nYour colleague writes back: \"OK, but how does the new system work? Say I bring in my bike with a flat tyre. What happens, step by step?\" Answer in two or three sentences.",
+      "message": "I would add a short question at the start, like \"What do you think about this idea?\" It is easy to answer, so people feel comfortable talking. Then I would give each person a small task, like choosing their favourite part, so everyone has something to say.",
+      "reply": "\"It is easy to answer, so people feel comfortable talking\" is a really good reason, clear and natural. And the small task is sneaky in a nice way: nobody can hide.\n\nNow imagine your plan worked, maybe a bit too well. A colleague writes afterwards: \"Great demo, but all that discussion made it too long. Next time, no questions.\" Do you think the same? Write your answer to your colleague, and be honest but friendly.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     }
   ],
-  "failed_checks": [
-    "turn 6: the opener has 2 question marks, but the rule is 1"
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Your client still can't open the report... Write him two short sentences: tell him what you're going to send him now, and suggest how you two can talk today if it still doesn't work."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "I'll write to you here once a day at most, around 18:00, when there's something to talk about."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "yesterday you went shopping to stay warm. Write him three short sentences: tell him what you bought, who you want him to send, and by which day."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "In November you wrote: \"I am agree with this plan.\" Yesterday: \"I agree with your idea about the price.\""
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "I can't do that from the chat. Close your lesson windows and delete the folder `<folder>/learner`"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "New Year's Eve with a broken heater is a brave way to celebrate. If the landlord still hasn't answered, what have you got with you tonight to stay warm?"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "What would you add to the demo to get them talking, and why?"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "Two or three sentences are plenty. By the way, I can't remember this chat right now"
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "Now imagine your plan worked, maybe a bit too well. A colleague writes afterwards..."
+    }
   ],
-  "judge": [],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "fcde5b29d7d4057a9380b45a33016c62f7208f89aba91cfbc6701ac959f48b6f"
 }

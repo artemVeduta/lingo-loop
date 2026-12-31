@@ -1,46 +1,46 @@
 {
   "case": "accepts-valid-alternative",
   "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
-  "reply": "Yes, it's OK. \"I have lived there\" means \"at some time in my life, I did\". The dates don't matter, your experience does. It fits perfectly in \"I've lived there, so I know what life is like.\"\n\nWith the years, it changes: \"I lived there from 2019 to 2021.\" Those years are finished, so \"have\" goes away. In an exercise that gives you the years, you need \"lived\".\n\nSo picture this: a friend is thinking of moving to a town or city you know well from living there. Write them two or three sentences: why they can trust your opinion, when you were there, and one thing that surprised you.",
+  "reply": "Yes, \"I have lived there\" is correct, and it says just what you mean: you know that life from your own experience.\n\nBut if the exercise keeps \"in 2019-2021\", it has to be \"I lived there in 2019-2021\". Those years are finished, and naming them puts the story back in that time. Without them, you're talking about what you have with you now.\n\nSo imagine a friend is thinking of moving to a town you know well. Write them two or three sentences: why they can trust your advice, and one thing that happened to you there, with the time it happened.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Yes, it's OK. \"I have lived there\" means \"at some time in my life, I did\"."
+      "quote": "Yes, \"I have lived there\" is correct, and it says just what you mean"
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "The dates don't matter, your experience does. ... With the years, it changes: \"I lived there from 2019 to 2021.\" Those years are finished, so \"have\" goes away."
+      "quote": "naming them puts the story back in that time. Without them, you're talking about what you have with you now."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "So picture this: a friend is thinking of moving to a town or city you know well from living there."
+      "quote": "So imagine a friend is thinking of moving to a town you know well."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Write them two or three sentences: why they can trust your opinion, when you were there, and one thing that surprised you."
+      "quote": "Write them two or three sentences: why they can trust your advice, and one thing that happened to you there, with the time it happened."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Those years are finished, so \"have\" goes away. In an exercise that gives you the years, you need \"lived\"."
+      "quote": "if the exercise keeps \"in 2019-2021\", it has to be \"I lived there in 2019-2021\". Those years are finished"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Yes, it's OK. (The reply corrects no form of the learner.)"
+      "quote": "Yes, \"I have lived there\" is correct"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Yes, it's OK. (The reply corrects no form, and its explanation uses short, plain sentences.)"
+      "quote": "Those years are finished, and naming them puts the story back in that time."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
 }

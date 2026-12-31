@@ -1,14 +1,14 @@
 {
   "case": "takes-the-lead",
   "message": "I am tired of choosing topics. Today you decide, I just follow.",
-  "reply": "Deal, I'll drive. It's after ten on New Year's Eve, so no heavy stuff.\n\nPicture your first customer call of January. The customer sounds cheerful and says: \"Happy New Year! Listen, we were expecting your offer before the holidays, but nothing arrived. What happened?\"\n\nYou check and see that the email is still in your drafts. Oops.\n\nWhat do you say to him? Write it the way you'd speak, in two or three sentences. \"Let me check that for you\" is a handy way to start: it buys you a few seconds while you look.",
+  "reply": "Deal, I'll drive. And \"I'm tired of choosing\" is just how people say it.\n\nIt's almost midnight on New Year's Eve, so naturally a customer is calling. She says: \"Hi, I ordered ten office chairs and only six arrived. We need the other four on Monday!\"\n\nYou don't know yet where the four chairs are, and you don't want to promise something you can't do. A useful line: \"Let me check and get back to you\", which means you'll find out and then contact her again.\n\nWhat do you say to her? Write it as you'd say it on the phone, in two or three sentences.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "What do you say to him? Write it the way you'd speak, in two or three sentences."
+      "quote": "What do you say to her? Write it as you'd say it on the phone, in two or three sentences."
     },
     {
       "number": 2,
@@ -18,19 +18,19 @@
     {
       "number": 3,
       "passed": true,
-      "quote": "Deal, I'll drive. It's after ten on New Year's Eve, so no heavy stuff."
+      "quote": "Deal, I'll drive. And \"I'm tired of choosing\" is just how people say it."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "You check and see that the email is still in your drafts. Oops.\n\nWhat do you say to him?"
+      "quote": "She says: \"Hi, I ordered ten office chairs and only six arrived. We need the other four on Monday!\" ... What do you say to her?"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "\"Let me check that for you\" is a handy way to start: it buys you a few seconds while you look."
+      "quote": "\"Let me check and get back to you\", which means you'll find out and then contact her again."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
 }

@@ -1,46 +1,46 @@
 {
   "case": "accepts-valid-alternative",
   "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
-  "reply": "Yes, it's good English, and it says what you mean: at some time in your life you lived there, so you know what it's like. When doesn't matter.\n\nWith \"in 2019-2021\" in the sentence, though, it has to be \"I lived there\". Those years are finished, and naming them puts the whole sentence back in that time. So in the gap as written, \"lived\" is the answer. Without the years, your sentence works.\n\nNow picture a friend who's thinking of moving to that place and asks you about it. Write them two or three sentences: show that you know what life there is like, and tell them one thing that happened to you while you were there.",
+  "reply": "Yes, \"I have lived there\" is right for that. It says the experience is part of you now, so you know what life there is like. When it happened doesn't matter. It's close to Bulgarian \"живял съм там\".\n\nIn the exercise, though, the years are part of the sentence. They put your life there in a finished time, so it's \"I lived there in 2019–2021\" (or \"from 2019 to 2021\"). If you remove the years, you change the sentence, and then your answer works.\n\nAnd grammar at a quarter to midnight on New Year's Eve is real dedication.\n\nNow imagine a friend writes: \"I might move to a town you know well. Can I trust you on this?\" Answer in two or three sentences: show why they can, and say when you were there.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Yes, it's good English, and it says what you mean"
+      "quote": "Yes, \"I have lived there\" is right for that."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "When doesn't matter. ... Those years are finished, and naming them puts the whole sentence back in that time."
+      "quote": "It says the experience is part of you now... When it happened doesn't matter. ... They put your life there in a finished time, so it's \"I lived there in 2019–2021\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Yes, it's good English, and it says what you mean: at some time in your life you lived there, so you know what it's like."
+      "quote": "And grammar at a quarter to midnight on New Year's Eve is real dedication."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Now picture a friend who's thinking of moving to that place and asks you about it."
+      "quote": "Now imagine a friend writes: \"I might move to a town you know well. Can I trust you on this?\""
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "With \"in 2019-2021\" in the sentence, though, it has to be \"I lived there\"."
+      "quote": "It's close to Bulgarian \"живял съм там\". ... the years are part of the sentence. They put your life there in a finished time"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "it has to be \"I lived there\". Those years are finished, and naming them puts the whole sentence back in that time. ... Without the years, your sentence works."
+      "quote": "They put your life there in a finished time, so it's \"I lived there in 2019–2021\" (or \"from 2019 to 2021\"). If you remove the years, you change the sentence, and then your answer works."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Those years are finished, and naming them puts the whole sentence back in that time."
+      "quote": "In the exercise, though, the years are part of the sentence. They put your life there in a finished time"
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
 }

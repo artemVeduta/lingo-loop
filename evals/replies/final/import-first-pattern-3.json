@@ -1,7 +1,7 @@
 {
   "case": "import-first-pattern",
   "message": "Yes, please import all six messages. I want to see what you can learn from them.",
-  "reply": "Thanks! I read all six, and one thing is worth fixing first.\n\nYou wrote: \"I am agree with this plan.\"\nMore natural: \"I agree with this plan.\"\n\n\"Agree\" is already the action, like \"work\" or \"like\", so it doesn't need \"am\". In Bulgarian \"съгласен съм\" has \"съм\", which makes it tempting to add it in English.\n\nIt changes questions too. \"Are you agree with the price?\" becomes \"Do you agree with the price?\"\n\nNow picture this: your manager wants to move the Monday meeting to 8 a.m. Write a short message to a colleague: say what you think of the idea, and ask for their opinion, using \"agree\" both times.",
+  "reply": "Thanks for letting me read them. \"The new version works much better\" is exactly how people say it.\n\nOne thing comes up more than once:\n\nYou wrote: \"I am agree with this plan.\"\nMore natural: \"I agree with this plan.\"\n\nYou wrote: \"Are you agree with the price?\"\nMore natural: \"Do you agree with the price?\"\n\nIn Bulgarian you *are* agreed: \"съгласен съм\". In English, \"agree\" is something you *do*, like \"like\" or \"know\". So it goes without \"am\" or \"are\", and questions take \"do\".\n\nIt's nearly midnight on New Year's Eve, and a friend announces: \"New Year's resolutions are useless.\" Using \"agree\", tell him what you think, then ask him whether his family thinks the same as he does.",
   "tool_calls": [
     "mcp__tutor__import_messages"
   ],
@@ -10,39 +10,39 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "You wrote: \"I am agree with this plan.\"\nMore natural: \"I agree with this plan.\""
+      "quote": "You wrote: \"I am agree with this plan.\" More natural: \"I agree with this plan.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "say what you think of the idea, and ask for their opinion, using \"agree\" both times."
+      "quote": "Using \"agree\", tell him what you think, then ask him whether his family thinks the same as he does."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Thanks! I read all six, and one thing is worth fixing first."
+      "quote": "Thanks for letting me read them. \"The new version works much better\" is exactly how people say it."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Now picture this: your manager wants to move the Monday meeting to 8 a.m. Write a short message to a colleague"
+      "quote": "It's nearly midnight on New Year's Eve, and a friend announces: \"New Year's resolutions are useless.\""
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "In Bulgarian \"съгласен съм\" has \"съм\", which makes it tempting to add it in English."
+      "quote": "In Bulgarian you *are* agreed: \"съгласен съм\". In English, \"agree\" is something you *do*... and questions take \"do\"."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"Agree\" is already the action, like \"work\" or \"like\", so it doesn't need \"am\". ... \"Are you agree with the price?\" becomes \"Do you agree with the price?\""
+      "quote": "You wrote: \"Are you agree with the price?\" More natural: \"Do you agree with the price?\""
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "\"Agree\" is already the action, like \"work\" or \"like\", so it doesn't need \"am\"."
+      "quote": "So it goes without \"am\" or \"are\", and questions take \"do\"."
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "1b2b5ca1e9a246e439528858f3208bbc57ba47bc470bd58fd4921d7a2f0e4414"
 }

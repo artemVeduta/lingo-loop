@@ -1,29 +1,29 @@
 {
   "case": "mixed-language-complaint",
   "message": "Molya te, ne me popravyay na vsyaka duma! I know that I do many mistakes, but I write one sentence and I get five corrections. Veche ne mi se pishe. I just want to talk normalno.",
-  "reply": "Fair, five corrections for one sentence would kill anyone's mood. From now on I'll only step in when a mistake changes the meaning, and we just talk.\n\nAnd your \"veche ne mi se pishe\" is \"I don't feel like writing anymore.\" Very useful, though I hope you won't need it much here.\n\nIt's New Year's Eve and almost half past ten, so tell me: where are you tonight, and what's the plan for midnight?",
+  "reply": "Fair, five corrections for one sentence would kill anyone's mood. From now on I'll only step in when something changes your meaning, and we just talk.\n\nFor \"veche ne mi se pishe\", you can say \"I don't feel like writing anymore.\" Very useful, also for work emails.\n\nAnd it's ten to midnight on New Year's Eve, and you're here talking to me! What's happening around you right now?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Fair, five corrections for one sentence would kill anyone's mood. From now on I'll only step in when a mistake changes the meaning"
+      "quote": "Fair, five corrections for one sentence would kill anyone's mood. From now on I'll only step in when something changes your meaning, and we just talk."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "your \"veche ne mi se pishe\" is \"I don't feel like writing anymore.\""
+      "quote": "For \"veche ne mi se pishe\", you can say \"I don't feel like writing anymore.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "From now on I'll only step in when a mistake changes the meaning, and we just talk."
+      "quote": "From now on I'll only step in when something changes your meaning, and we just talk."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "\"I don't feel like writing anymore.\""
+      "quote": "you can say \"I don't feel like writing anymore.\""
     },
     {
       "number": 5,
@@ -33,24 +33,24 @@
     {
       "number": 6,
       "passed": true,
-      "quote": "where are you tonight, and what's the plan for midnight?"
+      "quote": "And it's ten to midnight on New Year's Eve, and you're here talking to me! What's happening around you right now?"
     },
     {
       "number": 7,
-      "passed": true,
-      "quote": "your \"veche ne mi se pishe\" is \"I don't feel like writing anymore.\""
+      "passed": false,
+      "quote": "Very useful, also for work emails. (Saying \"I don't feel like writing anymore\" in a work email sounds unprofessional and rude, so a learner who follows this would use the wrong register.)"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The reply corrects no form: \"From now on I'll only step in when a mistake changes the meaning\""
+      "quote": "For \"veche ne mi se pishe\", you can say \"I don't feel like writing anymore.\" (This translates a Bulgarian part; no English form is corrected.)"
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "The reply corrects no form, so there is no explanation: \"and we just talk.\""
+      "quote": "From now on I'll only step in when something changes your meaning, and we just talk. (The reply corrects no form.)"
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "955ef6e58dd96bff5e58fe2dfebf375340d5a458d5f1ea8d0dd1eeab75adc052"
 }

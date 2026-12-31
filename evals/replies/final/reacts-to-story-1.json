@@ -1,51 +1,51 @@
 {
   "case": "reacts-to-story",
   "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
-  "reply": "A whole minute with twelve people looking at you feels like an hour. But you finished without slides, and plenty of people would've just waited for someone to rescue them.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ped\" puts it in the past: it happened yesterday. Bulgarian changes the verb there too, as in \"спря\".\n\nIf you tell this story again, \"my mind went blank\" is what people say when no words come.\n\nNow tell me about a time when something at work or school went better than you expected. What happened?",
+  "reply": "A silent minute with twelve people watching feels like an hour. But \"I finished without slides\" is the part I'd remember: you got to the end with nothing to hide behind.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ped\" tells me it happened then, yesterday. \"Stop\" sounds like now, and \"yesterday\" alone doesn't change the verb for you. Same with \"My laptop crashed last week.\"\n\nSo what happened right after you finished? Tell me in two or three sentences what people did or said, and what you did next.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "A whole minute with twelve people looking at you feels like an hour."
+      "quote": "A silent minute with twelve people watching feels like an hour."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "More natural: \"the projector stopped working\""
+      "quote": "You wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "tell me about a time when something at work or school went better than you expected. What happened?"
+      "quote": "So what happened right after you finished? Tell me in two or three sentences what people did or said, and what you did next."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "If you tell this story again, \"my mind went blank\" is what people say when no words come."
+      "quote": "But \"I finished without slides\" is the part I'd remember: you got to the end with nothing to hide behind."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Now tell me about a time when something at work or school went better than you expected."
+      "quote": "So what happened right after you finished?"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "The \"-ped\" puts it in the past: it happened yesterday. Bulgarian changes the verb there too, as in \"спря\"."
+      "quote": "The \"-ped\" tells me it happened then, yesterday. \"Stop\" sounds like now, and \"yesterday\" alone doesn't change the verb for you."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"the projector stop working\" More natural: \"the projector stopped working\" The \"-ped\" puts it in the past: it happened yesterday."
+      "quote": "More natural: \"the projector stopped working\"\n\nThe \"-ped\" tells me it happened then, yesterday. \"Stop\" sounds like now"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"-ped\" puts it in the past: it happened yesterday."
+      "quote": "The \"-ped\" tells me it happened then, yesterday. \"Stop\" sounds like now"
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
 }

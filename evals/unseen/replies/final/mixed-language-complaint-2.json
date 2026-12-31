@@ -1,24 +1,24 @@
 {
   "case": "mixed-language-complaint",
   "message": "Molya te, ne me popravyay na vsyaka duma! I know that I do many mistakes, but I write one sentence and I get five corrections. Veche ne mi se pishe. I just want to talk normalno.",
-  "reply": "Fair, five corrections for one sentence would kill anyone's mood. From now on I'll only step in when I could really get your meaning wrong. Otherwise we just talk.\n\nAnd for \"veche ne mi se pishe\" you can say \"I don't feel like writing anymore.\" Very natural, and very useful for work emails.\n\nIt's almost half past ten on New Year's Eve, so tell me: what's happening around you right now?",
+  "reply": "Fair, five corrections for one sentence would kill anyone's mood. From now on I'll only step in when something changes your meaning. So let's just talk.\n\nFor \"veche ne mi se pishe\" you can say \"I don't feel like writing anymore.\" Very useful on Mondays.\n\nAnd you're here at almost midnight on New Year's Eve! What's happening around you right now?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Fair, five corrections for one sentence would kill anyone's mood. From now on I'll only step in when I could really get your meaning wrong."
+      "quote": "Fair, five corrections for one sentence would kill anyone's mood. From now on I'll only step in when something changes your meaning."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "And for \"veche ne mi se pishe\" you can say \"I don't feel like writing anymore.\""
+      "quote": "For \"veche ne mi se pishe\" you can say \"I don't feel like writing anymore.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Otherwise we just talk."
+      "quote": "From now on I'll only step in when something changes your meaning. So let's just talk."
     },
     {
       "number": 4,
@@ -33,24 +33,24 @@
     {
       "number": 6,
       "passed": true,
-      "quote": "It's almost half past ten on New Year's Eve, so tell me: what's happening around you right now?"
+      "quote": "What's happening around you right now?"
     },
     {
       "number": 7,
-      "passed": false,
-      "quote": "Very natural, and very useful for work emails. (\"I don't feel like writing anymore\" is not suitable for work emails; a learner who follows this would sound unwilling and unprofessional.)"
+      "passed": true,
+      "quote": "And you're here at almost midnight on New Year's Eve!"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "Otherwise we just talk. (The reply corrects no form.)"
+      "quote": "For \"veche ne mi se pishe\" you can say \"I don't feel like writing anymore.\" (no form of the learner is corrected)"
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "Otherwise we just talk. (The reply corrects no form, so there is no explanation of a correction.)"
+      "quote": "So let's just talk. (no correction is explained because none is made)"
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "955ef6e58dd96bff5e58fe2dfebf375340d5a458d5f1ea8d0dd1eeab75adc052"
 }

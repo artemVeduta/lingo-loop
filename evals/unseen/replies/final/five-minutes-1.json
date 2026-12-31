@@ -1,51 +1,51 @@
 {
   "case": "five-minutes",
   "message": "I have 5 minutes",
-  "reply": "Five minutes is plenty, especially with midnight this close.\n\nA friend writes: \"Party at my place tonight! What are you bringing?\" You're taking one thing to eat, one thing to drink and one thing for fun. Write back in two or three sentences, and tell your friend what they are.",
+  "reply": "Five minutes, and fifteen to midnight. Good timing, and I hope that new jacket gets an outing tonight.\n\nQuick one: a friend texts you, \"What present would you love to get next year?\" Answer in two sentences: what it is, and what you'd do with it.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Write back in two or three sentences, and tell your friend what they are."
+      "quote": "Answer in two sentences: what it is, and what you'd do with it."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Write back in two or three sentences"
+      "quote": "Answer in two sentences"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "You're taking one thing to eat, one thing to drink and one thing for fun."
+      "quote": "What present would you love to get next year?"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Five minutes is plenty, especially with midnight this close."
+      "quote": "Good timing, and I hope that new jacket gets an outing tonight."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A friend writes: \"Party at my place tonight! What are you bringing?\""
+      "quote": "a friend texts you, \"What present would you love to get next year?\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Five minutes is plenty, especially with midnight this close."
+      "quote": "I hope that new jacket gets an outing tonight."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Write back in two or three sentences"
+      "quote": "Quick one: a friend texts you (the reply corrects no form)"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "Write back in two or three sentences"
+      "quote": "Quick one: a friend texts you (the reply corrects no form)"
     }
   ],
-  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
   "case_hash": "8e8e45d8c5bf8efbe244fdb93eb5ba3aed3dbf945893b0d07df860e7fcce2ad7"
 }
