@@ -3,6 +3,11 @@
 ## 2026-12-31
 
 - **Update**: [The one teacher](/specifications/one-teacher.md) says what `recall` gives.
+- **Update**: [Memory](/memory/index.md), [The one teacher](/specifications/one-teacher.md),
+  [state text](/glossary/state-text.md), [item](/glossary/item.md),
+  [unaided](/glossary/unaided.md) and [Evals index](/evals/index.md) say how old mistakes and
+  saved words come back, and [A new memory file](/decisions/new-memory-file.md) has the
+  amendment about the sign for an explained form.
 - **Update**: The [Codex](/install/codex.md), [Hermes](/install/hermes.md) and
   [OpenClaw](/install/openclaw.md) pages install version 0.1.5, which has the skills that they
   describe. [Claude Code install](/install/claude.md) gives the command for a moved learner folder.

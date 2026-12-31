@@ -58,3 +58,12 @@ stays. When another program holds the file at that moment, the rows are gone and
 - `tutor doctor` reports an open cleanup.
 
 Rejected: a separate answer for this state, because the learner can do nothing with it.
+
+### 2026-12-31 — A sign for an explained form
+
+The table of items stores a sign that the teacher explained the form. The structure step
+`memory/steps/002.sql` adds it. A pointer to a form that nobody explained is a riddle, and only
+the teacher knows what it explained, so code cannot compute the sign from the other rows.
+
+- The teacher reports it with a mistake in `remember`. It is never cleared.
+- An explanation that the old product stored does not set it.

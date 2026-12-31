@@ -11,6 +11,10 @@ The memory of the one teacher: one SQLite file in the learner folder. The code i
   the learner asks to remove, also the copies in `backups/`. A delete also writes the file
   again. When that is not possible, the next `remember` or `forget` does it.
 - `memory/state_text.py` makes the text that tells the model what the memory knows.
+- `memory/items.py` reads each pattern and saved word with its uses, and chooses the items that
+  return.
+- `memory/schedule.py` computes from the unaided uses when an item returns and when it is learned.
+- `memory/recall.py` answers the `recall` tool.
 - `memory/steps/` has the structure. `memory/numbers.py` has each limit and count.
 
 ## Concepts

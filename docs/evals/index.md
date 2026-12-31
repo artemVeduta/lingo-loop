@@ -71,7 +71,8 @@ The evals see a teacher through three operations (`evals/products/contract.py`):
 The harness has one adapter for the old product and one for the new teacher
 (`evals/products/`). The adapter of the new teacher makes the folder with the real
 `tutor init`, and it gives the invented history to the memory with the same calls that the
-hook and the tools use.
+hook and the tools use. For a history with explanations, the adapter also sets the sign that
+the teacher [explained](/glossary/item.md) the form.
 
 The old product gets one more host line, which keeps each Bash call to plain `tutor`
 commands, because Claude Code refuses all others and the run is then invalid.

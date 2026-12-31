@@ -13,3 +13,6 @@ form earlier on the same [learner day](/glossary/learner-day.md), and the learne
 mistake in it earlier that day. An imported or moved message is never unaided.
 
 The teacher reports help. Code sees an earlier mistake itself.
+
+Only unaided uses decide when an [item](/glossary/item.md) returns and when it is learned. See
+`src/lingo_loop/memory/schedule.py`.

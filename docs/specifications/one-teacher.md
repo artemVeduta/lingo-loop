@@ -17,7 +17,7 @@ The new product is the package `src/lingo_loop/`. The decisions
 
 | Part | What it owns |
 |---|---|
-| `memory/` | The memory file: filter, patterns, names, the calls, the state text and the numbers |
+| `memory/` | The memory file: filter, patterns, names, the calls, the schedule of the items, the state text and the numbers |
 | `hook.py`, `commands/hook.py` | One hook event: its time limit and its status line |
 | `tool_server.py` | The four tools over MCP |
 | `teaching/` | The teaching text and the fixed sentences |
