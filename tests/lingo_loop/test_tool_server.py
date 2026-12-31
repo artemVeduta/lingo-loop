@@ -71,6 +71,9 @@ def test_four_tools(folder: LearnerFolder) -> None:
     assert list(tools) == ["remember", "recall", "forget", "import_messages"]
     remember = tools["remember"]
     assert remember.title == "Remembering this"
+    # Claude Code takes the label of a call from the annotations only.
+    for tool in tools.values():
+        assert tool.annotations and tool.annotations.title == tool.title
     assert "article-first-mention" in (remember.description or "")
     for tool in tools.values():
         schema = tool.input_schema

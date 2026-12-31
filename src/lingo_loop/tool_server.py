@@ -104,6 +104,7 @@ async def _list_tools(
             types.Tool(
                 name=name,
                 title=tool.title,
+                annotations=types.ToolAnnotations(title=tool.title),
                 description=tool.description,
                 input_schema=tool.model.model_json_schema(),
             )
