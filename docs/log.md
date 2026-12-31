@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Troubleshooting](/troubleshooting.md) says what to do when the program `tutor` is
+  not found.
 - **Deprecation**: The folders `engine/`, `dal/`, `adapters/` and `installer/` are removed with
   version 0.1. [The one teacher](/specifications/one-teacher.md) describes the parts that exist.
 - **Deprecation**: [Architecture overview](/specifications/architecture-overview.md) and

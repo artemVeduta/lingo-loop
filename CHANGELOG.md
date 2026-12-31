@@ -23,7 +23,7 @@ release section.
 - **Breaking:** `tutor init` and `tutor doctor` are new commands, which set up and check the teacher.
 
 ### Removed
-- **Breaking:** the commands and skills of version 0.1 are gone. tutor init removes their unchanged files.
+- **Breaking:** the commands and skills of version 0.1 are gone. `tutor init` removes their unchanged files.
 - Old feature specs, the feature workflow skill, and the tests that only checked spec files.
 
 ## [0.1.5] - 2026-06-22

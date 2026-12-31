@@ -7,6 +7,11 @@ timestamp: 2026-12-31
 
 # Troubleshooting
 
+## `tutor: command not found`
+
+The folder with the program is not on your `PATH`. Run `uv tool update-shell`, then open a new
+terminal.
+
 ## The teacher
 
 Start with:

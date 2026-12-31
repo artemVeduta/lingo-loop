@@ -91,7 +91,8 @@ def test_each_version_moves(home: Path, version: int) -> None:
     )
     assert "Words: 2." in out
     assert "Sample cards that did not move: 2." in out
-    assert "those later writes do not move" in out
+    assert "stay in the old folder" in out
+    assert "old commands" not in out
     assert rows(MOVED_MESSAGES) == [(12,)]
     assert rows(MISTAKES) == [(9,)]
     assert rows("SELECT host, host_chat_id FROM chats") == [("old_lingo_loop", "move")]

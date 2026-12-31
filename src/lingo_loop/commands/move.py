@@ -11,10 +11,7 @@ from lingo_loop.memory import open_memory
 from lingo_loop.old_history import read_old_history
 from lingo_loop.terminal.output import Result, prints_result
 
-_STAYS = (
-    "Sessions, checkpoints, summaries, costs and the other records stay in the old folder.",
-    "The old commands still write to the old folder, and those later writes do not move.",
-)
+_STAYS = "Sessions, checkpoints, summaries, costs and the other records stay in the old folder."
 
 
 @click.command()
@@ -32,6 +29,6 @@ def command(old_folder: Path) -> Result:
         f" Answers: {moved.answers} of {history.answer_count}."
         f" Mistakes: {moved.mistakes} of {history.mistake_count}."
         " The old folder is unchanged; delete it when you want.",
-        [f"Words: {moved.words}.", *history.left_out, *_STAYS],
+        [f"Words: {moved.words}.", *history.left_out, _STAYS],
         "Nothing else is necessary.",
     )
