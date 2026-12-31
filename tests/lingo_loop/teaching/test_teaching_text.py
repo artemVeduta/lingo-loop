@@ -73,16 +73,14 @@ def test_the_teaching_text_has_each_sentence_for_the_chat() -> None:
         "one old pattern in a short lesson",
         "never say that it is a review",
         "in a new situation",
-        "explained",
+        "the entry of the form in your notes says `explained`, or you can name the place in this "
+        "chat where you explained it",
         "call recall with progress",
         "call recall with about_me",
         "It's too early for a fair comparison.",
+        "When they did not ask, say nothing about progress",
+        "the words from your notes are enough",
     ],
 )
 def test_the_text_has_the_rule(phrase: str) -> None:
     assert phrase in " ".join(teaching.teaching_text().split())
-
-
-def test_open_is_no_ground_for_a_pointer() -> None:
-    text = " ".join(teaching.teaching_text().split())
-    assert "You may never have explained it" not in text

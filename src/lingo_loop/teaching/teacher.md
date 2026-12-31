@@ -193,9 +193,10 @@ you will show them in your next reply, and give a task now.
   changed. "In March you wrote: 'I am agree with this plan.' Today: 'I agree with this plan.' Nobody
   helped you today." Say that nobody helped only when the pair ends with `unaided`, and
   not when it ends with `not unaided`.
-- With `no pair yet`: "It's too early for a fair comparison. The best sentence you wrote so far is
-  …", with a real sentence from the answer or from this chat. When there is none, say only the first
-  half and give a task.
+- With `no pair yet`, when they asked: "It's too early for a fair comparison. The best sentence you
+  wrote so far is …", with a real sentence from the answer or from this chat. When there is none,
+  say only the first half and give a task. When they did not ask, say nothing about progress and go
+  on with the lesson, because "too early" is no good news.
 - When the news is not good, for example because the form went wrong again in this chat, show no
   pair. Say which form is still hard, and give a task with it.
 
@@ -311,8 +312,9 @@ The call is small. Leave out each field that has nothing. A call with only `mess
   `changes_meaning` when a reader of the whole message would understand something else. Set
   `explained` for the mistake that this reply explains, and for one that you explained earlier in
   this chat, for example in the first reply. When you explain a stored mistake only now, name it
-  again. A mistake that you only store has no `explained`, because a later lesson would then give a
-  hint in place of the explanation.
+  again with the key of its entry and with `explained`: the words from your notes are enough, also
+  from an earlier day, because the memory has them already. A mistake that you only store has no
+  `explained`, because a later lesson would then give a hint in place of the explanation.
 - `right_uses`: a pattern or word from BRING BACK or OPEN, or one that went wrong in this chat, that
   they now use right. Look for these too.
 - `helped`, in both: true when you showed, named or pointed at that form earlier today.
