@@ -1,3 +1,4 @@
+import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -8,6 +9,7 @@ from evals import case_file
 from evals.__main__ import main
 from evals.judge import judge_hash, labelled_hash
 from evals.ledger import Ledger, LedgerLine
+from evals.settings import EVALS
 from tests.evals.test_harness import FLOWS, StubJudge, StubProduct
 
 SECRET = "Secret sentence."
@@ -37,6 +39,15 @@ def add_line(evals: Path, **changes: object) -> None:
         "usd": 0.0,
     }
     Ledger(evals / "ledger.jsonl").append(LedgerLine.model_validate(fields | changes))
+
+
+def write_flow(evals: Path, name: str) -> None:
+    (evals / "flows").mkdir(exist_ok=True)
+    text = (
+        f"name: {name}\nsituation: s\nlearner: l\nhistory: {{}}\n"
+        "steps:\n  - say: hi\nquestions: [q]\n"
+    )
+    (evals / "flows" / f"{name}.yaml").write_text(text, encoding="utf-8")
 
 
 class Stubs:
@@ -268,3 +279,50 @@ def test_empty_folders_run_the_free_flows(evals: Stubs):
     add_line(evals.evals)
     assert evals("run", "--product", "old", "--baseline") == 0
     assert names(evals.evals)[1:] == FLOWS
+
+
+def new_teacher(evals: Path, *argv: str) -> tuple[int, StubProduct]:
+    product = StubProduct()
+    product.name = "new"
+    products: Any = {"new": product}
+    judge = StubJudge(*(True,) * 6)
+    return main(list(argv), evals=evals, products=products, judge=judge), product
+
+
+def test_final_with_a_name(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "cases", "park")
+    write_case(evals.evals / "cases", "shop")
+    write_flow(evals.evals, "talk")
+    add_line(evals.evals)
+    code, product = new_teacher(evals.evals, "final", "park", "park")
+    assert code == 0 and len(product.sent) == 3
+    assert names(evals.evals)[1:] == ["park"] * 3
+    code, product = new_teacher(evals.evals, "final", "park", "nothing")
+    assert code == 1 and product.sent == []
+    assert "there is no case or flow 'nothing'" in capsys.readouterr().err
+
+
+def test_final_needs_a_trusted_judge(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "cases", "park")
+    code, product = new_teacher(evals.evals, "final")
+    assert code == 1 and product.sent == [] and names(evals.evals) == []
+    assert "`judge-check`" in capsys.readouterr().err
+
+
+def test_report_shows_each_state_and_the_money(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+):  # r608
+    for folder in ("cases", "flows", "unseen", "labelled"):
+        # The replies stay out, because the final check writes there later.
+        ignore = shutil.ignore_patterns("replies")
+        shutil.copytree(EVALS / folder, tmp_path / folder, ignore=ignore)
+    add_line(tmp_path, kind="flow", name="earlier", product="new", usd=17.23)
+    assert new_teacher(tmp_path, "report")[0] == 0
+    out = capsys.readouterr().out.splitlines()
+    assert "spent 17.23 of 25.00 USD" in out and "left 7.77 USD" in out
+    cases = [p.stem for f in ("cases", "unseen") for p in (tmp_path / f).glob("*.yaml")]
+    flows = [p.stem for p in (tmp_path / "flows").glob("*.yaml")]
+    assert (len(cases), len(flows)) == (12, 3)
+    for name in (*cases, *flows):
+        assert f"{name} new not run" in out
+        assert f"final check: {name} not proved" in out

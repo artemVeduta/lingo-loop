@@ -5,6 +5,9 @@ import json
 import re
 from pathlib import Path
 
+from pydantic import BaseModel
+
+from evals import EvalError
 from evals.case_file import LoadedCase
 from evals.claude_code import ClaudeRun
 from evals.flow_file import Turn
@@ -25,6 +28,39 @@ def redact(text: str, folder: Path) -> str:
         text = text.replace(home, "<home>")
     login = rf"(?<!\w){re.escape(getpass.getuser())}(?!\w)"
     return re.sub(login, "<user>", text, flags=re.IGNORECASE)
+
+
+class SavedReply(BaseModel):
+    """The parts of a reply file that a result is computed from."""
+
+    # The file of a flow has no message and no reply of its own.
+    message: str = ""
+    reply: str = ""
+    failed_checks: list[str]
+    judge: list[Answer]
+    text_hash: str
+    case_hash: str
+
+
+def final_file(name: str, number: int | None = None) -> str:
+    """Name the reply file of one run of the final check, where a flow has no number."""
+    return f"final/{name}" if number is None else f"final/{name}-{number}"
+
+
+def _path(home: Path, file: str) -> Path:
+    return home / "replies" / f"{file}.json"
+
+
+def read_reply(home: Path, file: str) -> SavedReply | None:
+    """Read one reply file, if it is there."""
+    path = _path(home, file)
+    if not path.is_file():
+        return None
+    try:
+        return SavedReply.model_validate_json(path.read_bytes())
+    except ValueError:
+        # The error quotes the file, and the text of an unseen case is never printed.
+        raise EvalError(f"{path.name}: not a valid reply file") from None
 
 
 def _write(
@@ -70,10 +106,11 @@ def save_reply(
     text_hash: str,
     case_hash: str,
     evals: Path = EVALS,
+    file: str | None = None,
 ) -> Path:
     """Write the reply of one case."""
     return _write(
-        loaded.home(evals) / "replies" / product / f"{loaded.case.name}.json",
+        _path(loaded.home(evals), file or f"{product}/{loaded.case.name}"),
         {"case": loaded.case.name} | _exchange(loaded.case.message, run, folder),
         failed,
         answers,
@@ -94,6 +131,7 @@ def save_flow(
     text_hash: str,
     case_hash: str,
     evals: Path = EVALS,
+    file: str | None = None,
 ) -> Path:
     """Write each turn and event of one flow."""
     saved = [
@@ -101,7 +139,7 @@ def save_flow(
         for turn in turns
     ]
     return _write(
-        evals / "replies" / product / f"{name}.json",
+        _path(evals, file or f"{product}/{name}"),
         {"flow": name, "turns": saved},
         failed,
         answers,

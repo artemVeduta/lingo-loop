@@ -30,7 +30,7 @@ from evals.learner import write_message
 from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, Result, is_stale
 from evals.products.contract import Chat, ChatProduct, Product, StoredFacts
 from evals.products.old import OldProduct, closed_window_red
-from evals.saved_reply import redact, save_flow, save_reply
+from evals.saved_reply import final_file, redact, save_flow, save_reply
 from evals.settings import (
     EVALS,
     JUDGE_USD,
@@ -60,12 +60,18 @@ class Job:
     text_hash: str = ""
     case_hash: str = ""
     free: bool = False
+    # The start of each note of this job.
+    label: str = ""
 
 
 @dataclass(frozen=True)
 class RunReport:
     lines: list[LedgerLine]
     not_proved: list[str]
+
+
+def _noted(label: str, note: str) -> str:
+    return ": ".join(part for part in (label, note) if part)
 
 
 def _line(
@@ -146,7 +152,7 @@ def run_jobs(jobs: list[Job], ledger: Ledger) -> RunReport:
                     result="stopped",
                     usd=reserve,
                     runs=0 if job.free else 1,
-                    note=type(error).__name__,
+                    note=_noted(job.label, type(error).__name__),
                 )
             )
             raise
@@ -163,9 +169,12 @@ def case_job(
     *,
     judge: Judge = ask_judge,
     evals: Path = EVALS,
+    final_run: int | None = None,
 ) -> Job:
     """Make the job of one case: one run of the teacher, the free checks, then the judge."""
     case, unseen = loaded.case, loaded.unseen
+    label = "" if final_run is None else f"final check, run {final_run}"
+    file = None if final_run is None else final_file(case.name, final_run)
     text_hash, case_hash = product.text_hash(), result_hash(loaded.hash)
     red = product.free_red(case)
 
@@ -188,7 +197,7 @@ def case_job(
             result=result,
             usd=usd,
             runs=runs,
-            note=note,
+            note=_noted(label, note),
             models=models,
             host_version=host_version,
             guard=guard,
@@ -258,6 +267,7 @@ def case_job(
                         text_hash=text_hash,
                         case_hash=case_hash,
                         evals=evals,
+                        file=file,
                     )
                 return line(
                     result,
@@ -277,7 +287,7 @@ def case_job(
                 raise RuntimeError(str(error)) from error
             raise
 
-    return Job("case", case.name, product.name, start, text_hash, case_hash, free=bool(red))
+    return Job("case", case.name, product.name, start, text_hash, case_hash, bool(red), label)
 
 
 class _Broken(Exception):
@@ -420,9 +430,12 @@ def flow_job(
     judge: FlowJudge = ask_flow_judge,
     learner: Learner = write_message,
     evals: Path = EVALS,
+    final: bool = False,
 ) -> Job:
     """Make the job of one flow: each turn with its free checks, then one call of the judge."""
     flow = loaded.flow
+    label = "final check" if final else ""
+    file = final_file(flow.name) if final else None
     text_hash, case_hash = product.text_hash(), result_hash(loaded.hash)
 
     def start(reserve: float) -> LedgerLine:
@@ -466,6 +479,7 @@ def flow_job(
                     text_hash=text_hash,
                     case_hash=case_hash,
                     evals=evals,
+                    file=file,
                 )
             return _line(
                 "flow",
@@ -476,12 +490,12 @@ def flow_job(
                 result=result,
                 usd=play.usd,
                 runs=1,
-                note=redact(note, folder),
+                note=_noted(label, redact(note, folder)),
                 models=play.models,
                 host_version=play.host_version,
             )
 
-    return Job("flow", flow.name, product.name, start, text_hash, case_hash)
+    return Job("flow", flow.name, product.name, start, text_hash, case_hash, label=label)
 
 
 def closed_window_jobs(product: OldProduct) -> list[Job]:

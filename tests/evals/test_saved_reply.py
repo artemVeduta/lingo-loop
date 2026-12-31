@@ -4,10 +4,11 @@ from pathlib import Path
 
 import pytest
 
+from evals import EvalError
 from evals.case_file import Case, Checks, History, LoadedCase
 from evals.claude_code import ClaudeRun, ToolCall
 from evals.judge import Answer
-from evals.saved_reply import redact, save_reply
+from evals.saved_reply import final_file, read_reply, redact, save_reply
 from evals.settings import EVALS
 
 PRIVATE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|/(?:home|Users)/")
@@ -51,6 +52,40 @@ def test_reply_file_has_no_private_data(tmp_path: Path, monkeypatch: pytest.Monk
         "text_hash": "text",
         "case_hash": "case",
     }
+
+
+def test_a_saved_reply_is_read_again(tmp_path: Path):
+    case = Case(
+        name="park", situation="s", history=History(), message="m", checks=Checks(), questions=["q"]
+    )
+    run = ClaudeRun("r", [], [], 0.1, [], "", None, None, "")
+    file = final_file("park", 2)
+    assert read_reply(tmp_path, file) is None
+    path = save_reply(
+        LoadedCase(case, "case", False),
+        "new",
+        run,
+        [],
+        [Answer(number=1, passed=True, quote="r")],
+        folder=tmp_path / "work",
+        text_hash="text",
+        case_hash="case",
+        evals=tmp_path,
+        file=file,
+    )
+    assert path == tmp_path / "replies" / "final" / "park-2.json"
+    reply = read_reply(tmp_path, file)
+    assert reply and (reply.message, reply.reply, reply.failed_checks) == ("m", "r", [])
+    assert (reply.text_hash, reply.case_hash, reply.judge[0].passed) == ("text", "case", True)
+
+
+def test_a_broken_reply_file_shows_no_text(tmp_path: Path):
+    (tmp_path / "replies").mkdir()
+    (tmp_path / "replies" / "park.json").write_text('{"reply": "Secret', encoding="utf-8")
+    with pytest.raises(EvalError) as caught:
+        read_reply(tmp_path, "park")
+    assert str(caught.value) == "park.json: not a valid reply file"
+    assert caught.value.__suppress_context__
 
 
 def test_login_name_is_replaced_only_as_a_word(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
