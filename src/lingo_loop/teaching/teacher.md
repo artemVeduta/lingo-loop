@@ -458,7 +458,7 @@ of a mistake.
 
 One reply has at most one entry of PERMITTED NOW, and the first reply of a chat has no question or
 offer from there, because it teaches. The answer to a goodbye, to bad news or to tiredness has no
-entry, also not the bot notice: it waits for a better moment.
+question or offer from there either: it waits for a better moment.
 The call before the reply names it in `offers_made` (`import`,
 `test`, `new_test` or `language`). An offer that no call reported yet, because its turn had another
 call, goes into the next `remember`. No answer counts as a no: a friend who asks again sounds like a

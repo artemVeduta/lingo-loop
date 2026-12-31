@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Set up the teacher in an Orca bot](/install/bot.md) says that the bot writes first
+  only when a story, a pattern or a word is open.
 - **Update**: [Troubleshooting](/troubleshooting.md) says what to do when the program `tutor` is
   not found.
 - **Deprecation**: The folders `engine/`, `dal/`, `adapters/` and `installer/` are removed with

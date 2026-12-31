@@ -56,7 +56,7 @@ model. The bot does not write:
 - before you wrote one time in the bot chat;
 - outside your opener hour, or on a day on which you wrote;
 - a second time on one day;
-- when it has no open story, pattern or word, or nothing that is worth an answer;
+- when it has no open story, pattern or word;
 - when you do not answer: it waits longer each time, and then it stops;
 - when you told it not to write. When this is the first message of a new chat, the wish is
   stored with your next message, so write one more.

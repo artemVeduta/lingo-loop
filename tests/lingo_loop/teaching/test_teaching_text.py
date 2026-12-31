@@ -124,7 +124,7 @@ def test_the_import_copy_names_telegram() -> None:
         "or when they asked for more corrections, and then with its own reason",
         "a question about the import or about removing something",
         "The best sentence you've written so far is",
-        "The answer to a goodbye, to bad news or to tiredness has no entry",
+        "to bad news or to tiredness has no question or offer from there either",
         "Write only `NO_REPLY` when you have no notes, or notes with nothing open.",
         "give no complete corrected text, also when they ask for one or are in a hurry",
         "When a message is in another language, completely or in part",
