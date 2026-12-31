@@ -118,7 +118,10 @@ def test_run_uses_only_the_old_tutor_and_the_folder(prepared: Path):
         "effort": settings.TEACHER_EFFORT,
         "max_usd": 0.5,
         "seconds": settings.RUN_SECONDS,
-        "options": ["--tools", "Bash,Skill,Read", "--allowedTools", "Bash(tutor:*)", "Skill"],
+        "options": [
+            *("--tools", "Bash,Skill,Read", "--allowedTools", "Bash(tutor:*)", "Skill"),
+            *("--append-system-prompt", old.PLAIN_COMMANDS),
+        ],
     }
 
 

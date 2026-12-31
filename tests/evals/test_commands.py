@@ -135,6 +135,16 @@ def test_baseline_leaves_out_a_case_with_a_current_result(evals: Stubs):
     assert names(evals.evals)[before:] == ["broken", "old-text", *FLOWS]
 
 
+def test_baseline_leaves_out_a_free_flow_with_a_current_result(evals: Stubs):
+    add_line(evals.evals)
+    current, old_text = FLOWS
+    flow = {"kind": "flow", "product": "old", "result": "red", "case_hash": ""}
+    add_line(evals.evals, **flow, name=current, text_hash="text")
+    add_line(evals.evals, **flow, name=old_text, text_hash="before")
+    assert evals("run", "--product", "old", "--baseline") == 0
+    assert names(evals.evals)[3:] == [old_text]
+
+
 def test_report_shows_an_old_result_as_stale(evals: Stubs, capsys: pytest.CaptureFixture[str]):
     write_case(evals.evals / "cases", "reacts-to-story")
     write_case(evals.evals / "cases", "fresh")

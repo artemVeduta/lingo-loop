@@ -24,7 +24,16 @@ from evals.settings import EVALS, RUN_SECONDS, TEACHER_EFFORT, TEACHER_MODEL
 
 OLD_COMMIT = "670c1c295d99d42bd23ef1b565022fb7bace9904"
 REPO = EVALS.parent
-_OPTIONS = ["--tools", "Bash,Skill,Read", "--allowedTools", "Bash(tutor:*)", "Skill"]
+# Claude Code refuses a loop, a variable or a file around `tutor`, and the run is then invalid.
+PLAIN_COMMANDS = (
+    "Each Bash call runs one plain `tutor` command, or more than one joined with `;`. "
+    "Use no loop, no shell variable, no other program and no file: "
+    "write each argument directly in the command."
+)
+_OPTIONS = [
+    *("--tools", "Bash,Skill,Read", "--allowedTools", "Bash(tutor:*)", "Skill"),
+    *("--append-system-prompt", PLAIN_COMMANDS),
+]
 
 
 class _Installed(BaseModel):

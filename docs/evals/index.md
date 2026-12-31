@@ -12,8 +12,8 @@ checks pass. A flow is a result that spans more than one message.
 Start each one with `uv run python -m evals`.
 
 - `run --product old NAME...` - run the named cases (paid).
-- `run --product old --baseline` - run each case with no current `green` or `red` result, and
-  the flows that cost nothing (paid). This is the only way to run an unseen case.
+- `run --product old --baseline` - run each case, and each flow that costs nothing, with no
+  current `green` or `red` result (paid). This is the only way to run an unseen case.
 - `judge-check` - let the judge decide each labelled reply (paid). `run` starts no job until
   the newest check is `green` for the current judge and labels.
 - `report` - show each state, the trust of the judge, the money and the price estimate
@@ -43,6 +43,9 @@ The evals see a teacher through three operations (`evals/products/contract.py`):
 - send one message of the learner;
 - read the stored facts.
 
+The old product gets one more host line, which keeps each Bash call to plain `tutor`
+commands, because Claude Code refuses all others and the run is then invalid.
+
 The stored facts have this shape:
 
 - messages: text and state;
@@ -55,6 +58,9 @@ The stored facts have this shape:
 All paid runs together stay inside 25 USD. Each result adds one line to the ledger. A job
 starts only when its reserve fits in the open money. A run that breaks, or that reports no
 cost, counts the most that it could cost. The ledger never shows less than the real spend.
+
+Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
+costs about 0.009 USD. The estimate for all the work is 15.85 USD.
 
 ## Unseen cases
 

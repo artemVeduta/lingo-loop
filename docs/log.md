@@ -2,6 +2,10 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals index](/evals/index.md) names the host line of the old product, and says
+  that `--baseline` leaves out a flow with a current result.
+- **Update**: [Evals index](/evals/index.md) gives the real price of an old case and of a judge
+  call, and the new estimate.
 - **Creation**: Added the [Evals index](/evals/index.md) for the new `evals/` package, which
   measures the quality of a language lesson.
 

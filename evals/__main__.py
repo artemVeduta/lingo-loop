@@ -48,12 +48,12 @@ def _spent(ledger: Ledger) -> str:
     return f"spent {ledger.spent():.2f} of {LIMIT_USD:.2f} USD"
 
 
-def _is_current(ledger: Ledger, loaded: LoadedCase, product: OldProduct, text_hash: str) -> bool:
-    line = ledger.newest("case", loaded.case.name, product.name)
+def _is_current(ledger: Ledger, job: Job) -> bool:
+    line = ledger.newest(job.kind, job.name, job.product)
     return (
         line is not None
         and line.result in ("green", "red")
-        and not is_stale(line, text_hash=text_hash, case_hash=loaded.hash)
+        and not is_stale(line, text_hash=job.text_hash, case_hash=job.case_hash)
     )
 
 
@@ -65,19 +65,19 @@ def _jobs(
     judge: Judge,
     evals: Path,
 ) -> list[Job]:
+    def job(loaded: LoadedCase) -> Job:
+        return case_job(loaded, product, judge=judge, evals=evals)
+
     if args.baseline:
-        text_hash = product.text_hash()
-        chosen = [x for x in cases if not _is_current(ledger, x, product, text_hash)]
-    else:
-        by_name = {loaded.case.name: loaded for loaded in cases}
-        for name in args.names:
-            if name not in by_name:
-                raise EvalError(f"there is no case {name!r}")
-            if by_name[name].unseen:
-                raise EvalError(f"{name} is an unseen case: run it with `--baseline`")
-        chosen = [by_name[name] for name in args.names]
-    jobs = [case_job(loaded, product, judge=judge, evals=evals) for loaded in chosen]
-    return jobs + (closed_window_jobs(product) if args.baseline else [])
+        jobs = [*map(job, cases), *closed_window_jobs(product)]
+        return [each for each in jobs if not _is_current(ledger, each)]
+    by_name = {loaded.case.name: loaded for loaded in cases}
+    for name in args.names:
+        if name not in by_name:
+            raise EvalError(f"there is no case {name!r}")
+        if by_name[name].unseen:
+            raise EvalError(f"{name} is an unseen case: run it with `--baseline`")
+    return [job(by_name[name]) for name in args.names]
 
 
 def _run(
