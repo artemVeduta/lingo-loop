@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Troubleshooting](/troubleshooting.md) has the line of `tutor doctor` for two bots of
+  one name.
 - **Update**: [A new memory file](/decisions/new-memory-file.md) has the amendment about
   `tutor bot install`, which also makes the file, and about the turn of a foreign run.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says what the hook prints for an

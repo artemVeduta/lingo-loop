@@ -374,3 +374,30 @@ def test_a_silent_orca_and_only_the_bot(
     result = _run(monkeypatch, args=ORCA)
     assert result.exit_code == 1
     assert result.stdout == f"{BOT_NOT_CHANGED}\n"
+
+
+@pytest.mark.parametrize("name", ["English Teacher", "english teacher"])
+def test_two_bots_of_one_name(
+    home: Path, installed: Path, orca: FakeOrca, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    orca.bots.append(orca.bots[0] | {"id": "bot-2", "name": name})
+    make_folder(home, "bot-2", name)
+    (installed / "SOUL.md").write_text("mine", encoding="utf-8")
+    before = {path: path.read_bytes() for path in installed.rglob("*") if path.is_file()}
+    orca.calls.clear()
+
+    result = _run(monkeypatch, args=ORCA)
+
+    assert result.exit_code == 1
+    assert result.stdout == f"{BOT_NOT_CHANGED}\n"
+    assert {" ".join(call[:2]) for call in orca.calls} == {"bot list"}
+    after = {path: path.read_bytes() for path in installed.rglob("*") if path.is_file()}
+    assert after == before
+
+    monkeypatch.setattr(doctor, "RealHostCommands", lambda: FakeHostCommands(orca=orca))
+    lines = _run(monkeypatch, args=["doctor"]).stdout.splitlines()
+    (at,) = [at for at, line in enumerate(lines) if "Two bots" in line]
+    assert lines[at] == 'FAIL  Two bots in Orca have the name "English Teacher".'
+    assert lines[at + 1].strip() == (
+        "Give one of them another name in the Orca app, then run `tutor doctor` again."
+    )

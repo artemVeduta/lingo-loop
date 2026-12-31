@@ -12,7 +12,7 @@ from click.testing import CliRunner, Result
 
 from lingo_loop.cli import main
 from lingo_loop.commands import bot, init
-from lingo_loop.hosts.orca.setup import OrcaSetup, automation_faults, bots
+from lingo_loop.hosts.orca.setup import OrcaSetup, bots
 from lingo_loop.installation import apply, make_plan
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import system_clock
@@ -152,6 +152,11 @@ def _two(orca: FakeOrca) -> None:
     make_folder(Path.home(), "bot-2", "English Teacher")
 
 
+def _two_capitals(orca: FakeOrca) -> None:
+    _two(orca)
+    orca.bots[1]["name"] = "english teacher"
+
+
 def _not_claude(orca: FakeOrca) -> None:
     orca.bots[0]["agent"] = "codex"
 
@@ -161,11 +166,12 @@ def _not_claude(orca: FakeOrca) -> None:
     [
         (_elsewhere, (), 'There is no bot with the name "English Teacher" on this computer.'),
         (_two, (), 'two bots have the name "English Teacher"'),
+        (_two_capitals, (), 'two bots have the name "English Teacher"'),
         (_not_claude, (), "does not run on Claude Code"),
         (None, ("--bot", "lingo-loop"), "is the developer bot"),
         (None, ("--bot", "Lingo-Loop"), "is the developer bot"),
     ],
-    ids=["elsewhere", "two", "not_claude", "developer", "developer_capitals"],
+    ids=["elsewhere", "two", "two_capitals", "not_claude", "developer", "developer_capitals"],
 )
 def test_a_bot_that_is_refused(
     home: Path,
@@ -306,22 +312,6 @@ def test_an_automation_of_another_bot_stays(orca: FakeOrca, run: Run) -> None:
     _ok(run())
     assert orca.automations[0] == other
     assert len(orca.automations) == 2
-
-
-def test_the_faults_of_the_automation(
-    orca: FakeOrca, computer: FakeHostCommands, run: Run
-) -> None:
-    _ok(run())
-    (teacher,) = bots(computer)
-
-    def faults() -> list[str]:
-        return list(automation_faults(current_folder(), PROGRAM, computer, teacher))
-
-    assert faults() == []
-    orca.automations[0] |= {"precheck": None, "rrule": "0 0 * * *"}
-    assert faults() == ["trigger", "precheck", "precheck-timeout"]
-    orca.automations.clear()
-    assert "name" in faults()
 
 
 def test_the_model_is_set(orca: FakeOrca, run: Run) -> None:

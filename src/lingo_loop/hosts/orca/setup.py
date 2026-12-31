@@ -93,6 +93,11 @@ def _refusal(why: str, action: str) -> TutorError:
     return TutorError(f"Nothing was changed, because {why}.", action)
 
 
+def _is_shared(found: list[Bot], name: str) -> bool:
+    """Tell if two bots have this name, because a command of Orca names a bot only by its name."""
+    return sum(bot.name.casefold() == name.casefold() for bot in found) > 1
+
+
 def teacher_bot(folder: LearnerFolder, found: list[Bot], name: str | None) -> Bot:
     """Give the bot to install, or say why no bot can be the teacher."""
     stored = read_object(folder.bot).get("id")
@@ -120,7 +125,7 @@ def teacher_bot(folder: LearnerFolder, found: list[Bot], name: str | None) -> Bo
             f'There is no bot with the name "{wanted}" on this computer. Nothing was changed.',
             "\n".join(steps),
         )
-    if len(same) > 1:
+    if _is_shared(found, wanted):
         raise _refusal(
             f'two bots have the name "{wanted}"',
             "Give one of them another name in the Orca app, then run `tutor bot install` again.",
@@ -187,16 +192,6 @@ def _different(wanted: dict[str, str], present: dict[str, object]) -> dict[str, 
     return {flag: value for flag, value in wanted.items() if present.get(flag) != value}
 
 
-def automation_faults(
-    folder: LearnerFolder, program: Path, commands: HostCommands, bot: Bot
-) -> dict[str, object]:
-    """Give the present value of each different value by its name, and each name with no automation."""
-    found = _present(commands, bot)
-    values = found.values if found else {}
-    different = _different(_wanted(folder, program, bot), values)
-    return {flag.removeprefix("--"): values.get(flag) for flag in different}
-
-
 def _set_automation(
     folder: LearnerFolder, program: Path, commands: HostCommands, bot: Bot
 ) -> None:
@@ -238,7 +233,8 @@ def _automation_checks(
     if found is None:
         subject = "The bot has no automation, so it cannot write first."
         return [Check(subject, False, RUN_BOT_INSTALL)]
-    faults = automation_faults(folder, program, commands, bot)
+    different = _different(_wanted(folder, program, bot), found.values)
+    faults = {flag.removeprefix("--"): found.values.get(flag) for flag in different}
     if not program_is_there:
         faults.pop("precheck", None)  # A program that moved has its own line.
     checks: list[Check] = []
@@ -270,7 +266,14 @@ class OrcaSetup:
         stored = read_object(folder.bot).get("id")
         if stored is None:
             return None
-        return next((bot for bot in bots(commands) if bot.id == stored), None)
+        found = bots(commands)
+        bot = next((bot for bot in found if bot.id == stored), None)
+        if bot and _is_shared(found, bot.name):
+            raise TutorError(
+                f'Two bots in Orca have the name "{bot.name}".',
+                "Give one of them another name in the Orca app, then run `tutor doctor` again.",
+            )
+        return bot
 
     def _required_bot(self, folder: LearnerFolder, commands: HostCommands) -> Bot:
         bot = self._find_bot(folder, commands)

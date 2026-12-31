@@ -32,6 +32,7 @@ Each line starts with `FAIL`. Do the action below it.
 | Line | Cause and action |
 |---|---|
 | The bot of the teacher is not in Orca. | The bot was deleted. Make it again and run `tutor bot install`, or [remove the bot setup](/install/bot.md). |
+| Two bots in Orca have the name of the teacher. | Orca finds a bot by its name, so lingo-loop changes none of them. Give one of them another name in the Orca app, then run `tutor doctor` again. |
 | Orca is not on this computer. | Install Orca, then try again. |
 | The command `orca-ide` failed. (or `orca`) | Run the command that the action shows, to see the cause. |
 | I cannot read the list of bots, automations or runs of Orca. | Update Orca and lingo-loop. |

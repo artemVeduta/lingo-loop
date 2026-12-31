@@ -242,6 +242,7 @@ def orca(
 
 
 def test_a_good_bot(orca: FakeOrca) -> None:
+    orca.calls.clear()
     result = _doctor()
     assert result.exit_code == 0, result.output
     *lines, last = result.stdout.splitlines()
@@ -249,6 +250,7 @@ def test_a_good_bot(orca: FakeOrca) -> None:
     assert any("automation" in line for line in lines)
     assert len(set(lines)) == len(lines)
     assert last == "Everything works."
+    assert [call[:2] for call in orca.calls].count(["automations", "list"]) == 1
 
 
 def _gone(orca: FakeOrca, folder: LearnerFolder) -> None:
@@ -303,10 +305,11 @@ def _values(**values: object) -> Callable[[FakeOrca], None]:
         (_values(prompt="Say hello."), "prompt is Say hello.", INSTALL),
         (_values(rrule="0 0 * * *"), "trigger is 0 0 * * *.", INSTALL),
         (_values(precheck={"command": "true", "timeoutSeconds": 10}), "precheck is true.", INSTALL),
+        (_values(precheck=None), "precheck is None, precheck-timeout is None.", INSTALL),
         (lambda orca: orca.automations.clear(), "no automation", INSTALL),
         (_values(enabled=False), "turned off", "Turn it on in Orca."),
     ],
-    ids=["owner", "chat", "prompt", "trigger", "check", "none", "off"],
+    ids=["owner", "chat", "prompt", "trigger", "check", "no_check", "none", "off"],
 )
 def test_the_wrong_place_of_the_result(
     orca: FakeOrca,
