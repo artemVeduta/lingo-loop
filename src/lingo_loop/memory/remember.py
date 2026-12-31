@@ -330,14 +330,30 @@ class _Save:
             (item, message.id, result, quote, better, changes_meaning, unaided),
         )
 
+    def _was_wrong(self, item: int, quote: str) -> bool:
+        """Tell if a stored wrong use of the item, or the message of that use, has the quote."""
+        form = same_text(quote)
+        wrong = self.db.execute(
+            "SELECT quote, text FROM uses JOIN messages ON messages.id = message_id"
+            " WHERE item_id = ? AND result = 'wrong'",
+            (item,),
+        )
+        return any(holds(same_text(text), form) for use in wrong for text in use)
+
+    def _explain(self, item: int) -> None:
+        self.db.execute("UPDATE items SET explained = 1 WHERE id = ? AND explained = 0", (item,))
+
     def mistake(self, entry: Mistake) -> tuple[list[_Message], Mistake] | None:
-        """Store the use of the pattern, and give the messages of the quote."""
+        """Store the use, or only the sign for an old one, and give the messages of a stored use."""
         messages = self._quoted(entry.quote)
-        if not messages:
-            self.refuse(entry.quote, _NO_QUOTE)
-            return None
         key = pattern_key(entry.pattern)
         item = self._item("pattern", key)
+        if not messages:
+            if entry.explained and item is not None and self._was_wrong(item, entry.quote):
+                self._explain(item)
+            else:
+                self.refuse(entry.quote, _NO_QUOTE)
+            return None
         if item is None:
             made = self._new_pattern(key, entry.label, entry.tag)
             if isinstance(made, str):
@@ -363,9 +379,7 @@ class _Save:
             changes_meaning=entry.changes_meaning,
         )
         if entry.explained:
-            self.db.execute(
-                "UPDATE items SET explained = 1 WHERE id = ? AND explained = 0", (item,)
-            )
+            self._explain(item)
         return messages, entry
 
     def word_mistake(self, messages: list[_Message], entry: Mistake) -> None:

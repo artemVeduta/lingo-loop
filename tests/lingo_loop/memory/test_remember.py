@@ -83,6 +83,39 @@ def test_the_sign_stays() -> None:
     assert rows("SELECT count(*) FROM uses") == [(2,)]
 
 
+def _on_the_next_day(**more: object) -> str:
+    take(NEXT_DAY, "message", "Show me my problems.")
+    return remember(NEXT_DAY, messages=["Show me my problems."], mistakes=[mistake() | more])
+
+
+@pytest.mark.parametrize(
+    "more",
+    [
+        {},
+        {"explained": True, "quote": "saw cat"},
+        {"explained": True, "pattern": "agree-verb", "label": "a label", "tag": "verb_form"},
+    ],
+)
+def test_an_old_quote_is_refused(more: dict[str, object]) -> None:
+    take(MORNING, "message", PHONE)
+    remember(messages=[PHONE], mistakes=[mistake()])
+
+    assert "the quote is in no message that this call names" in _on_the_next_day(**more)
+
+    assert _signs() == [("pattern", 0)]
+    assert rows("SELECT count(*) FROM uses") == [(1,)]
+
+
+def test_an_old_quote_adds_no_use_for_a_word() -> None:
+    take(MORNING, "message", PHONE)
+    remember(messages=[PHONE], words=[{"word": "phone"}], mistakes=[mistake()])
+
+    assert _on_the_next_day(explained=True, word="phone") == "ok"
+
+    assert sorted(_signs()) == [("pattern", 1), ("word", 0)]
+    assert rows("SELECT count(*) FROM uses") == [(1,)]
+
+
 def test_the_same_call_twice() -> None:
     take(MORNING, "message", PHONE)
     call: dict[str, object] = {

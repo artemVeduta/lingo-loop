@@ -389,21 +389,45 @@ def test_a_first_mistake_of_today_brings_nothing_back() -> None:
     assert "BRING BACK" not in _state()
 
 
+AGREE_TEXT = "I am agree with this plan."
+AGREE: dict[str, object] = {
+    "quote": "I am agree",
+    "better": "I agree",
+    "pattern": "agree-verb",
+    "label": "agree without am",
+    "tag": "verb_form",
+}
+
+
 @pytest.mark.parametrize("stored_before", [False, True])
 def test_an_explained_pattern_has_the_sign(stored_before: bool) -> None:
-    text = "I am agree with this plan."
-    call: dict[str, object] = {"quote": "I am agree", "better": "I agree", "pattern": "agree-verb"}
-    call |= {"label": "agree without am", "tag": "verb_form"}
-    take(_on("03-02"), "message", text)
+    take(_on("03-02"), "message", AGREE_TEXT)
     if stored_before:
-        remember(_on("03-02"), messages=[text], mistakes=[call])
-    remember(_on("03-02"), messages=[text], mistakes=[call | {"explained": True}])
+        remember(_on("03-02"), messages=[AGREE_TEXT], mistakes=[AGREE])
+    remember(_on("03-02"), messages=[AGREE_TEXT], mistakes=[AGREE | {"explained": True}])
 
     (opened,) = entries(_state(_on("03-02")), "OPEN")
     (back,) = entries(_state(_on("03-03")), "BRING BACK")
 
     assert opened.startswith("agree-verb (") and opened.endswith("), explained")
-    assert back.startswith("agree-verb (") and back.endswith(f'), explained: "{text}"')
+    assert back.startswith("agree-verb (") and back.endswith(f'), explained: "{AGREE_TEXT}"')
+
+
+@pytest.mark.parametrize("quote", [AGREE_TEXT, "I am agree"])
+def test_a_later_explanation_sets_the_sign(quote: str) -> None:
+    take(_on("03-02"), "message", AGREE_TEXT)
+    remember(_on("03-02"), messages=[AGREE_TEXT], mistakes=[AGREE])
+    request = "Show me where I had problems."
+    take(_on("03-05"), "message", request)
+
+    answer = remember(
+        _on("03-05"), messages=[request], mistakes=[AGREE | {"quote": quote, "explained": True}]
+    )
+    (back,) = entries(_state(_on("03-05")), "BRING BACK")
+
+    assert answer == "ok"
+    assert back.startswith("agree-verb (") and back.endswith(f'), explained: "{AGREE_TEXT}"')
+    assert rows("SELECT count(*) FROM uses") == [(1,)]
 
 
 def test_a_moved_pattern_waits_for_its_first_day() -> None:
