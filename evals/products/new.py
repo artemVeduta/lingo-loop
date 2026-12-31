@@ -1,6 +1,7 @@
 """The adapter of the new teacher, which runs from this checkout."""
 
 import hashlib
+import json
 import sqlite3
 import subprocess
 import sys
@@ -10,18 +11,20 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from evals import EvalError
-from evals.case_file import Case, History, PastMistake
+from evals.case_file import Case, FoundMessage, History, PastMistake
 from evals.claude_code import ClaudeChat, ClaudeRun, clean_env
 from evals.products.contract import StoredFacts, StoredMessage, StoredMistake
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import HostEvent, Memory, RememberCall, open_memory
-from lingo_loop.teaching import teaching_text
+from lingo_loop.teaching import fixed_copy, teaching_text
 
 _HOST = "claude_code"
 _TOOLS = [f"mcp__tutor__{name}" for name in ("remember", "recall", "forget", "import_messages")]
 # The made settings give the model and the effort, so this list has neither.
 _OPTIONS = ["--mcp-config", ".mcp.json", "--allowedTools", *_TOOLS]
 _OFFERS = "('language_question', 'import_offer', 'test_offer', 'new_test_offer')"
+# The folder of each message source inside a case folder, so that no case reads a real history.
+_ROOTS = {"CLAUDE_CONFIG_DIR": "claude-config", "CODEX_HOME": "codex-home", "XDG_DATA_HOME": "xdg"}
 
 
 def _learner(folder: Path) -> LearnerFolder:
@@ -30,6 +33,42 @@ def _learner(folder: Path) -> LearnerFolder:
 
 def _env(learner: LearnerFolder, extra: dict[str, str] | None = None) -> dict[str, str]:
     return clean_env(None, {"LINGO_LOOP_HOME": str(learner.root)} | (extra or {}))
+
+
+def _roots(folder: Path) -> dict[str, str]:
+    return {name: str(folder / root) for name, root in _ROOTS.items()}
+
+
+def _write_found(folder: Path, found: list[FoundMessage]) -> None:
+    """Write the found messages as the terminal history of Claude Code."""
+    now = datetime.now(UTC)
+    records = [
+        {
+            "display": message.text,
+            "timestamp": int((now - timedelta(days=message.days_ago)).timestamp() * 1000),
+            # A source drops the messages of a temporary folder, so this is not the case folder.
+            "project": "/invented/work",
+        }
+        for message in found
+    ]
+    path = Path(_roots(folder)["CLAUDE_CONFIG_DIR"]) / "history.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text("".join(f"{json.dumps(record)}\n" for record in records), encoding="utf-8")
+
+
+def _isolate(folder: Path) -> None:
+    """Change the made files, so that the run has the invented sources and no global rules."""
+    learner = _learner(folder)
+    settings = learner.root / ".claude" / "settings.json"
+    made = json.loads(settings.read_bytes())
+    # `claude` keeps the real configuration folder for its sign-in, so its rules stay excluded.
+    invented, real = _roots(folder)["CLAUDE_CONFIG_DIR"], str(Path.home() / ".claude")
+    made["claudeMdExcludes"] = [path.replace(invented, real) for path in made["claudeMdExcludes"]]
+    settings.write_text(json.dumps(made), encoding="utf-8")
+    server = learner.root / ".mcp.json"
+    made = json.loads(server.read_bytes())
+    made["mcpServers"]["tutor"]["env"] = _roots(folder)
+    server.write_text(json.dumps(made), encoding="utf-8")
 
 
 def _init(folder: Path) -> None:
@@ -42,7 +81,9 @@ def _init(folder: Path) -> None:
         ],
         cwd=folder,
         # `init` looks for an old history, and it must not read the one of the person.
-        env=_env(learner, {"LANGUAGE_TUTOR_HOME": str(folder / "no-old-history")}),
+        env=_env(
+            learner, {"LANGUAGE_TUTOR_HOME": str(folder / "no-old-history"), **_roots(folder)}
+        ),
         stdin=subprocess.DEVNULL,
         capture_output=True,
         encoding="utf-8",
@@ -83,6 +124,23 @@ def _mistake(mistake: PastMistake) -> dict[str, object]:
     return {"mistakes": [entry]}
 
 
+def _offer_import(learner: LearnerFolder, count: int) -> None:
+    """Store the end of a first task, and the offer of the import as the reply to it."""
+    now = datetime.now(UTC)
+    when = now - timedelta(minutes=1)
+    done = "These are my three sentences about my weekend."
+    _say(learner, when, "history-offer", done, {"offers_made": ["import"]})
+    offer = fixed_copy(
+        "import_offer",
+        counts=f"Claude Code, {count}",
+        # A copy of `IMPORT_MESSAGES`, which this adapter must not import.
+        limit="300",
+        provider="Anthropic, the company behind the AI in this chat",
+    )
+    with _open(learner, now) as memory:
+        memory.take_event(HostEvent("reply", _HOST, f"history-{when:%Y-%m-%d}", text=offer))
+
+
 def _write_history(learner: LearnerFolder, history: History) -> None:
     now = datetime.now(UTC)
     told = {"native_language": history.native_language, "target_level": history.level}
@@ -102,6 +160,8 @@ def _write_history(learner: LearnerFolder, history: History) -> None:
     if history.open_task:
         with _open(learner, now) as memory:
             memory.take_event(HostEvent("reply", _HOST, "history-task", text=history.open_task))
+    if history.found_messages:
+        _offer_import(learner, len(history.found_messages))
 
 
 class NewProduct:
@@ -113,13 +173,14 @@ class NewProduct:
         return hashlib.sha256(teaching_text().encode("utf-8")).hexdigest()
 
     def free_red(self, case: Case) -> str | None:
-        if case.history.found_messages:
-            return "the new teacher cannot import messages yet"
         return None
 
     def prepare(self, folder: Path, history: History) -> None:
         folder = folder.resolve()
+        if history.found_messages:
+            _write_found(folder, history.found_messages)
         _init(folder)
+        _isolate(folder)
         _write_history(_learner(folder), history)
 
     def chat(self, folder: Path, max_usd: float) -> ClaudeChat:

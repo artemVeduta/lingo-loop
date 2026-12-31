@@ -21,7 +21,8 @@ steps:
       Hi! My neighbour make a party yesterday until three in the night. I go to him and said that
       I must wake up early, but he only laughed on me. Then I dropped my old phone on the stairs,
       so today I buyed new one.
-  - say: why?
+  - say: Why is "I buyed new one" wrong?
+    clean: true
   - say: I still don't understand. Why?
   - write: Do the task of the teacher in two or three right sentences.
   - say: I have new laptop at work and it is very slow

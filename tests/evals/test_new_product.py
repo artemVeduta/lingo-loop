@@ -1,6 +1,8 @@
 """The adapter of the new teacher, with the real `tutor init` and a fake `claude`."""
 
+import asyncio
 import json
+import os
 import shutil
 import sqlite3
 from contextlib import closing
@@ -9,6 +11,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
+from mcp import Client, types
+from mcp.client.stdio import StdioServerParameters
 
 from evals.__main__ import main
 from evals.case_file import Case, Checks, FoundMessage, History, PastMistake
@@ -27,10 +31,27 @@ from lingo_loop.memory import (
     Word,
     open_memory,
 )
+from lingo_loop.memory.numbers import IMPORT_MESSAGES
 from tests.evals import fake_claude
 from tests.evals.test_commands import add_line
 from tests.evals.test_harness import StubJudge
+from tests.lingo_loop.histories import (
+    claude_history,
+    codex_message,
+    codex_meta,
+    codex_session,
+    opencode_database,
+)
 
+ROOTS = ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "XDG_DATA_HOME")
+FOUND = History(
+    native_language="bg",
+    level="B1",
+    found_messages=[
+        FoundMessage(days_ago=number + 1, text=f"I am agree with the plan number {number}.")
+        for number in range(6)
+    ],
+)
 HISTORY = History(
     native_language="bg",
     level="B1",
@@ -50,7 +71,7 @@ HISTORY = History(
 
 @pytest.fixture(autouse=True)
 def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    for name in ("HOME", "CLAUDE_CONFIG_DIR", "LINGO_LOOP_HOME"):
+    for name in ("HOME", "LINGO_LOOP_HOME", *ROOTS):
         monkeypatch.setenv(name, str(tmp_path / name.lower()))
     fake_claude.install(tmp_path / "fake", monkeypatch)
     return tmp_path / "fake"
@@ -169,17 +190,87 @@ def test_send_runs_the_host_in_the_learner_folder(tmp_path: Path, fake: Path):
     assert argv[argv.index("--max-budget-usd") + 1] == "0.2"
 
 
-def test_import_has_a_free_red_result():
-    case = Case(
-        name="import",
-        situation="s",
-        history=History(found_messages=[FoundMessage(days_ago=1, text="I has a cat.")]),
-        message="m",
-        checks=Checks(),
-        questions=["q"],
+def server_entry(folder: Path) -> dict[str, object]:
+    made = (folder / "learner" / ".mcp.json").read_text(encoding="utf-8")
+    return json.loads(made)["mcpServers"]["tutor"]
+
+
+def test_no_real_history_is_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    home = tmp_path / "home"
+    real = dict(zip(ROOTS, (home / ".claude", home / ".codex", home / ".local/share"), strict=True))
+    for name, root in real.items():
+        monkeypatch.setenv(name, str(root))
+    texts = [f"This invented sentence has the number {number}." for number in range(30)]
+    claude_history(real["CLAUDE_CONFIG_DIR"], *texts)
+    codex_session(real["CODEX_HOME"], codex_meta(), *map(codex_message, texts))
+    opencode_database(
+        real["XDG_DATA_HOME"], messages=[("s1", "user", {"text": text}) for text in texts]
     )
-    assert NewProduct().free_red(case) == "the new teacher cannot import messages yet"
-    assert NewProduct().free_red(case.model_copy(update={"history": HISTORY})) is None
+    folder = prepared(tmp_path, History())
+    ((counts,),) = rows(folder, "SELECT value FROM settings WHERE name = 'import_counts'")
+    assert json.loads(str(counts))["sources"] == {}
+    env = server_entry(folder)["env"]
+    assert isinstance(env, dict) and set(env) == set(ROOTS)
+    assert all(Path(root).is_relative_to(folder) for root in env.values())
+
+
+def test_the_global_rules_stay_excluded(tmp_path: Path):
+    folder = prepared(tmp_path, History())
+    made = (folder / "learner" / ".claude" / "settings.json").read_text(encoding="utf-8")
+    excluded = json.loads(made)["claudeMdExcludes"]
+    assert str(tmp_path / "home" / ".claude" / "CLAUDE.md") in excluded
+    assert str(tmp_path / "home" / ".claude" / "rules" / "**") in excluded
+    invented = server_entry(folder)["env"]
+    assert isinstance(invented, dict)
+    assert not any(path.startswith(str(root)) for path in excluded for root in invented.values())
+
+
+def test_found_messages_are_offered(tmp_path: Path):
+    folder = prepared(tmp_path, FOUND)
+    ((counts,),) = rows(folder, "SELECT value FROM settings WHERE name = 'import_counts'")
+    assert json.loads(str(counts))["sources"] == {"claude_code": 6}
+    assert NewProduct().read_facts(folder).offers == ["import_offer"]
+    state = start_text(folder)
+    assert "Returning learner." in state
+    assert "Import offer" not in state
+    exchange = state.split("LAST EXCHANGE\n")[1].split("\nABOUT THE LEARNER")[0].splitlines()
+    assert exchange[-1].startswith("- Teacher, ")
+    assert f"Claude Code, 6. I can read the newest ones, {IMPORT_MESSAGES} at most" in exchange[-1]
+    assert "go to Anthropic, the company behind the AI in this chat." in exchange[-1]
+    assert rows(folder, "SELECT count(*) FROM messages WHERE origin = 'imported'") == [(0,)]
+
+
+def test_the_import_of_a_case(tmp_path: Path):
+    folder = prepared(tmp_path, FOUND)
+    yes = "Yes, please import all six messages."
+    with open_memory(LearnerFolder(folder / "learner")) as memory:
+        memory.take_event(HostEvent("message", "claude_code", "new", "live", yes))
+    entry = server_entry(folder)
+    server = StdioServerParameters.model_validate(
+        entry | {"env": dict(os.environ) | entry["env"]}  # type: ignore[operator]
+    )
+
+    async def call() -> types.CallToolResult:
+        async with Client(server, mode="legacy") as client:
+            arguments = {"action": "import", "sources": ["claude_code"], "yes": yes}
+            return await client.call_tool("import_messages", arguments)
+
+    (block,) = asyncio.run(call()).content
+    assert isinstance(block, types.TextContent)
+    assert block.text.startswith("stored: 6\n")
+
+
+def test_no_history_has_a_free_red_result():
+    for history in (FOUND, HISTORY, History()):
+        case = Case(
+            name="import",
+            situation="s",
+            history=history,
+            message="m",
+            checks=Checks(),
+            questions=["q"],
+        )
+        assert NewProduct().free_red(case) is None
 
 
 def test_run_new_writes_one_line(tmp_path: Path):  # r150
