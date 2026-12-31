@@ -116,6 +116,14 @@ def test_the_import_copy_names_telegram() -> None:
         "exactly this emoji in",
         "ask the question of step 2 one more time",
         "Each fact names the message",
+        "for a `situation`, the message that you answer with it",
+        'only one call, except when you correct a name in "Forget that"',
+        "a name fits no row or more than one, correct that name",
+        "ask the question of step 2 again, because their yes was for the old names",
+        "a role-play that goes on (except for an error that breaks the meaning)",
+        "or when they asked for more corrections, and then with its own reason",
+        "a question about the import or about removing something",
+        "The best sentence you've written so far is",
     ],
 )
 def test_the_text_has_the_rule(phrase: str) -> None:
