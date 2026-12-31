@@ -1089,6 +1089,8 @@ def test_a_file_that_cannot_go_does_not_stop_the_setup(monkeypatch: pytest.Monke
     assert line in result.stdout.splitlines()
     assert stuck.exists() and not path.exists()
     assert current_folder().memory.exists()
+    again = _run(monkeypatch, args=YES)
+    assert "Each file is up to date." in again.stdout and UPDATED not in again.stdout
 
 
 def test_no_old_file_gives_no_line(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:

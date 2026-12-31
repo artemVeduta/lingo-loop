@@ -242,7 +242,7 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
     unchanged = "Everything is up to date."
     if lost or blocked:
         unchanged = "Your other apps are up to date."
-    elif failures:
+    elif failures or removed.failed:
         unchanged = "Each file is up to date."
     summary, lines = _done_lines(plan, applied, unchanged)
     lines += [*_old_lines(old, removed), *steps, *failures, *lost, *moves]
