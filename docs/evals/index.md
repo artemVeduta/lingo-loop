@@ -94,8 +94,8 @@ The cause of the red result: in `meaning-reversing-error`, one of the eight ques
 3 runs. It is the shared question about pull: the end must be about the life or the situation of the
 learner. All other questions pass in each run, also the three of the case itself: the teacher finds the
 reversed meaning and asks for the complete text again. For a real text of the learner, the teaching
-text wants this end, so the rule and the shared question probably do not agree. This is not proved,
-because nobody read the replies of the unseen case.
+text wants this end, so the rule and the shared question do not agree. The three replies were read
+after the check, and each one ends in this way. The question stays as it is.
 
 The other red runs are one of three each:
 
