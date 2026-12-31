@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","claude_code_version":"2.0.0"}
+{"type":"result","subtype":"success","is_error":true,"api_error":"connection_failed","total_cost_usd":0,"permission_denials":[],"modelUsage":{}}
