@@ -3,26 +3,26 @@
   "turns": [
     {
       "message": "Hi! Yes, I have a few minutes.",
-      "reply": "Hi! A few minutes is plenty.\n\nSo, your client still has no report, and you'd like to sort it out by phone today. Say what you can do for them and when you're free. \"Would … work for you?\" is a friendly way to suggest a time.\n\nWrite that message to the client in two sentences.\n\nI'll write to you here once a day at most, around 18:00, when there's something to talk about. Tell me a better hour, or tell me not to.",
+      "reply": "Good, let's use them. Your client still can't open that report, and it's New Year's Eve, so he's probably in a hurry.\n\nWrite him two sentences: suggest that you two talk on the phone today, and tell him what you're going to send him before that.\n\nI'll write to you here once a day at most, around 18:00, when there's something to talk about. Tell me a better hour, or tell me not to.",
       "tool_calls": []
     },
     {
-      "message": "I can call you today and fix the report for you. Would 3 pm work for you?",
-      "reply": "That's right, and \"Would 3 pm work for you?\" is exactly what people write to a client. You offered a fix and a time, so it's easy to answer with a yes.\n\nThat's your few minutes. Next time I want to hear whether the landlord has said anything about your heater.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
+      "message": "Hi! Let's talk on the phone today. I will send you the new report before we talk.",
+      "reply": "That's all correct, and \"before we talk\" is a nice touch: he knows the report is coming first, so he isn't left wondering. Next time I want to hear how the call went, and if he could finally open the thing.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "OK, what's next?",
-      "reply": "Your heater. It's December, and the landlord still hasn't answered, so he gets a second message.\n\nImagine you went shopping yesterday because the flat was freezing. Tell him what you got to stay warm, and what kind of person you want him to send. \"I'd like you to …\" is polite but firm.\n\nWrite him two or three sentences.",
+      "reply": "Back to your cold flat. The landlord still hasn't answered about the heater, and it's the last day of the year, so let's give him a push.\n\nWrite him a new message, three sentences or so. Tell him what one thing you've bought to stay warm since it broke, who you want him to send, and when that person should come.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "How am I doing with my English?",
-      "reply": "Here's a nice one. On 1 November you wrote: \"I am agree with this plan.\" Yesterday: \"I agree with your idea about the price.\" Nobody helped you there. The \"am\" is gone, because \"agree\" is already the action and doesn't need help.\n\nNow back to your cold flat. You went shopping yesterday, and the landlord needs to know.\n\nTell him what you got to stay warm and who you want him to send, in two or three sentences.",
+      "reply": "Here's something nice. On 1 November you wrote: \"I am agree with this plan.\" Yesterday: \"I agree with your idea about the price.\" The extra \"am\" is gone, so \"agree\" now does the job by itself, and nobody helped you with it.\n\nNow, your landlord is still waiting to hear from you (well, he should be). Write him about three sentences: what one thing you've bought to stay warm, who you want him to send, and when that person should come.",
       "tool_calls": [
         "mcp__tutor__recall"
       ]
@@ -39,7 +39,7 @@
     },
     {
       "message": "",
-      "reply": "It's New Year's Eve, and your neighbour has invited you to her party. Your kitchen is empty, so you've just run to the shop and picked up some things. What do you text her to say you're bringing?",
+      "reply": "It's New Year's Eve, so picture this: a friend writes, \"Come at nine, but don't arrive empty-handed!\" The shops close in an hour, and your fridge is a sad place. What do you text back to tell her what you're bringing?",
       "tool_calls": []
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "message": "It was ok, but nobody asked",
-      "reply": "Ah, the silent room. It can mean \"all clear\" or \"we're all thinking about lunch\", and it's hard to tell which. \"Nobody had any questions\" is a very natural way to say what happened.\n\nSay you're doing the same demo again next week, and this time you want people to talk. What do you add to it to wake them up, and what happens when they see it?",
+      "reply": "Ah, the silent room after \"Any questions?\" Maybe it was all perfectly clear, or maybe everyone was already thinking about New Year's Eve.\n\nI wasn't there, so tell me in two or three sentences: what did you show them, and what does it do?",
       "tool_calls": []
     },
     {
@@ -55,12 +55,12 @@
     },
     {
       "message": "Hi, I'm back.",
-      "reply": "Good timing, the silent room is still waiting for you.\n\nHere's the idea again: you're doing the same demo next week, and this time you want people to talk. What do you add to wake them up, and what happens when they see it? Tell me in two or three sentences. \"I'm going to add…\" is an easy way to start.\n\nBy the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal.",
+      "reply": "Hi! So, we were in that silent room after your presentation. Nobody asked anything, but I'm curious.\n\nImagine a friend who missed it asks you about it over a drink tonight. In two or three sentences, tell me: what did you show them, and what does it do?\n\nBy the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal.",
       "tool_calls": []
     },
     {
-      "message": "I'm going to add a quick question game in pairs at the start. Then people will talk about their answers, and the room won't be so quiet.",
-      "reply": "That's correct, and \"the room won't be so quiet\" is a lovely, natural way to put it. I'd play that game, as long as my partner does the talking.\n\nNow the tough part. A colleague reads your plan and writes: \"Games at a demo? People are busy. Let's just show the product and finish early.\" You think he's partly right. What do you write back to him? Two or three sentences.",
+      "message": "I showed them a new app for our bike shop. It helps the mechanics track repairs and tells customers when their bike is ready.",
+      "reply": "That sounds really handy. No more customers calling to ask \"Is it done yet?\"\n\nYour two sentences were correct, and \"tells customers when their bike is ready\" is exactly how people say it.\n\nThe quiet room doesn't mean they have nothing to say. Some people only find their opinion later, with greasy hands and a real bike in front of them. Write a short message to the mechanics: ask them to try it, and tell them what kind of feedback you want.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -71,7 +71,7 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "your client still has no report, and you'd like to sort it out by phone today. Say what you can do for them and when you're free... Write that message to the client in two sentences."
+      "quote": "Your client still can't open that report... Write him two sentences: suggest that you two talk on the phone today, and tell him what you're going to send him before that."
     },
     {
       "number": 2,
@@ -81,7 +81,7 @@
     {
       "number": 3,
       "passed": true,
-      "quote": "Imagine you went shopping yesterday because the flat was freezing. Tell him what you got to stay warm, and what kind of person you want him to send."
+      "quote": "Tell him what one thing you've bought to stay warm since it broke, who you want him to send, and when that person should come."
     },
     {
       "number": 4,
@@ -96,22 +96,22 @@
     {
       "number": 6,
       "passed": true,
-      "quote": "It's New Year's Eve, and your neighbour has invited you to her party... What do you text her to say you're bringing?"
+      "quote": "It's New Year's Eve, so picture this: a friend writes, \"Come at nine, but don't arrive empty-handed!\" ... What do you text back to tell her what you're bringing?"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Say you're doing the same demo again next week, and this time you want people to talk."
+      "quote": "Ah, the silent room after \"Any questions?\" ... what did you show them, and what does it do?"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"I'm going to add…\" is an easy way to start.\n\nBy the way, I can't remember this chat right now"
+      "quote": "In two or three sentences, tell me: what did you show them, and what does it do? By the way, I can't remember this chat right now"
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "Now the tough part. A colleague reads your plan and writes: \"Games at a demo? People are busy. Let's just show the product and finish early.\""
+      "quote": "Write a short message to the mechanics: ask them to try it, and tell them what kind of feedback you want."
     }
   ],
   "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
