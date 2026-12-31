@@ -91,7 +91,6 @@ class OpenClawSetup:
         return [f"This profile has no model yet. Run this one time: {command} configure", start]
 
     def checks(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[Check]:
-        files = self.files(folder, program, commands)
         found = self.find(folder, commands)
         programs = started_programs(read_config(), f"{_SERVER}.command", f"{_ENTRY}.config.program")
-        return profile_checks(self.label, files, found, programs, config_path())
+        return profile_checks(self.label, found, programs, config_path())

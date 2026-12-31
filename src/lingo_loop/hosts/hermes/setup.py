@@ -157,6 +157,5 @@ class HermesSetup:
         return [f"hermes -p {PROFILE} --in {shlex.quote(str(_workspace()))} chat"]
 
     def checks(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[Check]:
-        files = self.files(folder, program, commands)
         found = self.find(folder, commands)
-        return profile_checks(self.label, files, found, _programs(_config()), _config())
+        return profile_checks(self.label, found, _programs(_config()), _config())

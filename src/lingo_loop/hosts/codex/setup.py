@@ -171,10 +171,8 @@ class CodexSetup:
         ]
 
     def checks(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[Check]:
-        """Check the app, the started program and the trust of a folder that has our files."""
+        """Check the app, the started program and the trust of the folder."""
         hooks, config = folder.root / _HOOKS, folder.root / _CONFIG
-        if not any(path.exists() for path in (folder.root / _RULES, hooks, config)):
-            return []
         started = program_checks(_programs(hooks, config), (hooks, config))
         if not self.find(folder, commands):
             action = "Install Codex, then run `tutor init`."

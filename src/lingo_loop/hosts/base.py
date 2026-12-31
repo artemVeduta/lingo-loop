@@ -159,12 +159,8 @@ def started_programs(data: object, *keys: str) -> list[str]:
     return [program for program in found if isinstance(program, str)]
 
 
-def profile_checks(
-    label: str, files: list[MadeFile], found: bool, programs: list[str], config: Path
-) -> list[Check]:
-    """Check the app and the started programs of a profile that has our files."""
-    if not any(file.path.exists() for file in files):
-        return []
+def profile_checks(label: str, found: bool, programs: list[str], config: Path) -> list[Check]:
+    """Check the app and the started programs of a profile."""
     started = program_checks(programs, (config,))
     if not found:
         action = f"Install {label}, then run `tutor init`."

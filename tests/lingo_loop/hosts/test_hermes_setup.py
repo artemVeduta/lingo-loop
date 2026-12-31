@@ -226,7 +226,6 @@ def test_the_start_command(
 
 
 def test_the_checks(computer: FakeHostCommands, profile: Path) -> None:
-    assert _checks(computer) == []
     _init()
     there = Check("The program that the teacher starts is there.", True)
     assert _checks(computer) == [Check("Hermes is on this computer.", True), there]

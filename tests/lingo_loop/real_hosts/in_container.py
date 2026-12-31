@@ -216,8 +216,7 @@ def main() -> None:
     stub = StubModel()
     for folder in (LEARNER, WORK):
         folder.mkdir(parents=True)
-    wrong_rules = LEARNER / "AGENTS.md"
-    wrong_rules.write_text("WRONG-RULES\n")
+    (LEARNER / "AGENTS.md").write_text("WRONG-RULES\n")
     run("/uv", "tool", "install", "--python", "3.12", wheel)
     host.set_up_default(stub.address)
     # The person used the host before, so a process of the host can be active already.
@@ -233,8 +232,6 @@ def main() -> None:
     host.set_up_profile(stub.address)
     start = next(line for line in first["details"] if line.startswith(host.program))
     host.chat(start, messages)
-    # `tutor doctor` takes this file for a Codex teacher.
-    wrong_rules.unlink()
     memory = LEARNER / "memory.sqlite3"
     found: dict[str, object] = {
         "version": run(host.program, "--version").strip(),

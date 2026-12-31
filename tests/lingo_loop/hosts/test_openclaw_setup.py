@@ -171,7 +171,6 @@ def test_the_model_step(computer: FakeHostCommands, profile: Path) -> None:
 
 
 def test_the_checks(computer: FakeHostCommands) -> None:
-    assert _checks(computer) == []
     _init()
     there = Check("The program that the teacher starts is there.", True)
     assert _checks(computer) == [Check("OpenClaw is on this computer.", True), there]

@@ -9,7 +9,7 @@ from lingo_loop.errors import RUN_INIT, TutorError
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import differences
 from lingo_loop.hosts.setup import HOSTS, Check, HostSetup
-from lingo_loop.installation import HostPlan, make_plan
+from lingo_loop.installation import HostPlan, is_installed, make_plan
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import MemoryDamaged, needed_version, open_memory
 
@@ -64,8 +64,6 @@ def _memory(folder: LearnerFolder) -> list[Check]:
 def _made_files(plan: HostPlan, explained: set[Path]) -> list[Check]:
     if plan.blocked:
         return [Check(plan.blocked.summary, False, plan.blocked.action)]
-    if plan.state == "ready to install":
-        return []
     checks: list[Check] = []
     for file in plan.files:
         if not file.write:
@@ -84,16 +82,23 @@ def _made_files(plan: HostPlan, explained: set[Path]) -> list[Check]:
 def _host(
     host: HostSetup, folder: LearnerFolder, commands: HostCommands, program: Path
 ) -> list[Check]:
-    own = _guarded(lambda: host.checks(folder, program, commands))
-    explained = {path for check in own if not check.ok for path in check.explains}
-    made = _guarded(
-        lambda: _made_files(make_plan(folder, [host], commands, program).hosts[0], explained)
-    )
-    return own + made
+    """Give the checks of a host that has the teacher, and nothing for another host."""
+
+    def checks() -> list[Check]:
+        if not is_installed(folder, host, commands, program):
+            return []
+        own = _guarded(lambda: host.checks(folder, program, commands))
+        explained = {path for check in own if not check.ok for path in check.explains}
+        made = _guarded(
+            lambda: _made_files(make_plan(folder, [host], commands, program).hosts[0], explained)
+        )
+        return own + made
+
+    return _guarded(checks)
 
 
 def run_checks(folder: LearnerFolder, commands: HostCommands, program: Path) -> list[Check]:
-    """Give each check of the folder, the memory and each set up host."""
+    """Give each check of the folder, the memory and each host that has the teacher."""
     if not folder.root.is_dir():
         return [Check(f"There is no learner folder {folder.root}.", False, RUN_INIT)]
     checks = _guarded(lambda: _folder(folder)) + _guarded(lambda: _memory(folder))

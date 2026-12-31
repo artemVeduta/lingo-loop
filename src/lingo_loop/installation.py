@@ -96,6 +96,18 @@ def _read_made(folder: LearnerFolder) -> dict[str, str]:
         ) from error
 
 
+def is_installed(
+    folder: LearnerFolder, host: HostSetup, commands: HostCommands, program: Path
+) -> bool:
+    """Tell if `made-files.json` has a file of the host, or if the host cannot give its files."""
+    recorded = _read_made(folder)
+    try:
+        made = host.files(folder, program, commands)
+    except TutorError:
+        return True  # The plan of the host then names the fault.
+    return any(_key(folder, file.path) in recorded for file in made)
+
+
 def _change(made: MadeFile, recorded: str) -> FileChange:
     new = _hash(made.text.encode())
     disk = _hash(made.path.read_bytes()) if made.path.exists() else None

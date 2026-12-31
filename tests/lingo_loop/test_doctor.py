@@ -568,8 +568,20 @@ def test_codex_is_gone(
 
 @pytest.mark.parametrize("installed", [False, True], ids=["no program", "the three programs"])
 def test_no_teacher_in_the_new_hosts(
-    folder: LearnerFolder, computer: FakeHostCommands, program: Path, installed: bool
+    folder: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    home: Path,
+    installed: bool,
 ) -> None:
+    own = {
+        folder.root / "AGENTS.md": "mine",
+        home / ".hermes/profiles/english-teacher/SOUL.md": "My own soul.",
+        home / ".openclaw-english-teacher/openclaw.json": "// mine\n{}",
+    }
+    for path, text in own.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
     if installed:
         computer.programs = ("claude", "codex", "openclaw")
         computer.hermes = True
@@ -577,6 +589,28 @@ def test_no_teacher_in_the_new_hosts(
     assert all(check.ok for check in checks)
     names = ("Codex", "Hermes", "OpenClaw")
     assert not [check for check in checks if any(name in check.subject for name in names)]
+
+
+@pytest.mark.parametrize(
+    "name, rules",
+    [
+        ("codex", "AGENTS.md"),
+        ("hermes", ".hermes/profiles/english-teacher/SOUL.md"),
+        ("openclaw", ".openclaw-english-teacher/workspace/SOUL.md"),
+    ],
+)
+def test_deleted_files_of_a_teacher_are_named(
+    computer: FakeHostCommands, program: Path, home: Path, name: str, rules: str
+) -> None:
+    computer.programs = ("codex", "openclaw")
+    computer.hermes = True
+    folder = current_folder()
+    apply(make_plan(folder, [HOSTS[name]], computer, program), system_clock, "UTC")
+    for path in json.loads(folder.made_files.read_bytes()):
+        (folder.root / path).unlink()
+    teaching = (folder.root if name == "codex" else home) / rules
+    failures = _failures(folder, computer, program)
+    assert f"The file {teaching} is not there. | Run `tutor init`." in failures
 
 
 def test_all_works_with_the_new_hosts(

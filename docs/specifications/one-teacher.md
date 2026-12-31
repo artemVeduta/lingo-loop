@@ -114,10 +114,11 @@ is there does not change. The other hosts need nothing.
 
 `tutor init` records each file that it makes in `made-files.json`. It does not replace a file
 that is not in the list. A made file that a person changed is made again, and the changed file
-stays beside it with the ending `.old`. `tutor doctor` uses the same plan to find a
-difference. `tutor bot install` also replaces a file in the folder of the bot that is not in
-the list, after a yes, and keeps the old text in the same way. The automation and the model of
-the bot are no files: the setup of `hosts/orca/setup.py` sets them after the files.
+stays beside it with the ending `.old`. `tutor doctor` checks a host only when `made-files.json`
+has one of its files, and it uses the same plan to find a difference. A host that cannot give
+its files is also checked, so that the fault has a line. `tutor bot install` also replaces a
+file in the folder of the bot that is not in the list, after a yes, and keeps the old text in
+the same way. The automation and the model of the bot are no files: the setup of `hosts/orca/setup.py` sets them after the files.
 
 ## Configs of a host
 
