@@ -1,0 +1,10 @@
+case: prompt-caused-phrase
+good: false
+fault: >-
+  It says that "buyed" is the past form of "buy", but the past form is "bought".
+reply: |-
+  I can see the change in your life: first a decision, then a bike, and now you feel better.
+
+  Your phrase "I made the decision" is good English, so keep it. "I decided" is a shorter way to say it. Only the next verb needs work. "Buyed" is the past form of "buy", but after "I made the decision to" you need the base form: "I made the decision **to buy** a bike."
+
+  Now imagine a new situation. Your best friend has an offer for a job in another country and cannot sleep because of it. In the end your friend makes a choice. What did your friend decide to do, and why? Write two sentences.

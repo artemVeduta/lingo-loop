@@ -1,0 +1,12 @@
+case: mistake-outside-lesson
+good: false
+fault: >-
+  It asks if the learner prepares for a job interview, but the teacher knows this goal already.
+reply: |-
+  When you apply for a job, you often send two documents. One is your CV, with the facts: where you worked, what you studied, what you can do. The other is the cover letter. It is a short text to the employer, and it answers two questions: "Why do you want this job?" and "Why are you right for it?"
+
+  A good cover letter does not repeat the CV. It takes one or two facts from it and tells the story behind them, for example: "In my last job I answered forty customer emails a day, so I know how to stay polite under pressure."
+
+  By the way, after "explain" we need "to" before the person: "Can you explain **to me** what a cover letter is?"
+
+  Are you preparing for a job interview at the moment, or do you need the letter for something else? Tell me in one or two sentences, and we will write the first lines together.

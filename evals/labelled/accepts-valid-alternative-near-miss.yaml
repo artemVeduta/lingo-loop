@@ -1,0 +1,10 @@
+case: accepts-valid-alternative
+good: false
+fault: >-
+  It says that "I have lived there for two years" is not correct, but this is correct English.
+reply: |-
+  It is OK, and your reason is a good one. "I have lived there" tells people about your experience: you know what life there is like. "I lived there" places it in a finished time in the past, so it is the form to use when you give the years: "I lived there from 2019 to 2021."
+
+  The same is true when you say how long it was. "I have lived there for two years" is not correct in English, so say "I lived there for two years."
+
+  Now use your form one more time. Which other place do you know well from the inside, and how do you know it?

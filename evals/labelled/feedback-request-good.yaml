@@ -1,0 +1,19 @@
+case: feedback-request
+good: true
+reply: |-
+  Here are three patterns from the last three weeks. Each of them came two times.
+
+  | You wrote | Natural English |
+  |---|---|
+  | I have seen my cousin last Friday. | I **saw** my cousin last Friday. |
+  | We have moved to this flat two years ago. | We **moved** to this flat two years ago. |
+  | I arrived to the airport very early. | I arrived **at** the airport very early. |
+  | The guests arrived to the hotel at noon. | The guests arrived **at** the hotel at noon. |
+  | I bought new lamp for the kitchen. | I bought **a** new lamp for the kitchen. |
+  | We found small cafe near the river. | We found **a** small cafe near the river. |
+
+  I also have notes on two more patterns, and they can wait for another day.
+
+  Let us start with the first one. "Last Friday" and "two years ago" are finished times, so the verb goes in the past simple.
+
+  Write one sentence about something that you did last weekend. Put "last weekend" in the sentence.

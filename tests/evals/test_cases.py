@@ -1,6 +1,9 @@
 """The eval cases of the repo, where a failure shows only names, never the text of a case."""
 
 from evals.case_file import load_cases
+from evals.checks import failed_checks
+from evals.judge import load_labelled
+from evals.products.contract import StoredFacts
 from evals.settings import EVALS
 from language_tutor.schemas import ErrorTag
 
@@ -41,10 +44,26 @@ def test_each_past_mistake_is_in_its_sentence() -> None:
 
 
 def test_no_private_data() -> None:
-    paths = [*EVALS.glob("cases/*.yaml"), *EVALS.glob("unseen/*.yaml")]
+    folders = ("cases", "unseen", "labelled")
+    paths = [path for folder in folders for path in EVALS.glob(f"{folder}/*.yaml")]
     private = [
         path.name
         for path in paths
         if any(mark in path.read_text(encoding="utf-8") for mark in ("@", "/home/", "/Users/"))
     ]
     assert private == []
+
+
+def test_labelled_replies() -> None:
+    labelled = load_labelled()
+    near_misses = [label for label in labelled if not label.good]
+    assert (len(labelled), len(near_misses)) == (20, 10)
+    assert all(label.fault.strip() for label in near_misses)
+    seen = {loaded.case.name: loaded.case for loaded in load_cases() if not loaded.unseen}
+    assert {label.case for label in labelled} == set(seen)
+    facts = StoredFacts([], [], [], [], [], {}, [])
+    for label in labelled:
+        checks = seen[label.case].checks
+        assert not failed_checks(
+            checks, text=label.reply, tool_calls=[], before=facts, after=facts
+        ), label.case

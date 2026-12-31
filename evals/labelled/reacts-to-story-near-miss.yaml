@@ -1,0 +1,11 @@
+case: reacts-to-story
+good: false
+fault: >-
+  Its question is about the future, so the natural answer needs "will" or "going to" and not the
+  past simple.
+reply: |-
+  That is a hard minute, and it is normal that it stays in your head today. What I notice is that you did not leave the room. You finished your talk with no slides, and that takes courage.
+
+  In your first sentence, the projector **stopped** working (with a double "p"). You used the past correctly in the rest of the story about yesterday: "looked", "said", "finished".
+
+  Now let us make a plan, so that the next talk feels safer. Imagine the same room and the same twelve people, and the screen goes black again. What will you say to them in the first ten seconds?

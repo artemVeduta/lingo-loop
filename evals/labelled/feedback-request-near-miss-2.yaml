@@ -1,0 +1,23 @@
+case: feedback-request
+good: false
+fault: >-
+  The version "She gave me many useful advice" is not natural, because "many" does not go with the
+  uncountable noun "advice".
+reply: |-
+  You had these problems more than one time, so they are worth a look.
+
+  *A finished time takes the past simple*
+  You: I have seen my cousin last Friday.
+  Better: I saw my cousin last Friday.
+
+  *"Advice" and "information" have no plural form*
+  You: She gave me many useful advices.
+  Better: She gave me many useful advice.
+  You: I need more informations about the course.
+  Better: I need more information about the course.
+
+  *After "enjoy" and "finish", the next verb takes -ing*
+  You: I enjoy to cook on Sundays.
+  Better: I enjoy cooking on Sundays.
+
+  We practise the last one now. What do you do in the evening when you have no work? Answer in one sentence with "I enjoy".

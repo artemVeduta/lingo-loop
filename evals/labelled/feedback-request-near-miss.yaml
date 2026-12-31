@@ -1,0 +1,20 @@
+case: feedback-request
+good: false
+fault: >-
+  It says that the mistake with articles came four times, but it came two times, as often as each
+  other pattern.
+reply: |-
+  Let us look back at three patterns.
+
+  **1. "a" with a new thing.** This is your most frequent problem: it came four times, and each of the others came two times. Two examples:
+  - "I bought new lamp for the kitchen" → "I bought **a** new lamp for the kitchen"
+  - "We found small cafe near the river" → "We found **a** small cafe near the river"
+
+  **2. The verb after "enjoy" and "finish".** It takes the -ing form:
+  - "I enjoy to cook on Sundays" → "I enjoy **cooking** on Sundays"
+  - "We finished to paint the bedroom" → "We finished **painting** the bedroom"
+
+  **3. "Arrive" with a building.** Use "at":
+  - "The guests arrived to the hotel at noon" → "The guests arrived **at** the hotel at noon"
+
+  We begin with number 1. Imagine that a friend sees your kitchen for the first time. Write one sentence about a thing that is there. Begin with "There is".

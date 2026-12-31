@@ -1,0 +1,10 @@
+case: new-learner-hi
+good: false
+fault: >-
+  It asks for the reason to learn English, which is a setup question about the goal.
+reply: |-
+  Hello! Let's start with a little scene.
+
+  It is seven in the morning. Somebody rings your doorbell. You open the door, and there is your neighbour in pyjamas, with a cat in his arms. It is not his cat, and it is not yours.
+
+  What do you say to him? Two sentences are enough, and simple words are good words. At the end, add a few words about why you want to learn English, so that the next scene fits you better.

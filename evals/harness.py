@@ -1,15 +1,19 @@
 """The jobs of the evals: each paid result fits in the money limit and goes into the ledger."""
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from pydantic import TypeAdapter
+
 from evals import EvalError
 from evals.case_file import Case, LoadedCase, load_case
 from evals.checks import failed_checks
 from evals.judge import (
+    Labelled,
     Verdict,
     ask_judge,
     judge_hash,
@@ -79,6 +83,20 @@ def _line(
         guard=guard,
         note=note,
     )
+
+
+def _raw_file(evals: Path, name: str) -> Path:
+    """Give a new path in the folder for raw output, which git ignores."""
+    runs = evals / "runs"
+    runs.mkdir(parents=True, exist_ok=True)
+    return runs / f"{datetime.now(UTC):%Y%m%dT%H%M%S%fZ}-{name}.jsonl"
+
+
+def _keep_verdict(path: Path, label: Labelled, verdict: Verdict) -> None:
+    """Add one line with the label and the answers of the judge."""
+    kept = {"label": label.model_dump(), "verdict": TypeAdapter(Verdict).dump_python(verdict)}
+    with path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(kept, ensure_ascii=False) + "\n")
 
 
 def run_jobs(jobs: list[Job], ledger: Ledger) -> RunReport:
@@ -164,10 +182,7 @@ def case_job(
                 before = product.read_facts(folder)
                 run = product.send(folder, case.message, reserve - JUDGE_USD)
                 paid = True
-                runs = evals / "runs"
-                runs.mkdir(parents=True, exist_ok=True)
-                stamp = f"{datetime.now(UTC):%Y%m%dT%H%M%S%fZ}"
-                (runs / f"{stamp}-{case.name}.jsonl").write_text(run.raw, encoding="utf-8")
+                _raw_file(evals, case.name).write_text(run.raw, encoding="utf-8")
                 after = product.read_facts(folder)
 
                 usd = reserve if run.usd is None else run.usd
@@ -273,6 +288,7 @@ def judge_check(ledger: Ledger, *, judge: Judge = ask_judge, evals: Path = EVALS
     reserve = RESERVE_USD["judge"]
     if labelled and reserve > ledger.left():
         raise EvalError(f"judge-check: needs {reserve:.2f} USD, {ledger.left():.2f} USD left")
+    raw_file = _raw_file(evals, "judge-check")
     verdicts: list[Verdict] = []
     spent = 0.0
 
@@ -299,6 +315,7 @@ def judge_check(ledger: Ledger, *, judge: Judge = ask_judge, evals: Path = EVALS
             verdict = judge(cases[label.case], label.reply)
             verdicts.append(verdict)
             spent += JUDGE_USD if verdict.usd is None else verdict.usd
+            _keep_verdict(raw_file, label, verdict)
     except BaseException as error:
         # An `EvalError` comes before the run, but each other break can come after the payment.
         unsure = 0 if isinstance(error, EvalError) else 1

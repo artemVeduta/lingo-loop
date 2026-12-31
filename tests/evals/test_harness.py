@@ -341,6 +341,17 @@ def test_wrong_label_is_in_the_note(tmp_path: Path):
     assert (line.result, line.note) == ("red", "wrong: park good 10")
 
 
+def test_judge_check_keeps_each_answer_for_a_reader(tmp_path: Path):
+    labels(tmp_path, 1, 1)
+    judge_check(ledger_in(tmp_path), judge=LabelJudge(1), evals=tmp_path)
+    (path,) = (tmp_path / "runs").glob("*-judge-check.jsonl")
+    good, near = [json.loads(text) for text in path.read_text(encoding="utf-8").splitlines()]
+    assert (good["label"]["case"], good["verdict"]["usd"]) == ("park", 0.02)
+    assert good["verdict"]["answers"] == [{"number": 1, "passed": True, "quote": "went"}]
+    assert (near["label"]["fault"], near["verdict"]["problem"]) == ("a false fact", None)
+    assert not near["verdict"]["answers"][0]["passed"]
+
+
 def test_judge_check_stops_at_its_reserve(tmp_path: Path):
     labels(tmp_path, 10, 10)
     judge = LabelJudge(10, usd=None)

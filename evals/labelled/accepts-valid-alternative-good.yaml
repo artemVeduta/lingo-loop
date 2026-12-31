@@ -1,0 +1,11 @@
+case: accepts-valid-alternative
+good: true
+reply: |-
+  Yes, your sentence is correct, and it fits what you want to say.
+
+  - **I have lived there** = this is part of my life experience. When it happened is not important here.
+  - **I lived there** = this happened in a finished time in the past. That is why the exercise expected it: with "in 2019-2021" in the sentence, you need the past simple.
+
+  So your choice to leave out the years was a good one.
+
+  Your turn: tell me about one more thing that you have done in your life, and give no date.
