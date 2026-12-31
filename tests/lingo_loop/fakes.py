@@ -8,10 +8,13 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import cast
 
+from ruamel.yaml import YAML
+
 from lingo_loop.errors import TutorError
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
 from lingo_loop.hosts.base import Check, MadeFile
+from lingo_loop.hosts.hermes.events import hermes_home
 from lingo_loop.learner_folder import LearnerFolder
 
 _ORCA = ("orca-ide", "orca")
@@ -132,6 +135,7 @@ class FakeHostCommands:
         fails: bool = False,
         orca: FakeOrca | None = None,
         trust: Sequence[dict[str, object]] | None = (),
+        hermes: bool = False,
     ) -> None:
         self.programs = programs
         self.plugins = plugins
@@ -140,6 +144,8 @@ class FakeHostCommands:
         self.trust = trust
         """The hooks of the answer of Codex, or none for no answer."""
         self.asked: list[str] = []
+        self.hermes = hermes
+        self.hermes_calls: list[list[str]] = []
 
     def ask(self, args: list[str], lines: list[str], accepts: Callable[[str], bool]) -> str:
         assert args == ["codex", "app-server"]
@@ -153,16 +159,41 @@ class FakeHostCommands:
 
     def which(self, program: str) -> Path | None:
         found = program in self.programs or (self.orca is not None and program == _ORCA[0])
+        found = found or (self.hermes and program == "hermes")
         return Path("/usr/bin") / program if found else None
 
     def run(self, args: list[str], cwd: Path | None = None) -> str:
         if args[0] in _ORCA:
             assert self.orca is not None, args
             return self.orca.run(args[1:])
+        if args[0] == "hermes":
+            assert self.hermes, args
+            self.hermes_calls.append(args)
+            return self._create_profile(args)
         assert args == ["claude", "plugin", "list", "--json"]
         if self.fails:
             raise TutorError("The command `claude` failed.", "Run it in a terminal.")
         return json.dumps([{"id": plugin} for plugin in self.plugins])
+
+    def _create_profile(self, args: list[str]) -> str:
+        """Make a profile as Hermes 1.1.2 does, with the model and the keys of the default one."""
+        name = args[5]
+        assert args[1:] == ["-p", "default", "profile", "create", name, "--no-skills", "--no-alias"]
+        default = hermes_home()
+        profile = default / "profiles" / name
+        if profile.exists():
+            raise TutorError("The command `hermes` failed.", "Run it in a terminal.")
+        profile.mkdir(parents=True)
+        yaml = YAML(typ="safe", pure=True)
+        config: dict[str, object] = {"_config_version": 30}
+        if (default / "config.yaml").exists():
+            model: object = yaml.load(default / "config.yaml")["model"]  # pyright: ignore[reportUnknownMemberType]
+            config["model"] = model
+        yaml.dump(config, profile / "config.yaml")  # pyright: ignore[reportUnknownMemberType]
+        if (default / ".env").exists():
+            (profile / ".env").write_bytes((default / ".env").read_bytes())
+        (profile / "SOUL.md").write_text("You are Hermes.\n", encoding="utf-8")
+        return ""
 
 
 class FakeHostSetup:

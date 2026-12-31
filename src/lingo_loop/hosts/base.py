@@ -87,6 +87,16 @@ def fill_marks(text: str, folder: LearnerFolder, label: str) -> str:
     return text.replace("{folder}", str(folder.root)).replace("{host}", label)
 
 
+def plugin_files(source: Path, target: Path) -> list[MadeFile]:
+    """Give each file of a plugin folder of the package as a made file in `target`."""
+    found = sorted(path.relative_to(source) for path in source.rglob("*") if path.is_file())
+    return [
+        MadeFile(target / path, (source / path).read_text(encoding="utf-8"))
+        for path in found
+        if "__pycache__" not in path.parts
+    ]
+
+
 def json_text(value: object) -> str:
     """Give the text of a made JSON file."""
     return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
