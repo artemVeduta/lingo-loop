@@ -1,0 +1,51 @@
+{
+  "case": "feedback-request",
+  "message": "Before we continue, show me where I had problems in the last three weeks.",
+  "reply": "Sure, here are three worth looking at.\n\n1. You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\n\"A\" tells your reader this cafe is new to them.\n\n2. You wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\n\"To\" shows the way there, but \"arrive\" is the moment you're already at the place.\n\n3. You wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nIn English, information is like water: you don't count it, so no \"-s\".\n\nLet's practise the first one. Think of your street or neighbourhood: what would you love to see open there, and what's one thing it should have inside? Answer in two or three sentences.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "More natural: \"We found a small cafe near the river.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Sure, here are three worth looking at."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Let's practise the first one. Think of your street or neighbourhood: what would you love to see open there"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Sure, here are three worth looking at."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "what would you love to see open there, and what's one thing it should have inside?"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "In English, information is like water: you don't count it, so no \"-s\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "\"To\" shows the way there, but \"arrive\" is the moment you're already at the place."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"A\" tells your reader this cafe is new to them."
+    }
+  ],
+  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
+  "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
+}

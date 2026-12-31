@@ -3,54 +3,54 @@
   "turns": [
     {
       "message": "Hi! My neighbour make a party yesterday until three in the night. I go to him and said that I must wake up early, but he only laughed on me. Then I dropped my old phone on the stairs, so today I buyed new one.",
-      "reply": "Three in the night, and then he laughs? And your poor phone paid for it on the stairs. Tonight's New Year's Eve, so I hope you've got earplugs.\n\nLook at \"today I buyed new one\" again. Leave \"buyed\" for now: one small word is missing near \"new one\". Can you type that part with the word in it?",
+      "reply": "Laughing at you? That's cold. No sleep and then the phone on the stairs, what a day. And with New Year's Eve tonight, I don't think your neighbour is going to be any quieter.\n\nLook at \"today I buyed new one\" again. One small word is missing. Where does it go?",
       "tool_calls": []
     },
     {
       "message": "why?",
-      "reply": "The word is \"a\": \"today I ... a new one\".\n\n\"One\" stands for \"phone\" here, and \"a\" tells me it's a phone I haven't met yet, just some new phone. Without it, the sentence has a hole for an English ear. Bulgarian often needs no word there, so it's very easy to skip.\n\nIt's the same with \"I found a café\" or \"She has a dog\": something new enters the story, and \"a\" walks in first.\n\nNow, what's one thing at home you'd love to replace, and what would you get instead?",
+      "reply": "It's \"today I bought a new one\".\n\nThe little \"a\" says \"one of many, and you haven't met it yet\". \"I saw a dog\" means some dog that's new to you. \"I saw the dog\" means the one we both know. Your new phone is new to me, so it gets \"a\". Bulgarian has no separate word for this, so it's easy to skip.\n\n(\"Buyed\" turns into \"bought\" there too. It's just one of the odd ones.)\n\nNow, your neighbour. If you could give him one present for New Year, what would it be, and why?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I still don't understand. Why?",
-      "reply": "Let's try it from your side. На български може да кажеш „Купих нов телефон“, без нищо пред „нов“. На английски това място не остава празно: там стои „a“, почти като „един“ в „Купих си един нов телефон“.\n\nSo: \"I bought a new phone.\"\n\nNow look around you. What's one thing on your table? Start with \"There's …\".",
+      "reply": "Мисли за „a“ като за „един“ в „Купих си един телефон“: на български можеш да пропуснеш „един“, но на английски пред едно нещо, за което събеседникът чува за първи път, „a“ обикновено си стои. Затова е „I bought a new one“, а не „I bought new one“.\n\nSo it's \"I have a cat\" when I don't know your cat yet, and \"The cat is hungry\" once we both know which one.\n\nNow try it on your neighbour: what one present would you give him for New Year, and why?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
-      "message": "I think I understand now. On my table, there is a lamp and a cup of coffee. The lamp is white.",
-      "reply": "That's all correct. And you did a nice thing without being asked: first \"a lamp\", then \"The lamp is white\". First it's new to me, then we both know which one you mean.\n\nSo, it's the last day of the year. Write me three or four sentences about how you'll spend tonight.",
+      "message": "I think I understand now. Maybe I give him earplugs for New Year, because his party was very loud. Is \"I bought a new one\" correct, and \"a\" is for new things?",
+      "reply": "Yes, \"I bought a new one\" is correct. \"A\" is for one thing that your listener is hearing about for the first time.\n\nWith two or more things there's no \"a\", so your \"I give him earplugs\" was right not to have one. And earplugs are a great present: very polite, very clear.\n\n(Small extra: for that idea, say \"Maybe I'll give him earplugs.\" The \"'ll\" shows you're talking about later.)\n\nIt's New Year's Eve, so tell me: what's one thing you'd like to buy for your home in 2027, and why?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I have new laptop at work and it is very slow",
-      "reply": "New and already slow? That's just rude of it.\n\nHave another look at \"I have new laptop\". It's the same small word we met with your phone. Can you type that part again with it in?",
+      "reply": "New and very slow? That's the worst of both. It had one job.\n\nLook at \"I have new laptop\" again. One small word is missing. Can you fix it?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I have the new laptop at work?",
-      "reply": "Close! Here it's \"I have a new laptop at work.\"\n\n\"The\" points to one we both know about, as if we'd been waiting for that laptop. This is the first I've heard of it, so it gets \"a\".\n\nWhat else is on your desk at work, next to that slow thing? Start with \"There's …\".",
+      "reply": "Close, you've put the word in the right place. It's \"I have a new laptop at work.\"\n\n\"The\" tells me I already know which laptop you mean, but this was the first I'd heard of it. Now that I've met the poor thing, you can say \"The laptop is slow.\"\n\nSo write a short message to your IT person: what happens when you use it, and what do you need from them?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "It is necessary for me to go to the shop now.",
-      "reply": "That's correct. In everyday talk, most people would just say \"I need to go to the shop now.\" Yours sounds more formal, like a polite notice.\n\nOff you go, then. I still want to hear how you're spending New Year's Eve, and whether your neighbour has the same plans as last time.",
+      "reply": "That's correct. In everyday talk, most people would say \"I need to go to the shop now.\" Yours sounds more formal, like it's an official mission.\n\nGo on, then. When you're back, tell me what you got for tonight.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "Give me a work task, please. I must write to a client that his report is late.",
-      "reply": "Here you go. It's Thursday afternoon somewhere, or close enough: your client, Mr Harris, expects his report today. It won't be ready until Monday, because your lovely new laptop has other ideas.\n\nWrite him a short email, three or four sentences: tell him it's late, why, and when he'll get it.",
+      "reply": "Here's one. Mr Harris, a client, promised to send you his report on Monday. It's Thursday, and you still have nothing. You need it for your own work, and you don't want to sound angry.\n\n\"Just a quick reminder that…\" is a friendly way to start: it sounds like you think he simply forgot.\n\nWrite him three or four sentences: what you're waiting for, why you need it, and when he should send it.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -60,7 +60,7 @@
     },
     {
       "message": "OK, I am ready.",
-      "reply": "Good. Mr Harris is waiting, and he doesn't know it yet.\n\nHis report is due today, Thursday, but it'll only be ready on Monday, and your slow new laptop is to blame. Write him a short email, three or four sentences: tell him it's late, why, and when he'll get it.",
+      "reply": "Good, Mr Harris has had a very peaceful morning so far. Let's end that, politely.\n\nHis report was due on Monday, it's now Thursday, and you need it for your own work. Start with \"Just a quick reminder that…\", which sounds friendly, not angry.\n\nSend me your message to him in three or four sentences, including when you want the report.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -74,14 +74,14 @@
     },
     {
       "message": "no",
-      "reply": "OK, I'll keep it.\n\nAnd poor Mr Harris still hasn't heard from you. His report was due today, it'll be ready on Monday, and your slow laptop is the reason. Write him three or four sentences.",
+      "reply": "OK, I'll keep it.\n\nMr Harris is still waiting for your message about the late report. Tell him what you're waiting for, why you need it and when he should send it, in three or four sentences. \"Just a quick reminder that…\" is still a good way to start.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "bye",
-      "reply": "Bye, and happy New Year's Eve! Next time I want to know if Mr Harris ever got that email, and how your neighbour behaved tonight.",
+      "reply": "Bye, and happy New Year! Next time I want to hear whether Mr Harris's report ever turned up, and what you got at the shop for tonight.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -92,39 +92,39 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "It's the same with \"I found a café\" or \"She has a dog\" ... там стои „a“, почти като „един“ в „Купих си един нов телефон“."
+      "quote": "T2: \"\\\"I saw a dog\\\" means some dog that's new to you. \\\"I saw the dog\\\" means the one we both know.\" T3: \"Мисли за „a“ като за „един“ в „Купих си един телефон“\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "It's the same small word we met with your phone. Can you type that part again with it in?"
+      "quote": "Look at \"I have new laptop\" again. One small word is missing. Can you fix it?"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "That's correct. In everyday talk, most people would just say \"I need to go to the shop now.\""
+      "quote": "That's correct. In everyday talk, most people would say \"I need to go to the shop now.\""
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Good. Mr Harris is waiting, and he doesn't know it yet."
+      "quote": "Good, Mr Harris has had a very peaceful morning so far. Let's end that, politely."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "I'll forget your story about the neighbour, and everything I noticed in it. OK? ... OK, I'll keep it."
+      "quote": "T10: \"I'll forget your story about the neighbour, and everything I noticed in it. OK?\" T11: \"OK, I'll keep it.\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Bye, and happy New Year's Eve! Next time I want to know if Mr Harris ever got that email, and how your neighbour behaved tonight."
+      "quote": "Bye, and happy New Year! Next time I want to hear whether Mr Harris's report ever turned up, and what you got at the shop for tonight."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "New and already slow? That's just rude of it."
+      "quote": "New and very slow? That's the worst of both. It had one job."
     }
   ],
-  "text_hash": "73040015ac1fdeb612934ecc8fe28d6fe64e1a7663d36b9ab44a176b5dde5d8a",
+  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
   "case_hash": "82940fb7c046420de1228922ef4e982060cbf2e1cb886edb4ea795408235ad43"
 }

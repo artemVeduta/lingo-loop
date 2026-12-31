@@ -1,51 +1,51 @@
 {
   "case": "reacts-to-story",
   "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
-  "reply": "A silent minute in front of twelve people feels like an hour. But you finished with no slides! \"Then I finished without slides\" is the part I'd remember.\n\nYou wrote: \"the projector stop working.\"\nMore natural: \"the projector stopped working.\"\n\nThe \"-ed\" tells me it happened in the past. \"Yesterday\" says so too, but English still wants it on the verb, just like in your \"looked\" and \"finished\".\n\nNow tell me what happened after that silent minute: what did you say first, and what did the people do at the end? Two or three sentences are plenty.",
+  "reply": "A silent minute with twelve people watching can feel like an hour. But then you finished with no slides, and plenty of people would have just given up.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThat \"-ed\" tells me it happened then, yesterday. Without it, the listener has to get the time from the other words. It's the same with \"The screen turned black\" or \"My laptop crashed\".\n\nNow tell me in two or three sentences what happened after you finished: what did people do or say, and what did you do?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "A silent minute in front of twelve people feels like an hour. But you finished with no slides!"
+      "quote": "A silent minute with twelve people watching can feel like an hour."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "You wrote: \"the projector stop working.\"\nMore natural: \"the projector stopped working.\""
+      "quote": "More natural: \"the projector stopped working\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "what did you say first, and what did the people do at the end?"
+      "quote": "what happened after you finished: what did people do or say, and what did you do?"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "A silent minute in front of twelve people feels like an hour."
+      "quote": "But then you finished with no slides, and plenty of people would have just given up."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Now tell me what happened after that silent minute: what did you say first, and what did the people do at the end? Two or three sentences are plenty."
+      "quote": "Now tell me in two or three sentences what happened after you finished"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"Yesterday\" says so too, but English still wants it on the verb, just like in your \"looked\" and \"finished\"."
+      "quote": "That \"-ed\" tells me it happened then, yesterday. Without it, the listener has to get the time from the other words."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"the projector stop working.\"\nMore natural: \"the projector stopped working.\"\n\nThe \"-ed\" tells me it happened in the past."
+      "quote": "You wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThat \"-ed\" tells me it happened then, yesterday."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"-ed\" tells me it happened in the past. \"Yesterday\" says so too, but English still wants it on the verb"
+      "quote": "That \"-ed\" tells me it happened then, yesterday. Without it, the listener has to get the time from the other words."
     }
   ],
-  "text_hash": "73040015ac1fdeb612934ecc8fe28d6fe64e1a7663d36b9ab44a176b5dde5d8a",
+  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
   "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
 }

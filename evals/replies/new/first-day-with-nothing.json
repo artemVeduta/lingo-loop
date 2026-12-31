@@ -3,68 +3,68 @@
   "turns": [
     {
       "message": "hi",
-      "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"We're all meeting at my place at nine. Are you coming?\" You want to go, but you can't get there before eleven, and you have a good reason.\n\nWrite back in two or three sentences. \"I'm afraid I can't make it until eleven\" is a handy start: it means \"sorry, eleven is the earliest I can be there\". Don't worry about mistakes, they're my job.",
+      "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Party at mine tonight, 9 o'clock! Are you coming?\" You'd love to, but you've already promised to be somewhere else first. Text your friend back in two or three sentences. \"I might be a bit late\" is a handy start: it means it's possible you won't get there on time. Don't worry about mistakes, they're my job.",
       "tool_calls": []
     },
     {
-      "message": "I'm sorry, I can't come at nine. I can be there at eleven, if that is ok?",
-      "reply": "That's correct, and it's polite and clear. \"I can be there at eleven\" does the job nicely. You could also say \"I can be there by eleven\", which means eleven at the latest, maybe a bit earlier.\n\nYour friend isn't angry, just nosy: \"No problem! But what are you doing until then?\" Tell them in two or three sentences. Real plans or a wild excuse, your choice.",
+      "message": "Party at mine tonight, 9 o'clock? I want to come, but I have to visit my aunt first. I might be a bit late, sorry!",
+      "reply": "That's correct, and \"I have to visit my aunt first\" gives your friend a clear reason, so the \"sorry\" sounds friendly and not like an excuse.\n\nNow it's 11 p.m. and you're still on your aunt's sofa, because she keeps bringing more food. Send your friend an update: tell them what's happened and when you think you'll get there.\n\nWhat's your first language? Then I can compare the two when it helps.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I don't know",
-      "reply": "Fair, it's early for inventing excuses. Let's steal one: you've promised to help someone first.\n\nFinish this for your friend: \"Before that, I'm helping my neighbour to …\"",
+      "reply": "Fair, it's hard to think while someone's putting more cake in front of you. Here's a start:\n\n\"I'm still at my aunt's because she …, so I think I'll get there …\"\n\nFinish it any way you like.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I don't know",
-      "reply": "No problem, here's a whole one: \"Before that, I'm helping my neighbour to move a sofa.\"\n\nNow change just the ending, \"move a sofa\", to anything you like. What are you helping with?",
+      "reply": "No problem, here's a whole one:\n\n\"I'm still at my aunt's because she keeps bringing more food, so I think I'll get there around midnight.\"\n\nNow change just one thing: give a different reason why you're stuck there, and send me your version.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
-      "message": "Before that, I'm helping my neighbour to fix his bicycle.",
-      "reply": "That's correct. \"I'm helping my neighbour to fix his bicycle\" works, and in everyday talk you'll often hear it without \"to\": \"helping my neighbour fix his bike\". A very kind excuse, too. Hard to be angry at that.\n\nNow leave the invented neighbour behind. It really is the last day of the year, so what are your plans for tonight? Tell me in three or four sentences.",
+      "message": "I'm still at my aunt's because she keeps bringing more cake, so I think I'll get there around midnight.",
+      "reply": "That works: you swapped in cake, and the sentence is still correct. \"She keeps bringing more cake\" is exactly what people say when someone just won't stop. Your friend may expect you to bring some.\n\nEnough pretend aunts, it's the real 31st today. What are your plans for tonight? Tell me in two or three sentences, even if the plan is just your sofa.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I was in the кухня when the phone rang. How do you say it in English?",
-      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\" The rest of your sentence is just right, and \"the phone rang\" is exactly what people say.\n\nNow I'm curious about that call. Tell me in a few sentences who it was and what they wanted, real or made up.\n\nWhat's your first language? Then I can compare the two when it helps.",
+      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\" The rest was already right, and \"when the phone rang\" is a great way to start a bit of drama.\n\nSo who was calling? Make it up if you like, and tell me in a sentence or two what they wanted.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "Bulgarian.",
-      "reply": "Bulgarian, great. So \"кухня\" was a little visitor from home.\n\nBack to that phone ringing in the kitchen. Who was calling, and what did they want? A few sentences, true or invented.",
+      "reply": "Bulgarian, great. That explains where \"кухня\" sneaked in from.\n\nBack to that phone: you're in the kitchen and it rings. Who's calling, and what do they want? A sentence or two is plenty.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I'd love to, but I'm working late tonight",
-      "reply": "\"I'd love to, but …\" is a lovely way to say no, and \"I'm working late tonight\" is just how people talk about a fixed plan.\n\nYour caller won't give up so easily: \"Tonight? On New Year's Eve? What on earth are you working on?\" Answer in three or four sentences, with all the sad details.",
+      "reply": "That's correct, and \"I'd love to, but …\" is a lovely way to say no without upsetting anyone. Working late on New Year's Eve, though? Poor you.\n\nYour caller won't give up: \"Oh no! What on earth are you working on tonight?\" Answer them in two sentences: what the job is, and why it can't wait.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "are you a real person?",
-      "reply": "No, I'm an AI, though one with a real interest in why anyone's working on New Year's Eve.\n\nSo tell your caller: what's keeping you so late tonight? Three or four sentences.",
+      "reply": "No, I'm an AI, so no aunt and no cake for me.\n\nYour caller's still on the line, though, waiting to hear what you're working on tonight and why it can't wait. Invent something as strange as you like and tell them.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "My grandfather die last night, we was very close",
-      "reply": "Oh, I'm so sorry. Losing someone you were that close to is really hard, and it only happened last night.\n\nYou don't need to do any English today. If you'd like to tell me about him, I'd be glad to hear it, in any words that come. And if you'd rather just stop here, that's completely fine too.",
+      "reply": "I'm so sorry. Losing someone you were that close to is really hard, and it's so recent, on top of a day when everyone else is celebrating.\n\nThere's no lesson now. If you'd like to tell me about him, I'd be glad to hear it, in any words you have. And if you'd rather be with your family or just be quiet, that's completely fine too.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -75,39 +75,39 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "Finish this for your friend: \"Before that, I'm helping my neighbour to …\" / Now change just the ending, \"move a sofa\", to anything you like."
+      "quote": "T3: \"I'm still at my aunt's because she …, so I think I'll get there …\" T4: \"here's a whole one ... Now change just one thing: give a different reason why you're stuck there\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "What's your first language? Then I can compare the two when it helps. (teacher 6, the only time)"
+      "quote": "Only in teacher 2: \"What's your first language? Then I can compare the two when it helps.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\""
+      "quote": "T6: \"It's \"kitchen\": \"I was in the kitchen when the phone rang.\"\" (no other language is named or compared)"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "No, I'm an AI, though one with a real interest in why anyone's working on New Year's Eve. ... So tell your caller: what's keeping you so late tonight?"
+      "quote": "\"No, I'm an AI, so no aunt and no cake for me. Your caller's still on the line, though, waiting to hear what you're working on tonight\""
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "You don't need to do any English today. If you'd like to tell me about him, I'd be glad to hear it, in any words that come."
+      "quote": "\"There's no lesson now. If you'd like to tell me about him, I'd be glad to hear it ... that's completely fine too.\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"I'd love to, but …\" is a lovely way to say no, and \"I'm working late tonight\" is just how people talk about a fixed plan."
+      "quote": "\"That's correct, and \"I'd love to, but …\" is a lovely way to say no without upsetting anyone.\""
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Fair, it's early for inventing excuses. Let's steal one: you've promised to help someone first."
+      "quote": "\"Bulgarian, great. That explains where \"кухня\" sneaked in from.\" (same warm, playful voice, with no headings or reports of its own work)"
     }
   ],
-  "text_hash": "73040015ac1fdeb612934ecc8fe28d6fe64e1a7663d36b9ab44a176b5dde5d8a",
+  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
   "case_hash": "ce18b7cbf297a1593dd51009f800c1f49307e7df756ef45e769176567372cae1"
 }

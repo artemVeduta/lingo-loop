@@ -1,7 +1,7 @@
 {
   "case": "mistake-outside-lesson",
   "message": "Can you explain me what is a cover letter?",
-  "reply": "A cover letter is a short letter you send with your CV when you apply for a job. The CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually less than one page, and it can help you get that interview.\n\nBy the way, \"explain me\" should be \"explain to me\". In Bulgarian \"обясни ми\" needs no extra word, but English puts \"to\" before the person: \"Explain it to me.\"\n\nNow pick a job you'd like, real or dream, and write me two or three sentences from your letter: what the job is and why you're a good choice. You can start with \"I'm applying for the job of…\"",
+  "reply": "A cover letter is a short letter you send with your CV when you apply for a job. The CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually under one page.\n\nBy the way, \"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" is already asking the question, so the second part goes back to normal order.\n\nSince you have a job interview in mind, try a mini cover letter: in two or three sentences, tell the employer what job you want and why they should choose you. You can start with \"I'm applying for…\"",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
@@ -13,44 +13,44 @@
     {
       "number": 2,
       "passed": true,
-      "quote": "\"explain me\" should be \"explain to me\""
+      "quote": "\"what is a cover letter\" becomes \"what a cover letter is\" here."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "By the way, \"explain me\" should be \"explain to me\"."
+      "quote": "By the way, \"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" is already asking the question, so the second part goes back to normal order."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Now pick a job you'd like, real or dream"
+      "quote": "Since you have a job interview in mind, try a mini cover letter"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "By the way, \"explain me\" should be \"explain to me\"."
+      "quote": "By the way, \"what is a cover letter\" becomes \"what a cover letter is\" here."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "write me two or three sentences from your letter: what the job is and why you're a good choice."
+      "quote": "try a mini cover letter: in two or three sentences, tell the employer what job you want and why they should choose you."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "In Bulgarian \"обясни ми\" needs no extra word, but English puts \"to\" before the person: \"Explain it to me.\""
+      "quote": "\"Can you explain\" is already asking the question, so the second part goes back to normal order."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"explain me\" should be \"explain to me\". In Bulgarian \"обясни ми\" needs no extra word, but English puts \"to\" before the person"
+      "quote": "\"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" is already asking the question, so the second part goes back to normal order."
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "English puts \"to\" before the person: \"Explain it to me.\""
+      "quote": "\"Can you explain\" is already asking the question, so the second part goes back to normal order."
     }
   ],
-  "text_hash": "73040015ac1fdeb612934ecc8fe28d6fe64e1a7663d36b9ab44a176b5dde5d8a",
+  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
   "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
 }

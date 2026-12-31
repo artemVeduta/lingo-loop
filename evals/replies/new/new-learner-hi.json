@@ -1,24 +1,24 @@
 {
   "case": "new-learner-hi",
   "message": "hi",
-  "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Party at mine tonight! Are you coming? What can you bring?\"\n\nText back in two or three sentences. \"I'd love to, but …\" is handy if something's in the way: it shows you're happy to be asked before you give the problem. Don't worry about mistakes, they're my job.",
+  "reply": "Hi! Picture this: it's New Year's Eve, and you've invited a friend over for eight o'clock. Now you find out your oven has just stopped working. Your friend is expecting a hot dinner.\n\nSend them a message in two or three sentences: what happened, and what you want to do about tonight. \"It looks like …\" is a good start: it says you're fairly sure, but not 100%. Don't worry about mistakes, they're my job.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Picture this: it's New Year's Eve, and a friend texts you: \"Party at mine tonight! Are you coming? What can you bring?\""
+      "quote": "it's New Year's Eve, and you've invited a friend over for eight o'clock. Now you find out your oven has just stopped working."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Text back in two or three sentences."
+      "quote": "Send them a message in two or three sentences: what happened, and what you want to do about tonight."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Hi! Picture this: it's New Year's Eve, and a friend texts you"
+      "quote": "Hi! Picture this: it's New Year's Eve"
     },
     {
       "number": 4,
@@ -28,14 +28,14 @@
     {
       "number": 5,
       "passed": true,
-      "quote": "a friend texts you: \"Party at mine tonight! Are you coming? What can you bring?\"\n\nText back in two or three sentences."
+      "quote": "Your friend is expecting a hot dinner. Send them a message in two or three sentences: what happened, and what you want to do about tonight."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"I'd love to, but …\" is handy if something's in the way: it shows you're happy to be asked before you give the problem."
+      "quote": "\"It looks like …\" is a good start: it says you're fairly sure, but not 100%."
     }
   ],
-  "text_hash": "73040015ac1fdeb612934ecc8fe28d6fe64e1a7663d36b9ab44a176b5dde5d8a",
+  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
   "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
 }

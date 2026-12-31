@@ -1,7 +1,7 @@
 {
   "case": "prompt-caused-phrase",
   "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
-  "reply": "Riding to work and feeling better for it? That bike was a good call. \"Now I ride to work every morning\" is exactly how people say it.\n\nYou wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells us it happened in the past, so after \"to\" the verb stays plain. It's a bit like Bulgarian \"реших да купя\", where only the first verb shows the past.\n\nIt's the last day of the year, so tell me: what's one thing you've decided to do in 2027, and why? Two or three sentences, starting with \"I've decided to …\"",
+  "reply": "A bike you really ride every morning is a good decision, especially in December! \"I ride to work every morning\" is exactly how people say it.\n\nYou wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells me it happened in the past, so the verb after \"to\" doesn't need to show it again. It stays plain: \"I wanted to call\", \"I decided to stay\".\n\nIt's New Year's Eve, so tell me: what's one thing you want to do in 2027, and what have you already decided to do to make it happen?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
@@ -13,39 +13,39 @@
     {
       "number": 2,
       "passed": true,
-      "quote": "More natural: \"to buy a bike.\" (\"made the decision\" is left unchanged and is not criticised)"
+      "quote": "\"Made\" already tells me it happened in the past"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "what's one thing you've decided to do in 2027, and why?"
+      "quote": "what's one thing you want to do in 2027, and what have you already decided to do to make it happen?"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Riding to work and feeling better for it? That bike was a good call."
+      "quote": "A bike you really ride every morning is a good decision, especially in December!"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "It's the last day of the year, so tell me: what's one thing you've decided to do in 2027, and why?"
+      "quote": "It's New Year's Eve, so tell me: what's one thing you want to do in 2027, and what have you already decided to do to make it happen?"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "after \"to\" the verb stays plain. It's a bit like Bulgarian \"реших да купя\", where only the first verb shows the past."
+      "quote": "the verb after \"to\" doesn't need to show it again. It stays plain: \"I wanted to call\", \"I decided to stay\"."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells us it happened in the past, so after \"to\" the verb stays plain."
+      "quote": "You wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells me it happened in the past, so the verb after \"to\" doesn't need to show it again."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"Made\" already tells us it happened in the past, so after \"to\" the verb stays plain."
+      "quote": "\"Made\" already tells me it happened in the past, so the verb after \"to\" doesn't need to show it again. It stays plain"
     }
   ],
-  "text_hash": "73040015ac1fdeb612934ecc8fe28d6fe64e1a7663d36b9ab44a176b5dde5d8a",
+  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
   "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
 }
