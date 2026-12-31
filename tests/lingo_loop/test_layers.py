@@ -63,6 +63,8 @@ def _rank(name: str) -> int:
 def test_imports_follow_the_direction() -> None:
     wrong: list[str] = []
     for path in sorted((SRC / "lingo_loop").rglob("*.py")):
+        if "plugin" in path.relative_to(SRC).parts:
+            continue  # A plugin runs in the program of its host and imports nothing of ours.
         module = ".".join(path.relative_to(SRC).with_suffix("").parts).removesuffix(".__init__")
         for name in _imports(path):
             if _of(name, "language_tutor") and module != "lingo_loop.cli":

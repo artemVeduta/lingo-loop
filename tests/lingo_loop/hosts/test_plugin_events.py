@@ -23,6 +23,16 @@ MESSAGE: dict[str, object] = {
     "provider": "anthropic",
     "channel": "app",
 }
+ADDRESSES: list[tuple[object, str | None]] = [
+    (None, "anthropic"),
+    ("", "anthropic"),
+    ("https://api.anthropic.com", "anthropic"),
+    ("https://chatgpt.com/backend-api", "anthropic"),
+    ("https://proxy.example/v1", None),
+    ("https://notanthropic.com", None),
+    ("http://[", None),
+    (5, None),
+]
 
 
 def stored(folder: LearnerFolder) -> list[tuple[object, ...]]:
@@ -140,18 +150,6 @@ def test_the_provider_of_an_openclaw_profile(config: str | None, provider: str |
     assert openclaw.ai_provider() == provider
 
 
-@pytest.mark.parametrize(
-    ("address", "company"),
-    [
-        (None, "anthropic"),
-        ("", "anthropic"),
-        ("https://api.anthropic.com", "anthropic"),
-        ("https://chatgpt.com/backend-api", "anthropic"),
-        ("https://proxy.example/v1", None),
-        ("https://notanthropic.com", None),
-        ("http://[", None),
-        (5, None),
-    ],
-)
+@pytest.mark.parametrize(("address", "company"), ADDRESSES)
 def test_company_of(address: object, company: str | None) -> None:
     assert company_of("anthropic", address) == company

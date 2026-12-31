@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import cast
@@ -14,6 +15,31 @@ from lingo_loop.hosts.base import Check, MadeFile
 from lingo_loop.learner_folder import LearnerFolder
 
 _ORCA = ("orca-ide", "orca")
+
+
+def fake_program(path: Path, prints: str = "", exit_code: int = 0, sleeps: float = 0) -> Path:
+    """Make a `tutor` that records each call, and then waits, prints and ends as told."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f"""#!{sys.executable}
+import json, sys, time
+with open(__file__ + ".calls", "a") as calls:
+    calls.write(json.dumps([sys.argv[1:], sys.stdin.read()]) + "\\n")
+time.sleep({sleeps!r})
+print({prints!r})
+sys.exit({exit_code!r})
+""",
+        encoding="utf-8",
+    )
+    path.chmod(0o755)
+    return path
+
+
+def calls_of(program: Path) -> list[tuple[list[str], dict[str, object]]]:
+    """Give the arguments and the input of each call of a fake program."""
+    log = program.with_name(f"{program.name}.calls")
+    lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+    return [(args, json.loads(raw)) for args, raw in map(json.loads, lines)]
 
 
 class FakeOrca:
