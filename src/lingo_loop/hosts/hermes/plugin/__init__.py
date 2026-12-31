@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import subprocess
 from typing import Any, cast
 from urllib.parse import urlsplit
 
 # The plugin cannot import `lingo_loop`, so this is a copy of the address rule of `plugin_events`.
 _COMPANY_DOMAINS = ("anthropic.com", "openai.com", "chatgpt.com")
+# Hermes names its own packages here, and `tutor` cannot start with them.
+_HERMES_PYTHON = {"PYTHONPATH", "PYTHONHOME"}
 # The platforms of Hermes where no person writes.
 _NOBODY = {"cron", "subagent", "curator", "webhook", "push", "kanban", "tool"}
 
@@ -71,6 +74,7 @@ def register(ctx: Any) -> None:
             done = subprocess.run(
                 [program, "hook", event, "--host", "hermes", "--folder", folder],
                 input=json.dumps(data),
+                env={name: v for name, v in os.environ.items() if name not in _HERMES_PYTHON},
                 capture_output=True,
                 encoding="utf-8",
                 errors="replace",

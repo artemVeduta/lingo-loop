@@ -98,6 +98,18 @@ def test_the_state_text_reaches_the_model(folder: LearnerFolder) -> None:
     assert story in result["context"]
 
 
+def test_the_packages_of_hermes_do_not_reach_tutor(
+    folder: LearnerFolder, home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    make(folder)
+    (home / "click.py").write_text("raise ImportError\n", encoding="utf-8")
+    monkeypatch.setenv("PYTHONPATH", str(home))
+
+    result = message(register(Path(sys.executable).with_name("tutor"), folder.root))
+
+    assert result["context"].startswith("LEARNER STATE.")
+
+
 def json_of(**changes: object) -> str:
     return json.dumps({**MESSAGE, **changes})
 
