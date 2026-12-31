@@ -22,7 +22,8 @@ def redact(text: str, folder: Path) -> str:
     home = str(Path.home())
     if home != "/":
         text = text.replace(home, "<home>")
-    return re.sub(rf"(?<!\w){re.escape(getpass.getuser())}(?!\w)", "<user>", text)
+    login = rf"(?<!\w){re.escape(getpass.getuser())}(?!\w)"
+    return re.sub(login, "<user>", text, flags=re.IGNORECASE)
 
 
 def save_reply(

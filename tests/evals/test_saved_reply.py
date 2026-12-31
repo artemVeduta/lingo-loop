@@ -57,6 +57,11 @@ def test_login_name_is_replaced_only_as_a_word(tmp_path: Path, monkeypatch: pyte
     assert redact("art starts an article", tmp_path) == "<user> starts an article"
 
 
+def test_login_name_is_replaced_in_any_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("LOGNAME", "invented")
+    assert redact("Hello Invented and INVENTED", tmp_path) == "Hello <user> and <user>"
+
+
 def test_pattern_finds_private_data():
     for text in ("write to someone@example.com", "/home/invented/x", "/Users/invented/x"):
         assert PRIVATE.search(text)

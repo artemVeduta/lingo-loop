@@ -59,6 +59,16 @@ def test_api_error_is_stopped():
     assert result.usd == 0
 
 
+def test_http_error_is_stopped_with_its_type():
+    result = parse_stream(stream("api_error_type"))
+    assert (result.stopped, result.usd) == ("invalid_request_error", 0)
+
+
+def test_http_error_with_no_type_is_stopped_with_its_status():
+    raw = stream("api_error_type").replace('"api_error_type":"invalid_request_error",', "")
+    assert parse_stream(raw).stopped == "400"
+
+
 def test_money_limit_is_stopped_with_its_cost():
     result = parse_stream(stream("money_limit"))
     assert result.stopped == "error_max_budget_usd"

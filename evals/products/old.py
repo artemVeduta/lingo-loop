@@ -213,12 +213,17 @@ class OldProduct:
         self._run = run
 
     def text_hash(self) -> str:
-        tree = subprocess.run(
-            ["git", "ls-tree", "-r", OLD_COMMIT, "--", "skills"],
-            cwd=REPO,
-            capture_output=True,
-            check=True,
-        ).stdout
+        try:
+            tree = subprocess.run(
+                ["git", "ls-tree", "-r", OLD_COMMIT, "--", "skills"],
+                cwd=REPO,
+                capture_output=True,
+                check=True,
+            ).stdout
+        except subprocess.CalledProcessError as error:
+            raise EvalError(
+                f"this clone does not have the old commit {OLD_COMMIT}: fetch the full history"
+            ) from error
         return hashlib.sha256(tree).hexdigest()
 
     def free_red(self, case: Case) -> str | None:

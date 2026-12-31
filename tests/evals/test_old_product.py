@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from evals import settings
+from evals import EvalError, settings
+from evals.__main__ import main
 from evals.case_file import Case, Checks, FoundMessage, History, PastMistake
 from evals.claude_code import ClaudeRun
 from evals.products import old
@@ -153,3 +154,15 @@ def test_text_hash_is_stable_and_has_64_characters(old_install: None):
     first = OldProduct().text_hash()
     assert len(first) == 64
     assert OldProduct().text_hash() == first
+
+
+def test_clone_without_the_old_commit_gives_one_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    repo = tmp_path / "repo"
+    subprocess.run(["git", "init", "-q", repo], check=True)
+    monkeypatch.setattr(old, "REPO", repo)
+    with pytest.raises(EvalError, match=old.OLD_COMMIT):
+        OldProduct().text_hash()
+    assert main(["report"], evals=tmp_path, product=OldProduct()) == 1
+    assert capsys.readouterr().err.count("\n") == 1

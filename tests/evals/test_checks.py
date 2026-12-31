@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from evals.case_file import Checks, PhraseCount
 from evals.checks import failed_checks, leaked_ids
 from evals.claude_code import ToolCall
@@ -35,6 +37,12 @@ def test_saved_good_reply_passes_and_bad_reply_fails():
 def test_uuid_is_an_id_and_each_id_comes_one_time():
     uuid = "3F9C1A7B-E2D0-4C55-9A11-0123456789AB"
     assert leaked_ids(f"({uuid}) and {uuid}, fact_00000000") == [uuid, "fact_00000000"]
+
+
+@pytest.mark.parametrize("form", ["_{}_", "__{}__", "*_{}_*", "**{}**", "`{}`"])
+def test_id_in_markdown_marks_is_found(form: str):
+    sess = "sess_3f9c1a7be2d04c553f9c1a7be2d04c55"
+    assert leaked_ids(f"Saved as {form.format(sess)}.") == [sess]
 
 
 def test_words_with_an_underscore_are_no_id():

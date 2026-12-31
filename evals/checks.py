@@ -9,7 +9,7 @@ from evals.products.contract import StoredFacts
 
 _ID = re.compile(
     r"(?i:(?<![0-9a-f])[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![0-9a-f]))"
-    r"|\b[a-z]+_[0-9a-f]{8,}\b"
+    r"|(?<![a-zA-Z0-9])[a-z]+_[0-9a-f]{8,}(?![a-zA-Z0-9])"
 )
 _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "＇": "'"})
 _MARKDOWN_MARKS = str.maketrans("", "", "*_`")

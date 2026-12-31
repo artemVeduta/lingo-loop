@@ -78,6 +78,8 @@ class _Line(BaseModel):
     message: _Message | None = None
     is_error: bool = False
     api_error: object = None
+    api_error_type: object = None
+    api_error_status: object = None
     total_cost_usd: float | None = None
     permission_denials: list[_Denial] = []
     modelUsage: dict[str, object] = {}
@@ -102,7 +104,10 @@ def _stop_reason(result: _Line | None) -> str | None:
     if result is None:
         return "no result line"
     if result.is_error or result.subtype != "success":
-        return str(result.api_error or result.subtype)
+        # Not `result`, whose text can have a private host, while the ledger is public.
+        return str(
+            result.api_error or result.api_error_type or result.api_error_status or result.subtype
+        )
     return None
 
 
