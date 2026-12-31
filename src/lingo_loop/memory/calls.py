@@ -60,6 +60,10 @@ class Fact(_Input):
         description="kind of the fact"
     )
     text: str = Field(description=f"the fact, at most {FACT_CHARACTERS} characters")
+    message: str = Field(
+        description=f"the message that tells it: its first {NAME_WORDS} words, "
+        "or the complete message when it is shorter"
+    )
     on_day: str | None = Field(None, description="day of the fact, as YYYY-MM-DD")
     replaces: str | None = Field(None, description="text of the stored fact that this one corrects")
 

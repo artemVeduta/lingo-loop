@@ -132,7 +132,7 @@ def test_read_facts_after_a_hook_and_a_call(tmp_path: Path):
                 ],
                 right_uses=[RightUse(quote="my sister runs", item="umbrella")],
                 words=[Word(word="umbrella")],
-                facts=[Fact(kind="interest", text="has a sister")],
+                facts=[Fact(kind="interest", text="has a sister", message=text)],
                 levels=[Level(skill="writing", band="B1", source="texts")],
                 offers_made=["language"],
             )

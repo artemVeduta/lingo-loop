@@ -53,7 +53,7 @@ def test_the_same_call_twice() -> None:
     call: dict[str, object] = {
         "messages": [PHONE],
         "mistakes": [mistake()],
-        "facts": [{"kind": "story", "text": "bought a phone"}],
+        "facts": [{"kind": "story", "text": "bought a phone", "message": PHONE}],
         "words": [{"word": "bargain"}],
         "levels": [{"skill": "writing", "band": "B1", "source": "texts"}],
         "settings": [{"name": "corrections", "value": "more"}],
@@ -73,7 +73,7 @@ def test_a_repeat_after_a_newer_message() -> None:
     call: dict[str, object] = {
         "messages": ["Yesterday I bought new phone"],
         "mistakes": [mistake()],
-        "facts": [{"kind": "story", "text": "bought a phone"}],
+        "facts": [{"kind": "story", "text": "bought a phone", "message": PHONE}],
     }
     remember(**call)
     take(LATER, "message", "My brother wants new phone too.")
@@ -194,7 +194,10 @@ def test_a_time_zone_that_does_not_exist() -> None:
 
 def test_a_corrected_fact_changes_its_row() -> None:
     take(MORNING, "message", "The exam is in May.")
-    remember(facts=[{"kind": "story", "text": "the exam is in May"}])
+    remember(
+        messages=["The exam is in May"],
+        facts=[{"kind": "story", "text": "the exam is in May", "message": "The exam is in May"}],
+    )
     take(LATER, "message", "No, it is in June.")
     call: dict[str, object] = {
         "messages": ["No, it is in June"],
@@ -204,6 +207,7 @@ def test_a_corrected_fact_changes_its_row() -> None:
                 "text": "the exam is in June",
                 "on_day": "2026-06-10",
                 "replaces": "The exam is in May!",
+                "message": "No, it is in June",
             }
         ],
     }
@@ -216,13 +220,59 @@ def test_a_corrected_fact_changes_its_row() -> None:
     ]
 
 
+def test_a_fact_that_names_no_message_of_the_call_is_not_stored() -> None:
+    take(MORNING, "message", "My exam is in May.")
+    told = {"kind": "goal", "message": "My exam is in May"}
+    remember(messages=["My exam is in May"], facts=[told | {"text": "the exam is in May"}])
+    take(LATER, "message", "I like tea.")
+    other = {"kind": "goal", "message": "My exam is in May"}
+
+    answer = remember(
+        NOON,
+        messages=["I like tea"],
+        words=[{"word": "tea"}],
+        facts=[
+            {"kind": "interest", "text": "likes tea", "message": "I like tea"},
+            other | {"text": "a new job"},
+            other | {"text": "the exam is in June", "replaces": "the exam is in May"},
+            other | {"text": "the exam is in May", "on_day": "2026-05-10"},
+        ],
+    )
+
+    reason = "its message is not one that this call names"
+    assert answer.split("\n") == [
+        NOT_STORED,
+        f"- a new job: {reason}",
+        f"- the exam is in June: {reason}",
+        f"- the exam is in May: {reason}",
+    ]
+    assert rows("SELECT text, on_day, message_id FROM facts ORDER BY id") == [
+        ("the exam is in May", None, 1),
+        ("likes tea", None, 2),
+    ]
+    assert rows("SELECT key FROM items") == [("tea",)]
+
+
+def test_a_fact_that_fits_two_named_messages_gets_the_newest() -> None:
+    take(MORNING, "message", "My neighbour has a dog.")
+    take(LATER, "message", "My neighbour has a cat.")
+
+    remember(
+        messages=["My neighbour has a dog", "My neighbour has a cat"],
+        facts=[{"kind": "story", "text": "a pet", "message": "My neighbour has a"}],
+    )
+
+    assert rows("SELECT message_id FROM facts") == [(2,)]
+
+
 def test_a_fact_name_fits_one_text_that_contains_it() -> None:
     take(MORNING, "message", "I like tea.")
     remember(
+        messages=["I like tea"],
         facts=[
-            {"kind": "interest", "text": "likes green tea"},
-            {"kind": "interest", "text": "likes black tea"},
-        ]
+            {"kind": "interest", "text": "likes green tea", "message": "I like tea"},
+            {"kind": "interest", "text": "likes black tea", "message": "I like tea"},
+        ],
     )
 
     assert remember(closed=["tea"]).startswith(NOT_STORED)
@@ -235,12 +285,15 @@ def test_a_fact_name_fits_one_text_that_contains_it() -> None:
 def test_a_bad_fact_is_named() -> None:
     take(MORNING, "message", "I like tea.")
 
+    told = {"message": "I like tea"}
+
     answer = remember(
+        messages=["I like tea"],
         facts=[
-            {"kind": "interest", "text": "x" * 201},
-            {"kind": "story", "text": "a trip", "on_day": "soon"},
-            {"kind": "story", "text": "\ud800 trip"},
-        ]
+            {"kind": "interest", "text": "x" * 201} | told,
+            {"kind": "story", "text": "a trip", "on_day": "soon"} | told,
+            {"kind": "story", "text": "\ud800 trip"} | told,
+        ],
     )
 
     assert len(answer.split("\n")) == 3
@@ -249,7 +302,7 @@ def test_a_bad_fact_is_named() -> None:
 
 def test_an_entry_with_no_message() -> None:
     answer = remember(
-        facts=[{"kind": "goal", "text": "a new job"}],
+        facts=[{"kind": "goal", "text": "a new job", "message": "I want a new job"}],
         words=[{"word": "bargain"}],
         levels=[{"skill": "writing", "band": "B1", "source": "texts"}],
     )

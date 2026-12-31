@@ -58,7 +58,7 @@ def story(answer: str = YES) -> None:
             ),
             mistake("in night"),
         ],
-        facts=[{"kind": "story", "text": FACT}],
+        facts=[{"kind": "story", "text": FACT, "message": STORY}],
     )
     take(MORNING, "reply", "Oh, a trumpet at night!")
     take(NOON, "message", answer, chat="2")
@@ -145,13 +145,51 @@ def test_forget_with_no_yes_only_says() -> None:
     assert tables() == before
 
 
+def first_story() -> None:
+    """Store the story of the first message with the call of the second turn."""
+    take(MORNING, "message", "My neighbour had a zebra party.", message_id="story")
+    take(MORNING, "message", "why?")
+    remember(
+        messages=["My neighbour had a zebra", "why?"],
+        facts=[
+            {
+                "kind": "story",
+                "text": "The neighbour had a party",
+                "message": "My neighbour had a zebra",
+            }
+        ],
+    )
+    take(NOON, "message", YES, chat="2")
+
+
+def test_a_story_of_an_older_message_goes_by_its_fact() -> None:
+    first_story()
+
+    answer = forget(facts=["The neighbour had a party"], yes="yes")
+
+    assert answer == "forgotten: 1 message, 0 mistakes, 1 fact, 0 words"
+    assert not holds(b"zebra")
+    assert rows("SELECT text FROM messages WHERE text = 'why?'") == [("why?",)]
+
+
+def test_the_preview_names_the_message_of_the_story() -> None:
+    first_story()
+
+    answer = forget(facts=["The neighbour had a party"])
+
+    assert '"My neighbour had a zebra"' in answer
+    assert "why?" not in answer
+
+
 def test_a_name_that_fits_two_facts() -> None:
     take(MORNING, "message", "My exam is in May.")
+    told = {"message": "My exam is in May"}
     remember(
+        messages=["My exam is in May"],
         facts=[
-            {"kind": "goal", "text": "the exam is in May"},
-            {"kind": "situation", "text": "the exam room is new"},
-        ]
+            {"kind": "goal", "text": "the exam is in May"} | told,
+            {"kind": "situation", "text": "the exam room is new"} | told,
+        ],
     )
     take(NOON, "message", YES)
     before = tables()
@@ -174,7 +212,10 @@ def test_a_name_that_fits_no_row_stops_the_others() -> None:
 
 def test_a_fact_that_is_no_story_keeps_its_message() -> None:
     take(MORNING, "message", "I like jazz very much.")
-    remember(facts=[{"kind": "interest", "text": "likes jazz"}])
+    remember(
+        messages=["I like jazz"],
+        facts=[{"kind": "interest", "text": "likes jazz", "message": "I like jazz"}],
+    )
     take(NOON, "message", YES)
 
     assert forget(facts=["likes jazz"], yes="forget it").startswith("forgotten: 0 messages")

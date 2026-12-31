@@ -173,7 +173,7 @@ def test_text_with_a_lone_surrogate_does_not_stop_the_server(folder: LearnerFold
         "capabilities": {},
         "clientInfo": {"name": "test", "version": "1"},
     }
-    fact = {"facts": [{"kind": "interest", "text": "chess \ud800"}]}
+    fact = {"facts": [{"kind": "interest", "text": "chess \ud800", "message": "chess"}]}
     lines = [
         request(1, "initialize", hello),
         json.dumps({"jsonrpc": "2.0", "method": "notifications/initialized"}),

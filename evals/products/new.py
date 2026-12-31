@@ -92,7 +92,8 @@ def _write_history(learner: LearnerFolder, history: History) -> None:
     if history.goal:
         # The goal is as old as the oldest mistake, and yesterday with no mistake.
         when = now - timedelta(days=mistakes[0].days_ago if mistakes else 1)
-        goal = {"facts": [{"kind": "goal", "text": history.goal}]}
+        fact = {"kind": "goal", "text": history.goal, "message": history.goal}
+        goal = {"facts": [fact]}
         _say(learner, when, "history-goal", history.goal, goal)
     for number, mistake in enumerate(mistakes):
         when = now - timedelta(days=mistake.days_ago)

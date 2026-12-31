@@ -125,8 +125,14 @@ class _Save:
         return next((m for m in reversed(self.messages) if m.origin == "live"), None)
 
     def owner(self) -> _Message | None:
-        """Give the message that facts, words and levels belong to."""
+        """Give the message that words and levels belong to."""
         return max(self.named, key=lambda m: m.age) if self.named else self.newest_live()
+
+    def teller(self, first_words: str) -> _Message | None:
+        """Give the newest message that this call names and that fits the first words."""
+        words = same_text(first_words)
+        found = by_first_words(words, ((m, m.form) for m in self.named)) if words else []
+        return max(found, key=lambda m: m.age, default=None)
 
     def check_message(self, first_words: str) -> None:
         """Check the oldest unchecked message that fits, or find one that is checked already."""
@@ -446,7 +452,10 @@ class _Save:
         if entry.on_day is not None and (len(entry.on_day) != 10 or not _is_date(entry.on_day)):
             self.refuse(text, "the day must have the form YYYY-MM-DD")
             return
-        message = self.owner()
+        message = self.teller(entry.message)
+        if message is None:
+            self.refuse(text, "its message is not one that this call names")
+            return
         equal, containing = self._facts(entry.replaces or "", closed=False)
         old = equal[0] if equal else containing[0] if len(containing) == 1 else None
         # A closed fact of the same message is also the same fact, for a second call.
@@ -457,8 +466,7 @@ class _Save:
                     "SELECT id, text, closed_at, message_id FROM facts WHERE kind = ?",
                     (entry.kind,),
                 )
-                if same_text(stored) == form
-                and (closed_at is None or (message is not None and message_id == message.id))
+                if same_text(stored) == form and (closed_at is None or message_id == message.id)
             ),
             None,
         )
@@ -469,12 +477,10 @@ class _Save:
         if same is not None:
             # A new date is a correction, so the fact also gets the new message.
             self.db.execute(
-                "UPDATE facts SET on_day = ?1, message_id = coalesce(?2, message_id)"
+                "UPDATE facts SET on_day = ?1, message_id = ?2"
                 " WHERE id = ?3 AND ?1 IS NOT NULL AND on_day IS NOT ?1",
-                (entry.on_day, None if message is None else message.id, same),
+                (entry.on_day, message.id, same),
             )
-        elif message is None:
-            self.refuse(text, _NO_MESSAGE)
         elif entry.replaces is None:
             self.db.execute(
                 "INSERT INTO facts (kind, text, on_day, message_id, created_at)"
