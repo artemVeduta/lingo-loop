@@ -651,3 +651,136 @@ def test_two_calls_at_once() -> None:
     assert [process.exitcode for process in calls] == [0, 0]
     assert rows("SELECT count(*) FROM uses") == [(2,)]
     assert rows("SELECT count(*) FROM items") == [(1,)]
+
+
+def _old_mistakes(*quotes: str) -> None:
+    """Store moved mistakes with the tag "article", each in its own message."""
+    chat = insert("chats", host="old_lingo_loop", host_chat_id="old", changed_at=MORNING)
+    for number, quote in enumerate(quotes):
+        message = insert(
+            "messages",
+            chat_id=chat,
+            host_message_id=str(number),
+            origin="moved",
+            state="checked",
+            text=quote,
+            sent_at=MORNING,
+            day="2026-03-01",
+        )
+        insert(
+            "uses", message_id=message, result="wrong", quote=quote, unaided=0, old_tag="article"
+        )
+
+
+def _sort(quote: str) -> str:
+    return remember(
+        old_mistakes=[{"tag": "article", "quote": quote, "pattern": "article-first-mention"}]
+    )
+
+
+def test_an_old_mistake_with_a_cut_quote_gets_a_pattern() -> None:
+    _old_mistakes("I bought new phone " * 200)
+    state = take(LATER, "start")
+    assert state is not None
+    (entry,) = entries(state, "OLD MISTAKES WITH NO PATTERN")
+    shown = entry.removeprefix('article: "')
+    assert len(shown) < 3000
+
+    assert _sort(shown) == "ok"
+
+    assert rows("SELECT count(*) FROM uses WHERE item_id IS NOT NULL") == [(1,)]
+
+
+@pytest.mark.parametrize("quote", ["new phone", "..."])
+def test_a_start_that_fits_two_old_mistakes_changes_nothing(quote: str) -> None:
+    _old_mistakes("new phone in the shop", "new phone at home")
+
+    assert "no old mistake has this tag and these words" in _sort(quote)
+
+    assert rows("SELECT count(*) FROM uses WHERE item_id IS NOT NULL") == [(0,)]
+
+
+def test_an_unchecked_message_wins_over_a_checked_one_that_starts_so() -> None:
+    take(MORNING, "message", "Can you check this text for me please")
+    remember(messages=["Can you check this text"])
+    take(LATER, "message", "[removed]\nCan you check this text again, I have new version")
+
+    answer = remember(
+        NOON, messages=["Can you check this text"], mistakes=[mistake("have new version")]
+    )
+
+    assert answer == "ok"
+    assert rows("SELECT state FROM messages") == [("checked",), ("checked",)]
+    assert rows("SELECT message_id FROM uses") == [(2,)]
+
+
+def test_a_right_use_of_a_word_that_looks_like_a_pattern() -> None:
+    text = "I depend of him, so depend on me."
+    take(MORNING, "message", text)
+
+    answer = remember(
+        messages=[text],
+        mistakes=[
+            mistake(
+                "depend of him",
+                pattern="depend-on",
+                label="wrong preposition after depend",
+                tag="prepositions",
+            )
+        ],
+        words=[{"word": "depend on"}],
+        right_uses=[
+            {"quote": "depend on", "item": "depend on"},
+            {"quote": "depend on me", "item": "depend-on"},
+        ],
+    )
+
+    assert answer == "ok"
+    assert rows(
+        "SELECT kind, quote FROM uses JOIN items ON items.id = item_id"
+        " WHERE result = 'right' ORDER BY uses.id"
+    ) == [("word", "depend on"), ("pattern", "depend on me")]
+
+
+@pytest.mark.parametrize("replaces", [None, "the exam is in spring"])
+def test_a_known_fact_gets_its_new_date(replaces: str | None) -> None:
+    take(MORNING, "message", "My exam is soon.")
+    fact = {"kind": "situation", "message": "My exam is soon", "text": "the exam is soon"}
+    spring = [fact | {"text": replaces}] if replaces else []
+    remember(messages=["My exam is soon"], facts=[fact, *spring])
+
+    answer = remember(
+        NOON,
+        messages=["My exam is soon"],
+        facts=[fact | {"on_day": "2026-05-01", "replaces": replaces}],
+    )
+
+    assert answer == "ok"
+    assert rows("SELECT text, on_day FROM facts WHERE closed_at IS NULL") == [
+        ("the exam is soon", "2026-05-01")
+    ]
+
+
+def test_the_second_call_that_corrects_and_closes_a_fact() -> None:
+    take(MORNING, "message", "My exam is soon.")
+    fact = {"kind": "story", "message": "My exam is soon", "text": "the exam is soon"}
+    remember(messages=["My exam is soon"], facts=[fact])
+    take(LATER, "message", "It is over now.")
+    call: dict[str, object] = {
+        "messages": ["It is over now"],
+        "facts": [
+            {
+                "kind": "story",
+                "message": "It is over now",
+                "text": "the exam is over",
+                "replaces": "the exam is soon",
+            }
+        ],
+        "closed": ["the exam is over"],
+    }
+    assert remember(NOON, **call) == "ok"
+    before = rows("SELECT * FROM facts")
+
+    assert remember(NOON, **call) == "ok"
+
+    assert rows("SELECT * FROM facts") == before

@@ -145,12 +145,12 @@ class _Save:
             for m in self.messages
             if m.state in ("unchecked", "checked", "not_evidence") and m not in self.named
         ]
-        found = by_first_words(words, ((m, m.form) for m in free))
+        unchecked = by_first_words(words, ((m, m.form) for m in free if m.state == "unchecked"))
+        found = unchecked or by_first_words(words, ((m, m.form) for m in free))
         if not found:
             if not any(holds(m.form, words) for m in self.named):
                 self.refuse(first_words, "no message starts with these words")
             return
-        unchecked = [m for m in found if m.state == "unchecked"]
         message = unchecked[0] if unchecked else found[-1]
         self.db.execute(
             "UPDATE messages SET state = 'checked' WHERE id = ? AND state = 'unchecked'",
@@ -371,16 +371,21 @@ class _Save:
     def old_mistake(self, entry: OldMistake) -> None:
         """Give a pattern to each moved mistake with this tag and this quote."""
         form = same_text(entry.quote)
-        found = [
-            (use, done)
+        tagged = [
+            (use, done, same_text(quote))
             for use, done, quote in self.db.execute(
                 f"SELECT id, item_id IS NOT NULL OR {HAS_SORTED_TWIN}, quote FROM uses"
                 " WHERE old_tag = ?",
                 (entry.tag,),
             )
-            if same_text(quote) == form
         ]
-        unsorted = [use for use, done in found if not done]
+        found = [row for row in tagged if row[2] == form]
+        if not found and form:
+            # The state text cuts a very long quote, also inside a word.
+            found = [row for row in tagged if row[2].startswith(form)]
+            if len({stored for _, _, stored in found}) > 1:
+                found = []
+        unsorted = [use for use, done, _ in found if not done]
         if not unsorted:
             if not found:
                 self.refuse(entry.quote, "no old mistake has this tag and these words")
@@ -439,9 +444,13 @@ class _Save:
         )
 
     def right_use(self, entry: RightUse) -> None:
-        item = self._item("pattern", pattern_key(entry.item))
-        if item is None:
-            item = self._item("word", word_key(entry.item))
+        # The exact key goes first, because a pattern and a word can have the same letters.
+        forms = (
+            ("pattern", entry.item),
+            ("word", word_key(entry.item)),
+            ("pattern", pattern_key(entry.item)),
+        )
+        item = next((i for kind, key in forms if (i := self._item(kind, key)) is not None), None)
         if item is None:
             self.refuse(entry.quote, f"{entry.item} is not an open pattern or word")
             return
@@ -457,6 +466,13 @@ class _Save:
             "SELECT id, text FROM facts WHERE (closed_at IS NOT NULL) = ?", (closed,)
         )
         return by_text(name, found)
+
+    def _closed_fact(self, kind: str, form: str) -> bool:
+        """Tell if a closed fact of the kind has this text."""
+        closed = self.db.execute(
+            "SELECT text FROM facts WHERE kind = ? AND closed_at IS NOT NULL", (kind,)
+        )
+        return any(same_text(text) == form for (text,) in closed)
 
     def fact(self, entry: Fact) -> None:
         text = " ".join(entry.text.split())
@@ -485,11 +501,9 @@ class _Save:
             ),
             None,
         )
-        if same is not None and old != same:
-            if equal:
-                self._close(equal[0])
-            return
         if same is not None:
+            if equal and equal[0] != same:
+                self._close(equal[0])
             # A corrected fact keeps its first message, so that "forget that" removes it.
             self.db.execute(
                 "UPDATE facts SET on_day = ?1, message_id = coalesce(message_id, ?2)"
@@ -503,7 +517,10 @@ class _Save:
                 (entry.kind, text, entry.on_day, message.id, time_text(self.now)),
             )
         elif old is None:
-            self.refuse(text, "no one fact fits the old text")
+            # The first of two equal calls can also have closed the new fact.
+            done = not containing and self._closed_fact(entry.kind, form)
+            if not done:
+                self.refuse(text, "no one fact fits the old text")
         else:
             self.db.execute(
                 "UPDATE facts SET kind = ?, text = ?, on_day = ?,"
