@@ -35,9 +35,12 @@ TEACHER_BOT = "English Teacher"
 AUTOMATION = "lingo-loop opener"
 _DEVELOPER_BOT = "lingo-loop"
 _AGENT_BODY = "Your rules are the complete text of `SOUL.md`, so follow them.\n"
+_TURNED_OFF = "The automation of the bot is turned off."
+_TURN_ON = "Turn it on in Orca."
 _SETTINGS = ".claude/settings.local.json"
 _SERVER = ".mcp.json"
 _SKIPPED = ("skipped_precheck", "skipped_missed")
+_QUEUED = "earlierRunQueued"
 _NO_FAILURE = ("completed", "pending", "dispatching", "dispatched")
 
 
@@ -107,7 +110,7 @@ def teacher_bot(folder: LearnerFolder, found: list[Bot], name: str | None) -> Bo
     """Give the bot to install, or say why no bot can be the teacher."""
     stored = read_object(folder.bot).get("id")
     present = next((bot for bot in found if bot.id == stored), None)
-    if present and name not in (None, present.name):
+    if present and name and name.casefold() != present.name.casefold():
         raise _refusal(
             f'the teacher is already the bot "{present.name}"',
             "Run `tutor bot install` with no `--bot`.",
@@ -118,7 +121,7 @@ def teacher_bot(folder: LearnerFolder, found: list[Bot], name: str | None) -> Bo
             f'the bot "{wanted}" is the developer bot',
             f'Make a bot "{TEACHER_BOT}" for the lessons, then run `tutor bot install`.',
         )
-    same = [bot for bot in found if bot.name == wanted]
+    same = [bot for bot in found if bot.name.casefold() == wanted.casefold()]
     if not same:
         steps = (
             "In the Orca app, select + in the section Bots, then New bot.",
@@ -197,8 +200,8 @@ def _different(wanted: dict[str, str], present: dict[str, object]) -> dict[str, 
     return {flag: value for flag, value in wanted.items() if present.get(flag) != value}
 
 
-def _set_automation(folder: LearnerFolder, program: Path, commands: HostCommands, bot: Bot) -> None:
-    """Make the automation, or correct only its different values."""
+def _set_automation(folder: LearnerFolder, program: Path, commands: HostCommands, bot: Bot) -> bool:
+    """Make the automation or correct only its different values, and tell if it is turned on."""
     wanted = _wanted(folder, program, bot)
     found = _present(commands, bot)
     if found is None:
@@ -208,6 +211,12 @@ def _set_automation(folder: LearnerFolder, program: Path, commands: HostCommands
     if values:
         flags = [word for pair in values.items() for word in pair]
         _orca(commands, "automations", *verb, *flags, "--json")
+    return found is None or found.enabled
+
+
+def _is_skipped(run: dict[str, object]) -> bool:
+    """Tell if Orca did not start the run, and the person has nothing to correct."""
+    return run["status"] in _SKIPPED or run.get("errorCode") == _QUEUED
 
 
 def _run_check(commands: HostCommands, automation: str) -> Check:
@@ -216,7 +225,7 @@ def _run_check(commands: HostCommands, automation: str) -> Check:
     raw = _orca(commands, *args)
     try:
         runs = cast("list[dict[str, object]]", json.loads(raw)["result"]["runs"])
-        last = next((run for run in runs if run["status"] not in _SKIPPED), None)
+        last = next((run for run in runs if not _is_skipped(run)), None)
         if last is None or last["status"] in _NO_FAILURE:
             return Check("The newest opener run of the bot has no failure.", True)
         reason = last.get("error") or last["status"]
@@ -248,8 +257,7 @@ def _automation_checks(
     elif program_is_there:
         checks.append(Check("The automation of the bot is correct.", True))
     if not found.enabled:
-        subject = "The automation of the bot is turned off."
-        checks.append(Check(subject, False, "Turn it on in Orca."))
+        checks.append(Check(_TURNED_OFF, False, _TURN_ON))
     return [*checks, _run_check(commands, found.id)]
 
 
@@ -330,7 +338,8 @@ class OrcaSetup:
                 f"select the model {MODEL} and the effort {EFFORT}."
             )
         try:
-            _set_automation(folder, program, commands, bot)
+            if not _set_automation(folder, program, commands, bot):
+                steps.append(f"{_TURNED_OFF} {_TURN_ON}")
         except TutorError as error:
             raise TutorError(
                 "The bot cannot write first yet, because Orca did not set up its automation.",

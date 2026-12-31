@@ -38,9 +38,7 @@ TELEGRAM_STEP = (
     "Want it in Telegram too? Connect Telegram in the bot settings, turn topics off, "
     "and run this command again."
 )
-TELEGRAM_NOTICE = (
-    "Messages in that chat go through Telegram, also when the teacher quotes your earlier sentences."
-)
+TELEGRAM_NOTICE = "Messages in that chat go through Telegram, also when the teacher quotes your earlier sentences."
 
 
 def make_folder(home: Path, id: str, name: str) -> Path:
@@ -241,9 +239,7 @@ def test_the_plan_and_one_question(home: Path, run: Run) -> None:
     assert out.count("are kept on this computer") == 1
 
 
-@pytest.mark.parametrize(
-    "keys", [(ENTER,), (ESC,), (CTRL_C,)], ids=["no", "esc", "ctrl_c"]
-)
+@pytest.mark.parametrize("keys", [(ENTER,), (ESC,), (CTRL_C,)], ids=["no", "esc", "ctrl_c"])
 def test_a_stop_changes_nothing(
     home: Path, orca: FakeOrca, run: Run, keys: tuple[str, ...]
 ) -> None:
@@ -306,6 +302,19 @@ def test_telegram_comes_later(orca: FakeOrca, run: Run) -> None:
     assert not _calls(orca, "automations edit") and not _calls(orca, "automations create")
 
 
+def test_an_automation_that_is_turned_off(orca: FakeOrca, run: Run) -> None:
+    _ok(run())
+    orca.automations[0]["enabled"] = False
+    out = _ok(run())
+    assert "3. The automation of the bot is turned off. Turn it on in Orca." in out
+
+
+def test_the_name_of_the_bot_in_other_letters(orca: FakeOrca, run: Run) -> None:
+    orca.bots[0]["name"] = "english teacher"
+    assert "I set up the bot english teacher." in _ok(run())
+    assert _calls(orca, "bot set")[0][3] == "english teacher"
+
+
 def test_an_automation_of_another_bot_stays(orca: FakeOrca, run: Run) -> None:
     other = {"id": "other", "name": "lingo-loop opener", "bot": {"botId": "bot-9"}}
     orca.automations.append(dict(other))
@@ -365,6 +374,7 @@ def test_the_lines_with_telegram(orca: FakeOrca, run: Run) -> None:
     orca.bots[0]["linked"] = ["Telegram @invented"]
     lines = _ok(run()).splitlines()
     assert TELEGRAM_NOTICE in lines and TELEGRAM_STEP not in lines
+    assert "Send /clear in the Telegram chat too, because an old chat keeps the old rules." in lines
     assert orca.automations[0]["bot"] == {
         "botId": "bot-1",
         "runsIn": "chat",
@@ -393,7 +403,10 @@ def test_a_second_install_keeps_the_wishes(run: Run) -> None:
     out = _ok(run())
     assert "around 07:00" in out and "Each file was up to date." in out
     sql = "SELECT name, value FROM settings WHERE name IN ('opener_hour', 'openers') ORDER BY name"
-    assert test_database.query(current_folder().memory, sql) == [("opener_hour", "07:00"), ("openers", "off")]
+    assert test_database.query(current_folder().memory, sql) == [
+        ("opener_hour", "07:00"),
+        ("openers", "off"),
+    ]
 
 
 def test_the_memory_is_made(home: Path, run: Run) -> None:

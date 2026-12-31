@@ -29,6 +29,15 @@ _NO_ORCA = Result(
     "Your lessons in the other apps work without it.",
 )
 
+_NO_TELEGRAM = (
+    "Want it in Telegram too? Connect Telegram in the bot settings, turn topics off, "
+    "and run this command again."
+)
+_TELEGRAM_LINES = [
+    "Send /clear in the Telegram chat too, because an old chat keeps the old rules.",
+    fixed_copy("telegram_notice"),
+]
+
 
 def _written_lines(plan: Plan, applied: Applied) -> list[str]:
     paths = [plan.folder.memory] if applied.prepared.state == "made" else []
@@ -52,10 +61,7 @@ def _person_lines(times: OpenerTimes, orca_steps: list[str], telegram: bool) -> 
         "Last step: start a new chat with your bot in Orca and write 'hi'. "
         "After that it can write to you first.",
         "Do this in the Home Chat of the bot: send /clear there first, which starts a new one.",
-        fixed_copy("telegram_notice")
-        if telegram
-        else "Want it in Telegram too? Connect Telegram in the bot settings, turn topics off, "
-        "and run this command again.",
+        *(_TELEGRAM_LINES if telegram else [_NO_TELEGRAM]),
     ]
 
 

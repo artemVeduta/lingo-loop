@@ -269,9 +269,7 @@ INSTALL = "Run `tutor bot install`."
 
 
 @pytest.fixture
-def orca(
-    home: Path, folder: LearnerFolder, computer: FakeHostCommands, program: Path
-) -> FakeOrca:
+def orca(home: Path, folder: LearnerFolder, computer: FakeHostCommands, program: Path) -> FakeOrca:
     """Give the Orca of an installed bot."""
     make_folder(home, "bot-1", "English Teacher")
     computer.orca = FakeOrca(("bot-1", "English Teacher"))
@@ -439,6 +437,21 @@ def test_no_failed_run(
     assert _failures(folder, computer, program) == []
 
 
+def test_a_run_behind_an_earlier_run_is_no_failure(
+    orca: FakeOrca, folder: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    queued: dict[str, object] = {
+        "status": "skipped_unavailable",
+        "error": "An earlier scheduled run is queued.",
+        "errorCode": "earlierRunQueued",
+    }
+    orca.runs = [queued, *_runs("completed")]
+    assert _failures(folder, computer, program) == []
+    orca.runs = [{**queued, "error": "No computer can run it.", "errorCode": "noHost"}]
+    (failure,) = _failures(folder, computer, program)
+    assert "No computer can run it." in failure
+
+
 @pytest.mark.parametrize("output", ["not JSON", '{"result": {}}', '{"result": {"runs": [1]}}'])
 def test_runs_that_cannot_be_read(
     orca: FakeOrca,
@@ -460,9 +473,7 @@ NOT_CHECKED = "The trust of Codex could not be checked."
 HOOK_NAMES = ("sessionStart", "userPromptSubmit", "stop")
 
 
-def _codex_hooks(
-    path: Path, *statuses: str, off: Collection[str] = ()
-) -> list[dict[str, object]]:
+def _codex_hooks(path: Path, *statuses: str, off: Collection[str] = ()) -> list[dict[str, object]]:
     """Give the hooks of an answer of `hooks/list`."""
     return [
         {
@@ -514,7 +525,9 @@ def test_codex_with_a_hook_that_is_off(
 ) -> None:
     computer.trust = _codex_hooks(
         codex.root / ".codex" / "hooks.json",
-        "trusted", second, "trusted",
+        "trusted",
+        second,
+        "trusted",
         off=("userPromptSubmit",),
     )
     (failure,) = _failures(codex, computer, program)
@@ -542,7 +555,9 @@ def test_codex_with_trust(
     ]
     requests = [json.loads(line) for line in computer.asked]
     assert [request["method"] for request in requests] == [
-        "initialize", "initialized", "hooks/list"
+        "initialize",
+        "initialized",
+        "hooks/list",
     ]
     assert requests[-1]["params"] == {"cwds": [str(codex.root)]}
 
@@ -590,12 +605,13 @@ def test_the_program_of_codex_that_moved(
 ) -> None:
     program.unlink()
     (failure,) = _failures(codex, computer, home / "new" / "tutor")
-    assert failure == f"The program {program} that the teacher starts is not there. | Run `tutor init`."
+    assert (
+        failure
+        == f"The program {program} that the teacher starts is not there. | Run `tutor init`."
+    )
 
 
-def test_codex_is_gone(
-    codex: LearnerFolder, computer: FakeHostCommands, program: Path
-) -> None:
+def test_codex_is_gone(codex: LearnerFolder, computer: FakeHostCommands, program: Path) -> None:
     computer.programs = ()
     (failure,) = _failures(codex, computer, program)
     assert failure == "Codex is not found on this computer. | Install Codex, then run `tutor init`."
