@@ -374,7 +374,7 @@ def test_the_history_of_the_bot(tmp_path: Path):
     assert facts.right_uses == ["I agree with your idea"]
     assert rows(folder, "SELECT kind, text FROM facts") == [("story", STORY)]
     assert rows(folder, "SELECT 1 FROM settings WHERE name = 'bot_notice'") == []
-    state = bot_hook(folder, "start", "first")
+    state = bot_hook(folder, "message", "first", prompt="Hello.")
     assert TASK in state.split("LAST EXCHANGE\n")[1].split("\nABOUT THE LEARNER")[0]
     assert f"STORIES\n- {STORY}" in state
     assert "Bot notice, one time" in state and "LAST OPENER" not in state
@@ -385,7 +385,8 @@ def test_a_told_opener_waits_for_its_answer(tmp_path: Path):
     NewProduct().tell_opener(folder, "How did your demo go?")
     openers = rows(folder, "SELECT text FROM teacher_texts WHERE kind = 'opener'")
     assert openers == [("How did your demo go?",)]
-    (line, *_) = bot_hook(folder, "start", "new").split("LAST OPENER\n")[1].splitlines()
+    state = bot_hook(folder, "message", "new", prompt="Hello.")
+    (line, *_) = state.split("LAST OPENER\n")[1].splitlines()
     assert line.endswith(": How did your demo go?")
     assert rows(folder, "SELECT 1 FROM settings WHERE name = 'bot_notice'") == []
 
@@ -404,7 +405,7 @@ def test_the_lock_of_the_memory(tmp_path: Path):
     product = NewProduct()
     before = product.read_facts(folder)
     with product.locked(folder):
-        assert bot_hook(folder, "start", "c").startswith("LEARNER STATE")
+        assert bot_hook(folder, "start", "c") == ""
         assert bot_hook(folder, "message", "c", prompt="Hi, I'm back.") == CANNOT_KEEP
         assert product.read_facts(folder) == before
     assert bot_hook(folder, "message", "c", prompt="Hi again.").startswith("LEARNER STATE")

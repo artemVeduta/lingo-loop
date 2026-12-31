@@ -39,7 +39,7 @@ Owner: `hook.py` with the memory core. There are three events.
 
 | Event | When | Effect |
 |---|---|---|
-| `start` | A chat starts, continues, is cleared or was compacted | Prints the learner state |
+| `start` | A chat starts, continues, is cleared or was compacted | Prints the learner state. In a bot, only for a chat that has a message of the learner or an opener run |
 | `message` | Before the model reads a message | Saves the message; prints a new state only when the state in this chat is old |
 | `reply` | After the last text of the teacher | Saves that text; prints nothing |
 

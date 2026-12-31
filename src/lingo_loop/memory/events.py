@@ -55,6 +55,9 @@ def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEve
     if event.event == "start":
         with reading(path):
             chat = _find_chat(db, event.host, event.chat_id)
+            # Anybody can open a bot chat, so its start gives no notes before the lesson is in it.
+            if event.host == "orca" and not _has_lesson(db, chat):
+                return None
         return _print_state(db, path, now, event, chat, present=None)
     if event.kind == "opener":
         chat = _begin_opener_run(db, now, event)
@@ -71,6 +74,17 @@ def _find_chat(db: sqlite3.Connection, host: str, chat_id: str) -> int | None:
         "SELECT id FROM chats WHERE host = ? AND host_chat_id = ?", (host, chat_id)
     ).fetchone()
     return None if row is None else row[0]
+
+
+def _has_lesson(db: sqlite3.Connection, chat: int | None) -> bool:
+    """Tell if the learner wrote in this chat, or if an opener run is in it."""
+    found = db.execute(
+        "SELECT 1 FROM chats WHERE id = ?1 AND (turn = 'opener'"
+        " OR EXISTS (SELECT 1 FROM messages WHERE chat_id = ?1 AND origin = 'live')"
+        " OR EXISTS (SELECT 1 FROM teacher_texts WHERE chat_id = ?1 AND kind = 'opener'))",
+        (chat,),
+    ).fetchone()
+    return found is not None
 
 
 def chat_row(db: sqlite3.Connection, host: str, chat_id: str, now: datetime) -> int:

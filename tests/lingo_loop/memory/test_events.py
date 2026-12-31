@@ -222,8 +222,7 @@ def _texts() -> list[tuple[object, ...]]:
 
 
 def test_an_opener_run_gets_the_state() -> None:
-    _bot(MORNING, "start")
-    assert _bot(MORNING, "message", "Hello") is None
+    assert _bot(MORNING, "message", "Hello") is not None
 
     state = _bot(LATER, "message", "Write your opener now.", kind="opener")
 
@@ -349,6 +348,28 @@ def test_an_opener_and_another_host_do_not_give_the_bot_notice() -> None:
     assert "Bot notice" not in state
 
 
+def test_a_new_bot_chat_gets_the_state_with_its_first_message() -> None:
+    assert _bot(MORNING, "start") is None
+
+    state = _bot(MORNING, "message", "Hello")
+
+    assert state is not None
+    assert state.startswith("LEARNER STATE.")
+
+
+def test_a_compacted_bot_chat_of_the_learner_gets_the_state() -> None:
+    _bot(MORNING, "message", "Hello")
+
+    assert take(LATER, "start", chat="bot", host="orca", compacted=True) is not None
+
+
+@pytest.mark.parametrize("text", [LANDLORD, ""], ids=["stored", "in progress"])
+def test_a_bot_chat_with_an_opener_run_gets_the_state(text: str) -> None:
+    _opener(MORNING, text)
+
+    assert _bot(LATER, "start") is not None
+
+
 def test_two_hosts_use_one_pattern() -> None:
     lamp = "I bought new lamp."
     take(MORNING, "message", PHONE, host="codex")
@@ -361,9 +382,9 @@ def test_two_hosts_use_one_pattern() -> None:
 
 
 def test_a_mistake_of_another_chat_makes_the_bot_state_old() -> None:
-    _bot("2026-03-01T10:00:00Z", "start")
-    take("2026-03-01T11:00:00Z", "message", PHONE)
-    remember("2026-03-01T11:01:00Z", messages=[PHONE], mistakes=[mistake()])
+    _bot("2026-03-02T08:00:00Z", "message", "Good morning")
+    take("2026-03-02T08:30:00Z", "message", PHONE)
+    remember("2026-03-02T08:31:00Z", messages=[PHONE], mistakes=[mistake()])
 
     first = _bot(MORNING, "message", "Hello")
     second = _bot(LATER, "message", "I am back")

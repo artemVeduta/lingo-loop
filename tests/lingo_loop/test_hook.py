@@ -245,9 +245,9 @@ def test_text_is_utf8_in_each_locale(folder: LearnerFolder) -> None:
 @pytest.mark.parametrize("host", ["claude_code", "orca"])
 def test_light_start(folder: LearnerFolder, host: str) -> None:
     make(folder)
-    result = command(
-        folder, "start", "--host", host, raw=fixture("start"), flags=("-X", "importtime")
-    )
+    # A new bot chat gets the state with its first message and not at its start.
+    event = "message" if host == "orca" else "start"
+    result = command(folder, event, "--host", host, raw=fixture(event), flags=("-X", "importtime"))
     assert b"LEARNER STATE." in result.stdout
     loaded = {line.rsplit("|", 1)[-1].strip() for line in result.stderr.decode().splitlines()}
     assert "lingo_loop.hook" in loaded

@@ -329,6 +329,13 @@ def test_no_line_of_the_teaching_text_starts_with_the_mark() -> None:
     assert not any(line.startswith(OPENER_MARK) for line in teaching_text().split("\n"))
 
 
+def test_a_chat_of_a_stranger_gets_no_state(folder: LearnerFolder) -> None:
+    assert hook(folder, "start", fixture("compact")) == ""
+    hook(folder, "message", fixture("teammate_message"))
+
+    assert hook(folder, "start", fixture("compact")) == ""
+
+
 def test_the_day_of_a_recorded_message(folder: LearnerFolder) -> None:
     hook(folder, "message", fixture("typed_yesterday"))
     assert test_database.query(folder.memory, "SELECT origin, state, text, day FROM messages") == [
