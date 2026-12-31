@@ -39,7 +39,7 @@ Start each one with `uv run python -m evals`.
 - `run --product old NAME...` - run the named cases (paid).
 - `run --product new NAME...` - run the named cases and flows with the new teacher (paid).
 - `run --product old --baseline` - run each case, and each flow that costs nothing, with no
-  current `green` or `red` result (paid). This is the only way to run an unseen case.
+  current `green` or `red` result (paid). Only this command and `final` run an unseen case.
   `--baseline` with `--product new` is refused, because it would start the unseen cases before
   the final check.
 - `judge-check` - let the judge decide each labelled reply (paid). `run` starts no job until
@@ -187,8 +187,8 @@ Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one 
 costs about 0.01 USD. In the last final check, one run of a case cost 0.07 to 0.09 USD and one
 run of a flow 0.16 to 0.26 USD, each with its judge call if there was one. The complete check, 39
 runs, cost 3.37 USD. All paid runs together cost 24.09 USD, so less than 1 USD is left. A flow
-cannot start with this money, because its reserve is larger. `report` gives the estimate for the
-work that is left.
+cannot start with this money, because its reserve is larger. `report` gives the estimate for all
+parts of the work, also the parts that are done.
 
 ## Unseen cases
 

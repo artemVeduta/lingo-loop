@@ -12,5 +12,5 @@ A **mistake** is a wrong [use](/glossary/use.md) of a [pattern](/glossary/patter
 slip that does not change the meaning is not a mistake. An answer that a person can defend is
 not a mistake.
 
-A mistake of the version 0.1 that has no pattern yet is also a mistake. A wrong use of a
+A mistake of version 0.1 that has no pattern yet is also a mistake. A wrong use of a
 [saved word](/glossary/saved-word.md) is stored for the word too, and is not counted again.

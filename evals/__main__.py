@@ -115,7 +115,9 @@ def _jobs(
         if name not in by_name:
             raise EvalError(f"there is no case or flow {name!r}")
         if by_name[name].unseen:
-            raise EvalError(f"{name} is an unseen case: run it with `--baseline`")
+            raise EvalError(
+                f"{name} is an unseen case: only `run --product old --baseline` and `final` run it"
+            )
         return job(by_name[name])
 
     return [named(name) for name in args.names]

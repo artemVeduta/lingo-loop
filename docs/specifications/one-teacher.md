@@ -124,8 +124,9 @@ the same way. The automation and the model of the bot are no files: the setup of
 ## Files of version 0.1
 
 `tutor init` looks for them in the folders of all four apps, puts them in its plan and removes
-them after all writes. It removes only a file that is byte for byte a released file. See
-[the command](/cli/index.md).
+them as its last step, so that a fault before it removes nothing. It removes only a file that is
+byte for byte a file that a release wrote. On Windows, a release wrote the line ends CRLF. A
+folder that cannot be opened gives one line. See [the command](/cli/index.md).
 
 ## Configs of a host
 

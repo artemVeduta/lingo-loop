@@ -2,6 +2,13 @@
 
 ## 2026-12-31
 
+- **Update**: [The one teacher](/specifications/one-teacher.md) says that `tutor init` removes the
+  files of version 0.1 as its last step, and that Windows has the line ends CRLF in them.
+- **Update**: [From version 0.1](/install/index.md) names a file that cannot be read and a folder
+  that cannot be opened.
+- **Update**: [Evals](/evals/index.md) names both commands that run an unseen case, and says that
+  the estimate is for all parts of the work.
+- **Update**: [Mistake](/glossary/mistake.md) has a corrected phrase about version 0.1.
 - **Update**: [Claude Code](/install/claude.md) and [Codex](/install/codex.md) name the old plugin of
   version 0.1 as the app shows it, `language-tutor`.
 - **Update**: [Evals](/evals/index.md) has the results of the final check with their rates, the

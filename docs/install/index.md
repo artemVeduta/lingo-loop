@@ -17,7 +17,8 @@ With `--provider` and `--yes` it does not ask.
 
 These stay:
 
-- a file that you changed, and a link. `tutor init` names each one with one line;
+- a file that you changed, a link, and a file that cannot be read. `tutor init` names each one
+  with one line, and also a folder that it cannot open;
 - your history, `profile.yaml` and `preferences.yaml`. See [privacy](/privacy.md);
 - the plugin lists of the apps. That step is for you, and the page of each app names it.
 

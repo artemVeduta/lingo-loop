@@ -107,7 +107,8 @@ def test_run_refuses_the_name_of_an_unseen_case(evals: Stubs, capsys: pytest.Cap
     write_case(evals.evals / "unseen", "hidden")
     add_line(evals.evals)
     assert evals("run", "--product", "old", "hidden") == 1
-    assert "`--baseline`" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "`run --product old --baseline`" in err and "`final`" in err
     assert evals.product.sent == []
 
 
@@ -120,7 +121,8 @@ def test_an_unseen_case_of_the_new_teacher_is_refused(
     new.name = "new"
     products: Any = {"new": new}
     assert main(["run", "--product", "new", "hidden"], evals=evals.evals, products=products) == 1
-    assert "`--baseline`" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "`run --product old --baseline`" in err and "`final`" in err
     with pytest.raises(SystemExit):
         main(["run", "--product", "new", "--baseline"], evals=evals.evals, products=products)
     assert new.sent == []
