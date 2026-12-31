@@ -10,6 +10,7 @@ from collections.abc import Awaitable, Callable
 from contextlib import closing
 from typing import Any
 
+import pytest
 from mcp import types
 from mcp.client import Client
 from mcp.client.stdio import StdioServerParameters
@@ -101,6 +102,13 @@ def test_remember_and_recall_use_the_memory(folder: LearnerFolder) -> None:
     assert "Polish" in state[1]
 
 
+@pytest.mark.parametrize("what", ["progress", "about_me"])
+def test_recall_gives_progress_and_about_me(folder: LearnerFolder, what: str) -> None:
+    make(folder)
+    ((is_error, _),) = answers(folder, ("recall", {"what": what}))
+    assert not is_error
+
+
 def test_unknown_field(folder: LearnerFolder) -> None:
     make(folder)
     before = dump(folder)
@@ -118,14 +126,16 @@ def test_wrong_type_names_the_field(folder: LearnerFolder) -> None:
         ("remember", {"messages": "zebra words"}),
         ("remember", {"mistakes": [mistake]}),
         ("recall", {"what": "zebra"}),
+        ("recall", {"what": "level"}),
         ("forget", {}),
     )
-    assert [is_error for is_error, _ in found] == [True] * 4
+    assert [is_error for is_error, _ in found] == [True] * 5
     texts = [text for _, text in found]
     assert texts[0] == "messages: Input should be a valid list"
     assert texts[1] == "mistakes.0.quote: Input should be a valid string"
     assert texts[2].startswith("what: ")
-    assert texts[3] == "name at least one of messages, facts and words"
+    assert texts[3].startswith("what: ")
+    assert texts[4] == "name at least one of messages, facts and words"
     assert not any("zebra" in text or "7471" in text for text in texts)
 
 

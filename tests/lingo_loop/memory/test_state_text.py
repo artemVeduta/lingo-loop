@@ -6,12 +6,24 @@ import pytest
 
 from lingo_loop.memory import numbers
 
-from .conftest import entries, insert, rows, take
+from .conftest import (
+    STAMP,
+    add_fact,
+    add_item,
+    add_level,
+    add_message,
+    add_right,
+    add_setting,
+    add_wrong,
+    entries,
+    rows,
+    said,
+    take,
+)
 from .test_remember import mistake, remember
 
 MORNING = "2026-03-02T10:00:00Z"
 LATER = "2026-03-02T11:00:00Z"
-STAMP = "2026-03-01T09:00:00.000000Z"
 
 
 def _state(moment: str = LATER) -> str:
@@ -22,95 +34,6 @@ def _state(moment: str = LATER) -> str:
 
 def _headings(state: str) -> list[str]:
     return [line for line in state.split("\n")[1:] if not line.startswith("- ")]
-
-
-def _message(text: str, origin: str = "live", sent_at: str = STAMP) -> int:
-    found = rows("SELECT id FROM chats WHERE host_chat_id = 'made'")
-    chat = (
-        found[0][0]
-        if found
-        else insert("chats", host="claude_code", host_chat_id="made", changed_at=STAMP)
-    )
-    return insert(
-        "messages",
-        chat_id=chat,
-        host_message_id=text,
-        origin=origin,
-        text=text,
-        sent_at=sent_at,
-        day=sent_at[:10],
-    )
-
-
-def _item(
-    kind: str,
-    key: str,
-    label: str,
-    created_day: str = "2026-03-01",
-    first_due: str | None = None,
-) -> int:
-    return insert(
-        "items",
-        kind=kind,
-        key=key,
-        label=label,
-        tag="articles" if kind == "pattern" else None,
-        added_by="learner" if kind == "word" else None,
-        created_day=created_day,
-        first_due=first_due,
-    )
-
-
-def _wrong(
-    message: int,
-    item: int | None,
-    quote: str,
-    better: str,
-    *,
-    unaided: int = 0,
-    changes_meaning: int = 0,
-) -> None:
-    insert(
-        "uses",
-        item_id=item,
-        message_id=message,
-        result="wrong",
-        quote=quote,
-        better=better,
-        unaided=unaided,
-        changes_meaning=changes_meaning,
-        old_tag=None if item else "tense",
-    )
-
-
-def _right(message: int, item: int, quote: str, unaided: int = 1) -> None:
-    insert(
-        "uses",
-        item_id=item,
-        message_id=message,
-        result="right",
-        quote=quote,
-        unaided=unaided,
-    )
-
-
-def _fact(kind: str, text: str, on_day: str | None = None, closed_at: str | None = None) -> None:
-    insert("facts", kind=kind, text=text, on_day=on_day, created_at=STAMP, closed_at=closed_at)
-
-
-def _level(skill: str, band: str, source: str, message: int, **values: object) -> None:
-    insert(
-        "levels",
-        skill=skill,
-        band=band,
-        source=source,
-        message_id=message,
-        **{"created_at": STAMP, **values},
-    )
-
-
-def _setting(name: str, value: str) -> None:
-    insert("settings", name=name, value=value, updated_at=STAMP)
 
 
 def test_empty_memory() -> None:
@@ -125,26 +48,26 @@ def test_empty_memory() -> None:
 
 
 def test_the_person_and_what_is_open() -> None:
-    message = _message("I works here")
-    pattern = _item("pattern", "third-person-s", 'no "s" after he or she')
-    _wrong(message, pattern, "he work", "he works")
-    _item("pattern", "no-use-left", "a pattern with no wrong use")
-    _item("word", "deadline", "deadline", created_day="2026-03-02")
-    _wrong(message, None, "I go yesterday", "I went yesterday")
-    _setting("native_language", "Polish")
-    _setting("target_level", "C1")
-    _setting("corrections", "more")
-    _level("reading", "B2", "test", message, test_name="IELTS", taken_on="2025-05")
-    _level("reading", "A1", "test", message, taken_on="2024")
-    _level("speaking", "B1", "test", message)
-    _level("writing", "B1", "texts", message)
-    _fact("interest", "Chess.")
-    _fact("goal", "A job in Dublin.")
-    _fact("wish", "No sport topics.")
-    _fact("story", "The landlord has\nnot answered.", on_day="2026-03-05")
-    _fact("story", "An old story.", closed_at=STAMP)
+    message = add_message("I works here")
+    pattern = add_item("pattern", "third-person-s", 'no "s" after he or she')
+    add_wrong(message, pattern, "he work", "he works")
+    add_item("pattern", "no-use-left", "a pattern with no wrong use")
+    add_item("word", "deadline", "deadline", created_day="2026-03-02")
+    add_wrong(message, None, "I go yesterday", "I went yesterday")
+    add_setting("native_language", "Polish")
+    add_setting("target_level", "C1")
+    add_setting("corrections", "more")
+    add_level("reading", "B2", "test", message, test_name="IELTS", taken_on="2025-05")
+    add_level("reading", "A1", "test", message, taken_on="2024")
+    add_level("speaking", "B1", "test", message)
+    add_level("writing", "B1", "texts", message)
+    add_fact("interest", "Chess.")
+    add_fact("goal", "A job in Dublin.")
+    add_fact("wish", "No sport topics.")
+    add_fact("story", "The landlord has\nnot answered.", on_day="2026-03-05")
+    add_fact("story", "An old story.", closed_at=STAMP)
     for number in range(4):
-        _fact("situation", f"Situation {number}.")
+        add_fact("situation", f"Situation {number}.")
 
     state = _state()
 
@@ -184,9 +107,9 @@ def test_the_person_and_what_is_open() -> None:
 
 
 def test_two_near_unaided_tasks_give_medium_confidence() -> None:
-    message = _message("a text")
-    _level("writing", "B1", "texts", message, unaided_task=1)
-    _level("writing", "B2", "texts", message, unaided_task=1, created_at=LATER)
+    message = add_message("a text")
+    add_level("writing", "B1", "texts", message, unaided_task=1)
+    add_level("writing", "B2", "texts", message, unaided_task=1, created_at=LATER)
 
     assert "Writing level: B2, estimate from texts, medium confidence." in entries(
         _state(), "ABOUT THE LEARNER"
@@ -197,8 +120,8 @@ def test_limit_drops_complete_entries_from_the_end() -> None:
     take(MORNING, "reply", "Write to the landlord.")
     take(MORNING, "message", "I write him tomorrow")
     for number in range(60):
-        _fact("interest", f"Interest {number:02} " + "a" * 180)
-    _fact("situation", "A situation at the end.")
+        add_fact("interest", f"Interest {number:02} " + "a" * 180)
+    add_fact("situation", "A situation at the end.")
 
     state = _state()
 
@@ -215,7 +138,7 @@ def test_limit_drops_complete_entries_from_the_end() -> None:
 def test_limits_inside_the_parts() -> None:
     take(MORNING, "reply", "a" * 200 + "b" * 800)
     take(MORNING, "message", "c" * 3500)
-    _message("too long to fit " + "d" * 100, sent_at="2026-03-01T10:00:00.000000Z")
+    add_message("too long to fit " + "d" * 100, sent_at="2026-03-01T10:00:00.000000Z")
 
     state = _state()
 
@@ -226,10 +149,10 @@ def test_limits_inside_the_parts() -> None:
 
 
 def test_live_then_moved_then_imported() -> None:
-    _message("imported one", "imported", "2026-03-01T12:00:00.000000Z")
-    _message("moved one", "moved", "2026-02-01T10:00:00.000000Z")
+    add_message("imported one", "imported", "2026-03-01T12:00:00.000000Z")
+    add_message("moved one", "moved", "2026-02-01T10:00:00.000000Z")
     for day in range(1, 5):
-        _message(f"live {day}", sent_at=f"2026-01-0{day}T10:00:00.000000Z")
+        add_message(f"live {day}", sent_at=f"2026-01-0{day}T10:00:00.000000Z")
 
     assert entries(_state(), "NOT CHECKED") == [
         "live 4",
@@ -247,19 +170,10 @@ def _on(day: str, clock: str = "11:00") -> str:
     return f"2026-{day}T{clock}:00Z"
 
 
-def _said(day: str, text: str | None = None, origin: str = "live") -> int:
-    """Make one message of a day, or give the one that was made for it."""
-    text = text or f"A text of {day}."
-    found = rows(f"SELECT id FROM messages WHERE host_message_id = '{text}'")
-    if found:
-        return int(str(found[0][0]))
-    return _message(text, origin, f"2026-{day}T09:00:00.000000Z")
-
-
 def _wrong_on(item: int, *days: str, unaided: int = 1, changes_meaning: int = 0) -> None:
     for day in days:
-        _wrong(
-            _said(day),
+        add_wrong(
+            said(day),
             item,
             f"bad {item}",
             "good",
@@ -270,7 +184,7 @@ def _wrong_on(item: int, *days: str, unaided: int = 1, changes_meaning: int = 0)
 
 def _right_on(item: int, *days: str) -> None:
     for day in days:
-        _right(_said(day), item, f"fine {item}")
+        add_right(said(day), item, f"fine {item}")
 
 
 def _due(kind: str, count: int, day: str = "02-09") -> dict[str, int]:
@@ -278,7 +192,7 @@ def _due(kind: str, count: int, day: str = "02-09") -> dict[str, int]:
     made: dict[str, int] = {}
     for number in range(count):
         key = f"{kind}-{number:02}"
-        made[key] = _item(kind, key, "a label", created_day=f"2026-{day}")
+        made[key] = add_item(kind, key, "a label", created_day=f"2026-{day}")
         if kind == "pattern":
             _wrong_on(made[key], day)
     return made
@@ -379,7 +293,7 @@ def test_three_of_five_due_words() -> None:
 
 
 def test_the_order_of_patterns() -> None:
-    a, b, c, d = (_item("pattern", key, "a label") for key in "abcd")
+    a, b, c, d = (add_item("pattern", key, "a label") for key in "abcd")
     _wrong_on(a, "03-08", changes_meaning=1)
     _wrong_on(b, "02-25", "02-26", "02-27")
     _wrong_on(c, "03-05", "03-06", "03-07")
@@ -395,7 +309,7 @@ def test_the_order_of_words() -> None:
         ("deadline", "03-03"),
         ("to postpone", "02-28"),
     ):
-        _item("word", word, word, created_day=f"2026-{day}")
+        add_item("word", word, word, created_day=f"2026-{day}")
 
     assert entries(_state(_on("03-10")), "BRING BACK") == [
         "to postpone (to postpone)",
@@ -405,8 +319,8 @@ def test_the_order_of_words() -> None:
 
 
 def test_an_entry_has_the_key_the_label_and_the_sentence() -> None:
-    item = _item("pattern", "article-first-mention", "a or an at the first mention")
-    _wrong(_said("03-02", "I bought new phone"), item, "new phone", "a new phone")
+    item = add_item("pattern", "article-first-mention", "a or an at the first mention")
+    add_wrong(said("03-02", "I bought new phone"), item, "new phone", "a new phone")
 
     assert entries(_state(_on("03-03")), "BRING BACK") == [
         'article-first-mention (a or an at the first mention): "I bought new phone"'
@@ -414,7 +328,7 @@ def test_an_entry_has_the_key_the_label_and_the_sentence() -> None:
 
 
 def _agree_verb_learned_on_16() -> None:
-    item = _item("pattern", "agree-verb", "agree without am")
+    item = add_item("pattern", "agree-verb", "agree without am")
     _wrong_on(item, "03-01")
     _right_on(item, "03-02", "03-05", "03-09", "03-16")
 
@@ -429,17 +343,17 @@ def test_a_learned_item_shows() -> None:
 def test_learned_stays_until_the_next_day_with_a_message(later: str | None, shown: bool) -> None:
     _agree_verb_learned_on_16()
     if later:
-        _said(later)
+        said(later)
 
     assert bool(entries(_state(_on("03-20")), "LEARNED")) is shown
 
 
 def test_open_has_no_due_and_no_learned_pattern() -> None:
-    due = _item("pattern", "article-first-mention", "a label")
+    due = add_item("pattern", "article-first-mention", "a label")
     _wrong_on(due, "02-20")
-    fresh = _item("pattern", "present-perfect-since", "a label")
+    fresh = add_item("pattern", "present-perfect-since", "a label")
     _wrong_on(fresh, "03-02")
-    learned = _item("pattern", "agree-verb", "a label")
+    learned = add_item("pattern", "agree-verb", "a label")
     _wrong_on(learned, "02-01", unaided=0)
     _right_on(learned, "02-02", "02-09", "02-16")
 
@@ -447,10 +361,10 @@ def test_open_has_no_due_and_no_learned_pattern() -> None:
 
 
 def test_the_limit_counts_only_open_items() -> None:
-    old = _item("pattern", "old-open", "a label", created_day="2026-02-01")
+    old = add_item("pattern", "old-open", "a label", created_day="2026-02-01")
     _wrong_on(old, "03-02")
     for number in range(40):
-        learned = _item("pattern", f"learned-{number}", "a label")
+        learned = add_item("pattern", f"learned-{number}", "a label")
         _wrong_on(learned, "02-01", unaided=0)
         _right_on(learned, "02-02", "02-09", "02-16")
 
@@ -458,7 +372,7 @@ def test_the_limit_counts_only_open_items() -> None:
 
 
 def test_a_first_mistake_of_today_brings_nothing_back() -> None:
-    _wrong_on(_item("pattern", "agree-verb", "a label"), "03-02")
+    _wrong_on(add_item("pattern", "agree-verb", "a label"), "03-02")
 
     assert "BRING BACK" not in _state()
 
@@ -481,19 +395,19 @@ def test_an_explained_pattern_has_the_sign(stored_before: bool) -> None:
 
 
 def test_a_moved_pattern_waits_for_its_first_day() -> None:
-    item = _item("pattern", "moved", "a label", "2026-03-02", first_due="2026-03-05")
-    _wrong(_said("02-01", origin="moved"), item, "bad", "good")
+    item = add_item("pattern", "moved", "a label", "2026-03-02", first_due="2026-03-05")
+    add_wrong(said("02-01", origin="moved"), item, "bad", "good")
 
     assert [_back(_on(day)) for day in ("03-03", "03-04", "03-05")] == [[], [], ["moved"]]
 
 
 def test_imported_uses_do_not_change_learned() -> None:
-    item = _item("pattern", "agree-verb", "a label")
+    item = add_item("pattern", "agree-verb", "a label")
     _wrong_on(item, "02-09", unaided=0)
     _right_on(item, "02-10", "02-17", "02-24")
     for number in range(5):
-        message = _said("02-25", f"Imported {number}.", origin="imported")
-        _wrong(message, item, "bad", "good")
+        message = said("02-25", f"Imported {number}.", origin="imported")
+        add_wrong(message, item, "bad", "good")
 
     state = _state()
 
@@ -511,14 +425,14 @@ def test_the_return_counts_from_the_day_of_the_message() -> None:
 def test_a_helped_use_keeps_the_place_for_the_day() -> None:
     made = _due("pattern", 3)
     first = _back()
-    _right(_said("03-02"), made[first[0]], "fine", unaided=0)
+    add_right(said("03-02"), made[first[0]], "fine", unaided=0)
 
     assert _back() == first[1:]
     assert len(_back(_on("03-03"))) == 2
 
 
 def test_a_use_after_today_does_no_harm() -> None:
-    _wrong_on(_item("pattern", "agree-verb", "a label"), "03-03")
+    _wrong_on(add_item("pattern", "agree-verb", "a label"), "03-03")
 
     state = _state()
 
@@ -528,12 +442,12 @@ def test_a_use_after_today_does_no_harm() -> None:
 
 def test_a_long_text_keeps_bring_back() -> None:
     _due("pattern", 1)
-    learned = _item("pattern", "agree-verb", "a label")
+    learned = add_item("pattern", "agree-verb", "a label")
     _wrong_on(learned, "02-01", unaided=0)
     _right_on(learned, "02-02", "02-09", "02-16")
     assert entries(_state(_on("02-16")), "LEARNED")
     for number in range(60):
-        _fact("interest", f"Interest {number:02} " + "a" * 180)
+        add_fact("interest", f"Interest {number:02} " + "a" * 180)
 
     state = _state(_on("02-16"))
 

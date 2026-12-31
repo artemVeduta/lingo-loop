@@ -2,6 +2,7 @@
 
 ## 2026-12-31
 
+- **Update**: [The one teacher](/specifications/one-teacher.md) says what `recall` gives.
 - **Update**: The [Codex](/install/codex.md), [Hermes](/install/hermes.md) and
   [OpenClaw](/install/openclaw.md) pages install version 0.1.5, which has the skills that they
   describe. [Claude Code install](/install/claude.md) gives the command for a moved learner folder.

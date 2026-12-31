@@ -53,7 +53,10 @@ _TOOLS = {
         Memory.remember,
     ),
     "recall": _Tool(
-        "Reading the memory", "Gives what the memory knows now.", RecallCall, Memory.recall
+        "Reading the memory",
+        "Reads the memory: the state, the progress, or what it knows about the learner.",
+        RecallCall,
+        Memory.recall,
     ),
     "forget": _Tool(
         "Forgetting",

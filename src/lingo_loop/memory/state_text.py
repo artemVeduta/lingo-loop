@@ -113,15 +113,15 @@ def read_state(
         old_mistakes=old_mistakes,
         bring_back=tuple(_returning(item) for item in returning),
         open_items=_open_items(items, returning),
-        person=_person(db, settings),
-        stories=_stories(db),
+        person=person_lines(db, settings),
+        stories=stories(db)[:STORIES],
         situations=_situations(db),
         permitted=(_ASK_LANGUAGE,) if ask else (),
         learned=_learned(db, items, today),
     )
 
 
-def _one_line(text: str) -> str:
+def one_line(text: str) -> str:
     """Keep an entry on one line, so that a line break of the learner cannot start an entry."""
     return " ".join(text.split())
 
@@ -148,7 +148,7 @@ def _last_exchange(
         (chat, KEPT_REPLIES),
     ):
         moment = datetime.fromisoformat(sent_at).astimezone(zone)
-        shown = _one_line(text)[-TEXT_CHARACTERS:]
+        shown = one_line(text)[-TEXT_CHARACTERS:]
         found.append((sent_at, f"Teacher, {moment:%Y-%m-%d %H:%M}: {shown}"))
     found.reverse()
     said = db.execute(
@@ -157,7 +157,7 @@ def _last_exchange(
         (chat, present),
     ).fetchone()
     if said is not None:
-        found.append((said[0], f"Learner: {_one_line(said[1])[:LAST_MESSAGE_CHARACTERS]}"))
+        found.append((said[0], f"Learner: {one_line(said[1])[:LAST_MESSAGE_CHARACTERS]}"))
     # The sort is stable, so texts of one moment keep their sequence.
     return tuple(entry for _, entry in sorted(found, key=lambda pair: pair[0]))
 
@@ -172,14 +172,14 @@ def _unchecked(
         " sent_at DESC, id DESC LIMIT ?",
         (present, UNCHECKED_MESSAGES),
     )
-    not_checked = [_one_line(text) for (text,) in messages]
+    not_checked = [one_line(text) for (text,) in messages]
     mistakes = db.execute(
         "SELECT old_tag, quote, better FROM uses"
         f" WHERE item_id IS NULL AND NOT {HAS_SORTED_TWIN} ORDER BY id DESC LIMIT ?",
         (OLD_MISTAKES,),
     )
     old = [
-        f'{tag}: "{_one_line(quote)}"' + ("" if better is None else f' -> "{_one_line(better)}"')
+        f'{tag}: "{one_line(quote)}"' + ("" if better is None else f' -> "{one_line(better)}"')
         for tag, quote, better in mistakes
     ]
     left = UNCHECKED_CHARACTERS
@@ -197,7 +197,7 @@ def _unchecked(
 
 def _named(item: Item) -> str:
     sign = ", explained" if item.explained else ""
-    return f"{_one_line(item.key)} ({_one_line(item.label)}){sign}"
+    return f"{one_line(item.key)} ({one_line(item.label)}){sign}"
 
 
 def _returning(item: Item) -> str:
@@ -231,24 +231,24 @@ def _learned(db: sqlite3.Connection, items: tuple[Item, ...], today: date) -> tu
     )
 
 
-def _open_facts(db: sqlite3.Connection, kind: str) -> list[tuple[str | None, str]]:
+def open_facts(db: sqlite3.Connection, kind: str) -> list[tuple[str | None, str]]:
     found = db.execute(
         "SELECT on_day, text FROM facts WHERE kind = ? AND closed_at IS NULL"
         " ORDER BY created_at DESC, id DESC",
         (kind,),
     )
-    return [(on_day, _one_line(text)) for on_day, text in found]
+    return [(on_day, one_line(text)) for on_day, text in found]
 
 
-def _person(db: sqlite3.Connection, settings: dict[str, str]) -> tuple[str, ...]:
+def person_lines(db: sqlite3.Connection, settings: dict[str, str]) -> tuple[str, ...]:
     entries: list[str] = []
     if language := settings.get("native_language"):
-        entries.append(f"Native language: {_one_line(language)}.")
+        entries.append(f"Native language: {one_line(language)}.")
     if target := settings.get("target_level"):
         entries.append(f"Target level: {target}.")
     entries += [line for skill in _SKILLS if (line := _level(db, skill))]
     for kind in ("interest", "goal", "wish"):
-        entries += [f"{kind.capitalize()}: {text}" for _, text in _open_facts(db, kind)]
+        entries += [f"{kind.capitalize()}: {text}" for _, text in open_facts(db, kind)]
     if corrections := settings.get("corrections"):
         entries.append(f"Corrections: {corrections}.")
     return tuple(entries)
@@ -268,7 +268,7 @@ def _level(db: sqlite3.Connection, skill: str) -> str | None:
         return None
     band, source, test_name, taken_on = row
     if source == "test":
-        details = ", ".join(_one_line(value) for value in (test_name, taken_on) if value)
+        details = ", ".join(one_line(value) for value in (test_name, taken_on) if value)
         told = f"from a test ({details})" if details else "from a test"
         confidence = "high" if taken_on else "medium"
     else:
@@ -290,10 +290,10 @@ def _tasks_agree(db: sqlite3.Connection, skill: str) -> bool:
     return len(bands) == 2 and abs(bands[0] - bands[1]) <= 1
 
 
-def _stories(db: sqlite3.Connection) -> tuple[str, ...]:
+def stories(db: sqlite3.Connection) -> tuple[str, ...]:
+    """Give each open story, the newest first, with its day when it has one."""
     return tuple(
-        text if on_day is None else f"{on_day}: {text}"
-        for on_day, text in _open_facts(db, "story")[:STORIES]
+        text if on_day is None else f"{on_day}: {text}" for on_day, text in open_facts(db, "story")
     )
 
 
@@ -303,4 +303,4 @@ def _situations(db: sqlite3.Connection) -> tuple[str, ...]:
         "SELECT text FROM facts WHERE kind = 'situation' ORDER BY created_at DESC, id DESC LIMIT ?",
         (SITUATIONS,),
     )
-    return tuple(_one_line(text) for (text,) in found)
+    return tuple(one_line(text) for (text,) in found)
