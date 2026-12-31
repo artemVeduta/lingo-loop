@@ -329,7 +329,7 @@ def _runs(*statuses: str) -> list[dict[str, object]]:
     return [{"status": status, "error": errors.get(status)} for status in statuses]
 
 
-@pytest.mark.parametrize("newer", [(), ("skipped_precheck",), ("dispatched", "pending")])
+@pytest.mark.parametrize("newer", [(), ("skipped_precheck", "skipped_missed")])
 def test_a_failed_run(
     orca: FakeOrca,
     folder: LearnerFolder,
@@ -359,6 +359,27 @@ def test_a_new_plugin_is_one_line_with_a_bot(
     computer.plugins = ("coding@market", "later@market")
     (failure,) = _failures(folder, computer, program)
     assert "later@market" in failure
+
+
+@pytest.mark.parametrize(
+    "statuses",
+    [
+        ("skipped_missed", "completed"),
+        ("dispatched", "dispatch_failed"),
+        ("pending", "dispatch_failed"),
+        ("dispatching", "dispatch_failed"),
+        ("skipped_precheck", "skipped_missed"),
+    ],
+)
+def test_no_failed_run(
+    orca: FakeOrca,
+    folder: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    statuses: tuple[str, ...],
+) -> None:
+    orca.runs = _runs(*statuses)
+    assert _failures(folder, computer, program) == []
 
 
 @pytest.mark.parametrize("output", ["not JSON", '{"result": {}}', '{"result": {"runs": [1]}}'])

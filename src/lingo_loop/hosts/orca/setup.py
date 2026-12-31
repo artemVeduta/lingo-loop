@@ -32,8 +32,8 @@ _DEVELOPER_BOT = "lingo-loop"
 _AGENT_BODY = "Your rules are the complete text of `SOUL.md`, so follow them.\n"
 _SETTINGS = ".claude/settings.local.json"
 _SERVER = ".mcp.json"
-_AT_WORK = ("pending", "dispatching", "dispatched")
-_NO_FAILURE = ("skipped_precheck", *_AT_WORK)
+_SKIPPED = ("skipped_precheck", "skipped_missed")
+_NO_FAILURE = ("completed", "pending", "dispatching", "dispatched")
 
 
 @dataclass(frozen=True)
@@ -213,13 +213,13 @@ def _set_automation(
 
 
 def _run_check(commands: HostCommands, automation: str) -> Check:
-    """Tell if the newest run that has a result failed."""
+    """Tell if the newest run that was not skipped failed."""
     args = ("automations", "runs", "--id", automation, "--limit", "100", "--json")
     raw = _orca(commands, *args)
     try:
         runs = cast("list[dict[str, object]]", json.loads(raw)["result"]["runs"])
-        last = next((run for run in runs if run["status"] not in _NO_FAILURE), None)
-        if last is None or last["status"] == "completed":
+        last = next((run for run in runs if run["status"] not in _SKIPPED), None)
+        if last is None or last["status"] in _NO_FAILURE:
             return Check("The newest opener run of the bot has no failure.", True)
         reason = last.get("error") or last["status"]
     except (ValueError, LookupError, TypeError, AttributeError) as error:
