@@ -40,6 +40,7 @@ def take(
     compacted: bool = False,
     kind: str = "learner",
     channel: str = "app",
+    provider: str | None = None,
 ) -> str | None:
     """Give one host event to the memory, with the text as the default message id."""
     if event == "message" and message_id is None:
@@ -53,6 +54,7 @@ def take(
                 message_id,
                 text,
                 compacted,
+                provider=provider,
                 kind=kind,  # pyright: ignore[reportArgumentType]
                 channel=channel,  # pyright: ignore[reportArgumentType]
             )

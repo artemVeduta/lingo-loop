@@ -729,3 +729,56 @@ def test_who_is_a_returning_learner(origin: str, learner: str) -> None:
     (today,) = entries(_state(), "TODAY")
 
     assert f" {learner} learner." in today
+
+
+PLUGIN_HOSTS = ["hermes", "openclaw"]
+
+
+def _first(host: str, **fields: str) -> str:
+    """Give the state text of the first message of a chat of a host."""
+    state = take(MORNING, "message", "Hello", host=host, **fields)  # pyright: ignore[reportArgumentType]
+    assert state is not None
+    return state
+
+
+@pytest.mark.parametrize("host", PLUGIN_HOSTS)
+@pytest.mark.parametrize(("channel", "offered"), [("app", True), ("telegram", False)])
+def test_the_channel_of_a_plugin_host(host: str, channel: str, offered: bool) -> None:
+    _counts(claude_code=640)
+
+    state = _first(host, channel=channel)
+
+    assert f"Channel: {channel}." in state
+    assert ("Import offer, one time." in state) is offered
+    assert "Bot notice" not in state
+
+
+def test_codex_has_no_channel() -> None:
+    assert "Channel:" not in _first("codex")
+
+
+def test_the_first_message_of_hermes_in_an_empty_memory() -> None:
+    assert "New learner." in _first("hermes")
+
+
+def test_hermes_knows_a_learner_of_claude_code() -> None:
+    message = add_message("I am agree")
+    pattern = add_item("pattern", "agree-verb", '"agree" is a verb')
+    add_wrong(message, pattern, "I am agree", "I agree")
+
+    state = _first("hermes")
+
+    assert "Returning learner." in state
+    assert "I am agree" in state
+
+
+@pytest.mark.parametrize("host", ["codex", *PLUGIN_HOSTS])
+@pytest.mark.parametrize(
+    ("provider", "company"),
+    [("anthropic", "Anthropic"), ("openai", "OpenAI"), ("openai-codex", "OpenAI"), ("my-proxy", None)],
+)
+def test_the_company_of_a_host(host: str, provider: str, company: str | None) -> None:
+    labels = {"codex": "Codex", "hermes": "Hermes", "openclaw": "OpenClaw"}
+    company = company or f"not known, set up in {labels[host]}"
+
+    assert f"AI provider: {company}." in _first(host, provider=provider)

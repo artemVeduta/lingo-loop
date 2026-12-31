@@ -30,6 +30,8 @@ NOT_OWNER = 'NOT THE OWNER. Say only: "This bot is private."'
 _NO_REPLY = "NO_REPLY"
 NO_OPENER = f"NO OPENER. Write only: {_NO_REPLY}"
 _ENGLISH_LETTER = re.compile("[A-Za-z]")
+# These hosts add text to a message only, so their start cannot give the state text.
+_STATE_WITH_MESSAGE = ("hermes", "openclaw")
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,15 @@ def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEve
         _save_reply(db, now, event)
         return None
     if event.event == "start":
+        if event.host in _STATE_WITH_MESSAGE:
+            # A start can follow a compaction, so the next message gives the state text again.
+            with write(db):
+                db.execute(
+                    "UPDATE chats SET state_at = NULL, state_day = NULL"
+                    " WHERE host = ? AND host_chat_id = ?",
+                    (event.host, event.chat_id),
+                )
+            return None
         with reading(path):
             chat = _find_chat(db, event.host, event.chat_id)
             # Anybody can open a bot chat, so its start gives no notes before the lesson is in it.

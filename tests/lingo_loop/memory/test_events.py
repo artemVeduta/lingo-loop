@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from lingo_loop.hook import _READERS  # pyright: ignore[reportPrivateUsage]
 from lingo_loop.hosts.claude_code.events import read_event
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import CANNOT_READ, HostEvent, MemoryUnavailable, events, open_memory
@@ -512,3 +513,62 @@ def test_a_mistake_of_another_chat_makes_the_bot_state_old() -> None:
     assert rows("SELECT state_at, state_day FROM chats WHERE host = 'orca'") == [
         ("2026-03-02T10:00:00.000000Z", "2026-03-02")
     ]
+
+
+def _recorded(moment: str, host: str, event: str) -> str | None:
+    """Give one saved hook input of a host to the memory."""
+    path = Path(__file__).parents[1] / "fixtures" / host / f"{event}.json"
+    found = _READERS[host](event, path.read_text(encoding="utf-8"))
+    assert found is not None
+    with memory_at(moment) as memory:
+        return memory.take_event(found)
+
+
+NEW_HOSTS = ["codex", "hermes", "openclaw"]
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_a_mistake_of_another_host_comes_back(host: str) -> None:
+    take("2026-03-01T10:00:00Z", "message", PHONE)
+    remember("2026-03-01T10:01:00Z", messages=[PHONE], mistakes=[mistake()])
+
+    state = _recorded(MORNING, host, "message")
+
+    assert state is not None
+    assert any("article-first-mention" in e for e in entries(state, "BRING BACK"))
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_another_chat_makes_the_state_old(host: str) -> None:
+    assert _recorded(MORNING, host, "message") is not None
+    take(LATER, "message", "I have new laptop", chat="2")
+
+    state = take("2026-03-02T12:00:00Z", "message", "Hello again", chat="s-1", host=host)
+
+    assert state is not None
+    assert "I have new laptop" in state
+
+
+@pytest.mark.parametrize("host", ["hermes", "openclaw"])
+def test_a_compaction_in_a_plugin_host(host: str) -> None:
+    assert _recorded(MORNING, host, "message") is not None
+
+    assert _recorded(LATER, host, "start") is None
+
+    assert rows("SELECT state_at, state_day FROM chats") == [(None, None)]
+    assert take(LATER, "message", "Hello again", chat="s-1", host=host) is not None
+    assert take(LATER, "message", "One more", chat="s-1", host=host) is None
+
+
+@pytest.mark.parametrize("host", ["hermes", "openclaw"])
+def test_a_start_of_an_unknown_chat_makes_nothing(host: str) -> None:
+    assert _recorded(MORNING, host, "start") is None
+
+    assert rows("SELECT count(*) FROM chats") == [(0,)]
+
+
+def test_a_start_of_codex_prints_the_state() -> None:
+    state = _recorded(MORNING, "codex", "start")
+
+    assert state is not None
+    assert state.startswith("LEARNER STATE.")

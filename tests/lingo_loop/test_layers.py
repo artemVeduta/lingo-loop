@@ -50,7 +50,9 @@ def _of(name: str, package: str) -> bool:
 
 def _rank(name: str) -> int:
     parts = name.split(".")[1:]
-    if parts[0] == "hosts":
+    if parts[:2] == ["hosts", "plugin_events"]:
+        part = "hosts/events"
+    elif parts[0] == "hosts":
         part = next(f"hosts/{p}" for p in parts[1:] if p in {"events", "history", "base", "setup"})
     else:
         part = parts[0]

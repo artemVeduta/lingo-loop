@@ -8,6 +8,8 @@ import pytest
 
 from lingo_loop import teaching
 from lingo_loop.errors import TutorError
+from lingo_loop.hosts.claude_code.setup import fill_marks
+from lingo_loop.learner_folder import current_folder
 
 COPY = tomllib.loads(teaching.TEACHER.with_name("fixed_copy.toml").read_text(encoding="utf-8"))
 
@@ -120,3 +122,10 @@ def test_the_text_has_the_rule(phrase: str) -> None:
 def test_the_quote_rule_permits_one_mistake() -> None:
     text = " ".join(teaching.teaching_text().split())
     assert "each sentence of theirs that you put right" not in text
+
+
+@pytest.mark.parametrize("label", ["Hermes", "OpenClaw"])
+def test_a_host_with_telegram_has_the_import_copy(home: Path, label: str) -> None:
+    text = fill_marks(teaching.teaching_text(), current_folder(), label)
+
+    assert teaching.fixed_copy("import_telegram") in text

@@ -19,6 +19,7 @@ from mcp.client.stdio import StdioServerParameters
 from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import CANNOT_KEEP, CANNOT_READ, FoundMessage, FoundSource, open_memory
+from lingo_loop.tool_server import PROVIDERS
 from tests.lingo_loop.fakes import FakeHostCommands
 from tests.lingo_loop.histories import claude_history
 from tests.lingo_loop.memory import test_database
@@ -279,3 +280,16 @@ def test_text_with_a_lone_surrogate_does_not_stop_the_server(folder: LearnerFold
         finally:
             server.kill()
     assert replies[3]["result"]["content"][0]["text"].startswith("Claude Code: not found")
+
+
+def test_the_provider_of_codex_in_a_count(folder: LearnerFolder) -> None:
+    make(folder)
+    args = _args(folder, host="codex")
+
+    ((_, text),) = answers(folder, ("import_messages", {"action": "count"}), args=args)
+
+    assert "AI provider: OpenAI" in text.splitlines()
+
+
+def test_each_host_has_a_provider() -> None:
+    assert {"codex", "hermes", "openclaw"} <= set(PROVIDERS)

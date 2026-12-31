@@ -16,6 +16,9 @@ from mcp.server.stdio import stdio_server
 from pydantic import BaseModel, ValidationError
 
 from lingo_loop.hosts.claude_code import events as claude_code
+from lingo_loop.hosts.codex import events as codex
+from lingo_loop.hosts.hermes import events as hermes
+from lingo_loop.hosts.openclaw import events as openclaw
 from lingo_loop.hosts.orca import events as orca
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import (
@@ -33,6 +36,9 @@ from lingo_loop.message_sources import find_messages
 # Each host that can start the server, and the function that gives its AI provider.
 PROVIDERS: dict[str, Callable[[], str | None]] = {
     "claude_code": claude_code.ai_provider,
+    "codex": codex.ai_provider,
+    "hermes": hermes.ai_provider,
+    "openclaw": openclaw.ai_provider,
     "orca": orca.ai_provider,
 }
 _FAILED = "The tool failed."

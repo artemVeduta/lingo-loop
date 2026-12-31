@@ -34,6 +34,8 @@ _FIRST_LINE = "LEARNER STATE. This replaces each older learner state in this cha
 _ASK_LANGUAGE = "Ask one time for the native language."
 # The entries of the first parts never go when the text is too long.
 _KEPT_PARTS = 5
+# A chat of these hosts can be in the app or in Telegram.
+_CHANNEL_HOSTS = ("orca", "hermes", "openclaw")
 _SKILLS = ("reading", "listening", "writing", "speaking")
 _BANDS = ("A1", "A2", "B1", "B2", "C1", "C2")
 # A live message that the learner can still see.
@@ -107,7 +109,7 @@ def read_state(
     settings: dict[str, str] = dict(db.execute("SELECT name, value FROM settings"))
     not_checked, old_mistakes = _unchecked(db, present)
     company = provider_name(provider, host)
-    way = f" Channel: {channel}." if host == "orca" and channel else ""
+    way = f" Channel: {channel}." if host in _CHANNEL_HOSTS and channel else ""
     today = local.date()
     items = read_items(db)
     returning = bring_back(items, today)
@@ -146,7 +148,7 @@ def _permitted(
         )
     if "native_language" not in settings and "language_question" not in settings:
         lines.append(_ASK_LANGUAGE)
-    can_import = host != "orca" or channel == "app"
+    can_import = host not in _CHANNEL_HOSTS or channel == "app"
     if can_import and "import_offer" not in settings and "import_counts" in settings:
         counts: dict[str, int] = json.loads(settings["import_counts"])["sources"]
         if sum(counts.values()) >= OFFER_MESSAGES:

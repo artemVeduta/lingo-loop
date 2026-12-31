@@ -49,8 +49,19 @@ def make(folder: LearnerFolder) -> None:
     prepare_memory(folder, clock, "Europe/Lisbon")
 
 
+def run(folder: LearnerFolder, host: str, event: str, raw: str) -> str:
+    return run_hook(event, host, folder, raw, clock)
+
+
 def hook(folder: LearnerFolder, event: str, raw: str) -> str:
-    return run_hook(event, "claude_code", folder, raw, clock)
+    return run(folder, "claude_code", event, raw)
+
+
+NEW_HOSTS = ["codex", "hermes", "openclaw"]
+
+
+def recorded(host: str, name: str) -> str:
+    return (FIXTURES.parent / host / f"{name}.json").read_text(encoding="utf-8")
 
 
 def command(
@@ -355,16 +366,17 @@ def test_text_is_utf8_in_each_locale(folder: LearnerFolder) -> None:
     assert "café" in result.stdout.decode("utf-8")
 
 
-@pytest.mark.parametrize("host", ["claude_code", "orca"])
+@pytest.mark.parametrize("host", ["claude_code", "orca", *NEW_HOSTS])
 def test_light_start(folder: LearnerFolder, host: str) -> None:
     make(folder)
     # A new bot chat gets the state with its first message and not at its start.
-    event = "message" if host == "orca" else "start"
-    result = command(folder, event, "--host", host, raw=fixture(event), flags=("-X", "importtime"))
+    event = "start" if host in ("claude_code", "codex") else "message"
+    raw = fixture(event) if host in ("claude_code", "orca") else recorded(host, event)
+    result = command(folder, event, "--host", host, raw=raw, flags=("-X", "importtime"))
     assert b"LEARNER STATE." in result.stdout
     loaded = {line.rsplit("|", 1)[-1].strip() for line in result.stderr.decode().splitlines()}
     assert "lingo_loop.hook" in loaded
-    assert not {name for name in loaded if name.split(".")[0] in {"mcp", "language_tutor"}}
+    assert not {name for name in loaded if name.split(".")[0] in {"mcp", "ruamel", "language_tutor"}}
 
 
 @pytest.mark.parametrize(
@@ -396,3 +408,37 @@ def test_the_offer_names_the_provider(
         in state + "\n"
     )
     assert ("Anthropic" in state) is (provider == "Anthropic")
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_the_reply_is_only_saved(folder: LearnerFolder, host: str) -> None:
+    make(folder)
+
+    assert run(folder, host, "reply", recorded(host, "reply")) == ""
+
+    assert test_database.query(folder.memory, "SELECT kind, text FROM teacher_texts") == [
+        ("reply", "Nice. What phone did you buy?")
+    ]
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_the_same_message_again_is_one_row(folder: LearnerFolder, host: str) -> None:
+    make(folder)
+    for _ in range(2):
+        run(folder, host, "message", recorded(host, "message"))
+
+    assert test_database.query(folder.memory, "SELECT count(*) FROM messages") == [(1,)]
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+@pytest.mark.parametrize(("broken", "out"), [("damaged", CANNOT_READ), ("locked", CANNOT_KEEP)])
+def test_a_failed_memory_gives_one_status_line(
+    folder: LearnerFolder, host: str, broken: str, out: str
+) -> None:
+    make(folder)
+    if broken == "damaged":
+        folder.memory.write_bytes(b"not a database" * 100)
+    with write_lock(folder) if broken == "locked" else nullcontext():
+        result = command(folder, "message", "--host", host, raw=recorded(host, "message"))
+
+    assert (result.returncode, result.stdout, result.stderr) == (0, f"{out}\n".encode(), b"")
