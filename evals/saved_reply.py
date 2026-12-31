@@ -2,6 +2,7 @@
 
 import getpass
 import json
+import os
 import re
 from pathlib import Path
 
@@ -73,7 +74,7 @@ def _write(
     text_hash: str,
     case_hash: str,
 ) -> Path:
-    """Write the content with what the checks and the judge said about it."""
+    """Write the content with the checks and the judge in one step, so no file is ever half."""
     saved = content | {
         "failed_checks": [redact(sentence, folder) for sentence in failed],
         "judge": [
@@ -83,7 +84,9 @@ def _write(
         "case_hash": case_hash,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    new = path.with_suffix(".new")
+    new.write_text(json.dumps(saved, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(new, path)
     return path
 
 

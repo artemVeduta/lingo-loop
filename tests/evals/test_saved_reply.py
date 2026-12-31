@@ -79,6 +79,37 @@ def test_a_saved_reply_is_read_again(tmp_path: Path):
     assert (reply.text_hash, reply.case_hash, reply.judge[0].passed) == ("text", "case", True)
 
 
+def test_a_stop_during_the_write_keeps_the_old_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    old = tmp_path / "replies" / "new" / "park.json"
+    old.parent.mkdir(parents=True)
+    old.write_text("old", encoding="utf-8")
+    write = Path.write_text
+
+    def stops(self: Path, text: str, encoding: str) -> int:
+        write(self, text[:5], encoding=encoding)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(Path, "write_text", stops)
+    case = Case(
+        name="park", situation="s", history=History(), message="m", checks=Checks(), questions=["q"]
+    )
+    with pytest.raises(KeyboardInterrupt):
+        save_reply(
+            LoadedCase(case, "case", False),
+            "new",
+            ClaudeRun("r", [], [], 0.1, [], "", None, None, ""),
+            [],
+            [],
+            folder=tmp_path / "work",
+            text_hash="text",
+            case_hash="case",
+            evals=tmp_path,
+        )
+    assert old.read_text(encoding="utf-8") == "old"
+
+
 def test_a_broken_reply_file_shows_no_text(tmp_path: Path):
     (tmp_path / "replies").mkdir()
     (tmp_path / "replies" / "park.json").write_text('{"reply": "Secret', encoding="utf-8")
