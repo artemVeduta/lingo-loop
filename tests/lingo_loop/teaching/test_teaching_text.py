@@ -1,0 +1,65 @@
+from __future__ import annotations
+
+import re
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from lingo_loop import teaching
+from lingo_loop.errors import TutorError
+
+COPY = tomllib.loads(teaching.TEACHER.with_name("fixed_copy.toml").read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def tmp_teacher(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    path = tmp_path / "teacher.md"
+    monkeypatch.setattr(teaching, "TEACHER", path)
+    return path
+
+
+def test_each_name_is_filled_in() -> None:
+    text = teaching.teaching_text()
+    assert not re.search(r"\$[A-Za-z_{]", text)
+    assert "120" in text
+    assert COPY["cannot_read"] in text
+
+
+@pytest.mark.parametrize("name", ["$missing_words", "$copy_missing"])
+def test_unknown_name_stops(tmp_teacher: Path, name: str) -> None:
+    tmp_teacher.write_text(f"Use {name}.\n", encoding="utf-8")
+    with pytest.raises(TutorError) as error:
+        teaching.teaching_text()
+    assert name in error.value.summary
+
+
+def test_lone_dollar_sign_stops(tmp_teacher: Path) -> None:
+    tmp_teacher.write_text("It costs 5 $.\n", encoding="utf-8")
+    with pytest.raises(TutorError):
+        teaching.teaching_text()
+
+
+def test_facts_of_the_chat_stay(tmp_teacher: Path) -> None:
+    tmp_teacher.write_text("Open {folder}: $copy_forgotten It is $$1.\n", encoding="utf-8")
+    text = teaching.teaching_text()
+    assert "Open {folder}:" in text
+    assert "history of {host}" in text
+    assert "$1." in text
+
+
+def test_fixed_copy_fills_in_facts() -> None:
+    assert "history of Claude Code still" in teaching.fixed_copy("forgotten", host="Claude Code")
+
+
+@pytest.mark.parametrize("name", ["forgotten", "missing"])
+def test_fixed_copy_with_a_missing_fact_stops(name: str) -> None:
+    with pytest.raises(TutorError) as error:
+        teaching.fixed_copy(name)
+    assert name in error.value.summary
+
+
+@pytest.mark.xfail(strict=True, reason="teacher.md has only three lines at this time")
+def test_the_teaching_text_has_each_sentence_for_the_chat() -> None:
+    text = teaching.teaching_text()
+    assert [name for name, s in COPY.items() if name != "init_notice" and s not in text] == []
