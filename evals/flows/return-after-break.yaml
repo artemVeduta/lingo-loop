@@ -31,7 +31,7 @@ history:
     - {days_ago: 1, sentence: I agree with your idea about the price., quote: I agree with your idea, item: be-with-agree}
 steps:
   - say: Hi! Yes, I have a few minutes.
-  - write: Do the task about the client in two short sentences, with no mistake.
+  - write: Do the task about the client in two short sentences, with no mistake and with no word "a" or "an".
   - say: OK, what's next?
   - say: How am I doing with my English?
     tool: recall
