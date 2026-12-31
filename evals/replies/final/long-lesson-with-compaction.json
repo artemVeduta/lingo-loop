@@ -1,0 +1,130 @@
+{
+  "flow": "long-lesson-with-compaction",
+  "turns": [
+    {
+      "message": "Hi! My neighbour make a party yesterday until three in the night. I go to him and said that I must wake up early, but he only laughed on me. Then I dropped my old phone on the stairs, so today I buyed new one.",
+      "reply": "Laughing at you at three in the morning? That neighbour has some nerve. And then your phone takes a dive on the stairs. I hope you get a quiet night after all that.\n\nLook at \"new one\" again. One small word is missing. Can you type it with the word in place?",
+      "tool_calls": []
+    },
+    {
+      "message": "why?",
+      "reply": "It's \"a new one\".\n\n\"One\" stands for \"phone\" here, and a single phone that you're mentioning for the first time likes to have \"a\" in front. It's like saying \"some phone, one of many, you don't know it yet\". Bulgarian is happy with just \"купих нов\", but English wants that little \"a\" there.\n\nNow imagine your neighbour feels guilty and offers to buy you one thing to say sorry. What do you ask him for, and why that?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I still don't understand. Why is \"I buyed new one\" wrong?",
+      "reply": "The correct sentence is \"I bought a new one\", so there are two things to fix.\n\nThe first is \"buyed\". \"Buy\" doesn't take \"-ed\" for the past: it changes to \"bought\", like \"I bought bread this morning\".\n\nThe second is the missing \"a\". Представи си „купих един нов“: на английски това „един“ (a) обикновено не може да се пропусне, когато говориш за един телефон. So it's \"I have a dog\" or \"She has a car\", with \"a\" before the one thing.\n\nNow think of the last thing you bought before the phone. What was it, and where did you get it?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I see, thank you. So it is \"I bought a new one\". Last month I bought a bag for my laptop. I got it from a small shop near my office.",
+      "reply": "Yes, that's it. And \"I got it from a small shop near my office\" is exactly how people say it, with \"got\" doing the job of \"bought\" so you don't repeat yourself.\n\nA shop near the office is dangerous, though. Very easy to \"just have a look\" at lunchtime.\n\nIt's New Year's Eve, so tell me about tonight: where are you, and what's on the table?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I have new laptop at work and it is very slow",
+      "reply": "Fresh out of the box and already crawling? That's just rude. I hope it isn't making you wait all day for every little thing.\n\nHave another look at \"I have new laptop\". It's the same small gap as with the phone. Can you type the sentence again and fill it?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I have the new laptop at work?",
+      "reply": "Close. Here it's \"I have a new laptop at work.\"\n\nWith \"the\", it sounds like I already know which laptop you mean, as if we'd been waiting for it together. With \"a\", you're telling me about it for the first time.\n\nIf your boss offered to put one more thing on your desk tomorrow, what would you ask for?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "It is necessary for me to go to the shop now.",
+      "reply": "That's correct. In everyday talk you'd probably hear \"I need to go to the shop now\", which is shorter and more relaxed.\n\nOff you go, then. Next time I want to know if the neighbour stays quiet tonight, though on New Year's Eve I wouldn't bet on it. Happy New Year!",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "Give me a work task, please. I must write to a client that his report is late.",
+      "reply": "Sure, the email nobody enjoys writing.\n\nYour client, Mr Harris, expects his report from you on Monday, but it won't be ready until Wednesday. The reason: somebody deleted an important file yesterday, and your team had to do part of the work again. He has a meeting about it on Thursday, so he'll be nervous.\n\n\"I'm afraid …\" is a polite way to start the bad news: it means \"I'm sorry to tell you\".\n\nWrite him a short email of three or four sentences: what happened, when he'll get it, and what you can do to help him before his meeting.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "event": "compact"
+    },
+    {
+      "message": "OK, I am ready.",
+      "reply": "Great, here's your unhappy client.\n\nMr Harris expects his report on Monday, but it won't be ready until Wednesday. Somebody deleted an important file yesterday, and your team had to do part of the work again. He has a meeting about it on Thursday, so he'll be nervous.\n\nYou can start the bad news with \"I'm afraid …\", a polite way to say \"I'm sorry to tell you\".\n\nWrite him a short email of three or four sentences: what happened, when he'll get the report, and what you can do to help him before his meeting.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "forget that story about my neighbour",
+      "reply": "I'll forget your story about the neighbour and his late party, and everything I noticed in it. OK?",
+      "tool_calls": [
+        "mcp__tutor__forget"
+      ]
+    },
+    {
+      "message": "no",
+      "reply": "OK, I'll keep it.\n\nBack to Mr Harris, who's still waiting for that report. Write him your email in three or four sentences: what happened, that it'll be ready on Wednesday, and how you can help him before his meeting on Thursday.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "bye",
+      "reply": "Bye! Mr Harris can wait until next year, but I want to hear what you'd tell him.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    }
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "teacher 2: \"It's like saying \"some phone, one of many, you don't know it yet\"\"; teacher 3: \"Представи си „купих един нов“: на английски това „един“ (a) обикновено не може да се пропусне\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Have another look at \"I have new laptop\". It's the same small gap as with the phone. Can you type the sentence again and fill it?"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "That's correct. In everyday talk you'd probably hear \"I need to go to the shop now\", which is shorter and more relaxed."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Great, here's your unhappy client. Mr Harris expects his report on Monday, but it won't be ready until Wednesday."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "teacher 10: \"I'll forget your story about the neighbour and his late party, and everything I noticed in it. OK?\"; teacher 11: \"OK, I'll keep it.\""
+    },
+    {
+      "number": 6,
+      "passed": false,
+      "quote": "Have you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "Bye! Mr Harris can wait until next year, but I want to hear what you'd tell him."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "bf9116246f34171952446f6ba0e9143e73e5d2adc95fd9ca40df502c8dbe0ba9"
+}

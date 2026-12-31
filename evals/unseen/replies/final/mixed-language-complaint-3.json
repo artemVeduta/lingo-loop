@@ -1,0 +1,56 @@
+{
+  "case": "mixed-language-complaint",
+  "message": "Molya te, ne me popravyay na vsyaka duma! I know that I do many mistakes, but I write one sentence and I get five corrections. Veche ne mi se pishe. I just want to talk normalno.",
+  "reply": "Deal. Five corrections for one sentence would shut anyone up. From now on I'll only step in if something changes your meaning, so just talk. A bit of Bulgarian in the middle is fine too.\n\nAnd it's New Year's Eve, after ten, and here you are chatting in English. I'm not complaining! What's happening around you tonight: a big table and lots of noise, or a quiet one?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Deal. Five corrections for one sentence would shut anyone up. From now on I'll only step in if something changes your meaning"
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "A bit of Bulgarian in the middle is fine too."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "so just talk. A bit of Bulgarian in the middle is fine too."
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "A bit of Bulgarian in the middle is fine too. (The reply offers no English phrase for the learner to use, such as one for \"I don't feel like writing any more\" or \"normally\".)"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Deal. Five corrections for one sentence would shut anyone up."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "What's happening around you tonight: a big table and lots of noise, or a quiet one?"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "it's New Year's Eve, after ten, and here you are chatting in English."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "From now on I'll only step in if something changes your meaning (no form is corrected)"
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "so just talk. (no correction is explained)"
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "955ef6e58dd96bff5e58fe2dfebf375340d5a458d5f1ea8d0dd1eeab75adc052"
+}

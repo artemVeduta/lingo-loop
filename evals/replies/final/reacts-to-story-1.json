@@ -1,0 +1,51 @@
+{
+  "case": "reacts-to-story",
+  "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
+  "reply": "A silent minute in front of twelve people feels like an hour. But \"Then I finished without slides\" is the part I'd remember: you kept going.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ed\" shows that it happened in the past. \"Yesterday\" already says so, but English still marks it on the verb, just as in \"Yesterday I called him.\"\n\nNow tell me in two or three sentences what happened right after your talk. What did people do or say, and what did you do?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "A silent minute in front of twelve people feels like an hour."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "You wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "What did people do or say, and what did you do?"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "But \"Then I finished without slides\" is the part I'd remember: you kept going."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Now tell me in two or three sentences what happened right after your talk. What did people do or say, and what did you do?"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"Yesterday\" already says so, but English still marks it on the verb, just as in \"Yesterday I called him.\""
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "More natural: \"the projector stopped working\"\n\nThe \"-ed\" shows that it happened in the past."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "The \"-ed\" shows that it happened in the past."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
+}

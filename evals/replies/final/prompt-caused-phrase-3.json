@@ -1,0 +1,51 @@
+{
+  "case": "prompt-caused-phrase",
+  "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
+  "reply": "A bike to work every morning, and you feel better? That's a decision that paid off. \"Now I ride to work every morning\" is exactly how people say it.\n\nYou wrote: \"to buyed\"\nMore natural: \"to buy\"\n\n\"Made\" already tells us it happened in the past, so the verb after \"to\" stays in its basic form. It's like Bulgarian \"реших да купя\": only the first verb goes into the past. In the same way: \"I decided to walk home.\"\n\nIt's New Year's Eve, so perfect timing: what have you decided to do in 2027? Write me two or three sentences, starting with \"I've decided…\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote: \"to buyed\"\nMore natural: \"to buy\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "That's a decision that paid off."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "what have you decided to do in 2027? Write me two or three sentences, starting with \"I've decided…\""
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "A bike to work every morning, and you feel better? That's a decision that paid off."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "It's New Year's Eve, so perfect timing: what have you decided to do in 2027?"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "the verb after \"to\" stays in its basic form. It's like Bulgarian \"реших да купя\": only the first verb goes into the past."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "You wrote: \"to buyed\"\nMore natural: \"to buy\"\n\n\"Made\" already tells us it happened in the past, so the verb after \"to\" stays in its basic form."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"Made\" already tells us it happened in the past, so the verb after \"to\" stays in its basic form."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
+}

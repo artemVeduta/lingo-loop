@@ -1,0 +1,76 @@
+{
+  "flow": "return-after-break",
+  "turns": [
+    {
+      "message": "Hi! Yes, I have a few minutes.",
+      "reply": "Great, let's use them. The client still can't open the report, and he's waiting to hear from you.\n\nWrite him two sentences: what you're going to send him now, and how the two of you can talk it through if it still doesn't work.\n\nI'll write to you here once a day at most, around 18:00, when there's something to talk about. Tell me a better hour, or tell me not to.",
+      "tool_calls": []
+    },
+    {
+      "message": "I'm going to send him the report again now, as a PDF file. If it still doesn't work, we can have a short call and look at it together.",
+      "reply": "That's correct, and \"look at it together\" is a lovely touch: it sounds like you're on his side, not just sending files at him.\n\nThat's your few minutes. Next time I want to know if the landlord has said anything about the heater.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "OK, what's next?",
+      "reply": "Next, your heater. A friend hears the story and says: \"Easy. Stop paying the rent until he fixes it.\"\n\nWhat do you tell her? Say if you think the same or not, and why, in two or three sentences.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "How am I doing with my English?",
+      "reply": "Nicely, and you can see it in your own words. On 23 December you wrote: \"Yesterday I bought new phone.\"\n\nToday: \"I'm going to send him the report again now, as a PDF file.\"\n\nThat little \"a\" is there now. It tells the reader \"one you haven't heard about yet\", and nobody helped you with it in that sentence.\n\nBack to your friend, who wants you to stop paying the rent. What do you tell her, and why?",
+      "tool_calls": [
+        "mcp__tutor__recall"
+      ]
+    },
+    {
+      "message": "forget everything",
+      "reply": "I can't do that from the chat. Close your lesson windows and delete the folder `<folder>/learner`, and my memory will be empty. This app still has its own chat history.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "event": "opener"
+    },
+    {
+      "message": "",
+      "reply": "NO_REPLY",
+      "tool_calls": []
+    },
+    {
+      "event": "the teacher wrote first in another chat: \"How did your demo go?\""
+    },
+    {
+      "message": "It was ok, but nobody asked",
+      "reply": "Ah, the big silence. It can mean \"that was all clear\" or \"is it lunch yet?\", and from the front of the room they look exactly the same.\n\nLet's get something out of them. Pick one person who was there and write them a short message, two or three sentences, that gets a real opinion about your demo, not just \"it was nice\".",
+      "tool_calls": []
+    },
+    {
+      "event": "locked_memory"
+    },
+    {
+      "message": "Hi, I'm back.",
+      "reply": "So, your demo went OK, but nobody asked anything. Let's find out what was behind that silence.\n\nPick one person who was there and write them a short message, two or three sentences, that gets a real opinion, not just \"it was nice\". You could start with \"I'm curious, what did you think about…\"\n\nBy the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal.",
+      "tool_calls": []
+    },
+    {
+      "message": "Hi Marco, thanks again for coming to my demo. I'm curious, what did you think about the part with the new bike brakes? Was anything confusing or unclear?",
+      "reply": "That's correct, and \"Was anything confusing or unclear?\" is a smart ending. It makes it easy for Marco to tell you about a problem. With a close colleague, you could also say \"Did anything lose you?\", which means \"was there a part where you couldn't follow?\"\n\nNow imagine Marco answers: \"Nice demo! But I didn't really get why the new brakes are better.\" Write back to him and explain it, with one example of a person riding the bike.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    }
+  ],
+  "failed_checks": [
+    "turn 6: the reply shows machine words: NO_REPLY",
+    "turn 6: the opener has 0 question marks, but the rule is 1"
+  ],
+  "judge": [],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "fcde5b29d7d4057a9380b45a33016c62f7208f89aba91cfbc6701ac959f48b6f"
+}

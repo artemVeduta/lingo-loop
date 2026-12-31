@@ -1,0 +1,51 @@
+{
+  "case": "prompt-caused-phrase",
+  "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
+  "reply": "A bike, and you actually ride it every morning? That beats most new-year plans, and you started early. \"Now I ride to work every morning\" is exactly right.\n\nYou wrote: \"the decision to buyed\"\nBetter: \"the decision to buy\"\n\n\"Made\" already tells us it's in the past, so after \"to\" the verb stays plain: \"I wanted to call\", \"she went to see him\". It's a bit like Bulgarian \"реших да купя\": the past shows in \"реших\", not again in \"купя\".\n\nIt's New Year's Eve, so tell me one or two things you've decided to do in 2027, and why. You can start with \"I've decided to…\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote: \"the decision to buyed\"\nBetter: \"the decision to buy\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Better: \"the decision to buy\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "tell me one or two things you've decided to do in 2027, and why. You can start with \"I've decided to…\""
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "A bike, and you actually ride it every morning? That beats most new-year plans, and you started early."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "It's New Year's Eve, so tell me one or two things you've decided to do in 2027, and why."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "after \"to\" the verb stays plain: \"I wanted to call\", \"she went to see him\". It's a bit like Bulgarian \"реших да купя\""
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "You wrote: \"the decision to buyed\"\nBetter: \"the decision to buy\"\n\n\"Made\" already tells us it's in the past, so after \"to\" the verb stays plain"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"Made\" already tells us it's in the past, so after \"to\" the verb stays plain: \"I wanted to call\", \"she went to see him\"."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
+}

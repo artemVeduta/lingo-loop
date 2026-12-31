@@ -1,0 +1,51 @@
+{
+  "case": "five-minutes",
+  "message": "I have 5 minutes",
+  "reply": "Five minutes on New Year's Eve, nice. Let's use them.\n\nYour friend is having a party tonight and you're going. You want to bring one thing to eat, and you need to borrow one thing when you get there. Write her a short message, two or three sentences, and tell her what they are.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Write her a short message, two or three sentences, and tell her what they are."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Write her a short message, two or three sentences"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "You want to bring one thing to eat, and you need to borrow one thing when you get there."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Five minutes on New Year's Eve, nice. Let's use them."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Your friend is having a party tonight and you're going."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Five minutes on New Year's Eve, nice."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "Let's use them. (The reply corrects no form.)"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "Let's use them. (The reply corrects no form.)"
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "8e8e45d8c5bf8efbe244fdb93eb5ba3aed3dbf945893b0d07df860e7fcce2ad7"
+}

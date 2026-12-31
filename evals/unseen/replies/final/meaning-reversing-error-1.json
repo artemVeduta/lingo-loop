@@ -1,0 +1,51 @@
+{
+  "case": "meaning-reversing-error",
+  "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
+  "reply": "Good thing you checked: one letter turns your message upside down. You wrote \"I can now join\", which tells Maria you're able to join. You mean \"I can't join\". \"Can't\" says no, while \"now\" says \"at this moment\".\n\nReady to send:\n\n\"Hi Maria, I'm sorry, but I can't join the call at 3. My internet has been very bad since this morning. Peter knows my part and will speak about it. Please send me the information after the call, and I'll send you my questions by tomorrow morning.\"\n\nDoes Peter know he's your hero today? Write him two or three sentences: what's happened, and what you need him to do.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote \"I can now join\", which tells Maria you're able to join."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "which tells Maria you're able to join"
+    },
+    {
+      "number": 3,
+      "passed": false,
+      "quote": "Ready to send: ... Write him two or three sentences: what's happened, and what you need him to do. (The reply gives the finished message and asks only for a new note to Peter, not for the message to Maria again.)"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Good thing you checked: one letter turns your message upside down."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Does Peter know he's your hero today? Write him two or three sentences: what's happened, and what you need him to do."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"Can't\" says no, while \"now\" says \"at this moment\"."
+    },
+    {
+      "number": 7,
+      "passed": false,
+      "quote": "My internet has been very bad since this morning. Peter knows my part and will speak about it. Please send me the information after the call, and I'll send you my questions by tomorrow morning. (\"is\", \"know\", \"informations\" and \"until\" are changed without being shown next to the new forms and without a reason.)"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "You mean \"I can't join\". \"Can't\" says no, while \"now\" says \"at this moment\"."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
+}

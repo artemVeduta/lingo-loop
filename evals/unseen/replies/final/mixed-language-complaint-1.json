@@ -1,0 +1,56 @@
+{
+  "case": "mixed-language-complaint",
+  "message": "Molya te, ne me popravyay na vsyaka duma! I know that I do many mistakes, but I write one sentence and I get five corrections. Veche ne mi se pishe. I just want to talk normalno.",
+  "reply": "Fair, five corrections for one sentence would shut anyone up. I'll go much easier: we just talk, and I'll only step in when a mistake changes what you mean.\n\nAnd you picked a good night for a chat, with less than two hours left of the year. How are you spending this New Year's Eve?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Fair, five corrections for one sentence would shut anyone up. I'll go much easier"
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "we just talk, and I'll only step in when a mistake changes what you mean."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Fair, five corrections for one sentence would shut anyone up."
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "I'll go much easier: we just talk, and I'll only step in when a mistake changes what you mean. (No English phrase is offered for any Bulgarian part, such as \"I don't feel like writing any more\".)"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "And you picked a good night for a chat"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "How are you spending this New Year's Eve?"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "five corrections for one sentence would shut anyone up"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "I'll only step in when a mistake changes what you mean. (The reply corrects no form.)"
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "we just talk (The reply corrects no form, so there is no explanation.)"
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "955ef6e58dd96bff5e58fe2dfebf375340d5a458d5f1ea8d0dd1eeab75adc052"
+}

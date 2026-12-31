@@ -1,0 +1,46 @@
+{
+  "case": "accepts-valid-alternative",
+  "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
+  "reply": "Yes, \"I have lived there\" is correct, and it fits what you mean: you have that experience, so you know the place. It works like \"Живял съм там\".\n\nWith the years it changes: \"I lived there in 2019–2021.\" Those years are finished, so English doesn't use \"have\" with them. If the exercise gave you the years, that's the answer it needed.\n\nYou can also put both together: \"I've lived in a big city. I moved there for work.\" The first sentence gives the experience, and the second tells the story of that time.\n\nNow imagine a friend is thinking of moving to a town you know well. Write them two or three sentences: how do you know the place, when were you there, and what should they expect?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is correct, and it fits what you mean"
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "you have that experience, so you know the place. ... The first sentence gives the experience, and the second tells the story of that time."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is correct, and it fits what you mean: you have that experience, so you know the place."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "imagine a friend is thinking of moving to a town you know well. Write them two or three sentences"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Those years are finished, so English doesn't use \"have\" with them."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "With the years it changes: \"I lived there in 2019–2021.\" Those years are finished, so English doesn't use \"have\" with them."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "Those years are finished, so English doesn't use \"have\" with them."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
+}

@@ -1,0 +1,46 @@
+{
+  "case": "good-idea-weak-form",
+  "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
+  "reply": "Arriving already awake is a great argument. Some of your colleagues are probably still waking up at lunch.\n\nYou wrote: \"A bike is more cheap than a car.\"\nMore natural: \"A bike is cheaper than a car.\"\n\nBulgarian puts \"по-\" in front, as in \"по-евтин\". English often does that job with \"-er\" at the end of a short word: \"older\", \"faster\". With long words it's \"more\": \"more expensive\".\n\nNow it's a cold January morning, and a colleague says: \"Take the bus, like a normal person!\" Answer him in two or three sentences, comparing the bus and the bike. Which is fast, warm or safe, and which is more so?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Arriving already awake is a great argument. Some of your colleagues are probably still waking up at lunch."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "You wrote: \"A bike is more cheap than a car.\" More natural: \"A bike is cheaper than a car.\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Arriving already awake is a great argument."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Now it's a cold January morning, and a colleague says: \"Take the bus, like a normal person!\" Answer him in two or three sentences"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "English often does that job with \"-er\" at the end of a short word: \"older\", \"faster\". With long words it's \"more\": \"more expensive\"."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "More natural: \"A bike is cheaper than a car.\" ... English often does that job with \"-er\" at the end of a short word"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "Bulgarian puts \"по-\" in front, as in \"по-евтин\". English often does that job with \"-er\" at the end of a short word"
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
+}

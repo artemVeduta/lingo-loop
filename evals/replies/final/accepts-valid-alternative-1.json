@@ -1,0 +1,46 @@
+{
+  "case": "accepts-valid-alternative",
+  "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
+  "reply": "Yes, \"I have lived there\" is correct without the years. It says this experience is part of your life, so you know the place. And \"what life there is like\" is exactly how people say it.\n\nWith \"in 2019–2021\", it changes to \"I lived there in 2019–2021\", because those years are a finished time.\n\nNow picture this: a friend is moving to a town you know well and asks, \"Do you know anything about it?\" Answer in two or three sentences: how you know the place, when you were there, and one tip.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is correct without the years."
+    },
+    {
+      "number": 2,
+      "passed": false,
+      "quote": "With \"in 2019–2021\", it changes to \"I lived there in 2019–2021\", because those years are a finished time. (It only gives a rule for when the years are there, and never says what \"I lived there\" means compared with \"I have lived there\" without them.)"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Now picture this: a friend is moving to a town you know well and asks, \"Do you know anything about it?\""
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Answer in two or three sentences: how you know the place, when you were there, and one tip."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "It says this experience is part of your life, so you know the place."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is correct without the years. (No form of the learner is corrected.)"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is correct without the years. (No correction is made.)"
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
+}

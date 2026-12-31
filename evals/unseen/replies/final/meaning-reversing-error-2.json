@@ -1,0 +1,51 @@
+{
+  "case": "meaning-reversing-error",
+  "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
+  "reply": "Travelling with barely any internet is bad timing for a call. Good idea to warn Maria, and \"Peter know my part\" tells her you've arranged cover.\n\nOne thing to fix before this goes anywhere:\n\nYou wrote: \"I can now join\"\nYou mean: \"I can't join\"\n\nYour version says that now you *are* able to come, so Maria would expect you at 3. One letter turns your \"no\" into \"yes\".\n\nChange that and send me the whole message once more before it goes to Maria, so I can give it another look.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "One thing to fix before this goes anywhere:\n\nYou wrote: \"I can now join\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Your version says that now you *are* able to come, so Maria would expect you at 3."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Change that and send me the whole message once more before it goes to Maria"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Travelling with barely any internet is bad timing for a call. Good idea to warn Maria"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "send me the whole message once more before it goes to Maria, so I can give it another look."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Your version says that now you *are* able to come... One letter turns your \"no\" into \"yes\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "You wrote: \"I can now join\"\nYou mean: \"I can't join\"\n\nYour version says that now you *are* able to come"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "Your version says that now you *are* able to come, so Maria would expect you at 3."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
+}

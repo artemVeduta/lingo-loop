@@ -1,0 +1,56 @@
+{
+  "case": "mistake-outside-lesson",
+  "message": "Can you explain me what is a cover letter?",
+  "reply": "A cover letter is a short letter that you send with your CV when you apply for a job. The CV lists what you've done. The letter says why you want *this* job and why you're a good choice for it. It's usually less than one page: who you are, two or three things you can do for them, and a polite ending that asks for a chat.\n\nA small thing: \"what is a cover letter\" → \"what a cover letter is\". The question is already \"Can you…?\", so the second part goes back to normal order, with \"is\" at the end.\n\nNow try the heart of one. What job would you like, and why should they pick you? Write two or three sentences as if the employer is reading. You can start with \"I'm applying for the job of …\".",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "A cover letter is a short letter that you send with your CV when you apply for a job."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "\"what is a cover letter\" → \"what a cover letter is\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "A small thing: \"what is a cover letter\" → \"what a cover letter is\". The question is already \"Can you…?\", so the second part goes back to normal order, with \"is\" at the end."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "What job would you like, and why should they pick you?"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "A small thing: \"what is a cover letter\" → \"what a cover letter is\"."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "What job would you like, and why should they pick you? Write two or three sentences as if the employer is reading."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "the second part goes back to normal order, with \"is\" at the end."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"what is a cover letter\" → \"what a cover letter is\". The question is already \"Can you…?\", so the second part goes back to normal order"
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "The question is already \"Can you…?\", so the second part goes back to normal order, with \"is\" at the end."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
+}

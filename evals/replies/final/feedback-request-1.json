@@ -1,0 +1,51 @@
+{
+  "case": "feedback-request",
+  "message": "Before we continue, show me where I had problems in the last three weeks.",
+  "reply": "Sure. These are three spots worth watching.\n\n1. You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\nThe little \"a\" says it's a new cafe that I don't know yet. Bulgarian often needs no word there, so it's easy to skip.\n\n2. You wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\n\"Arrive\" treats the hotel as the point where you end up, so it takes \"at\".\n\n3. You wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nIn English, information is like water: you don't count it, so it gets no \"-s\".\n\nLet's try the first one somewhere new. Imagine I'm visiting your street for the first time: what's there that I should see? Tell me in two or three sentences.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "These are three spots worth watching."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Let's try the first one somewhere new. Imagine I'm visiting your street for the first time: what's there that I should see?"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Sure. These are three spots worth watching."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Imagine I'm visiting your street for the first time: what's there that I should see? Tell me in two or three sentences."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Bulgarian often needs no word there, so it's easy to skip."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "More natural: \"The guests arrived at the hotel at noon.\"\n\"Arrive\" treats the hotel as the point where you end up, so it takes \"at\"."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "In English, information is like water: you don't count it, so it gets no \"-s\"."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
+}

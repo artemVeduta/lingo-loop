@@ -1,0 +1,46 @@
+{
+  "case": "good-idea-weak-form",
+  "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
+  "reply": "Arriving already awake is a great argument. Your colleagues are paying for petrol *and* coffee. And \"you never look for a parking space\" is a nice, punchy way to put it.\n\nYou wrote: \"more cheap\"\nMore natural: \"cheaper\"\n\nWith a short word like this, English puts \"more\" on the end as \"-er\". It's like Bulgarian \"по-евтин\", but the little piece goes at the back.\n\nNow imagine it's January, icy and dark, and one of those colleagues offers you a lift. In two or three sentences, compare his car with your bike on a morning like that. Which is better, and why?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Arriving already awake is a great argument. Your colleagues are paying for petrol *and* coffee."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "You wrote: \"more cheap\"\nMore natural: \"cheaper\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Arriving already awake is a great argument."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Now imagine it's January, icy and dark, and one of those colleagues offers you a lift. In two or three sentences, compare his car with your bike on a morning like that. Which is better, and why?"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "With a short word like this, English puts \"more\" on the end as \"-er\". It's like Bulgarian \"по-евтин\", but the little piece goes at the back."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "You wrote: \"more cheap\"\nMore natural: \"cheaper\"\n\nWith a short word like this, English puts \"more\" on the end as \"-er\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "With a short word like this, English puts \"more\" on the end as \"-er\". It's like Bulgarian \"по-евтин\", but the little piece goes at the back."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
+}

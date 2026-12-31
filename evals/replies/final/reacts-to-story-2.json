@@ -1,0 +1,51 @@
+{
+  "case": "reacts-to-story",
+  "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
+  "reply": "A whole minute in front of twelve people feels like an hour. But \"Then I finished without slides\" is the part I like: you kept going, and that's the hard bit.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ed\" tells me it happened back then. \"Yesterday\" says so too, but English still wants it on the verb, as in \"my laptop crashed last night\". The \"p\" is doubled: stopped.\n\nNow tell me about the moment you finished. What did the people in the room do or say?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "A whole minute in front of twelve people feels like an hour."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "More natural: \"the projector stopped working\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "What did the people in the room do or say?"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "But \"Then I finished without slides\" is the part I like: you kept going, and that's the hard bit."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Now tell me about the moment you finished. What did the people in the room do or say?"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"Yesterday\" says so too, but English still wants it on the verb, as in \"my laptop crashed last night\". The \"p\" is doubled: stopped."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "You wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ed\" tells me it happened back then."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "The \"-ed\" tells me it happened back then. \"Yesterday\" says so too, but English still wants it on the verb"
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
+}

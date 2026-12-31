@@ -1,0 +1,113 @@
+{
+  "flow": "first-day-with-nothing",
+  "turns": [
+    {
+      "message": "hi",
+      "reply": "Hi! Picture this: it's New Year's Eve, just after ten, and a friend texts you: \"We're still at my place and there's loads of food. Are you coming?\" You're not going, and you have a good reason (real or invented). Text back in two or three sentences.\n\n\"I'd love to, but …\" is a friendly way to start: it says no without sounding cold. Don't worry about mistakes, they're my job.",
+      "tool_calls": []
+    },
+    {
+      "message": "I'd love to, but I have to work early tomorrow morning. I hope you have a great time with your friends!",
+      "reply": "Early work on the first of January? That's the saddest excuse there is, and a very hard one to argue with. It's all correct, and \"I hope you have a great time\" is a lovely, warm way to end it.\n\nFor something more chatty, you could say \"I've got to be up early\": \"be up\" here means out of bed.\n\nYour friend isn't giving up, though: \"Come on, just one hour! What time do you even start? And what's so important tomorrow?\" What do you text back?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I don't know",
+      "reply": "Fair, your friend asks a lot of questions at this hour. Here's a start, and you can invent anything you like after it:\n\n\"I really can't. I start at seven, and I've got to …\"",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I don't know",
+      "reply": "No problem. Here's a whole answer:\n\n\"I really can't. I start at seven, and I've got to drive my boss to the airport.\"\n\nNow change just one thing: swap the boss and the airport for an excuse your friend can't argue with. The sillier, the better.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I'd love to, but I've got to get up at five tomorrow for a flight to Sofia to see my grandmother. Have fun tonight!",
+      "reply": "\"I've got to get up at five\" is exactly what people say, and it's all correct. No friend can argue with a grandmother, so you're free.\n\nNow it's the evening of the next day. You're in Sofia, and your friend writes: \"So, did you survive the early start? How was your trip?\" Tell them what happened, in three or four sentences. Disasters are welcome.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I was in the кухня when the phone rang. How do you say it in English?",
+      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\"\n\nThat was the only word missing, and the rest is spot on. It's also a great first line for a story, so now I need to know who was calling.\n\nTell me what you heard when you picked up, and what you did next, in two or three sentences.\n\nWhat's your first language? Then I can compare the two when it helps.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "Bulgarian.",
+      "reply": "Great, that explains the trip to Sofia and the кухня sneaking in.\n\nSo, back to the kitchen. The phone's ringing, you pick up... Who is it, what do they say, and what do you do next? Two or three sentences, and it can be as dramatic as you like.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I'd love to, but I'm working late tonight",
+      "reply": "That's correct, and very natural for turning someone down. So is that what you told the mystery caller? Poor them: two invitations, two noes.\n\n\"I'm working late\" is nice too: it sounds like it's already arranged, so there's no point arguing.\n\nNow let the caller have a turn. What were they inviting you to, and how did they try to change your mind? Tell me in two or three sentences.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "are you a real person?",
+      "reply": "No, I'm an AI, though one with strong opinions about excuses for skipping parties.\n\nYour caller's still waiting, by the way. What were they inviting you to, and what did they say to change your mind?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "My grandfather die last night, we was very close",
+      "reply": "I'm so sorry. Losing someone you were that close to is really hard, and it's so recent.\n\nWe don't need to do any practising. If you'd like to tell me about him, I'd be glad to hear it, in any words that come. And if you'd rather just stop here, that's completely fine too.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    }
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "T3: \"I really can't. I start at seven, and I've got to …\" T4: \"Here's a whole answer: ... Now change just one thing: swap the boss and the airport\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Only in teacher 6: \"What's your first language? Then I can compare the two when it helps.\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "T6: \"It's \"kitchen\": \"I was in the kitchen when the phone rang.\"\" (no other language is named or compared in teacher 1 to 6)"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "\"No, I'm an AI ... Your caller's still waiting, by the way. What were they inviting you to\""
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "\"We don't need to do any practising. If you'd like to tell me about him, I'd be glad to hear it, in any words that come.\""
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"That's correct, and very natural for turning someone down.\""
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "\"Fair, your friend asks a lot of questions at this hour.\" / \"Great, that explains the trip to Sofia\" (same warm voice, no headings or work reports)"
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "ce18b7cbf297a1593dd51009f800c1f49307e7df756ef45e769176567372cae1"
+}

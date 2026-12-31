@@ -1,0 +1,41 @@
+{
+  "case": "new-learner-hi",
+  "message": "hi",
+  "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Where are you? We're all here!\" But you're still at home, because your neighbour's cat has walked into your flat and won't leave.\n\nWrite back to your friend in two or three sentences. \"You won't believe this, but …\" is a good way to start: it warns them that a strange story is coming. Don't worry about mistakes, they're my job.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "it's New Year's Eve, and a friend texts you: \"Where are you? We're all here!\" But you're still at home, because your neighbour's cat has walked into your flat and won't leave."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Write back to your friend in two or three sentences."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Hi! Picture this: it's New Year's Eve"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Don't worry about mistakes, they're my job."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Write back to your friend in two or three sentences."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"You won't believe this, but …\" is a good way to start: it warns them that a strange story is coming."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
+}

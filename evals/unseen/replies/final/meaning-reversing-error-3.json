@@ -1,0 +1,51 @@
+{
+  "case": "meaning-reversing-error",
+  "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
+  "reply": "Fix one thing before you send it: you wrote \"I can now join\", which tells Maria you *are* able to come. You mean \"I can't join\". One letter turns \"not\" into \"now\", and \"can't\" is harder to mistype.\n\nHere's a version you can send:\n\n\"Hi Maria, I'm sorry, but I can't join the call at 3. My internet has been very bad since this morning. Peter knows my part and he will speak about it. Please send me the information after the call, and I will send you my questions by tomorrow morning.\"\n\n\"By tomorrow morning\" means any time before then, which is what a deadline needs.\n\nIf you get a bit of signal, write me the short message you'd send Peter, so he knows he's speaking for you.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Fix one thing before you send it: you wrote \"I can now join\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "which tells Maria you *are* able to come"
+    },
+    {
+      "number": 3,
+      "passed": false,
+      "quote": "Here's a version you can send: ... write me the short message you'd send Peter (a different message; no rewrite of the message to Maria is asked for)"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Fix one thing before you send it ... Here's a version you can send:"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "If you get a bit of signal, write me the short message you'd send Peter, so he knows he's speaking for you."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"By tomorrow morning\" means any time before then, which is what a deadline needs."
+    },
+    {
+      "number": 7,
+      "passed": false,
+      "quote": "My internet has been very bad since this morning. Peter knows my part ... send me the information (\"is\", \"know\" and \"informations\" are changed silently, with no side-by-side comparison or reason)"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "One letter turns \"not\" into \"now\", and \"can't\" is harder to mistype."
+    }
+  ],
+  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
+}
