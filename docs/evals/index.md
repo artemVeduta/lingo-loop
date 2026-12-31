@@ -150,6 +150,13 @@ The evals see a teacher through three operations (`evals/products/contract.py`):
 - send one message of the learner;
 - read the stored facts.
 
+A flow uses four more operations of the same file. Only the new teacher has them:
+
+- open a chat of many turns, which can also compact;
+- give the text that starts an opener run;
+- store an opener of another chat with no paid run;
+- lock the memory, so that a call cannot write.
+
 The harness has one adapter for the old product and one for the new teacher
 (`evals/products/`). The adapter of the new teacher makes the folder with the real
 `tutor init`, and it gives the invented history to the memory with the same calls that the
@@ -180,7 +187,9 @@ The stored facts have this shape:
 All paid runs together stay inside 25 USD. Each result adds one line to the ledger. A job
 starts only when its reserve fits in the open money. A run that breaks, or that reports no
 cost, counts the most that it could cost. The ledger never shows less than the real spend.
-The reserve and the estimate follow only measured costs. After a stopped run, the command
+The reserve and the estimate leave out each stopped run, because its cost can be a reserve. In the
+other runs, a judge call that reports no cost counts as 0.10 USD, also in the reserve and in the
+estimate. After a stopped run, the command
 starts no more paid jobs and names each of them as not proved.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
@@ -203,8 +212,10 @@ needs new unseen cases. See [the results](#results-of-the-final-check).
 
 - `green`, `red` - the reply passes or fails the checks and the judge.
 - `guard` - the old product passes the case. The case then guards against a loss.
-- `stale` - the lesson text, the case file, a shared question of the case, or the text or the
-  model of the judge changed after the result.
+- `stale` - the lesson text, the case file, a shared question, or the text or the model of the
+  judge changed after the result. The hash of the judge has all shared questions. So a change of
+  one of them makes each case, each flow and the check of the judge stale, also `takes-the-lead`
+  and `new-learner-hi`, which do not ask about an explanation.
 - `invalid` - the run does not count, because of a denied tool call or a bad judge answer.
 - `stopped` - the run did not end, for example at a time limit, an interrupt, or a
   SIGTERM or SIGHUP signal.

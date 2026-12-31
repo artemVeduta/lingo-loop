@@ -48,7 +48,7 @@ Each line starts with `FAIL`. Do the action below it.
 | The bot has no automation, so it cannot write first. | Run `tutor bot install`. |
 | The automation of the bot is not as I made it. | Run `tutor bot install`. You also need it after you connect or remove Telegram. |
 | The automation of the bot is turned off. | Turn it on in Orca. |
-| The last opener run of the bot failed. | Open the automation in the Orca app and correct the cause. A run that Orca skipped is no failure. |
+| The last opener run of the bot failed. | Open the automation in the Orca app and correct the cause. A run that Orca skipped for the check, for a computer that was off or for an earlier run is no failure. |
 
 ### `tutor doctor` names Codex, Hermes or OpenClaw
 
@@ -86,14 +86,14 @@ It ends some minutes after the last chat.
 when no opener goes out. A check that cannot read the memory shows as the same skip, so run
 `tutor doctor`.
 
-### The teacher says `cannot read` or `not found` for an app
+### The teacher says "I couldn't open the ... messages, so I skipped them."
 
-The import continues with the other apps.
+The import continues with the other apps. There are two causes:
 
-- `not found`: the folder or the database of that app is not at its place. When you use the app
-  with another folder, set its [variable](/configuration.md) before you start the lesson.
-- `cannot read`: the history is there, and nothing in it can be read. Make sure that your user
-  can read it. A new version of the app can also have a format that `lingo-loop` does not know.
+- The folder or the database of that app is not at its place. When you use the app with another
+  folder, set its [variable](/configuration.md), run `tutor init`, and start a new lesson.
+- The history is there, but nothing in it can be read. Make sure that your user can read it. A
+  new version of the app can also have a format that `lingo-loop` does not know.
 
 ### The memory is damaged
 
@@ -126,4 +126,5 @@ When there is no copy, ask for help in a
 
 ## Still stuck
 
-Open a [GitHub Discussion](https://github.com/artemVeduta/lingo-loop/discussions) and include the output of `tutor doctor`, your host and its version, and the OS. Remove private paths first.
+Open a [GitHub Discussion](https://github.com/artemVeduta/lingo-loop/discussions) and include the
+output of `tutor doctor`, your host and its version, and the OS. Remove private paths first.

@@ -12,9 +12,9 @@ The **state text** is what a hook gives the model: the day, the last exchange, t
 unanswered [opener](/glossary/opener.md), the messages that are not checked, the
 [items](/glossary/item.md) that return, are open or became learned lately, and the facts. It
 also names the AI provider, and the offers that the teacher can make now, such as an import of
-old messages or a level test. In the bot, the text of a hook also names the channel, which is the
-Orca app or Telegram. While the openers are on, it permits the one notice that the bot can write
-first. Its first line says that it replaces each older state. It has a length limit, and it has no
-id.
+old messages or a level test. In the bot, in Hermes and in OpenClaw, the text of a hook also names
+the channel, which is the app or Telegram. In the bot, while the openers are on, it permits the one
+notice that the bot can write first. Its first line says that it replaces each older state. It has a
+limit in characters and in bytes, because Codex cuts a long output of a hook, and it has no id.
 
 The code is `src/lingo_loop/memory/state_text.py`.

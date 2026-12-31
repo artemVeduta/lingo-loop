@@ -29,7 +29,8 @@ The product is the package `src/lingo_loop/`. The decisions
 | `old_history.py` | The reader of the history of version 0.1 |
 | `old_skills.py`, `old_skills.json` | The files that version 0.1 installed: the hash of each released file, the search and the removal |
 | `doctor.py` | The list of checks |
-| `terminal/`, `commands/`, `cli.py` | The commands for a person |
+| `folders.py` | The folder of each app: its variable, and its usual place |
+| `terminal/`, `commands/`, `cli.py` | The commands for a person. `commands/plan.py` has the steps that `tutor init` and `tutor bot install` share |
 
 A part uses only the parts before it in the order of `tests/lingo_loop/test_layers.py`, which
 fails on a wrong direction.
@@ -79,15 +80,19 @@ model only after 0. The rules are in `memory/openers.py`.
 ## Seam 2: the model and the tool server
 
 Owner: `tool_server.py`, which the host starts as `tutor mcp --host <host>`. The tools are
-`remember`, `recall`, `forget` and `import_messages`. `memory/calls.py` has their input. No answer has an
-id, a path or a traceback. `recall` gives the learner state, the progress of the learner, the level
-of each skill, what the memory knows about the learner, or the next batch of imported messages.
-The host argument of the server selects the reader that gives the AI provider, and
-`memory/providers.py` names its company.
-`import_messages` counts or imports the typed messages that `message_sources.py` finds, and
-`tutor init` stores the count of each source. The learner state names the AI provider and permits
-each offer only when `memory/state_text.py` finds its facts. The tool server does not know its
-chat, so in a bot the learner state of `recall` names no channel and permits no import offer.
+`remember`, `recall`, `forget` and `import_messages`. `memory/calls.py` has their input. No answer
+has an id, a path or a traceback. `recall` gives the learner state, the progress of the learner, the
+level of each skill, what the memory knows about the learner, or the next batch of imported
+messages. The host argument of the server selects the reader that gives the AI provider, and
+`memory/providers.py` names its company. `import_messages` counts or imports the typed messages that
+`message_sources.py` finds, and `tutor init` stores the count of each source. The learner state
+names the AI provider and permits each offer only when `memory/state_text.py` finds its facts. The
+tool server does not know its chat, so in a bot, in Hermes and in OpenClaw the learner state of
+`recall` names no channel and permits no import offer.
+
+A host does not give all variables of the person to a tool server. So `tutor init` writes each
+variable that moves the folder of an app into the entry of the server, and an import finds the
+history there.
 
 ## Seam 3: the memory of all hosts
 
@@ -119,19 +124,21 @@ stays beside it with the ending `.old`. `tutor doctor` checks a host only when `
 has one of its files, and it uses the same plan to find a difference. A host that cannot give
 its files is also checked, so that the fault has a line. `tutor bot install` also replaces a
 file in the folder of the bot that is not in the list, after a yes, and keeps the old text in
-the same way. The automation and the model of the bot are no files: the setup of `hosts/orca/setup.py` sets them after the files.
+the same way. The automation and the model of the bot are no files: the setup of
+`hosts/orca/setup.py` sets them after the files.
 
 ## Files of version 0.1
 
 `tutor init` looks for them in the folders of all four apps, puts them in its plan and removes
 them as its last step, so that a fault before it removes nothing. It removes only a file that is
-byte for byte a file that a release wrote. On Windows, a release wrote the line ends CRLF. A
-folder that cannot be opened gives one line. See [the command](/cli/index.md).
+byte for byte a file that a release wrote. On Windows, the line ends can be CRLF or LF. A folder
+that cannot be opened gives one line. See [the command](/cli/index.md).
 
 ## Configs of a host
 
 A config is a file that the host and the person also write: `config.yaml` of the Hermes profile
 and `openclaw.json` of the OpenClaw profile. The `.codex/config.toml` of the learner folder is a
-made file. `tutor init` sets only the keys of the teacher in a config, so a config is not in `made-files.json` and gets no `.old` copy. The plan
-reads each config, and the write reads it again. The file keeps its mode and its symbolic link.
-A config that cannot be read stops only its host. `tutor doctor` names each different key.
+made file. `tutor init` sets only the keys of the teacher in a config, so a config is not in
+`made-files.json` and gets no `.old` copy. The plan reads each config, and the write reads it again.
+The file keeps its mode and its symbolic link. A config that cannot be read stops only its host.
+`tutor doctor` names each different key.

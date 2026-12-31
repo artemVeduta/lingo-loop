@@ -56,6 +56,8 @@ stays. When another program holds the file at that moment, the rows are gone and
 - The delete sets a mark in the file, the SQLite number `application_id`. The next `remember` or
   `forget` finishes the cleanup and removes the mark. The structure keeps its version.
 - `tutor doctor` reports an open cleanup.
+- Each delete sets a new number, and a cleanup removes only the number that it saw. So the mark of
+  a delete that comes during a cleanup stays.
 
 Rejected: a separate answer for this state, because the learner can do nothing with it.
 

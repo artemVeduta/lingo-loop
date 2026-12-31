@@ -29,6 +29,8 @@ tutor bot install
 The command shows the files that it will write and asks one time. `tutor bot install --yes`
 does not ask. For a bot with another name, add `--bot "My Teacher"` the first time. After
 that, the learner folder keeps the id of the bot, so you can give the bot a new name.
+When your learner folder is not `~/lingo-loop`, set `LINGO_LOOP_HOME` for this command too, else the
+bot gets a second, empty memory.
 
 The command writes `SOUL.md`, `.claude/agents/teacher.md`, `.claude/settings.local.json` and
 `.mcp.json` in the folder of the bot. A file that had another text stays beside the new one,
@@ -43,9 +45,10 @@ tell your teacher your city or a better hour. Then do the steps that the command
 1. Share the bot with nobody: leave "Who can ask" in its settings empty.
 2. Turn off "Look around" and "Memory upkeep" in its settings.
 3. When Orca did not set the model, select the model and the effort that the command names.
-4. Send `/clear` in the Home Chat of the bot, which starts a new one. Then write `hi`.
+4. When the automation of the bot is turned off, turn it on in Orca.
+5. Send `/clear` in the Home Chat of the bot, which starts a new one. Then write `hi`.
 
-Do the last step again after each later run that changed a file.
+Do the last step again after each later run that changed a file, and in the Telegram chat too.
 
 ## What the bot does
 
@@ -54,7 +57,7 @@ text with one question. A timer of Orca starts a check each hour, and the check 
 model. The bot does not write:
 
 - before you wrote one time in the bot chat;
-- outside your opener hour, or on a day on which you wrote;
+- at another time than your opener hour or the hour after it, or on a day on which you wrote;
 - a second time on one day;
 - when it has no open story, pattern or word;
 - when you do not answer: it waits longer each time, and then it stops;
@@ -64,6 +67,10 @@ model. The bot does not write:
 The rules are in `src/lingo_loop/memory/openers.py`. When another person writes to the bot, it
 says that the bot is private, and it saves no message of that person and no reply to them.
 
+The command permits the four tools of the teacher, so a memory call asks for no permission. A
+plugin of Claude Code that you install later can change the teacher. `tutor doctor` names it,
+and `tutor init` turns it off in the folder of the bot.
+
 ## Telegram
 
 Connect Telegram in the settings of the bot, turn topics off, and run `tutor bot install`
@@ -72,6 +79,7 @@ when the teacher quotes your earlier sentences. See [privacy](/privacy.md).
 
 ## Not tested
 
+- What the chat of Orca shows of a memory call.
 - What you see when the bot writes first: the alert and the unread mark.
 - Telegram is not tested yet.
 
@@ -106,5 +114,7 @@ when the teacher quotes your earlier sentences. See [privacy](/privacy.md).
    ```bash
    rm ~/lingo-loop/bot.json
    ```
+
+5. If you do not need the bot any more, delete it in the Orca app.
 
 Your memory stays. To delete it, see [privacy](/privacy.md).

@@ -32,12 +32,12 @@ tutor init --provider claude_code --yes
 ```
 
 `tutor init` also counts the messages that you typed to Claude Code, Codex, OpenCode, Hermes and
-OpenClaw, and it keeps only the numbers. With many old messages this can take some seconds longer. The teacher
-can then offer an import, and it imports nothing without your yes. See
+OpenClaw, and it keeps only the numbers. With many old messages this can take some seconds
+longer. The teacher can then offer an import, and it imports nothing without your yes. See
 [privacy](../privacy.md).
 
 The learner folder is `~/lingo-loop`. To use another folder, set `LINGO_LOOP_HOME` when you run
-`tutor init`, `tutor doctor` and `tutor move`.
+`tutor init`, `tutor bot install`, `tutor doctor` and `tutor move`.
 
 ## Start a lesson
 
@@ -105,7 +105,8 @@ For a fault, see [troubleshooting](../troubleshooting.md).
 
 ## Remove the teacher
 
-Close your lessons first.
+Close your lessons first. When you have an [Orca bot](/install/bot.md) for the teacher, remove it
+first, because it uses the same program and memory.
 
 To remove the teacher and keep what it remembers:
 

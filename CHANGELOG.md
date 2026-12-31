@@ -20,10 +20,10 @@ release section.
 - **Lesson quality checks:** developers can measure the quality of a lesson with `python -m evals`, inside a limit of 25 USD. It has a final check of the teacher and unlabelled pairs of replies to compare. These checks are not part of the installed program.
 
 ### Changed
-- **Breaking:** `tutor init` and `tutor doctor` are new commands, which set up and check the teacher.
+- BREAKING: the commands and skills of version 0.1 are gone. `tutor init` removes their unchanged files.
+- BREAKING: `tutor init` and `tutor doctor` are new commands, which set up and check the teacher.
 
 ### Removed
-- **Breaking:** the commands and skills of version 0.1 are gone. `tutor init` removes their unchanged files.
 - Old feature specs, the feature workflow skill, and the tests that only checked spec files.
 
 ## [0.1.5] - 2026-06-22

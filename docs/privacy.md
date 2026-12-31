@@ -13,9 +13,9 @@ network connection, and no server of the maintainer gets your data.
 ## Who gets your data
 
 Your data goes only to the AI model that teaches you, and to Telegram when you connect it to the
-bot or to the teacher in Hermes or OpenClaw. The bot is the [Orca bot](/install/bot.md). The model is that of your app, such as Claude
-Code, and its provider gets what you write and what the teacher remembers. Read the privacy
-policy of that provider.
+bot or to the teacher in Hermes or OpenClaw. The bot is the [Orca bot](/install/bot.md). The
+model is that of your app, such as Claude Code, and its provider gets what you write and what the
+teacher remembers. Read the privacy policy of that provider.
 
 Telegram is optional. Messages in that chat go through Telegram, also when the teacher quotes
 your earlier sentences.
@@ -45,10 +45,11 @@ typed it. `tutor move` copies the old history with no filter.
 ## The profiles and plugins of Hermes and OpenClaw
 
 In Hermes and OpenClaw the teacher has an own profile, `english-teacher`, in
-`~/.hermes/profiles/english-teacher` and `~/.openclaw-english-teacher`. Its plugin gives each
-message and reply of a chat to `tutor` on your computer. It does not tell persons apart, so
-connect no other person and no group. When `tutor init` makes the profile of Hermes, the
-profile gets a copy of the model and the key of your default profile.
+`~/.hermes/profiles/english-teacher` and `~/.openclaw-english-teacher`. When
+[`HERMES_HOME` or `OPENCLAW_HOME`](/configuration.md) is set, the profile is below that folder.
+Its plugin gives each message and reply of a chat to `tutor` on your computer. It does not tell
+persons apart, so connect no other person and no group. When `tutor init` makes the profile of
+Hermes, the profile gets a copy of the model and the key of your default profile.
 
 ## Messages that you typed to other AI tools
 
@@ -99,16 +100,17 @@ settings folder, usually `~/.claude`. Codex keeps its sessions in its folder, us
 - To remove all imported messages, say "forget the messages you imported". The teacher also
   removes what came only from them. This keeps no fingerprint of them, so after a new yes an
   import can take them again.
-- To delete all, [remove the bot](/install/bot.md) when you have one, close your lessons and
-  delete the learner folder:
+- To delete all, close your lessons. [Remove the bot](/install/bot.md) and the profiles of the
+  teacher in [Hermes](/install/hermes.md) and [OpenClaw](/install/openclaw.md) when you have
+  them. Do this first, because a later `tutor init` does not replace a profile when the learner
+  folder is gone. Then delete the learner folder:
 
 ```bash
 rm -r ~/lingo-loop
 ```
 
-Delete the transcripts of your app, and the chat of the bot, with the tools of that app. The
-pages for [Hermes](/install/hermes.md) and [OpenClaw](/install/openclaw.md) say how to remove
-the profile of the teacher with its chats.
+Delete the transcripts of your app, and the chat of the bot, with the tools of that app. A
+profile of Hermes or OpenClaw goes with its chats.
 
 ## Data of version 0.1
 

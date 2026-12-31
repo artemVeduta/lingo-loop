@@ -82,7 +82,7 @@ a real model when Codex is signed in, and else a stub. The usual test run leaves
 ## Concepts
 
 - [Install lingo-loop for Claude Code](/install/claude.md) - what the learner sees
-- [Set up the teacher in an Orca bot](/install/bot.md) - what the learner sees in the bot
+- [Set up the teacher in an Orca bot](/install/bot.md) - what the bot does, and what is not tested
 - [Install lingo-loop for Codex](/install/codex.md) - what the learner sees in Codex
 - [Install lingo-loop for Hermes](/install/hermes.md) - the profile in Hermes
 - [Install lingo-loop for OpenClaw](/install/openclaw.md) - the profile in OpenClaw

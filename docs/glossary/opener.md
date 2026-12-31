@@ -13,7 +13,8 @@ a [message](/glossary/message.md). It is unanswered until the learner writes a m
 app. The [state text](/glossary/state-text.md) shows the newest unanswered one, so that the
 teacher goes on with its subject.
 
-The memory decides if an opener goes out: `src/lingo_loop/memory/openers.py`.
+The memory decides if an opener goes out: `src/lingo_loop/memory/openers.py`. A run counts from its
+start, also when its text cannot be stored, so that no second opener goes out on that day.
 
 Used in: [the one teacher](/specifications/one-teacher.md) and
 [the bot setup](/install/bot.md).

@@ -27,11 +27,12 @@ message.
 | `OPENCLAW_HOME` | The home folder of OpenClaw. The profile of the teacher is below it, and the import reads the history there. The default is your home folder. |
 | `OPENCLAW_STATE_DIR` | It takes the place of the own profile of the teacher in OpenClaw. Do not set it for the teacher: `tutor init` does not set up OpenClaw with it. |
 | `OPENCLAW_CONFIG_PATH` | It takes the place of the config of the own profile in OpenClaw. Do not set it for the teacher: `tutor init` does not set up OpenClaw with it. |
+| `LANGUAGE_TUTOR_HOME`, `XDG_CONFIG_HOME`, `XDG_STATE_HOME` | Where version 0.1 kept its data, also with `XDG_DATA_HOME`. `tutor init` and `tutor move` find the old history there. See [the data of version 0.1](/privacy.md#data-of-version-01). |
 
 `tutor init` writes the files of Claude Code and Codex in the learner folder, and those of
 Hermes and OpenClaw in their own profile `english-teacher`. Only the settings of Claude Code and
 of the bot select a model and an effort. Do not edit the made files: `tutor init` makes them
 again, and keeps your changed file with the ending `.old`. In `config.yaml` of Hermes and
-`openclaw.json` of OpenClaw it sets only the keys of the teacher, and your other keys stay. The files of the bot are in the folder of the bot, and
-`tutor bot install` writes them. The limits and word counts are in
-`src/lingo_loop/memory/numbers.py`.
+`openclaw.json` of OpenClaw it sets only the keys of the teacher, and your other keys stay. The
+files of the bot are in the folder of the bot, and `tutor bot install` writes them. The limits and
+word counts are in `src/lingo_loop/memory/numbers.py`.

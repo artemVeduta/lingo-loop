@@ -2,6 +2,22 @@
 
 ## 2026-12-31
 
+- **Update**: [The one teacher](/specifications/one-teacher.md) names `folders.py` and
+  `commands/plan.py`, the variables of a tool server, and the line ends of the old files on Windows.
+- **Update**: [Evals](/evals/index.md) names the operations of a flow, the assumed cost of a judge
+  call, and all results that a change of a shared question makes stale.
+- **Update**: [Troubleshooting](/troubleshooting.md) has the words that the teacher says for an app
+  that it cannot open.
+- **Update**: [Privacy](/privacy.md) names the variables that move a profile, and says what to remove
+  before the learner folder. [Configuration](/configuration.md) names the variables of version 0.1.
+- **Update**: [The bot setup](/install/bot.md) and [the Claude Code page](/install/claude.md) name
+  `LINGO_LOOP_HOME` for the bot, the hours of the opener, and the order of the removal.
+- **Update**: [Message](/glossary/message.md), [State text](/glossary/state-text.md),
+  [Opener](/glossary/opener.md), [Vocab card](/glossary/vocab-card.md) and
+  [Vocabulary item](/glossary/vocabulary-item.md) agree with the code.
+- **Update**: [A new memory file](/decisions/new-memory-file.md) says that a cleanup removes only the
+  mark that it saw.
+- **Update**: This log names the pages that are gone with no link.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says that `tutor init` removes the
   files of version 0.1 as its last step, and that Windows has the line ends CRLF in them.
 - **Update**: [From version 0.1](/install/index.md) names a file that cannot be read and a folder
@@ -155,7 +171,7 @@
 ## 2026-09-28
 
 - **Update**: [Internal architecture](/specifications/internal-architecture.md),
-  [Requirements](/specifications/requirements.md) WRIT-02, and the writing, reading, and
+  Requirements WRIT-02, and the writing, reading, and
   lesson skills now say that `tutor-judge` is a skill applied inline in the caller
   conversation, never in a subagent.
 
@@ -165,17 +181,17 @@
   is a non-unique `host_conversation_id` link. The capability profile field
   `session_id_source` is replaced by `conversation_id_env`.
 - **Update**: [Privacy](/privacy.md) lists the host conversation id in the stored session data.
-- **Update**: [Adapters](/adapters/index.md) documents `tutor session-lookup`, which lists
+- **Update**: Adapters documents `tutor session-lookup`, which lists
   the tutor sessions of one host conversation.
-- **Update**: [Adapters](/adapters/index.md) now describes how `session-start` fills
+- **Update**: Adapters now describes how `session-start` fills
   `host_conversation_id` from the host env var (Claude: `CLAUDE_CODE_SESSION_ID`).
 - **Creation**: Added the decision [English error tags](/decisions/english-error-tags.md):
   one coarse list of English error categories, no `interference` tag, no per-language
   registry.
-- **Update**: [Requirements](/specifications/requirements.md) CTRC-04 now points to the
+- **Update**: Requirements CTRC-04 now points to the
   English error tags decision; QUAL-03 is deferred until a real judge evaluation run.
 - **Update**: [Internal architecture research](/specifications/internal-architecture.md)
-  and [project overview](/references/project-overview.md) no longer show the old Slavic
+  and project overview no longer show the old Slavic
   tag list; they point to the code enum and the decision.
 
 ## 2026-09-26
@@ -199,14 +215,14 @@
   [/decisions/technology-stack.md](/decisions/technology-stack.md) (Decision) with a
   superseded stub in `internal/`.
 - **Migration**: Moved internal research into [/references/](/references/index.md) —
-  [pitfalls](/references/pitfalls.md),
-  [project overview](/references/project-overview.md) (dropped the gsd-transition evolution
+  pitfalls,
+  project overview (dropped the gsd-transition evolution
   section), [maintainer guide](/references/maintainer-guide.md); superseded stubs left in
   `internal/`.
 - **Migration**: Brought the public guides (configuration, privacy, troubleshooting,
   `install/*`) to OKF conformance as Reference; added the `install/` index.
-- **Creation**: Seeded subsystem orientation nodes — [adapters](/adapters/index.md),
-  [dal](/dal/index.md), [installer](/installer/index.md), [engine](/engine/index.md),
+- **Creation**: Seeded subsystem orientation nodes — adapters,
+  dal, installer, engine,
   [cli](/cli/index.md).
 - **Deprecation**: Removed stale planning meta — `internal/ROADMAP.md`,
   `internal/SUMMARY.md`, `internal/FEATURES.md` (tasks tracked in Linear).
