@@ -176,9 +176,76 @@ def test_the_front_matter_of_a_term_is_yaml(page: Path) -> None:
     assert isinstance(found["description"], str)
 
 
+DOCS = ROOT / "docs"
+# The log is history, so its old names and links stay.
+LIVE = tuple(page for page in sorted(DOCS.rglob("*.md")) if page != DOCS / "log.md")
+_OLD_NAMES = (
+    "language_tutor",
+    "old product",
+    "tutor-lesson",
+    "tutor book",
+    "tutor vocab",
+    "tutor setup",
+    "schemas/",
+    "migrations/",
+    "hermes-profile",
+    "openclaw-plugin/",
+)
+_AMENDED = tuple(
+    DOCS / "decisions" / f"{name}.md"
+    for name in (
+        "technology-stack",
+        "english-error-tags",
+        "one-teacher-with-quiet-memory",
+        "new-memory-file",
+    )
+)
+# The evals still run version 0.1, so these pages can name it.
+_EVALS_PAGES = (DOCS / "evals" / "index.md", DOCS / "references" / "maintainer-guide.md")
+_SUPERSEDED = {
+    "specifications/architecture-overview.md": "/specifications/one-teacher.md",
+    "specifications/internal-architecture.md": "/specifications/one-teacher.md",
+    "glossary/attempt-support.md": "/glossary/unaided.md",
+    "glossary/vocab-card.md": "/glossary/saved-word.md",
+    "glossary/vocabulary-item.md": "/glossary/saved-word.md",
+}
+
+
+def _old_names(text: str) -> list[str]:
+    return [name for name in _OLD_NAMES if name in text]
+
+
+def test_no_page_speaks_about_the_old_product() -> None:
+    found: dict[str, list[str]] = {}
+    for page in LIVE:
+        text = page.read_text(encoding="utf-8")
+        if page in _AMENDED or "\nstatus: superseded\n" in text:
+            continue
+        names = _old_names(text)
+        if page in _EVALS_PAGES:
+            names = [name for name in names if name != "old product"]
+        if names:
+            found[str(page.relative_to(DOCS))] = names
+    assert not found
+
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    unreleased = changelog[: re.search(r"^## \[\d", changelog, re.MULTILINE).start()]  # type: ignore[union-attr]
+    assert not _old_names(unreleased)
+    assert "attempt save" not in unreleased
+
+
+def test_each_superseded_page_names_its_successor() -> None:
+    indexes = "".join(page.read_text(encoding="utf-8") for page in DOCS.rglob("index.md"))
+    for name, successor in _SUPERSEDED.items():
+        front = (DOCS / name).read_text(encoding="utf-8").split("---\n", 2)[1]
+        assert f"status: superseded\nsuperseded_by: {successor}\n" in front, name
+        assert (DOCS / successor.lstrip("/")).is_file()
+        assert f"/{name})" not in indexes
+
+
+_CODE = re.compile(r"^```.*?^```|`[^`\n]*`", re.MULTILINE | re.DOTALL)
 LINK_RE = re.compile(r"(?<!\!)\[[^\]]+\]\(([^)]+)\)")
 SCHEME_RE = re.compile(r"^[a-z][a-z0-9+\-.]*:", re.IGNORECASE)
-LINKED_PAGES = (*sorted((ROOT / "docs" / "install").glob("*.md")), ROOT / "README.md")
 
 
 def _link_targets(text: str) -> Iterator[str]:
@@ -186,16 +253,27 @@ def _link_targets(text: str) -> Iterator[str]:
         yield match.group(1).strip()
 
 
-@pytest.mark.parametrize("page", LINKED_PAGES, ids=lambda page: page.name)
-def test_relative_links_resolve(page: Path) -> None:
+@pytest.mark.parametrize(
+    "page", (*LIVE, ROOT / "README.md"), ids=lambda page: str(page.relative_to(ROOT))
+)
+def test_each_link_of_the_docs_resolves(page: Path) -> None:
     broken: list[str] = []
-    for raw in _link_targets(page.read_text(encoding="utf-8")):
+    # An example of a link in code is not a link, and a link text can be code.
+    text = _CODE.sub("code", page.read_text(encoding="utf-8"))
+    for raw in _link_targets(text):
         target = raw.split()[0]  # A title can follow the path.
         path = target.split("#", 1)[0]
         if not path or SCHEME_RE.match(target):
             continue
         # A link that starts with `/` is relative to the docs bundle, and each other link to its page.
-        found = ROOT / "docs" / path.lstrip("/") if path.startswith("/") else page.parent / path
+        found = DOCS / path.lstrip("/") if path.startswith("/") else page.parent / path
         if not found.exists():
             broken.append(target)
     assert not broken
+
+
+@pytest.mark.parametrize("page", (CLAUDE, CODEX, HERMES, OPENCLAW), ids=lambda page: page.stem)
+def test_the_page_of_each_host_names_the_old_plugin(page: Path) -> None:
+    words = _words(page)
+    assert "`tutor init` removes the unchanged files of version 0.1" in words
+    assert "plugin list of the app is a step for you" in words

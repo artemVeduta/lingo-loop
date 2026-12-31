@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Troubleshooting
-description: Faults of the teacher and of the old product, with recovery steps.
+description: Faults of the teacher, with recovery steps.
 timestamp: 2026-12-31
 ---
 
@@ -17,7 +17,7 @@ tutor doctor
 
 It gives one line for each check and one action for each fault.
 
-### The teacher says that it cannot remember this chat, or cannot reach its notes
+### The teacher says "I can't remember this chat" or "I can't reach my notes"
 
 Run `tutor doctor` and do the action that it names. The lesson continues without the memory.
 
@@ -118,71 +118,6 @@ after that copy are not in it. To restore the copy:
 
 When there is no copy, ask for help in a
 [GitHub Discussion](https://github.com/artemVeduta/lingo-loop/discussions). Keep the file.
-
-## The old product
-
-The rest of this page is for the commands and skills of version 0.1.
-
-## Migrating from `language-tutor`
-
-Earlier pre-releases were published under the distribution name `language-tutor`. The PyPI distribution is now `lingo-loop` (the Python module and the `tutor` CLI command are unchanged). If you installed the old name, swap it in place:
-
-```bash
-uv tool uninstall language-tutor
-uv tool install lingo-loop
-```
-
-Your config, data, and state directories are untouched — only the wheel name changed.
-
-## Install-time
-
-### `tutor: command not found`
-The `uv tool install` bin directory is not on `PATH`. Run `uv tool update-shell` and restart the shell. The default tool bin directory is `~/.local/bin` (Linux/macOS) or `%USERPROFILE%\.local\bin` (Windows); confirm the exact path with `uv tool dir --bin`.
-
-### `ModuleNotFoundError: No module named 'language_tutor'`
-You attempted to run from a source checkout without installing dependencies. Run `uv pip install -e ".[dev]"` from the repo root, or install the published CLI with `uv tool install lingo-loop`.
-
-> Note: the distribution is named `lingo-loop` but the Python module is `language_tutor` and the CLI is `tutor`. This split is intentional.
-
-### `pyright` / `ruff` complaints when running from a clone
-You are seeing developer tooling output. End users do not need either tool — install the CLI via `uv tool install`. See `CONTRIBUTING.md` for the dev setup.
-
-## Runtime
-
-### `Invalid YAML at <path>`
-A YAML file was hand-edited into an invalid state. Move it aside and regenerate defaults:
-
-```bash
-mv ~/.config/language-tutor/profile.yaml ~/.config/language-tutor/profile.yaml.bak
-tutor setup write
-```
-
-Then add your edits again one field at a time.
-
-### The boot context is missing sections
-The boot context renders up to six sections (Profile, Session, Due Review, Weak Patterns, Latest Recap, Local Status). If any are absent, the underlying repository is empty (no prior sessions) — this is normal on first run.
-
-### SQLite migration errors
-The old database is older than the installed version expects. Close your lessons, copy
-`~/.local/state/language-tutor/` (lingo-loop 0.1 history) to another place, then ask for help.
-
-### `LANGUAGE_TUTOR_HOME` not honored
-The env var must be set in the shell that launches the host (Claude/Codex/Hermes/OpenClaw), not just the one where you run `tutor` directly. Add it to your shell profile (`~/.zshrc`, `~/.bashrc`) and relaunch the host.
-
-## Host wiring
-
-### Skill does not activate in the host
-Confirm the plugin/profile is installed and enabled. Each host's panel/list command:
-
-- Claude: `/plugin`
-- Codex: plugins pane
-- Hermes: `hermes profile list`
-- OpenClaw: plugins panel
-
-Then re-check the install doc's *Verify* section.
-
-### Host loads the plugin but `tutor` itself is unreachable from the host
-The host runs the plugin's skill markdown, which invokes `tutor` as an external CLI. If `tutor` is not on the host's `PATH`, the skill will fail. Easiest fix: install the CLI globally with `uv tool install lingo-loop` (puts it in `~/.local/bin`) and ensure your shell's `PATH` is inherited by the host.
 
 ## Still stuck
 

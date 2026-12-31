@@ -8,10 +8,9 @@ tags: [teacher, architecture, seams]
 
 # The one teacher
 
-The new product is the package `src/lingo_loop/`. The decisions
+The product is the package `src/lingo_loop/`. The decisions
 [One teacher with a quiet memory](/decisions/one-teacher-with-quiet-memory.md) and
-[A new memory file](/decisions/new-memory-file.md) govern it. The old package
-`src/language_tutor/` still serves the old commands.
+[A new memory file](/decisions/new-memory-file.md) govern it.
 
 ## Parts
 
@@ -27,13 +26,13 @@ The new product is the package `src/lingo_loop/`. The decisions
 | `message_sources.py` | The message sources of an import, and the rules of what they leave out |
 | `installation.py` | The plan and the write of all made files and configs |
 | `host_config.py` | Our keys in a config file that the host and the person also write |
-| `old_history.py` | The reader of the history of the old product |
+| `old_history.py` | The reader of the history of version 0.1 |
+| `old_skills.py`, `old_skills.json` | The files that version 0.1 installed: the hash of each released file, the search and the removal |
 | `doctor.py` | The list of checks |
 | `terminal/`, `commands/`, `cli.py` | The commands for a person |
 
 A part uses only the parts before it in the order of `tests/lingo_loop/test_layers.py`, which
-fails on a wrong direction. The new package imports the old one in one place only:
-`cli.py` gives a command that it does not know to the old command group.
+fails on a wrong direction.
 
 ## Seam 1: hosts and the hook command
 
@@ -121,6 +120,12 @@ has one of its files, and it uses the same plan to find a difference. A host tha
 its files is also checked, so that the fault has a line. `tutor bot install` also replaces a
 file in the folder of the bot that is not in the list, after a yes, and keeps the old text in
 the same way. The automation and the model of the bot are no files: the setup of `hosts/orca/setup.py` sets them after the files.
+
+## Files of version 0.1
+
+`tutor init` looks for them in the folders of all four apps, puts them in its plan and removes
+them after all writes. It removes only a file that is byte for byte a released file. See
+[the command](/cli/index.md).
 
 ## Configs of a host
 

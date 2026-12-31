@@ -23,7 +23,7 @@ tutor bot install
 - `tutor doctor` checks the folder, the memory and the files of the host. It gives one line
   for each check and one action for each fault, and ends with an error when a check fails. It
   changes nothing.
-- `tutor move` copies the history of the old product into the memory one time, and does not
+- `tutor move` copies the history of version 0.1 into the memory one time, and does not
   change the old folder.
 - `tutor bot install` makes an Orca bot the teacher. It takes `--bot "<name>"` and `--yes`.
   See [the bot setup](/install/bot.md). After that, `tutor init` also repairs the bot.
@@ -31,13 +31,16 @@ tutor bot install
 Each of the four commands accepts `--json`, which prints one object with `ok`, `summary`,
 `details` and `action`.
 
+## Files of version 0.1
+
+`tutor init` removes the unchanged files that version 0.1 installed. It looks in the folders of
+Claude Code, Codex, Hermes and OpenClaw, also of an app that you did not select: in the default
+folder and in the folder that the variable of the app names. The plan names each file before
+the question. With `--provider` and `--yes` there is no question. See
+[From version 0.1](/install/index.md#from-version-01) for what stays.
+
 ## Commands for a host
 
 The made files start the commands `hook` and `mcp`, and the automation of the bot starts
 `nudge check`. A person does not run them. See [the one teacher](/specifications/one-teacher.md).
 
-## Commands of the old product
-
-The root gives each other command name to `src/language_tutor/cli.py`. These commands work
-until the old product is removed, and they read and write only the old folders. The old forms
-of `init` and `doctor` are gone.

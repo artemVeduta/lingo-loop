@@ -48,3 +48,8 @@ have the hooks of the teacher. The hooks are not in the old shipped packages.
 # Amendments
 
 <!-- Append dated entries; never rewrite the decision above. -->
+
+## 2026-12-31 - The old skills are removed
+
+The skills and commands of version 0.1 are gone. `tutor init` removes the files that version 0.1
+installed and that nobody changed (`src/lingo_loop/old_skills.py`).

@@ -32,6 +32,13 @@ The teacher gets its own profile, `english-teacher`, and your other profiles sta
 `SOUL.md`, the plugin `plugins/lingo-loop/`, the empty folder `workspace/` and the settings of
 the teacher in `config.yaml`. It selects no model and no effort.
 
+## From version 0.1
+
+`tutor init` removes the unchanged files of version 0.1. See
+[From version 0.1](/install/index.md#from-version-01). The plugin list of the app is a step for
+you, and so is the list of profiles of Hermes: if the profile `language-tutor` or `lingo-loop` of
+version 0.1 is there, remove it.
+
 ## Start a lesson
 
 ```bash

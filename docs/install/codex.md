@@ -28,6 +28,12 @@ tutor init --provider codex --yes
 `~/lingo-loop`. It does not change your own settings of Codex, and it selects no model and no
 effort. To use another folder, see [configuration](/configuration.md).
 
+## From version 0.1
+
+`tutor init` removes the unchanged files of version 0.1. See
+[From version 0.1](/install/index.md#from-version-01). The plugin list of the app is a step for
+you: if the plugin `lingo-loop` of version 0.1 is there, remove it.
+
 ## Start a lesson
 
 ```bash

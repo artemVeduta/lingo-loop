@@ -83,16 +83,17 @@ Then write anything, for example: hi
   too, else `tutor` uses `~/lingo-loop`.
 - After you install `lingo-loop` again in another place, run `tutor init` again.
 
-## Your old history
+## From version 0.1
 
-When you used the old product, `tutor init` names the command that copies your history:
+When you used version 0.1, `tutor init` names the command that copies your history:
 
 ```bash
 tutor move ~/old-tutor-folder
 ```
 
-The old skills of version 0.1 in `~/.claude/skills` are not part of the teacher. Their setup
-and progress steps no longer work with the new `tutor` command.
+`tutor init` removes the unchanged files of version 0.1, also the old skills. See
+[From version 0.1](/install/index.md#from-version-01). The plugin list of the app is a step for
+you: if the plugin `lingo-loop` of version 0.1 is there, remove it.
 
 ## Check
 

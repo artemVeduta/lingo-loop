@@ -77,3 +77,8 @@ The new teacher follows [patterns](/glossary/pattern.md). A pattern is finer tha
 belongs to exactly one tag. The tag list does not grow, so the rejected alternative
 "fine-grained tags" stays rejected. For the new package, the source of truth for the values is
 `ErrorTag` in `src/lingo_loop/memory/patterns.py`, and the old enum takes them from there.
+
+## 2026-12-31 - The judge skill is removed
+
+`src/language_tutor/schemas.py`, the skill `tutor-judge` and the test of its table are gone.
+The only source of truth for the values is `ErrorTag` in `src/lingo_loop/memory/patterns.py`.

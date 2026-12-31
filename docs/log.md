@@ -2,6 +2,27 @@
 
 ## 2026-12-31
 
+- **Deprecation**: The folders `engine/`, `dal/`, `adapters/` and `installer/` are removed with
+  version 0.1. [The one teacher](/specifications/one-teacher.md) describes the parts that exist.
+- **Deprecation**: [Architecture overview](/specifications/architecture-overview.md) and
+  [Internal architecture research](/specifications/internal-architecture.md) are superseded by
+  [The one teacher](/specifications/one-teacher.md),
+  [Attempt support](/glossary/attempt-support.md) by [Unaided](/glossary/unaided.md), and
+  [Vocab card](/glossary/vocab-card.md) and [Vocabulary item](/glossary/vocabulary-item.md) by
+  [Saved word](/glossary/saved-word.md).
+- **Update**: [The one teacher](/specifications/one-teacher.md), [CLI](/cli/index.md),
+  [Privacy](/privacy.md), [Install index](/install/index.md) and the install pages say what
+  `tutor init` removes of version 0.1.
+- **Update**: [Configuration](/configuration.md), [Troubleshooting](/troubleshooting.md), the
+  [bundle index](/index.md), [Glossary](/glossary/index.md),
+  [Specifications](/specifications/index.md), [References](/references/index.md) and
+  [Maintainer guide](/references/maintainer-guide.md) speak only about the parts that exist.
+- **Update**: [Evals](/evals/index.md) says what the final check and the pairs do, and
+  [Mistake](/glossary/mistake.md) names version 0.1.
+- **Update**: [Technology stack](/decisions/technology-stack.md),
+  [English error tags](/decisions/english-error-tags.md),
+  [One teacher with a quiet memory](/decisions/one-teacher-with-quiet-memory.md) and
+  [A new memory file](/decisions/new-memory-file.md) have an amendment about the removal.
 - **Update**: [Configuration](/configuration.md), [Install for OpenClaw](/install/openclaw.md),
   [Troubleshooting](/troubleshooting.md) and
   [The one teacher](/specifications/one-teacher.md) say where the profile of OpenClaw is, and

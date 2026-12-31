@@ -40,6 +40,8 @@ cd ~/lingo-loop && claude
 
 Claude Code asks if you trust the folder. Select "Yes, I trust this folder".
 
+If you used version 0.1, read [From version 0.1](docs/install/index.md#from-version-01).
+
 `tutor doctor` checks the teacher. Full page: [`docs/install/claude.md`](docs/install/claude.md).
 
 ## Orca bot
@@ -57,15 +59,10 @@ Make a bot with the name "English Teacher" in Orca, then run `tutor bot install`
 
 ## How it works
 
-```
-your app (Claude Code, Codex, Hermes or OpenClaw)
-  |  hooks or a plugin: save each message, give the learner state
-  |  tools: remember, recall, forget, import
-  v
-the tutor program  ->  memory.sqlite3
-```
+You write in your app. The teacher answers, and `lingo-loop` saves what you wrote and what the
+teacher noticed in one file on your computer. The next lesson starts from there.
 
-See [the specification](docs/specifications/one-teacher.md).
+For developers: [the specification](docs/specifications/one-teacher.md).
 
 ## Privacy
 

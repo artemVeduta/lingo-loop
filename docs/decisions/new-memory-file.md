@@ -91,3 +91,8 @@ changes its structure, with the same copy before a change, because it uses the s
 The structure step `memory/steps/004.sql` adds the turn `other` to the chats. A run or a person
 that is not of the lesson can also start a turn in a bot chat. The teacher answers it, but the
 reply is not stored, because it is not a part of the lesson.
+
+### 2026-12-31 — The old commands are removed
+
+The program has no command of version 0.1 now, so it does not write to the old folder. The old
+database stays a source for `tutor move` only, and `tutor init` never removes it.

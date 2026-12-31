@@ -38,6 +38,12 @@ The new profile has no model. Set it one time:
 openclaw --profile english-teacher configure
 ```
 
+## From version 0.1
+
+`tutor init` removes the unchanged files of version 0.1. See
+[From version 0.1](/install/index.md#from-version-01). The plugin list of the app is a step for
+you: if the plugin `language-tutor` of version 0.1 is there, remove it.
+
 ## Start a lesson
 
 ```bash

@@ -349,3 +349,9 @@ package `src/lingo_loop/`. The old package keeps the stack above until its remov
   them from there. No list of them exists.
 - **Script.** The `tutor` script starts `lingo_loop.cli:main`, not the target above.
 - **No SM-2 and no profile file.** See [the new memory file](/decisions/new-memory-file.md).
+
+### 2026-12-31 - Version 0.1 is removed
+
+The package `src/language_tutor/`, its skills and its host packages are gone, so the amendment
+above has no exception now. `src/lingo_loop/` is the only package, and `pyproject.toml` has its
+dependencies.

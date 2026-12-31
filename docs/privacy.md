@@ -110,21 +110,26 @@ Delete the transcripts of your app, and the chat of the bot, with the tools of t
 pages for [Hermes](/install/hermes.md) and [OpenClaw](/install/openclaw.md) say how to remove
 the profile of the teacher with its chats.
 
-## The old product
+## Data of version 0.1
 
-The commands and skills of version 0.1 use other folders, and `tutor move` leaves them
-unchanged:
+`tutor init` removes the unchanged files that version 0.1 installed in the folders of your apps.
+It does not remove your data of version 0.1: the history, `profile.yaml` and
+`preferences.yaml` stay. `tutor move` copies your history from them into the memory and leaves
+them unchanged.
 
-| Data | Default location (Linux / macOS) |
+| System | Folders of version 0.1 |
 |---|---|
-| Profile and preferences | `~/.config/language-tutor/` (lingo-loop 0.1) |
-| Learning history | `~/.local/state/language-tutor/` (lingo-loop 0.1) |
+| Linux | `~/.config/language-tutor/`, `~/.local/share/language-tutor/`, `~/.local/state/language-tutor/` |
+| macOS | `~/Library/Application Support/language-tutor/` |
+| Windows | `%LOCALAPPDATA%\language-tutor\` |
 
-On Windows they are below `%APPDATA%` and `%LOCALAPPDATA%`. `LANGUAGE_TUTOR_HOME` changes
-them. Delete these folders to delete that data.
+On Linux, `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_STATE_HOME` can move them. When you used
+`LANGUAGE_TUTOR_HOME`, they are in that folder. To delete this data, delete these folders. You
+cannot get them back, so run `tutor move` first if you want your history. On Linux:
 
-The Hermes profile of the old product excludes secrets, sessions, memories, databases, logs and
-caches from its package (`hermes-profile/distribution.yaml`).
+```bash
+rm -rf ~/.config/language-tutor ~/.local/share/language-tutor ~/.local/state/language-tutor
+```
 
 ## Questions
 

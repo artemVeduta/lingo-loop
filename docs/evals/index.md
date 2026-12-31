@@ -44,8 +44,35 @@ Start each one with `uv run python -m evals`.
   the final check.
 - `judge-check` - let the judge decide each labelled reply (paid). `run` starts no job until
   the newest check is `green` for the current judge and labels.
-- `report` - show each state, the trust of the judge, the money and the price estimate
-  (free).
+- `final [NAME...]` - run the final check of the new teacher (paid). See below.
+- `pairs FOLDER` - write unlabelled pairs of replies (free). See below.
+- `report` - show each state, the results of the final check, the trust of the judge, the money
+  and the price estimate (free).
+
+## Final check
+
+`final` decides if the new teacher passes, from the reply files of its own runs. It takes all
+cases, also the unseen ones, and all flows, or only the names that you give. It starts no run
+until the judge is trusted. Each case runs three times and each flow runs one time. A run that
+already has a reply file for the current teaching text and the current sheet is not paid again.
+
+The result of a name is `green`, `red` or `not proved`, which means that a run is missing.
+
+- A case is `green` when no run has a failed free check and each question of the judge passes in
+  two of the three runs or more.
+- In the case `meaning-reversing-error`, each own question of the case must pass in each run.
+- A flow is `green` when its run has no failed free check and each of its questions passes.
+
+The command ends with no error only when each name is `green`. `evals/final_check.py` has the
+rule.
+
+## Pairs
+
+`pairs` lets the owner compare the two teachers without a label. It writes `pairs.md` with ten
+pairs of replies and `key.md`, which says which teacher wrote each one. It uses the saved reply
+of the old product and the first run of the final check, when both are current. A pair can come
+from an unseen case, so only the owner reads these files. The command refuses a folder that git
+tracks, a folder in which one of the two files is there, and fewer than ten current pairs.
 
 ## Homes
 
@@ -59,8 +86,10 @@ Start each one with `uv run python -m evals`.
 - `evals/products/` - one adapter for each product.
 - `evals/ledger.py`, `evals/ledger.jsonl` - the public cost ledger.
 - `evals/saved_reply.py` - the reply files, with private data replaced.
+- `evals/final_check.py`, `evals/pairs.py` - the final check and the pairs.
 - `evals/cases/`, `evals/replies/`, `evals/labelled/` - cases, saved replies and labelled
-  replies. A saved reply is the one of the last `green` or `red` run of its case.
+  replies. A saved reply is the one of the last `green` or `red` run of its case. The folder
+  `replies/final/` has the replies of the final check.
 - `evals/unseen/` - the unseen cases and their replies. `evals/unseen/runs/` has the raw output
   of these cases, and git ignores it.
 - `evals/runs/` - the raw output of each other run. Git ignores it, and it can hold private
@@ -85,6 +114,10 @@ Claude Code in the case folder, and it stores the offer of the import as the las
 teacher. `tutor init` and the tool server of a case get the folders of all message sources inside
 the case folder, so that no run reads a real history.
 
+The old product is version 0.1. Its adapter installs it from a fixed commit (`OLD_COMMIT` in
+`evals/products/old.py`), so it stays the same while the repo changes, and a clone needs the
+full history of git.
+
 The old product gets one more host line, which keeps each Bash call to plain `tutor`
 commands, because Claude Code refuses all others and the run is then invalid.
 
@@ -104,7 +137,7 @@ The reserve and the estimate follow only measured costs. After a stopped run, th
 starts no more paid jobs and names each of them as not proved.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
-costs about 0.01 USD. The estimate for all the work is 16.03 USD.
+costs about 0.01 USD. `report` gives the estimate for the work that is left.
 
 ## Unseen cases
 

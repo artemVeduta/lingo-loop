@@ -15,9 +15,3 @@ Domain terms used across the repository. One defined term per file.
 - [Fact](/glossary/fact.md) - A short sentence that the teacher knows about the learner.
 - [State text](/glossary/state-text.md) - The plain text that tells the model what the memory knows now.
 - [Opener](/glossary/opener.md) - A text that the bot writes first.
-
-# Assessment (old product)
-
-- [Vocab card](/glossary/vocab-card.md) - An SRS vocabulary card that the CLI grades in one step against its accepted answers.
-- [Vocabulary item](/glossary/vocabulary-item.md) - An open vocabulary question that is saved first and graded by the judge, stored with the skill `vocabulary`.
-- [Attempt support](/glossary/attempt-support.md) - Whether a saved attempt was answered without help (`independent`) or with help (`assisted`).
