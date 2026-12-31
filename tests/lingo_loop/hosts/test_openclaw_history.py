@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -62,7 +64,7 @@ def test_only_typed_messages_of_direct_chats(root: Path) -> None:
         {"id": "group", "chat_type": "group"},
         {"id": "channel", "chat_type": "channel"},
     ]
-    openclaw_database(
+    path = openclaw_database(
         root,
         [
             {"id": "s1"},
@@ -80,6 +82,10 @@ def test_only_typed_messages_of_direct_chats(root: Path) -> None:
             *(said("no", str(session["id"])) for session in others),
         ],
     )
+    # A summary of a compaction is an event of its own type, with no row in the search table.
+    summary = json.dumps({"type": "compaction", "summary": "## Goal\nno"})
+    with sqlite3.connect(path) as db:
+        db.execute("INSERT INTO transcript_events VALUES ('s1', 1, ?, NULL)", (summary,))
 
     assert texts() == ["typed", "typed before", "typed in the control page", "typed in Telegram"]
 
