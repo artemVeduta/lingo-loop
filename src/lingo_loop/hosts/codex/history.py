@@ -54,7 +54,7 @@ def _text(record: dict[str, object]) -> str | None:
 
 def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     """Give each typed message of the sessions and the archive with its folder."""
-    root = source_folder("CODEX_HOME", "~/.codex")
+    root = source_folder("CODEX_HOME")
     # ponytail: compressed `.jsonl.zst` files are not read; `compression.zstd` needs Python 3.14.
     files = chain.from_iterable(
         jsonl_files(root / name) for name in ("sessions", "archived_sessions")

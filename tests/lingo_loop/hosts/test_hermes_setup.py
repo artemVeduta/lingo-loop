@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import shlex
 from pathlib import Path
+from typing import cast
 
 import pytest
 from click.testing import CliRunner, Result
 from ruamel.yaml import YAML
 
 from lingo_loop.cli import main
-from lingo_loop.commands import init
+from lingo_loop.commands import init, plan
 from lingo_loop.doctor import run_checks
 from lingo_loop.errors import RUN_INIT, TutorError
 from lingo_loop.hosts import hermes
@@ -131,6 +132,23 @@ def test_our_keys(computer: FakeHostCommands, profile: Path) -> None:
     assert config.members == {"plugins.enabled": "lingo-loop"}
 
 
+def test_the_moved_folders_of_the_other_apps(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("CODEX_HOME", "CLAUDE_CONFIG_DIR", "XDG_DATA_HOME", "OPENCLAW_HOME"):
+        monkeypatch.setenv(name, str(home / name))
+    # Hermes itself gives this one to its tool servers.
+    monkeypatch.setenv("HERMES_HOME", str(home / "hermes"))
+
+    (config,) = HOSTS["hermes"].configs(current_folder(), tutor_program(), FakeHostCommands())
+
+    server = cast("dict[str, object]", config.values["mcp_servers.tutor"])
+    assert server["env"] == {
+        name: str(home / name)
+        for name in ("CODEX_HOME", "CLAUDE_CONFIG_DIR", "XDG_DATA_HOME", "OPENCLAW_HOME")
+    }
+
+
 def test_only_our_keys_change(computer: FakeHostCommands, profile: Path) -> None:
     profile.mkdir(parents=True)
     own = {"my_key": 1, "_config_version": 7, "plugins": {"enabled": ["other"]}}
@@ -164,7 +182,7 @@ def test_a_stop_after_the_profile(
         raise TutorError("The disk is full.", RUN_INIT)
 
     with monkeypatch.context() as patch:
-        patch.setattr(init, "apply", stop)
+        patch.setattr(plan, "apply", stop)
         assert CliRunner().invoke(main, ARGS).exit_code == 1
     assert profile.is_dir()
     result = _init()

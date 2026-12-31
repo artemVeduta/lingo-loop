@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import cast
 from urllib.parse import urlsplit
 
+from lingo_loop.folders import app_folder
 from lingo_loop.memory import REMOVED, HostEvent
 
 _HOST = "claude_code"
@@ -27,7 +28,7 @@ _ON = {"1", "true", "yes", "on"}
 
 def claude_home() -> Path:
     """Give the folder of the settings of Claude Code."""
-    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude").expanduser()
+    return app_folder("CLAUDE_CONFIG_DIR")
 
 
 def ai_provider() -> str | None:

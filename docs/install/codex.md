@@ -47,7 +47,8 @@ Then write anything, for example: hi
 1. It asks if you trust the folder: answer yes to trust the folder.
 2. It asks you to review the hooks: trust the hooks, all three.
 
-Codex asks both again when the learner folder or the program `tutor` has a new path.
+Codex asks both again when the learner folder has a new path, and only about the hooks when the
+program `tutor` has one.
 `tutor doctor` asks Codex for this trust, with no call of a model.
 
 ## Limits

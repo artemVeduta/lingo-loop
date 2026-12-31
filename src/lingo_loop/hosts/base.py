@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Protocol, cast
 
 from lingo_loop.errors import RUN_INIT
+from lingo_loop.folders import moved_app_folders
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
 from lingo_loop.hosts.plugin_events import setting
@@ -76,9 +77,7 @@ class HostSetup(Protocol):
         """Give the lines for the person, with the start command as the last one."""
         ...
 
-    def checks(
-        self, folder: LearnerFolder, program: Path, commands: HostCommands
-    ) -> list[Check]:
+    def checks(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[Check]:
         """Give the checks that only this host has."""
         ...
 
@@ -141,6 +140,15 @@ def server_entry(folder: LearnerFolder, program: Path, host: str) -> dict[str, o
     """Give the command and the arguments of the tool server."""
     args = ["mcp", "--host", host, "--folder", str(folder.root)]
     return {"command": str(program), "args": args}
+
+
+def profile_server_entry(
+    folder: LearnerFolder, program: Path, host: str, given: Collection[str] = ()
+) -> dict[str, object]:
+    """Give the entry with the moved folders of the apps, but not those that the host gives."""
+    entry = server_entry(folder, program, host)
+    env = {name: path for name, path in moved_app_folders().items() if name not in given}
+    return entry | {"env": env} if env else entry
 
 
 def program_checks(programs: Collection[str], explains: tuple[Path, ...]) -> list[Check]:

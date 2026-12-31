@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
+from lingo_loop.folders import app_folder
 from lingo_loop.hosts.claude_code.events import claude_home
 from lingo_loop.hosts.codex.events import codex_home
 from lingo_loop.hosts.hermes.events import hermes_home
@@ -44,12 +45,11 @@ def _folders() -> dict[str, list[Path]]:
     """Give each folder in which version 0.1 could install the files of an app."""
     home = Path.home()
     # The old installer used `HERMES_HOME` as it is, also when it names a profile.
-    named = os.environ.get("HERMES_HOME")
     return {
         "claude_code": [claude_home(), home / ".claude"],
         "codex": [codex_home(), home / ".codex"],
         "hermes": [
-            *([Path(named).expanduser()] if named else []),
+            app_folder("HERMES_HOME"),
             hermes_home(),
             home / ".hermes",
         ],

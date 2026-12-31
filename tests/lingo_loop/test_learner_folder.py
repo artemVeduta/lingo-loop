@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from lingo_loop.errors import TutorError
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 
 
@@ -21,5 +22,8 @@ def test_setting_and_default(home: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.chdir(home)
     monkeypatch.setenv("LINGO_LOOP_HOME", "relative")
     assert current_folder().root == home / "relative"
+    monkeypatch.setenv("LINGO_LOOP_HOME", "~invented-nobody/x")
+    with pytest.raises(TutorError, match="no user invented-nobody"):
+        current_folder()
     monkeypatch.delenv("LINGO_LOOP_HOME")
     assert current_folder().root == home / "lingo-loop"

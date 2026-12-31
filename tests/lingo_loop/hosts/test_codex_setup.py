@@ -27,7 +27,8 @@ def _trust_steps(folder: Path) -> list[str]:
     return [
         "Codex asks if you trust this folder. Answer yes.",
         "Codex asks you to review the hooks. Trust all three hooks.",
-        "Codex asks both again when the learner folder or the program tutor has a new path.",
+        "Codex asks both again when the learner folder has a new path, "
+        "and only about the hooks when the program tutor has one.",
         f"cd {shlex.quote(str(folder))} && codex",
     ]
 

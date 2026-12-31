@@ -12,14 +12,16 @@ from pathlib import Path
 from stat import S_ISDIR
 from typing import Any, cast
 
+from lingo_loop.folders import app_folder
+
 
 class CannotRead(Exception):
     """Nothing in the history of a source can be read."""
 
 
-def source_folder(variable: str, default: str) -> Path:
+def source_folder(variable: str) -> Path:
     """Give the folder of a source, and raise `FileNotFoundError` when there is none."""
-    folder = Path(os.environ.get(variable) or default).expanduser()
+    folder = app_folder(variable)
     # `Path.is_dir` hides a permission error in newer versions of Python.
     if not S_ISDIR(folder.stat().st_mode):
         raise FileNotFoundError(folder)
@@ -96,6 +98,7 @@ def json_lines(
     files: Iterable[Path], skips: Callable[[Path, bytes], bool] = lambda path, line: False
 ) -> Iterator[tuple[Path, dict[str, object]]]:
     """Give each good record of the files, and raise `CannotRead` when no content was good."""
+    # A parse costs most of the time, so after the first good line a skipped one is not parsed.
     content = good = False
     for path in files:
         try:
@@ -104,9 +107,8 @@ def json_lines(
                     if not line.strip():
                         continue
                     content = True
-                    # A skipped object counts as good, because a parse costs most of the time.
                     if line.startswith(b"{") and skips(path, line):
-                        good = True
+                        good = good or json_object(line) is not None
                         continue
                     record = json_object(line)
                     if record is not None:

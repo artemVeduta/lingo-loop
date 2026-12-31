@@ -77,7 +77,7 @@ def _transcript(record: dict[str, object]) -> str | None:
 
 def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     """Give each typed message of the terminal history and of the transcripts with its folder."""
-    root = source_folder("CLAUDE_CONFIG_DIR", "~/.claude")
+    root = source_folder("CLAUDE_CONFIG_DIR")
     history = root / "history.jsonl"
     # The files of subagents are below the second level.
     files = chain([history] if history.exists() else [], jsonl_files(root / "projects", 2))

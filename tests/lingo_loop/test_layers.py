@@ -9,6 +9,7 @@ SRC = Path(__file__).resolve().parents[2] / "src"
 # Each part uses only itself and the parts above it.
 ORDER = (
     "errors",
+    "folders",
     "learner_folder",
     "memory",
     "hosts/events",

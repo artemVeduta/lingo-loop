@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from lingo_loop.errors import TutorError
+from lingo_loop.folders import APP_VARIABLES
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
 from lingo_loop.hosts.base import (
@@ -32,14 +33,6 @@ _CONFIG = ".codex/config.toml"
 # Codex cuts `AGENTS.md` at 32 KiB, and the teaching text is longer.
 _DOC_BYTES = 65536
 _TRUSTED = ("trusted", "managed")
-# Codex gives a tool server only a few variables, so name each one that finds the folder of an app.
-_ENV_VARS = [
-    "CODEX_HOME",
-    "CLAUDE_CONFIG_DIR",
-    "HERMES_HOME",
-    "XDG_DATA_HOME",
-    "OPENCLAW_HOME",
-]
 
 
 def _config_text(folder: LearnerFolder, program: Path, host: str) -> str:
@@ -56,7 +49,8 @@ def _config_text(folder: LearnerFolder, program: Path, host: str) -> str:
         "\n[features]\nmemories = false\n"
         "\n[memories]\ngenerate_memories = false\nuse_memories = false\n"
         f"\n[mcp_servers.tutor]\n{server}"
-        f"env_vars = {json.dumps(_ENV_VARS)}\n"
+        # Codex gives a tool server only a few variables.
+        f"env_vars = {json.dumps(APP_VARIABLES)}\n"
         'default_tools_approval_mode = "approve"\n'
     )
 
@@ -172,7 +166,8 @@ class CodexSetup:
         return [
             "Codex asks if you trust this folder. Answer yes.",
             "Codex asks you to review the hooks. Trust all three hooks.",
-            "Codex asks both again when the learner folder or the program tutor has a new path.",
+            "Codex asks both again when the learner folder has a new path, "
+            "and only about the hooks when the program tutor has one.",
             _start(folder),
         ]
 

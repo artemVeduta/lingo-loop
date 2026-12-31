@@ -168,10 +168,14 @@ class ClaudeCodeSetup:
     def checks(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[Check]:
         """Check the app, the started program and the plugins of a folder that has our files."""
         settings, server = folder.root / _SETTINGS, folder.root / _SERVER
-        if not any(path.exists() for path in (folder.root / _AGENT, settings, server)):
+        found = self.find(folder, commands)
+        agent = folder.root / _AGENT
+        # Settings and a tool server can be of the person, and only Claude Code tells them apart.
+        ours = (agent, settings, server) if found else (agent,)
+        if not any(path.exists() for path in ours):
             return []
         started = program_checks(started_programs(settings, server), (settings, server))
-        if not self.find(folder, commands):
+        if not found:
             action = "Install Claude Code, then run `tutor init`."
             return [Check("Claude Code is not found on this computer.", False, action), *started]
         app = Check("Claude Code is on this computer.", True)

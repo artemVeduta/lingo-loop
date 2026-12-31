@@ -111,6 +111,20 @@ def test_the_install_in_another_home(
     assert all(check.ok for check in run_checks(current_folder(), computer, tutor_program()))
 
 
+def test_the_moved_folders_of_the_other_apps(
+    computer: FakeHostCommands, home: Path, profile: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(home / "cx"))
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "~/cl")
+
+    _init()
+
+    assert _load(profile)["mcp"]["servers"]["tutor"]["env"] == {
+        "CODEX_HOME": str(home / "cx"),
+        "CLAUDE_CONFIG_DIR": str(home / "cl"),
+    }
+
+
 def test_our_keys(computer: FakeHostCommands, profile: Path) -> None:
     folder = current_folder()
     program = Path("/opt/bin/tutor")

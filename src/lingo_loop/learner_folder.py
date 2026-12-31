@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass
 from pathlib import Path
+
+from lingo_loop.folders import named_folder
 
 
 @dataclass(frozen=True)
@@ -39,5 +40,4 @@ class LearnerFolder:
 
 def current_folder() -> LearnerFolder:
     """Give the folder of `LINGO_LOOP_HOME`, else `~/lingo-loop`, as an absolute path."""
-    home = os.environ.get("LINGO_LOOP_HOME") or "~/lingo-loop"
-    return LearnerFolder(Path(home).expanduser().absolute())
+    return LearnerFolder(named_folder("LINGO_LOOP_HOME", "~/lingo-loop"))

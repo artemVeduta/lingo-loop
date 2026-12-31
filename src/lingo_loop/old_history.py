@@ -19,6 +19,7 @@ from pydantic import BaseModel
 from ruamel.yaml import YAML, YAMLError
 
 from lingo_loop.errors import TutorError
+from lingo_loop.folders import named_folder
 from lingo_loop.memory import (
     Band,
     OldAnswer,
@@ -73,9 +74,8 @@ def _default_folders() -> tuple[Path, Path]:
     if sys.platform == "win32":
         folder = Path(os.environ.get("LOCALAPPDATA", "~/AppData/Local")).expanduser() / _APP / _APP
         return folder, folder
-    state = os.environ.get("XDG_STATE_HOME") or "~/.local/state"
-    config = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
-    return Path(state).expanduser() / _APP, Path(config).expanduser() / _APP
+    state = named_folder("XDG_STATE_HOME", "~/.local/state")
+    return state / _APP, named_folder("XDG_CONFIG_HOME", "~/.config") / _APP
 
 
 def _locate(folder: Path) -> tuple[Path, Path] | None:
@@ -315,9 +315,9 @@ def read_old_history(folder: Path) -> OldHistory:
 
 def find_old_history() -> Path | None:
     """Give the old folder of this computer when it has one answer or more."""
-    home = os.environ.get("LANGUAGE_TUTOR_HOME")
-    folder = Path(home).expanduser().resolve() if home else _default_folders()[0]
     try:
+        default = str(_default_folders()[0])
+        folder = named_folder("LANGUAGE_TUTOR_HOME", default).resolve()
         found = _locate(folder)
         if found is None:
             return None

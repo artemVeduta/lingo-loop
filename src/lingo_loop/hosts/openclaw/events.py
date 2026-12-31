@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
-import os
 from functools import partial
 from pathlib import Path
 
+from lingo_loop.errors import TutorError
+from lingo_loop.folders import app_folder
 from lingo_loop.hosts import plugin_events
 
 read_event = partial(plugin_events.read_event, "openclaw")
@@ -14,10 +15,7 @@ read_event = partial(plugin_events.read_event, "openclaw")
 
 def openclaw_home() -> Path:
     """Give the folder that OpenClaw uses as the home folder."""
-    named = os.environ.get("OPENCLAW_HOME", "").strip()
-    if named in ("", "undefined", "null"):
-        return Path.home()
-    return Path(named).expanduser().absolute()
+    return app_folder("OPENCLAW_HOME")
 
 
 def profile_folder() -> Path:
@@ -34,7 +32,7 @@ def read_config() -> object:
     """Give the config of our profile, or nothing when it cannot be read."""
     try:
         return json.loads(config_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, TutorError):
         return None
 
 

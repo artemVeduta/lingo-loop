@@ -601,6 +601,28 @@ def test_codex_is_gone(
     assert failure == "Codex is not found on this computer. | Install Codex, then run `tutor init`."
 
 
+def test_the_own_settings_of_a_person_with_no_claude_code(
+    codex: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    for path in codex.root.glob(".claude/**/*.md"):
+        path.unlink()
+    settings = codex.root / ".claude" / "settings.json"
+    settings.parent.mkdir(exist_ok=True)
+    settings.write_text("{}", encoding="utf-8")
+    computer.programs = ("codex",)
+    assert all("Claude" not in check.subject for check in run_checks(codex, computer, program))
+
+
+def test_a_folder_of_a_user_that_is_not_there(
+    codex: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("CODEX_HOME", "~invented-nobody/x")
+    assert any("no user invented-nobody" in line for line in _failures(codex, computer, program))
+
+
 def test_a_teacher_is_known_after_the_home_folder_moved(
     computer: FakeHostCommands, program: Path, home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

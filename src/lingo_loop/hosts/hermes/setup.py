@@ -17,7 +17,7 @@ from lingo_loop.hosts.base import (
     fill_marks,
     plugin_files,
     profile_checks,
-    server_entry,
+    profile_server_entry,
     started_programs,
 )
 from lingo_loop.hosts.hermes.events import profile_folder
@@ -107,7 +107,7 @@ class HermesSetup:
         self, folder: LearnerFolder, program: Path, commands: HostCommands
     ) -> list[HostConfig]:
         values: dict[str, object] = {
-            _SERVER: server_entry(folder, program, self.name),
+            _SERVER: profile_server_entry(folder, program, self.name, ["HERMES_HOME"]),
             "platform_toolsets.cli": ["tutor"],
             "platform_toolsets.telegram": ["tutor"],
             "tools.tool_search.enabled": False,

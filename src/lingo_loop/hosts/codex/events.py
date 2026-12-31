@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 import tomllib
 from pathlib import Path
 from typing import cast
 
+from lingo_loop.errors import TutorError
+from lingo_loop.folders import app_folder
 from lingo_loop.hosts.plugin_events import company_of, setting
 from lingo_loop.memory import HostEvent
 
@@ -16,7 +17,7 @@ _HOST = "codex"
 
 def codex_home() -> Path:
     """Give the folder of the settings of Codex."""
-    return Path(os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
+    return app_folder("CODEX_HOME")
 
 
 def ai_provider() -> str | None:
@@ -25,7 +26,7 @@ def ai_provider() -> str | None:
         config: object = tomllib.loads((codex_home() / "config.toml").read_text(encoding="utf-8"))
     except FileNotFoundError:
         config = {}
-    except (OSError, ValueError):
+    except (OSError, ValueError, TutorError):
         return None
     name = setting(config, "model_provider")
     provider = "openai" if name is None else name

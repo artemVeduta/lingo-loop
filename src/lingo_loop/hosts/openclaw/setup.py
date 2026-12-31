@@ -14,12 +14,11 @@ from lingo_loop.hosts.base import (
     fill_marks,
     plugin_files,
     profile_checks,
-    server_entry,
+    profile_server_entry,
     started_programs,
 )
 from lingo_loop.hosts.openclaw.events import (
     config_path,
-    openclaw_home,
     profile_folder,
     read_config,
 )
@@ -46,21 +45,14 @@ def _check_own_profile() -> None:
     found = [name for name in _NO_OWN_PROFILE if os.environ.get(name, "").strip()]
     if not found:
         return
-    verb = "takes" if len(found) == 1 else "take"
+    verb, noun = ("takes", "variable") if len(found) == 1 else ("take", "variables")
     without = " ".join(f"-u {name}" for name in found)
     raise TutorError(
         f"OpenClaw is not set up, because {' and '.join(found)} {verb} the place"
         " of its own profile.",
-        f"Remove the variable for the teacher: run `env {without} tutor init`,"
+        f"Remove the {noun} for the teacher: run `env {without} tutor init`,"
         " and start the lesson in the same way.",
     )
-
-
-def _server(folder: LearnerFolder, program: Path, host: str) -> dict[str, object]:
-    """Give the entry of the tool server, which does not get `OPENCLAW_HOME` from OpenClaw."""
-    entry = server_entry(folder, program, host)
-    home = openclaw_home()
-    return entry if home == Path.home() else entry | {"env": {"OPENCLAW_HOME": str(home)}}
 
 
 class OpenClawSetup:
@@ -97,7 +89,7 @@ class OpenClawSetup:
             "agents.defaults.compaction.memoryFlush.enabled": False,
             "tools.allow": ["tutor__*"],
             "tools.toolSearch": False,
-            _SERVER: _server(folder, program, self.name),
+            _SERVER: profile_server_entry(folder, program, self.name),
             "plugins.slots.memory": "none",
             _ENTRY: {
                 "enabled": True,

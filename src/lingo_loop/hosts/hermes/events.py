@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-import os
 from functools import partial
 from pathlib import Path
 
+from lingo_loop.errors import TutorError
+from lingo_loop.folders import app_folder
 from lingo_loop.hosts import plugin_events
 
 read_event = partial(plugin_events.read_event, "hermes")
@@ -13,7 +14,7 @@ read_event = partial(plugin_events.read_event, "hermes")
 
 def hermes_home() -> Path:
     """Give the home of Hermes, also when `HERMES_HOME` names one of its profiles."""
-    home = Path(os.environ.get("HERMES_HOME") or "~/.hermes").expanduser()
+    home = app_folder("HERMES_HOME")
     return home.parent.parent if home.parent.name == "profiles" else home
 
 
@@ -31,7 +32,7 @@ def ai_provider() -> str | None:
         config: object = YAML(typ="safe", pure=True).load(  # pyright: ignore[reportUnknownMemberType]
             profile_folder() / "config.yaml"
         )
-    except (OSError, ValueError, YAMLError):
+    except (OSError, ValueError, YAMLError, TutorError):
         return None
     return plugin_events.company_of(
         plugin_events.setting(config, "model", "provider"),
