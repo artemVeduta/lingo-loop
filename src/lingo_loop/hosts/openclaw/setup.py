@@ -67,7 +67,6 @@ class OpenClawSetup:
             "tools.toolSearch": False,
             _SERVER: server_entry(folder, program, self.name),
             "plugins.slots.memory": "none",
-            "plugins.entries.skill-workshop.enabled": False,
             _ENTRY: {
                 "enabled": True,
                 "hooks": {"allowConversationAccess": True},

@@ -675,7 +675,6 @@ OFF: dict[str, dict[str, object]] = {
         "plugins.slots.memory": "none",
         "agents.defaults.compaction.memoryFlush.enabled": False,
         "agents.defaults.skills": [],
-        "plugins.entries.skill-workshop.enabled": False,
     },
 }
 

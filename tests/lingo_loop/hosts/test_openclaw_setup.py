@@ -97,7 +97,6 @@ def test_our_keys(computer: FakeHostCommands, profile: Path) -> None:
         "tools.toolSearch": False,
         "mcp.servers.tutor": {"command": str(program), "args": args},
         "plugins.slots.memory": "none",
-        "plugins.entries.skill-workshop.enabled": False,
         "plugins.entries.lingo-loop": {
             "enabled": True,
             "hooks": {"allowConversationAccess": True},
