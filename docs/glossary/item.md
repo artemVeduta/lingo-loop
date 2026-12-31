@@ -1,7 +1,7 @@
 ---
 type: Glossary
 title: Item
-description: One thing that the teacher follows over time: a pattern or a saved word.
+description: "One thing that the teacher follows over time: a pattern or a saved word."
 timestamp: 2026-12-31
 tags: [teacher, memory]
 ---

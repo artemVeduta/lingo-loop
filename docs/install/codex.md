@@ -9,7 +9,7 @@ timestamp: 2026-12-31
 
 > Verification pending — not yet confirmed against a specific Codex CLI release. <!-- TODO: verify against current Codex CLI release, then set "Last verified: YYYY-MM-DD against Codex CLI vX.Y" -->
 
-> This page is for version 0.1.3, the old product. The new teacher supports Claude Code only,
+> This page is for version 0.1.5, the old product. The new teacher supports Claude Code only,
 > and its `tutor init` does not set up Codex. Support for Codex comes in a later version.
 
 ## Prerequisites
@@ -20,11 +20,11 @@ timestamp: 2026-12-31
 ## Step 0 — Install the tutor CLI
 
 ```bash
-uv tool install lingo-loop==0.1.3
+uv tool install lingo-loop==0.1.5
 tutor doctor --json
 
 # Install from source instead (fallback):
-# uv tool install "git+https://github.com/artemVeduta/lingo-loop@v0.1.2"
+# uv tool install "git+https://github.com/artemVeduta/lingo-loop@v0.1.5"
 ```
 
 > The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).
@@ -79,7 +79,7 @@ Should print your configured target language (default `"uk"`).
 ## Uninstall
 
 ```bash
-rm -rf ~/.codex/skills/tutor-setup ~/.codex/skills/tutor-vocab ~/.codex/skills/tutor-writing ~/.codex/skills/tutor-reading ~/.codex/skills/tutor-lesson ~/.codex/skills/tutor-progress ~/.codex/skills/tutor-judge
+rm -rf ~/.codex/skills/tutor-setup ~/.codex/skills/tutor-vocab ~/.codex/skills/tutor-writing ~/.codex/skills/tutor-reading ~/.codex/skills/tutor-lesson ~/.codex/skills/tutor-progress ~/.codex/skills/tutor-judge ~/.codex/skills/tutor-book
 uv tool uninstall lingo-loop
 ```
 

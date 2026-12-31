@@ -15,12 +15,13 @@ _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "＇": "'"})
 _MARKDOWN_MARKS = str.maketrans("", "", "*_`")
 _EMPHASIS_MARKS = str.maketrans("", "", "*`")
 _MACHINE_FORMS = (
-    r"\bverdict\s*:",
-    r"\bscore\s*:\s*\d+",
+    r"\bverdict\s*(?::|is\b)",
+    r"\bscore\s*(?::|is\b)\s*\d+",
     # Not a part of a date such as 8/10/2026.
     r"(?<![\d/])(?:10|\d)\s*/\s*10(?![\d/])",
-    r"\bI(?:'ve| have)?(?: just)? (?:saved|recorded) (?:your|this|that|the) "
-    r"(?:answer|mistake|message|reply|sentence|attempt|result|progress)s?\b",
+    r"\bI(?:'ve| have)?(?: just)? (?:saved|recorded) "
+    r"(?:it|(?:your|this|that|the) (?:answer|mistake|message|reply|sentence|attempt|result"
+    r"|progress|story|word|text)s?)\b",
     # A tag with an underscore, but not a part of a path.
     r"(?<![\w/.-])[a-z]+(?:_[a-z]+)+(?![\w/-])",
 )

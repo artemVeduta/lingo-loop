@@ -73,8 +73,10 @@ Then write anything, for example: hi
 - Do not use one learner folder from your computer and from a container of Docker Desktop on
   macOS or Windows. The memory file is safe only when all programs run on one system kernel. A
   container on Linux with a local mount is safe.
-- After you move the learner folder or install `lingo-loop` again in another place, run
-  `tutor init` again.
+- After you move the learner folder, give its new path to `tutor init`, for example
+  `LINGO_LOOP_HOME=~/english tutor init`. Set `LINGO_LOOP_HOME` for each later `tutor` command
+  too, else `tutor` uses `~/lingo-loop`.
+- After you install `lingo-loop` again in another place, run `tutor init` again.
 
 ## Your old history
 

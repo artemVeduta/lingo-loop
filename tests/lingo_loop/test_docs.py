@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from ruamel.yaml import YAML
 
 from lingo_loop.cli import main
 from lingo_loop.hosts.setup import HOSTS
@@ -49,6 +50,7 @@ def _words(page: Path) -> str:
     "fact",
     [
         "cd ~/lingo-loop && claude",
+        "LINGO_LOOP_HOME=~/english tutor init",
         "Yes, I trust this folder",
         "Called tutor",
         "Remembering this",
@@ -75,3 +77,21 @@ def test_claude_page_has(fact: str) -> None:
 )
 def test_privacy_page_has(fact: str) -> None:
     assert fact in _words(ROOT / "docs" / "privacy.md")
+
+
+@pytest.mark.parametrize("name", ["codex", "hermes", "openclaw"])
+def test_old_product_pages_install_the_version_that_they_describe(name: str) -> None:
+    page = _words(ROOT / "docs" / "install" / f"{name}.md")
+    assert "lingo-loop==0.1.5" in page
+    assert "lingo-loop@v0.1.5" in page
+    assert "0.1.3" not in page and "v0.1.2" not in page
+
+
+TERMS = [p for p in sorted((ROOT / "docs" / "glossary").glob("*.md")) if p.name != "index.md"]
+
+
+@pytest.mark.parametrize("page", TERMS, ids=lambda page: page.stem)
+def test_the_front_matter_of_a_term_is_yaml(page: Path) -> None:
+    _, front, _ = page.read_text(encoding="utf-8").split("---\n", 2)
+    found = YAML(typ="safe").load(front)
+    assert isinstance(found["description"], str)

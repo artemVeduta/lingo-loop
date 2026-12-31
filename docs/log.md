@@ -2,6 +2,9 @@
 
 ## 2026-12-31
 
+- **Update**: The [Codex](/install/codex.md), [Hermes](/install/hermes.md) and
+  [OpenClaw](/install/openclaw.md) pages install version 0.1.5, which has the skills that they
+  describe. [Claude Code install](/install/claude.md) gives the command for a moved learner folder.
 - **Update**: [Message](/glossary/message.md) says what an `unknown_form` message is.
 - **Update**: [Privacy](/privacy.md) and [Memory](/memory/index.md) say when a removed text can
   stay in the file, and [A new memory file](/decisions/new-memory-file.md) has the amendment
@@ -21,7 +24,7 @@
 - **Update**: [Claude Code install](/install/claude.md), [privacy](/privacy.md),
   [configuration](/configuration.md), [troubleshooting](/troubleshooting.md) and the
   [CLI index](/cli/index.md) describe the new teacher. The Codex, Hermes and OpenClaw pages say
-  that they are for version 0.1.3.
+  that they are for version 0.1.5.
 - **Update**: [Evals index](/evals/index.md) describes the new product, the flows and the model
   learner.
 - **Update**: [Evals index](/evals/index.md) gives the estimate after the baseline of the old

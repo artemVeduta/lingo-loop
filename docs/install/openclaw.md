@@ -9,7 +9,7 @@ timestamp: 2026-12-31
 
 > Verification pending — not yet confirmed against a specific OpenClaw release. <!-- TODO: verify against current OpenClaw release, then set "Last verified: YYYY-MM-DD against OpenClaw vX.Y" -->
 
-> This page is for version 0.1.3, the old product. The new teacher supports Claude Code only,
+> This page is for version 0.1.5, the old product. The new teacher supports Claude Code only,
 > and its `tutor init` does not set up OpenClaw. Support for OpenClaw comes in a later version.
 
 ## Prerequisites
@@ -20,7 +20,7 @@ timestamp: 2026-12-31
 ## Step 0 — Install the tutor CLI
 
 ```bash
-uv tool install lingo-loop==0.1.3
+uv tool install lingo-loop==0.1.5
 tutor doctor --json
 tutor init --provider openclaw --yes
 openclaw plugins install ~/.openclaw/plugins/lingo-loop --force
@@ -28,7 +28,7 @@ openclaw plugins enable language-tutor  # language-tutor is the OpenClaw plugin 
 openclaw plugins inspect language-tutor --runtime --json  # language-tutor is the OpenClaw plugin shipped by lingo-loop
 
 # Source tag fallback until the fixed package is available:
-# uv tool install "git+https://github.com/artemVeduta/lingo-loop@v0.1.2"
+# uv tool install "git+https://github.com/artemVeduta/lingo-loop@v0.1.5"
 ```
 
 > The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).

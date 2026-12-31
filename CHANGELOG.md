@@ -21,7 +21,7 @@ release section.
 - **Schemas:** `attempt_save.schema.json` and `attempt_grade.schema.json`.
 
 ### Changed
-- **Breaking:** `tutor init` and `tutor doctor` are new commands. `tutor init` sets up Claude Code only. Codex, Hermes and OpenClaw stay on version 0.1.3 until a later part.
+- **Breaking:** `tutor init` and `tutor doctor` are new commands. `tutor init` sets up Claude Code only. Codex, Hermes and OpenClaw stay on version 0.1.5 until a later part.
 - **Breaking:** `attempt save` fails validation without `support`.
 - **Breaking:** `ErrorTag` now names English error categories for Ukrainian, Russian, and Polish learners: `articles`, `prepositions`, `tense`, `verb_form`, `agreement`, `countability`, `pronouns`, `word_order`, `vocabulary`, `collocation`, `spelling`, `punctuation`, `uncategorized`. `case`, `aspect`, `animacy`, `verbs_of_motion`, and `interference` are removed.
 - **tutor-judge:** The skill carries the tag table and a root-cause rule. It no longer expects `allowed_error_tags` in input.

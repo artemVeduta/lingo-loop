@@ -42,7 +42,7 @@ Claude Code asks if you trust the folder. Select "Yes, I trust this folder".
 
 ## Other hosts
 
-The pages below are for version 0.1.3, the old product. The new teacher does not support these
+The pages below are for version 0.1.5, the old product. The new teacher does not support these
 hosts yet.
 
 - Codex — [`docs/install/codex.md`](docs/install/codex.md)
