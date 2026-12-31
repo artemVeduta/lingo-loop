@@ -108,7 +108,8 @@ into `SOUL.md`.
 Claude Code and Codex read their made files in the learner folder. Hermes and OpenClaw read
 them in their profile `english-teacher`, with a copy of our plugin. Before the files,
 `HostSetup.prepare` makes what must be there: Hermes makes its own profile, because it takes
-each folder that is there as a profile. The other hosts need nothing.
+each folder that is there as a profile. When that command is stopped, the new folder is removed,
+because the profile can have no key. The other hosts need nothing.
 
 `tutor init` records each file that it makes in `made-files.json`. It does not replace a file
 that is not in the list. A made file that a person changed is made again, and the changed file
