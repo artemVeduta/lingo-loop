@@ -80,9 +80,9 @@ rm -r ~/.hermes/profiles/english-teacher
 
 To keep the profile, delete `SOUL.md` and `plugins/lingo-loop/` in it. In its `config.yaml`,
 remove `mcp_servers.tutor`, `plugins.entries.lingo-loop` and `lingo-loop` in `plugins.enabled`.
-Also remove `platform_toolsets.cli` and `platform_toolsets.telegram`, else the profile has no
-tools. The other keys stay. `src/lingo_loop/hosts/hermes/setup.py` has each key that
-`tutor init` sets.
+Also remove `platform_toolsets.cli`, `platform_toolsets.telegram` and
+`agent.disabled_toolsets`, else the profile has no other tools. The other keys stay.
+`src/lingo_loop/hosts/hermes/setup.py` has each key that `tutor init` sets.
 
 While you keep `tutor`, `tutor doctor` can name the removed files, and
 `tutor init --provider hermes` makes them again. To remove the program too, run

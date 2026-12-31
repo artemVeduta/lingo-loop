@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ruamel.yaml import YAML, YAMLError
 
+from lingo_loop.errors import TutorError
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
 from lingo_loop.hosts.base import (
@@ -29,6 +30,34 @@ _SERVER = "mcp_servers.tutor"
 _SETTINGS = f"plugins.entries.{PLUGIN}.settings"
 # Hermes installs its own plugins in a new profile, and waits up to 120 seconds for them.
 _CREATE_SECONDS = 180
+# Hermes applies this list to each platform, also to one that has no list of its own.
+_TOOLSETS = [
+    "web",
+    "browser",
+    "terminal",
+    "file",
+    "code_execution",
+    "vision",
+    "video",
+    "image_gen",
+    "video_gen",
+    "x_search",
+    "tts",
+    "stt",
+    "skills",
+    "todo",
+    "kanban",
+    "memory",
+    "context_engine",
+    "session_search",
+    "connections",
+    "clarify",
+    "delegation",
+    "cronjob",
+    "discord",
+    "discord_admin",
+    "computer_use",
+]
 
 
 def _rules() -> Path:
@@ -84,7 +113,7 @@ class HermesSetup:
             "memory.memory_enabled": False,
             "memory.user_profile_enabled": False,
             "memory.nudge_interval": 0,
-            "agent.disabled_toolsets": ["memory", "session_search", "skills"],
+            "agent.disabled_toolsets": _TOOLSETS,
             "agent.task_completion_guidance": False,
             "agent.parallel_tool_call_guidance": False,
             "agent.environment_probe": False,
@@ -107,9 +136,13 @@ class HermesSetup:
                     + ["--no-skills", "--no-alias"],
                     seconds=_CREATE_SECONDS,
                 )
-            except BaseException:
+            except BaseException as stop:
                 # A profile that was stopped can have no key, and no person wrote in it.
                 shutil.rmtree(profile, ignore_errors=True)
+                if isinstance(stop, TutorError):
+                    # The failed command, run by hand, makes a profile that `tutor init` blocks.
+                    action = "Run `hermes doctor` to see the cause, then run `tutor init` again."
+                    raise TutorError(stop.summary, action) from stop
                 raise
             # The default text of Hermes is not a text of the person.
             _rules().unlink(missing_ok=True)

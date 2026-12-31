@@ -114,6 +114,8 @@ def test_one_chat_in_a_container(host: str, built_wheel: Path) -> None:
         model = YAML(typ="safe", pure=True).load(found["settings"]["config.yaml"])["model"]
         assert (model["default"], model["api_key"]) == (MODEL, KEY)
         assert f"INVENTED_API_KEY={KEY}" in found["settings"][".env"]
+        assert "discord" in found["platform_tools"]
+        assert all(tools == ["tutor"] for tools in found["platform_tools"].values())
 
     assert found["doctor"]["summary"] == "Everything works."
     assert all(line.startswith("OK") for line in found["doctor"]["details"])

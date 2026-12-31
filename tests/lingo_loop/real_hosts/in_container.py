@@ -31,11 +31,11 @@ TUTOR = HOME / ".local" / "bin" / "tutor"
 WORK = Path("/dev/shm/work")
 
 
-def run(*command: str | Path) -> str:
+def run(*command: str | Path, cwd: Path = LEARNER) -> str:
     """Give the output of a program, and stop with its text when it fails."""
     done = subprocess.run(
         [str(part) for part in command],
-        cwd=LEARNER,
+        cwd=cwd,
         capture_output=True,
         text=True,
         timeout=300,
@@ -132,6 +132,17 @@ class Hermes:
         files = {name: self.profile / name for name in ("config.yaml", ".env")}
         return {name: path.read_text() for name, path in files.items()}
 
+    def platform_tools(self) -> dict[str, list[str]]:
+        """Give the toolsets that Hermes gives to each of its platforms in our profile."""
+        code = (
+            "from hermes_cli.config import load_config;"
+            "from hermes_cli.tools_config import PLATFORMS, _get_platform_tools; import json;"
+            "print(json.dumps({p: sorted(_get_platform_tools(load_config(), p)) for p in PLATFORMS}))"
+        )
+        python = "/opt/hermes/.venv/bin/python3"
+        command = ("env", f"HERMES_HOME={self.profile}", python, "-c", code)
+        return json.loads(run(*command, cwd=Path("/opt/hermes")).splitlines()[-1])
+
 
 class OpenClaw:
     """The commands and the files of OpenClaw."""
@@ -194,6 +205,9 @@ class OpenClaw:
     def settings(self) -> dict[str, str]:
         return {}
 
+    def platform_tools(self) -> dict[str, list[str]]:
+        return {}
+
 
 def main() -> None:
     name, old_message, *messages = sys.argv[1:]
@@ -230,6 +244,7 @@ def main() -> None:
         "chats": rows(memory, "SELECT DISTINCT chat_id FROM messages"),
         "teacher_texts": rows(memory, "SELECT kind, text FROM teacher_texts"),
         "settings": host.settings(),
+        "platform_tools": host.platform_tools(),
         "doctor": json.loads(run(TUTOR, "doctor", "--json")),
         "again": json.loads(run(*init)),
     }

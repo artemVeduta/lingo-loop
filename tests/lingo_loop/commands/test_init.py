@@ -22,7 +22,7 @@ from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import database
 from lingo_loop.terminal.menu import KEY_LINE
 from tests.lingo_loop.commands.test_bot import install_bot, make_folder
-from tests.lingo_loop.fakes import FakeHostCommands, FakeHostSetup, FakeOrca
+from tests.lingo_loop.fakes import HERMES_TOOLSETS, FakeHostCommands, FakeHostSetup, FakeOrca
 from tests.lingo_loop.histories import claude_history, codex_session
 from tests.lingo_loop.memory import test_database
 from tests.lingo_loop.test_hook import fixture, hook
@@ -665,7 +665,7 @@ OFF: dict[str, dict[str, object]] = {
         "memory.memory_enabled": False,
         "memory.user_profile_enabled": False,
         "memory.nudge_interval": 0,
-        "agent.disabled_toolsets": ["memory", "session_search", "skills"],
+        "agent.disabled_toolsets": HERMES_TOOLSETS,
         "skills.creation_nudge_interval": 0,
         "skills.external_dirs": [],
         "auxiliary.background_review.enabled": False,

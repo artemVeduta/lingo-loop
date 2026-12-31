@@ -17,7 +17,7 @@ from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import tutor_program
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.teaching import teaching_text
-from tests.lingo_loop.fakes import FakeHostCommands
+from tests.lingo_loop.fakes import HERMES_TOOLSETS, FakeHostCommands
 
 PLUGIN_SOURCE = Path(hermes.__file__).parent / "plugin"
 ARGS = ["init", "--provider", "hermes", "--yes"]
@@ -114,7 +114,7 @@ def test_our_keys(computer: FakeHostCommands, profile: Path) -> None:
         "memory.memory_enabled": False,
         "memory.user_profile_enabled": False,
         "memory.nudge_interval": 0,
-        "agent.disabled_toolsets": ["memory", "session_search", "skills"],
+        "agent.disabled_toolsets": HERMES_TOOLSETS,
         "agent.task_completion_guidance": False,
         "agent.parallel_tool_call_guidance": False,
         "agent.environment_probe": False,
@@ -172,14 +172,19 @@ def test_a_stop_after_the_profile(
     assert (profile / "SOUL.md").exists() and not list(profile.rglob("*.old"))
 
 
-@pytest.mark.parametrize(
-    "stop", [TutorError("The command `hermes` failed.", RUN_INIT), KeyboardInterrupt()]
-)
+FAILED = TutorError("The command `hermes` failed.", "Run `hermes profile create` in a terminal.")
+
+
+@pytest.mark.parametrize("stop", [FAILED, KeyboardInterrupt()])
 def test_a_stop_while_hermes_makes_the_profile(
     computer: FakeHostCommands, profile: Path, stop: BaseException
 ) -> None:
     computer.hermes_stops = stop
-    assert CliRunner().invoke(main, ARGS).exit_code == 1
+    failed = CliRunner().invoke(main, ARGS)
+    assert failed.exit_code == 1
+    if stop is FAILED:
+        assert "Run `hermes doctor` to see the cause, then run `tutor init` again." in failed.output
+        assert "profile create" not in failed.output
     assert not profile.exists()
     result = _init()
     assert computer.hermes_calls == [CREATE, CREATE]

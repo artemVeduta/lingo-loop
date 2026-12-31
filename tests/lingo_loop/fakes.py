@@ -45,6 +45,36 @@ def calls_of(program: Path) -> list[tuple[list[str], dict[str, object]]]:
     return [(args, json.loads(raw)) for args, raw in map(json.loads, lines)]
 
 
+# The toolsets that a person can turn on or off in Hermes 1.1.2.
+HERMES_TOOLSETS = [
+    "web",
+    "browser",
+    "terminal",
+    "file",
+    "code_execution",
+    "vision",
+    "video",
+    "image_gen",
+    "video_gen",
+    "x_search",
+    "tts",
+    "stt",
+    "skills",
+    "todo",
+    "kanban",
+    "memory",
+    "context_engine",
+    "session_search",
+    "connections",
+    "clarify",
+    "delegation",
+    "cronjob",
+    "discord",
+    "discord_admin",
+    "computer_use",
+]
+
+
 class FakeOrca:
     """An Orca that keeps its bots and automations, with the JSON forms of Orca 1.4.326."""
 
