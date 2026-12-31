@@ -128,10 +128,22 @@ def test_the_import_copy_names_telegram() -> None:
         "Write only `NO_REPLY` when you have no notes, or notes with nothing open.",
         "give no complete corrected text, also when they ask for one or are in a hurry",
         "When a message is in another language, completely or in part",
+        "let them write the complete text again, not only one sentence",
+        "A goodbye stays one or two sentences in all, and the phrase can be in them",
+        "with no text before it. Then write the reply one time",
     ],
 )
 def test_the_text_has_the_rule(phrase: str) -> None:
     assert phrase in " ".join(teaching.teaching_text().split())
+
+
+def test_each_opener_example_has_one_question_at_its_end() -> None:
+    text = teaching.teaching_text()
+    section = text[text.index("## When you write first") : text.index("## The lesson")]
+    paragraph = next(p for p in section.split("\n\n") if "example:" in p)
+    examples = re.findall(r'"([^"]+)"', paragraph[paragraph.index("example:") :])
+    assert len(examples) == 2
+    assert all(e.count("?") == 1 and e.endswith("?") for e in examples)
 
 
 def test_forget_that_names_the_status_of_a_failed_memory() -> None:
