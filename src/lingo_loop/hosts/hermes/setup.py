@@ -57,6 +57,8 @@ _TOOLSETS = [
     "discord",
     "discord_admin",
     "computer_use",
+    # A plugin that Hermes installs in a new profile adds this one.
+    "mobile_device",
 ]
 
 

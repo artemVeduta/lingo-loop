@@ -72,6 +72,7 @@ HERMES_TOOLSETS = [
     "discord",
     "discord_admin",
     "computer_use",
+    "mobile_device",
 ]
 
 
