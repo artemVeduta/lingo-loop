@@ -1,20 +1,26 @@
 from __future__ import annotations
 
 import json
+import re
+import shlex
 import shutil
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
 import click
 import pytest
 from click.testing import CliRunner, Result
+from ruamel.yaml import YAML
 
+from lingo_loop import teaching
 from lingo_loop.cli import main
 from lingo_loop.commands import doctor, init
 from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import tutor_program
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import database
+from lingo_loop.terminal.menu import KEY_LINE
 from tests.lingo_loop.commands.test_bot import install_bot, make_folder
 from tests.lingo_loop.fakes import FakeHostCommands, FakeHostSetup, FakeOrca
 from tests.lingo_loop.histories import claude_history, codex_session
@@ -28,15 +34,17 @@ NO_HOST = (
     "Install Claude Code, Codex, Hermes or OpenClaw, then run `tutor init` again.\n"
 )
 
-Computer = Callable[..., None]
+Computer = Callable[..., FakeHostCommands]
 
 
 @pytest.fixture(autouse=True)
 def computer(monkeypatch: pytest.MonkeyPatch) -> Computer:
     """Give the command a computer with a terminal and the fake programs."""
 
-    def has(**facts: object) -> None:
-        monkeypatch.setattr(init, "RealHostCommands", lambda: FakeHostCommands(**facts))  # pyright: ignore[reportArgumentType]
+    def has(**facts: object) -> FakeHostCommands:
+        fake = FakeHostCommands(**facts)  # pyright: ignore[reportArgumentType]
+        monkeypatch.setattr(init, "RealHostCommands", lambda: fake)
+        return fake
 
     has()
     monkeypatch.setattr(init, "has_terminal", lambda: True)
@@ -467,3 +475,305 @@ def test_no_host_left_writes_no_memory(
     assert result.exit_code == 1
     assert "The fake app was not prepared." in result.stdout
     assert list(home.iterdir()) == []
+
+
+NEW_HOSTS = ("codex", "hermes", "openclaw")
+PROFILE_HOSTS = ("hermes", "openclaw")
+READY = "Your teacher is ready. Start a lesson:"
+UPDATED = "Everything is up to date."
+
+
+def _three(computer: Computer) -> FakeHostCommands:
+    """Give the command a computer with Codex, Hermes and OpenClaw."""
+    return computer(programs=("codex", "openclaw"), hermes=True)
+
+
+def _of(*hosts: str) -> list[str]:
+    return ["init", *(word for host in hosts for word in ("--provider", host)), "--yes"]
+
+
+def _profile(host: str) -> Path:
+    if host == "hermes":
+        return Path.home() / ".hermes" / "profiles" / "english-teacher"
+    return Path.home() / ".openclaw-english-teacher"
+
+
+def _soul(host: str) -> Path:
+    return _profile(host) / ("SOUL.md" if host == "hermes" else "workspace/SOUL.md")
+
+
+def _rules(host: str) -> Path:
+    return current_folder().root / "AGENTS.md" if host == "codex" else _soul(host)
+
+
+def _config(host: str) -> Path:
+    if host == "codex":
+        return current_folder().root / ".codex" / "config.toml"
+    return _profile(host) / ("config.yaml" if host == "hermes" else "openclaw.json")
+
+
+def _read(path: Path) -> dict[str, object]:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".toml":
+        return tomllib.loads(text)
+    if path.suffix == ".json":
+        return json.loads(text)
+    return YAML(typ="safe", pure=True).load(text)  # pyright: ignore[reportUnknownMemberType]
+
+
+def _value(data: object, key: str) -> object:
+    for part in key.split("."):
+        assert isinstance(data, dict), key
+        data = data[part]  # pyright: ignore[reportUnknownVariableType]
+    return data  # pyright: ignore[reportUnknownVariableType]
+
+
+def _write(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _files(root: Path) -> dict[Path, bytes]:
+    return {path: path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+
+def _start(host: str) -> str:
+    if host == "codex":
+        return f"cd {shlex.quote(str(current_folder().root))} && codex"
+    if host == "hermes":
+        workspace = shlex.quote(str(_profile(host) / "workspace"))
+        return f"hermes -p english-teacher --in {workspace} chat"
+    return "openclaw --profile english-teacher chat"
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_the_result_of_each_host(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
+) -> None:
+    _three(computer)
+    monkeypatch.setattr(init, "has_terminal", lambda: False)
+    result = _run(monkeypatch, args=_of(host))
+    assert result.exit_code == 0, result.output
+    assert result.stdout.startswith(f"{READY}\n")
+    assert f"\n{_start(host)}\nThen write anything, for example: hi\n" in result.stdout
+    assert KEY_LINE not in result.stdout
+    assert [h for h in NEW_HOSTS if _rules(h).exists()] == [host]
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_a_changed_rule_comes_into_the_file(
+    home: Path, monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
+) -> None:
+    _three(computer)
+    assert _run(monkeypatch, args=_of(host)).exit_code == 0
+    changed = _write(home / "teacher.md", "Speak slowly.\n")
+    monkeypatch.setattr(teaching, "TEACHER", changed)
+    result = _run(monkeypatch, args=_of(host))
+    assert result.exit_code == 0, result.output
+    assert "Speak slowly." in _rules(host).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_a_moved_folder_of_a_host(
+    home: Path, monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
+) -> None:
+    _three(computer)
+    assert _run(monkeypatch, args=_of(host)).exit_code == 0
+    old = current_folder().root
+    new = old.rename(home / "moved")
+    monkeypatch.setenv("LINGO_LOOP_HOME", str(new))
+    result = _run(monkeypatch, ENTER, args=INIT)
+    assert result.exit_code == 0, result.output
+    texts = {p: data for p, data in _files(home).items() if p.suffix != ".sqlite3"}
+    assert [path for path, data in texts.items() if str(old).encode() in data] == []
+    assert str(new) in _config(host).read_text(encoding="utf-8")
+
+
+def _codex_person() -> Path:
+    text = 'model = "my-model"\nmodel_reasoning_effort = "high"\n'
+    return _write(Path.home() / ".codex" / "config.toml", f"{text}[features]\nmemories = true\n")
+
+
+def _hermes_person() -> Path:
+    config = {
+        "model": {"default": "my-model", "provider": "anthropic"},
+        "agent": {"reasoning_effort": "high"},
+        "memory": {"memory_enabled": True, "user_profile_enabled": True},
+        "skills": {"external_dirs": ["~/.codex/skills"]},
+    }
+    return _write(_config("hermes"), json.dumps(config))
+
+
+def _openclaw_person() -> Path:
+    defaults = {
+        "model": "anthropic/my-model",
+        "thinkingDefault": "high",
+        "skills": ["tutor-vocab"],
+    }
+    config = {"agents": {"defaults": defaults}, "plugins": {"slots": {"memory": "memory-core"}}}
+    return _write(_config("openclaw"), json.dumps(config))
+
+
+PERSONS = {
+    "codex": (_codex_person, ["model", "model_reasoning_effort"]),
+    "hermes": (_hermes_person, ["model.default", "agent.reasoning_effort"]),
+    "openclaw": (_openclaw_person, ["agents.defaults.model", "agents.defaults.thinkingDefault"]),
+}
+
+
+def _names(data: object) -> list[str]:
+    """Give the name of each key of a config, at each depth."""
+    if not isinstance(data, dict):
+        return []
+    found: dict[str, object] = data  # pyright: ignore[reportUnknownVariableType]
+    return [name for key, value in found.items() for name in (key, *_names(value))]
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_no_model_and_no_effort(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
+) -> None:
+    commands = _three(computer)
+    make, keys = PERSONS[host]
+    person = make()
+    mine = [_value(_read(person), key) for key in keys]
+    assert _run(monkeypatch, args=_of(host)).exit_code == 0
+
+    assert [_value(_read(person), key) for key in keys] == mine
+    folder, program = current_folder(), tutor_program()
+    made = HOSTS[host].files(folder, program, commands)
+    assert all("my-model" not in file.path.read_text(encoding="utf-8") for file in made)
+    configs = HOSTS[host].configs(folder, program, commands)
+    set_keys = [key for config in configs for key in _names(dict(config.values))]
+    set_keys += [key for config in configs for key in (*config.values, *config.members)]
+    for file in made:
+        if file.path.suffix in (".toml", ".json"):
+            set_keys += _names(_read(file.path))
+    assert set_keys
+    assert not [k for k in set_keys if re.search("model|effort|reasoning|thinking", k, re.I)]
+
+
+OFF: dict[str, dict[str, object]] = {
+    "codex": {
+        "features.memories": False,
+        "memories.generate_memories": False,
+        "memories.use_memories": False,
+        "skills.include_instructions": False,
+    },
+    "hermes": {
+        "memory.memory_enabled": False,
+        "memory.user_profile_enabled": False,
+        "memory.nudge_interval": 0,
+        "agent.disabled_toolsets": ["memory", "session_search", "skills"],
+        "skills.creation_nudge_interval": 0,
+        "skills.external_dirs": [],
+        "auxiliary.background_review.enabled": False,
+        "curator.enabled": False,
+    },
+    "openclaw": {
+        "plugins.slots.memory": "none",
+        "agents.defaults.compaction.memoryFlush.enabled": False,
+        "agents.defaults.skills": [],
+        "plugins.entries.skill-workshop.enabled": False,
+    },
+}
+
+
+@pytest.mark.parametrize("host", NEW_HOSTS)
+def test_the_host_memory_and_the_old_skills_are_off(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
+) -> None:
+    _three(computer)
+    PERSONS[host][0]()
+    result = _run(monkeypatch, args=_of(host))
+    assert result.exit_code == 0, result.output
+    config = _read(_config(host))
+    assert {key: _value(config, key) for key in OFF[host]} == OFF[host]
+
+
+def test_the_old_skills_stay(
+    home: Path, monkeypatch: pytest.MonkeyPatch, computer: Computer
+) -> None:
+    _three(computer)
+    for folder in (".codex", ".hermes", ".openclaw"):
+        _write(home / folder / "skills" / "tutor-setup" / "SKILL.md", f"old skill of {folder}\n")
+    _write(home / ".hermes" / "profiles" / "lingo-loop" / "SOUL.md", "old profile\n")
+    old = _files(home)
+    result = _run(monkeypatch, args=_of(*NEW_HOSTS))
+    assert result.exit_code == 0, result.output
+    assert {path: path.read_bytes() for path in old} == old
+
+
+@pytest.mark.parametrize("host", PROFILE_HOSTS)
+def test_no_host_config_in_the_list(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
+) -> None:
+    _three(computer)
+    assert _run(monkeypatch, args=_of(host)).exit_code == 0
+    assert _config(host).is_file()
+    made = json.loads(current_folder().made_files.read_bytes())
+    assert made
+    assert not [key for key in made if key.endswith(("config.yaml", "openclaw.json"))]
+
+
+@pytest.mark.parametrize("host", PROFILE_HOSTS)
+def test_a_soul_of_the_person(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
+) -> None:
+    commands = computer(programs=("codex", "openclaw"), hermes=host == "hermes")
+    soul = _write(_soul(host), "My own soul.")
+    before = _files(_profile(host))
+    result = _run(monkeypatch, ENTER, args=INIT)
+    assert result.exit_code == 1, result.output
+    assert f"the file {soul} is not from lingo-loop" in result.stdout
+    assert _files(_profile(host)) == before
+    assert commands.hermes_calls == []
+    assert _rules("codex").is_file()
+    assert _start("codex") in result.stdout
+
+
+def test_nothing_to_change(monkeypatch: pytest.MonkeyPatch, computer: Computer) -> None:
+    _three(computer)
+    assert _run(monkeypatch, args=_of(*NEW_HOSTS)).exit_code == 0
+    result = _run(monkeypatch, ENTER)
+    assert result.exit_code == 0, result.output
+    starts = "".join(f"{_start(host)}\n" for host in NEW_HOSTS)
+    assert result.stdout.endswith(f"{UPDATED}\n{starts}")
+
+
+@pytest.mark.parametrize("key", [ESC, CTRL_C], ids=["esc", "ctrl_c"])
+def test_escape_changes_nothing(
+    home: Path, monkeypatch: pytest.MonkeyPatch, computer: Computer, key: str
+) -> None:
+    commands = _three(computer)
+    result = _run(monkeypatch, key)
+    assert result.exit_code == 1
+    assert all(label in result.stdout for label in ("Codex", "Hermes", "OpenClaw"))
+    assert list(home.iterdir()) == []
+    assert commands.hermes_calls == []
+
+
+@pytest.mark.parametrize(
+    "host, made",
+    [
+        ("codex", "AGENTS.md"),
+        ("hermes", "SOUL.md"),
+        ("hermes", "plugins/lingo-loop/__init__.py"),
+        ("openclaw", "workspace/SOUL.md"),
+        ("openclaw", "lingo-loop-plugin/index.js"),
+    ],
+)
+def test_a_note_in_a_made_file(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str, made: str
+) -> None:
+    _three(computer)
+    assert _run(monkeypatch, args=_of(host)).exit_code == 0
+    path = (current_folder().root if host == "codex" else _profile(host)) / made
+    good = path.read_text(encoding="utf-8")
+    path.write_text(f"{good}my note\n", encoding="utf-8")
+    result = _run(monkeypatch, args=_of(host))
+    assert result.exit_code == 0, result.output
+    assert path.read_text(encoding="utf-8") == good
+    assert len([line for line in result.stdout.splitlines() if f"{path}.old" in line]) == 1
+    assert path.with_name(f"{path.name}.old").read_text(encoding="utf-8").endswith("my note\n")

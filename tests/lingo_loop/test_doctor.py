@@ -11,6 +11,7 @@ from click.testing import CliRunner, Result
 
 from lingo_loop.cli import main
 from lingo_loop.commands import doctor as command
+from lingo_loop.commands import init
 from lingo_loop.doctor import run_checks
 from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import apply, make_plan
@@ -535,3 +536,37 @@ def test_codex_is_gone(
     computer.programs = ()
     (failure,) = _failures(codex, computer, program)
     assert failure == "Codex is not found on this computer. | Install Codex, then run `tutor init`."
+
+
+@pytest.mark.parametrize("installed", [False, True], ids=["no program", "the three programs"])
+def test_no_teacher_in_the_new_hosts(
+    folder: LearnerFolder, computer: FakeHostCommands, program: Path, installed: bool
+) -> None:
+    if installed:
+        computer.programs = ("claude", "codex", "openclaw")
+        computer.hermes = True
+    checks = run_checks(folder, computer, program)
+    assert all(check.ok for check in checks)
+    names = ("Codex", "Hermes", "OpenClaw")
+    assert not [check for check in checks if any(name in check.subject for name in names)]
+
+
+def test_all_works_with_the_new_hosts(
+    computer: FakeHostCommands, program: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    computer.programs = ("codex", "openclaw")
+    computer.hermes = True
+    hooks = str(current_folder().root / ".codex" / "hooks.json")
+    computer.trust = [{"sourcePath": hooks, "trustStatus": "trusted"}] * 3
+    monkeypatch.setattr(init, "RealHostCommands", lambda: computer)
+    monkeypatch.setattr(init, "tutor_program", lambda: program)
+    providers = ["--provider", "codex", "--provider", "hermes", "--provider", "openclaw"]
+    done = CliRunner().invoke(main, ["init", *providers, "--yes"])
+    assert done.exit_code == 0, done.output
+    result = _doctor()
+    assert result.exit_code == 0, result.output
+    *lines, last = result.stdout.splitlines()
+    assert all(line.startswith("OK  ") for line in lines)
+    for name in ("Codex", "Hermes", "OpenClaw"):
+        assert any(name in line for line in lines)
+    assert last == "Everything works."
