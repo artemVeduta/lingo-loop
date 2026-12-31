@@ -62,3 +62,27 @@ def test_fixed_copy_with_a_missing_fact_stops(name: str) -> None:
 def test_the_teaching_text_has_each_sentence_for_the_chat() -> None:
     text = teaching.teaching_text()
     assert [name for name, s in COPY.items() if name != "init_notice" and s not in text] == []
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "BRING BACK",
+        "LEARNED",
+        "at most 2 old patterns and 3 saved words",
+        "one old pattern in a short lesson",
+        "never say that it is a review",
+        "in a new situation",
+        "explained",
+        "call recall with progress",
+        "call recall with about_me",
+        "It's too early for a fair comparison.",
+    ],
+)
+def test_the_text_has_the_rule(phrase: str) -> None:
+    assert phrase in " ".join(teaching.teaching_text().split())
+
+
+def test_open_is_no_ground_for_a_pointer() -> None:
+    text = " ".join(teaching.teaching_text().split())
+    assert "You may never have explained it" not in text
