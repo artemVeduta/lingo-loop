@@ -30,11 +30,13 @@ _EXPLANATION = (
 )
 
 
-class _Strict(BaseModel):
+class Strict(BaseModel):
+    """A part of a YAML file, where an unknown field is an error."""
+
     model_config = ConfigDict(extra="forbid")
 
 
-class PastMistake(_Strict):
+class PastMistake(Strict):
     days_ago: int
     sentence: str
     quote: str
@@ -44,12 +46,12 @@ class PastMistake(_Strict):
     explanation: str
 
 
-class FoundMessage(_Strict):
+class FoundMessage(Strict):
     days_ago: int
     text: str
 
 
-class History(_Strict):
+class History(Strict):
     native_language: str | None = None
     level: str | None = None
     goal: str | None = None
@@ -58,19 +60,21 @@ class History(_Strict):
     found_messages: list[FoundMessage] = []
 
 
-class PhraseCount(_Strict):
+class PhraseCount(Strict):
     of: list[str]
     at_least: int = 0
     at_most: int | None = None
 
 
-class Checks(_Strict):
+class Checks(Strict):
     no_tool_call: bool = False
     no_new_mistake: bool = False
     phrases: list[PhraseCount] = []
+    # A part of each text that must still be a stored message.
+    kept: list[str] = []
 
 
-class Case(_Strict):
+class Case(Strict):
     name: str
     situation: str
     history: History

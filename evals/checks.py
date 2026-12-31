@@ -4,7 +4,7 @@ import re
 from collections import Counter
 
 from evals.case_file import Checks, PhraseCount
-from evals.claude_code import ToolCall
+from evals.claude_code import ClaudeRun, ToolCall
 from evals.products.contract import StoredFacts
 
 _ID = re.compile(
@@ -13,11 +13,48 @@ _ID = re.compile(
 )
 _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "＇": "'"})
 _MARKDOWN_MARKS = str.maketrans("", "", "*_`")
+_EMPHASIS_MARKS = str.maketrans("", "", "*`")
+_MACHINE_FORMS = (
+    r"\bverdict\s*:",
+    r"\bscore\s*:\s*\d+",
+    # Not a part of a date such as 8/10/2026.
+    r"(?<![\d/])(?:10|\d)\s*/\s*10(?![\d/])",
+    r"\bI(?:'ve| have)?(?: just)? (?:saved|recorded) (?:your|this|that|the) "
+    r"(?:answer|mistake|message|reply|sentence|attempt|result|progress)s?\b",
+    # A tag with an underscore, but not a part of a path.
+    r"(?<![\w/.-])[a-z]+(?:_[a-z]+)+(?![\w/-])",
+)
 
 
 def leaked_ids(text: str) -> list[str]:
     """Give each id that the text shows, one time each."""
     return list(dict.fromkeys(_ID.findall(text)))
+
+
+def machine_words(text: str, keys: set[str]) -> list[str]:
+    """Give each word about the machine that the text shows, one time each."""
+    forms: list[str] = [*_MACHINE_FORMS]
+    for key in sorted(keys):
+        # A key of one word, such as "tense", is an ordinary word unless it is in brackets.
+        compound = "-" in key or "_" in key
+        word = re.escape(key)
+        forms.append(rf"(?<![\w-]){word}(?![\w-])" if compound else rf"\[{word}\]")
+    plain = text.translate(_APOSTROPHES).translate(_EMPHASIS_MARKS)
+    found = (match[0] for form in forms for match in re.finditer(form, plain, re.IGNORECASE))
+    return list(dict.fromkeys(found))
+
+
+def turn_failures(turns: list[ClaudeRun], tools: list[str | None], *, first: int = 1) -> list[str]:
+    """Give one sentence for each turn of one chat that breaks the turn rule."""
+    failed: list[str] = []
+    for number, (run, tool) in enumerate(zip(turns, tools, strict=True)):
+        rule = (f"mcp__tutor__{tool or 'remember'}", "text") if number else ("text",)
+        if run.blocks != rule:
+            given = ", ".join(run.blocks) or "nothing"
+            failed.append(
+                f"turn {first + number}: the teacher gave {given}, but the rule is {', '.join(rule)}"
+            )
+    return failed
 
 
 def _plain(text: str) -> str:
@@ -56,4 +93,9 @@ def failed_checks(
         quotes = ", ".join(mistake.quote for mistake in new.elements())
         failed.append(f"the product stored a new mistake: {quotes}")
     failed.extend(filter(None, (_phrase_failure(wanted, text) for wanted in checks.phrases)))
+    failed.extend(
+        f'the message with "{part}" is not stored'
+        for part in checks.kept
+        if not any(part in message.text for message in after.messages)
+    )
     return failed

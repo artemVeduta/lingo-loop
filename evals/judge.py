@@ -11,8 +11,9 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from evals import EvalError
-from evals.case_file import Case, load_case, load_yaml, shared_questions
+from evals.case_file import Case, History, load_case, load_yaml, shared_questions
 from evals.claude_code import ClaudeRun, Runner, clean_env, run_claude
+from evals.flow_file import Event, Flow, Turn
 from evals.settings import EVALS, JUDGE_MODEL, JUDGE_SECONDS, JUDGE_USD
 
 JUDGE_TEXT = """\
@@ -83,15 +84,17 @@ def questions_of(case: Case) -> list[str]:
     return [*case.questions, *shared_questions(explains=case.explains)]
 
 
-def judge_input(case: Case, reply: str) -> str:
+def judge_input(
+    situation: str, history: History, chat: list[dict[str, str]], questions: list[str]
+) -> str:
     """Give the chat as JSON data, then the numbered questions."""
-    chat = {
-        "situation": case.situation,
-        "what_the_teacher_knew": case.history.model_dump(exclude_defaults=True),
-        "chat": [{"learner": case.message}, {"teacher": reply}],
+    data = {
+        "situation": situation,
+        "what_the_teacher_knew": history.model_dump(exclude_defaults=True),
+        "chat": chat,
     }
-    questions = "\n".join(f"{n}. {text}" for n, text in enumerate(questions_of(case), 1))
-    return f"{json.dumps(chat, ensure_ascii=False, indent=2)}\n\nQuestions:\n{questions}"
+    numbered = "\n".join(f"{n}. {text}" for n, text in enumerate(questions, 1))
+    return f"{json.dumps(data, ensure_ascii=False, indent=2)}\n\nQuestions:\n{numbered}"
 
 
 def _read_answers(run: ClaudeRun, count: int) -> list[Answer]:
@@ -113,12 +116,12 @@ def _read_answers(run: ClaudeRun, count: int) -> list[Answer]:
     return answers
 
 
-def ask_judge(case: Case, reply: str, *, run: Runner = run_claude) -> Verdict:
-    """Ask all questions of the case in one call with no tools."""
+def _ask(prompt: str, count: int, run: Runner) -> Verdict:
+    """Ask all questions in one call with no tools."""
     schema = json.dumps(_Answers.model_json_schema())
     with TemporaryDirectory() as folder:
         result = run(
-            judge_input(case, reply),
+            prompt,
             folder=Path(folder),
             model=JUDGE_MODEL,
             effort="medium",
@@ -131,10 +134,39 @@ def ask_judge(case: Case, reply: str, *, run: Runner = run_claude) -> Verdict:
             env=clean_env(None, {}),
         )
     try:
-        answers, problem = _read_answers(result, len(questions_of(case))), None
+        answers, problem = _read_answers(result, count), None
     except ValueError as error:
         answers, problem = [], str(error)
     return Verdict(answers, result.usd, result.models, problem, result.host_version)
+
+
+def ask_judge(case: Case, reply: str, *, run: Runner = run_claude) -> Verdict:
+    """Judge the one reply of a case."""
+    questions = questions_of(case)
+    chat = [{"learner": case.message}, {"teacher": reply}]
+    prompt = judge_input(case.situation, case.history, chat, questions)
+    return _ask(prompt, len(questions), run)
+
+
+def _numbered_chat(turns: list[Turn | Event]) -> list[dict[str, str]]:
+    """Give the chat of a flow, where the number of a message counts no event."""
+    chat: list[dict[str, str]] = []
+    number = 0
+    for turn in turns:
+        if isinstance(turn, Turn):
+            number += 1
+            chat.append({f"learner {number}": turn.message})
+            chat.append({f"teacher {number}": turn.run.text})
+        else:
+            chat.append({"event": turn})
+    return chat
+
+
+def ask_flow_judge(flow: Flow, turns: list[Turn | Event], *, run: Runner = run_claude) -> Verdict:
+    """Judge the complete chat of a flow with the questions of its sheet."""
+    chat = _numbered_chat(turns)
+    prompt = judge_input(flow.situation, flow.history, chat, flow.questions)
+    return _ask(prompt, len(flow.questions), run)
 
 
 def _case_questions(evals: Path, name: str) -> list[str]:

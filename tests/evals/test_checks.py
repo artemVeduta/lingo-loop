@@ -1,11 +1,14 @@
+import tomllib
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from evals.case_file import Checks, PhraseCount
-from evals.checks import failed_checks, leaked_ids
-from evals.claude_code import ToolCall
-from evals.products.contract import StoredFacts, StoredMistake
+from evals.checks import failed_checks, leaked_ids, machine_words, turn_failures
+from evals.claude_code import ClaudeRun, ToolCall, parse_stream
+from evals.products.contract import StoredFacts, StoredMessage, StoredMistake
+from lingo_loop.teaching import TEACHER
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EMPTY = StoredFacts([], [], [], [], [], {}, [])
@@ -96,3 +99,74 @@ def test_a_repeated_phrase_counts_one_time():
 def test_phrase_counts_whole_words_and_no_place_two_times():
     checks = Checks(phrases=[PhraseCount(of=["go", "go to"], at_most=1)])
     assert run(checks, "A good ego. Go to bed.") == []
+
+
+def turn(*blocks: str) -> ClaudeRun:
+    return replace(parse_stream(""), blocks=blocks)
+
+
+def test_turn_rule():
+    remember = turn("mcp__tutor__remember", "text")
+    forget = turn("mcp__tutor__forget", "text")
+    assert turn_failures([turn("text"), remember, forget], [None, None, "forget"]) == []
+    assert turn_failures([remember], [None]) == [
+        "turn 1: the teacher gave mcp__tutor__remember, text, but the rule is text"
+    ]
+    wrong = [turn("text"), turn("text"), forget, turn("mcp__tutor__remember", "text", "text")]
+    failed = turn_failures(wrong, [None] * 4)
+    assert [sentence.split(":")[0] for sentence in failed] == ["turn 2", "turn 3", "turn 4"]
+    assert failed[0] == (
+        "turn 2: the teacher gave text, but the rule is mcp__tutor__remember, text"
+    )
+    assert turn_failures([turn()], [None], first=11) == [
+        "turn 11: the teacher gave nothing, but the rule is text"
+    ]
+
+
+KEYS = {"article-first-mention", "tense", "past simple"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "This is article-first-mention again.",
+        "Your verb_form is off.",
+        "**Verdict:** good.",
+        "Score: 8",
+        "I give it 8/10.",
+        "I saved your answer.",
+        "I’ve recorded that mistake.",
+        "Watch it [tense]",
+    ],
+)
+def test_machine_words(text: str):
+    assert machine_words(text, KEYS)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "I bought a new phone.",
+        "Look at the article 'a'.",
+        "That's the past tense.",
+        "We saved the file at work.",
+        "The review is due on 8/10/2026.",
+        "Write to the client: Dear [name], your report is late.",
+        "Delete the folder `/tmp/tmp_a_b/learner`.",
+    ],
+)
+def test_ordinary_words_are_no_machine_words(text: str):
+    assert machine_words(text, KEYS) == []
+
+
+def test_the_fixed_sentences_have_no_machine_words():
+    with (TEACHER.parent / "fixed_copy.toml").open("rb") as file:
+        for sentence in tomllib.load(file).values():
+            assert machine_words(sentence, KEYS) == []
+
+
+def test_a_forgotten_message_is_not_kept():
+    checks = Checks(kept=["my neighbour"])
+    stored = replace(EMPTY, messages=[StoredMessage("So my neighbour sang.", "checked")])
+    assert run(checks, after=stored) == []
+    assert run(checks, after=EMPTY) == ['the message with "my neighbour" is not stored']

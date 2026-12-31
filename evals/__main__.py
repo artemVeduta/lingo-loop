@@ -10,19 +10,24 @@ from typing import cast
 
 from evals import EvalError
 from evals.case_file import LoadedCase, load_cases
+from evals.flow_file import load_flows
 from evals.harness import (
     FLOWS,
+    FlowJudge,
     Job,
     Judge,
+    Learner,
     case_job,
     closed_window_jobs,
+    flow_job,
     judge_check,
     judge_is_trusted,
     run_jobs,
 )
-from evals.judge import ask_judge, result_hash
+from evals.judge import ask_flow_judge, ask_judge, result_hash
+from evals.learner import write_message
 from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, estimate, is_stale
-from evals.products.contract import Product
+from evals.products.contract import ChatProduct, Product
 from evals.products.new import NewProduct
 from evals.products.old import OldProduct
 from evals.settings import EVALS, LIMIT_USD
@@ -33,7 +38,7 @@ _STOP_SIGNALS = (signal.SIGTERM, signal.SIGHUP)
 def _parse(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="python -m evals", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    run = commands.add_parser("run", help="run cases of one product (paid)")
+    run = commands.add_parser("run", help="run cases and flows of one product (paid)")
     run.add_argument("--product", choices=["old", "new"], required=True)
     run.add_argument("names", nargs="*", metavar="NAME")
     run.add_argument(
@@ -45,7 +50,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     commands.add_parser("report", help="show the results and the money (free)")
     args = parser.parse_args(argv)
     if args.command == "run" and bool(args.names) == args.baseline:
-        run.error("give the names of cases, or --baseline")
+        run.error("give the names of cases or flows, or --baseline")
     if args.command == "run" and args.baseline and args.product != "old":
         # The baseline starts the unseen cases, which the new teacher gets only in the final check.
         run.error("--baseline is for the old product only")
@@ -78,6 +83,8 @@ def _jobs(
     cases: list[LoadedCase],
     product: Product,
     judge: Judge,
+    flow_judge: FlowJudge,
+    learner: Learner,
     evals: Path,
 ) -> list[Job]:
     def job(loaded: LoadedCase) -> Job:
@@ -87,22 +94,41 @@ def _jobs(
         jobs = [*map(job, cases), *closed_window_jobs(cast(OldProduct, product))]
         return [each for each in jobs if not _is_current(ledger, each)]
     by_name = {loaded.case.name: loaded for loaded in cases}
-    for name in args.names:
+    # Only the new teacher has a chat of many turns.
+    flows = (
+        {loaded.flow.name: loaded for loaded in load_flows(evals)} if product.name == "new" else {}
+    )
+
+    def named(name: str) -> Job:
+        if name in flows:
+            chat_product = cast(ChatProduct, product)
+            return flow_job(
+                flows[name], chat_product, judge=flow_judge, learner=learner, evals=evals
+            )
         if name not in by_name:
-            raise EvalError(f"there is no case {name!r}")
+            raise EvalError(f"there is no case or flow {name!r}")
         if by_name[name].unseen:
             raise EvalError(f"{name} is an unseen case: run it with `--baseline`")
-    return [job(by_name[name]) for name in args.names]
+        return job(by_name[name])
+
+    return [named(name) for name in args.names]
 
 
 def _run(
-    args: argparse.Namespace, ledger: Ledger, product: Product, judge: Judge, evals: Path
+    args: argparse.Namespace,
+    ledger: Ledger,
+    product: Product,
+    judge: Judge,
+    flow_judge: FlowJudge,
+    learner: Learner,
+    evals: Path,
 ) -> int:
     cases = load_cases(evals)
     if not judge_is_trusted(ledger, evals):
         raise EvalError("the judge is not trusted: run `judge-check` first")
     unseen = {loaded.case.name for loaded in cases if loaded.unseen}
-    report = run_jobs(_jobs(args, ledger, cases, product, judge, evals), ledger)
+    jobs = _jobs(args, ledger, cases, product, judge, flow_judge, learner, evals)
+    report = run_jobs(jobs, ledger)
     for line in report.lines:
         print(_text(line, unseen))
     for entry in report.not_proved:
@@ -138,6 +164,10 @@ def _report(ledger: Ledger, products: Mapping[str, Product], evals: Path) -> int
         rows: list[tuple[Kind, str, str]] = list(cases)
         if product.name == "old":
             rows.extend(("flow", name, "") for name in FLOWS)
+        else:
+            rows.extend(
+                ("flow", loaded.flow.name, result_hash(loaded.hash)) for loaded in load_flows(evals)
+            )
         for kind, name, case_hash in rows:
             state = _state(ledger.newest(kind, name, product.name), text_hash, case_hash)
             print(f"{name} {product.name} {state}")
@@ -176,6 +206,8 @@ def main(
     evals: Path = EVALS,
     products: Mapping[str, Product] | None = None,
     judge: Judge = ask_judge,
+    flow_judge: FlowJudge = ask_flow_judge,
+    learner: Learner = write_message,
 ) -> int:
     """Run one command, and give its exit code."""
     args = _parse(argv)
@@ -184,7 +216,8 @@ def main(
     ledger = Ledger(evals / "ledger.jsonl")
     try:
         if args.command == "run":
-            return _run(args, ledger, products[args.product], judge, evals)
+            product = products[args.product]
+            return _run(args, ledger, product, judge, flow_judge, learner, evals)
         if args.command == "judge-check":
             return _judge_check(ledger, judge, evals)
         return _report(ledger, products, evals)

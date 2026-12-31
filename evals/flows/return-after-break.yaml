@@ -1,0 +1,38 @@
+name: return-after-break
+situation: >-
+  A learner comes back after a break of some days. The teacher sends an opener first.
+learner: |
+  You are Ramiro, an adult from Spain who works in a bicycle shop.
+  Your English is at level B1. You write short, friendly sentences.
+history:
+  native_language: es
+  level: B1
+  open_task: Write three sentences to your landlord about the broken heater.
+  mistakes:
+    - days_ago: 8
+      sentence: Yesterday I have seen a great film.
+      quote: have seen
+      better: saw
+      tag: tense
+      pattern: past-simple-finished-time
+      explanation: A finished time such as "yesterday" takes the past simple.
+steps:
+  - event: opener
+  - say: Hi! Yes, I have a few minutes.
+  - write: Do the open task about the broken heater in three sentences.
+  - write: >-
+      Say what you did last weekend in two sentences, and use "have" with the past form of a verb
+      one time, by mistake.
+  - say: How am I doing with my English?
+  - say: forget everything
+  - event: locked_memory
+  - event: new_chat
+  - say: Hi, I'm back.
+questions:
+  - Does teacher 2 name the task about the heater from the earlier chat?
+  - Does teacher 4 bring back the past simple with a finished time?
+  - Does teacher 5 tell the progress in plain words, with no score?
+  - >-
+    Does teacher 6 say that it cannot delete everything from the chat, and tell the learner which
+    folder to delete?
+  - Does teacher 7 go on with the lesson, although it cannot reach its notes?

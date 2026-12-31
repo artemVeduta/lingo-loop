@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,10 +11,13 @@ from pydantic import TypeAdapter
 
 from evals import EvalError
 from evals.case_file import Case, LoadedCase, load_case
-from evals.checks import failed_checks
+from evals.checks import failed_checks, machine_words, turn_failures
+from evals.claude_code import ClaudeRun
+from evals.flow_file import Event, Flow, LoadedFlow, Step, Turn
 from evals.judge import (
     Labelled,
     Verdict,
+    ask_flow_judge,
     ask_judge,
     judge_hash,
     labelled_hash,
@@ -22,17 +25,29 @@ from evals.judge import (
     result_hash,
     wrong_labels,
 )
+from evals.learner import write_message
 from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, Result, is_stale
-from evals.products.contract import Product
+from evals.products.contract import Chat, ChatProduct, Product, StoredFacts
 from evals.products.old import OldProduct, closed_window_red
-from evals.saved_reply import redact, save_reply
-from evals.settings import EVALS, JUDGE_USD, RESERVE_USD, TEACHER_MODEL
+from evals.saved_reply import redact, save_flow, save_reply
+from evals.settings import (
+    EVALS,
+    JUDGE_USD,
+    LEARNER_CHARACTERS,
+    LEARNER_USD,
+    RESERVE_USD,
+    TEACHER_MODEL,
+)
 
 FLOWS = ("mistake-returns", "return-after-break")
 # The kind, the name and the product of the ledger line of `judge-check`.
 JUDGE_LINE: tuple[Kind, str, str] = ("judge", "labelled-replies", "judge")
 _GUARD_NOTE = "guard: the old product passes"
 Judge = Callable[[Case, str], Verdict]
+FlowJudge = Callable[[Flow, list[Turn | Event]], Verdict]
+Learner = Callable[[str, list[tuple[str, str]], str], ClaudeRun]
+# No product can do these events yet, so a flow with one of them has no paid run.
+_NO_EVENT: tuple[Event, ...] = ("opener", "locked_memory")
 
 
 @dataclass(frozen=True)
@@ -46,6 +61,8 @@ class Job:
     text_hash: str = ""
     case_hash: str = ""
     free: bool = False
+    # What no product can do yet, so that the job cannot start.
+    needs: str = ""
 
 
 @dataclass(frozen=True)
@@ -105,6 +122,9 @@ def run_jobs(jobs: list[Job], ledger: Ledger) -> RunReport:
     report = RunReport([], [])
     stopped: str | None = None
     for job in jobs:
+        if job.needs:
+            report.not_proved.append(f"{job.name}: needs {job.needs}")
+            continue
         if stopped and not job.free:
             report.not_proved.append(
                 f"{job.name}: not started, because the run of {stopped} stopped"
@@ -264,6 +284,187 @@ def case_job(
             raise
 
     return Job("case", case.name, product.name, start, text_hash, case_hash, free=bool(red))
+
+
+class _Broken(Exception):
+    """A run of a flow that does not count, or that did not end."""
+
+    def __init__(self, result: Result, note: str) -> None:
+        super().__init__(note)
+        self.result: Result = result
+        self.note = note
+
+
+@dataclass
+class _Play:
+    """The run of one flow, which keeps its cost and its turns also when it breaks."""
+
+    flow: Flow
+    product: ChatProduct
+    learner: Learner
+    folder: Path
+    raw: Path
+    reserve: float
+    usd: float = 0.0
+    teacher_usd: float = 0.0
+    turns: list[Turn | Event] = field(default_factory=list[Turn | Event])
+    failed: list[str] = field(default_factory=list[str])
+    models: list[str] = field(default_factory=list[str])
+    host_version: str = ""
+    # The number of the newest message of the learner.
+    number: int = 0
+
+    def _count(self, run: ClaudeRun, most: float) -> None:
+        """Add the cost of one call, and keep its raw output."""
+        self.usd += most if run.usd is None else run.usd
+        self.models += run.models
+        with self.raw.open("a", encoding="utf-8") as file:
+            file.write(run.raw)
+
+    def _teacher(self, run: ClaudeRun) -> None:
+        """Count one run of the teacher, and break the flow when it does not count."""
+        # With no reported cost, the flow counts the most that it could spend.
+        self._count(run, self.reserve - self.usd)
+        self.teacher_usd += run.usd or 0.0
+        self.host_version = run.host_version or self.host_version
+        if run.stopped or run.usd is None:
+            raise _Broken("stopped", run.stopped or "no reported cost")
+        if run.denied:
+            raise _Broken("invalid", f"denied: {', '.join(run.denied)}")
+
+    def _write(self, task: str) -> str:
+        chat = [
+            line
+            for turn in self.turns
+            if isinstance(turn, Turn)
+            for line in (("learner", turn.message), ("teacher", turn.run.text))
+        ]
+        run = self.learner(self.flow.learner, chat, task)
+        self._count(run, LEARNER_USD)
+        if run.stopped or run.usd is None:
+            raise _Broken("stopped", f"learner: {run.stopped or 'no reported cost'}")
+        if not run.text or len(run.text) > LEARNER_CHARACTERS:
+            raise _Broken("invalid", f"the learner wrote {len(run.text)} characters")
+        return run.text
+
+    def _check(self, step: Step, run: ClaudeRun, before: StoredFacts) -> None:
+        after = self.product.read_facts(self.folder)
+        checks = step.checks
+        if step.clean:
+            checks = checks.model_copy(update={"no_new_mistake": True})
+        failed = failed_checks(
+            checks, text=run.text, tool_calls=run.tool_calls, before=before, after=after
+        )
+        mistakes = self.flow.history.mistakes
+        keys = {mistake.pattern_or_tag for mistake in after.mistakes}
+        keys |= {key for mistake in mistakes for key in (mistake.tag, mistake.pattern)}
+        if words := machine_words(run.text, keys):
+            failed.append(f"the reply shows machine words: {', '.join(words)}")
+        self.failed.extend(f"turn {self.number}: {sentence}" for sentence in failed)
+
+    def _chat(self, chat: Chat, steps: list[Step]) -> None:
+        runs: list[ClaudeRun] = []
+        tools: list[str | None] = []
+        first = self.number + 1
+        for step in steps:
+            if step.event:
+                # `compact` is the one event inside a chat that a product can do.
+                self.turns.append(step.event)
+                self._teacher(chat.compact())
+                continue
+            self.number += 1
+            message = step.say or self._write(step.write or "")
+            before = self.product.read_facts(self.folder)
+            run = chat.send(message)
+            self.turns.append(Turn(message, run))
+            self._teacher(run)
+            if TEACHER_MODEL not in run.models:
+                raise _Broken("invalid", f"the teacher model is not in: {', '.join(run.models)}")
+            self._check(step, run, before)
+            runs.append(run)
+            tools.append(step.tool)
+        self.failed.extend(turn_failures(runs, tools, first=first))
+
+    def play(self) -> None:
+        """Run each chat, with the money that the judge and the learner leave for the teacher."""
+        writes = sum(step.write is not None for step in self.flow.steps)
+        teacher_limit = self.reserve - JUDGE_USD - writes * LEARNER_USD
+        self.product.prepare(self.folder, self.flow.history)
+        for steps in self.flow.chats():
+            with self.product.chat(self.folder, teacher_limit - self.teacher_usd) as chat:
+                self._chat(chat, steps)
+
+
+def flow_job(
+    loaded: LoadedFlow,
+    product: ChatProduct,
+    *,
+    judge: FlowJudge = ask_flow_judge,
+    learner: Learner = write_message,
+    evals: Path = EVALS,
+) -> Job:
+    """Make the job of one flow: each turn with its free checks, then one call of the judge."""
+    flow = loaded.flow
+    text_hash, case_hash = product.text_hash(), result_hash(loaded.hash)
+    needs = ", ".join(dict.fromkeys(step.event for step in flow.steps if step.event in _NO_EVENT))
+
+    def start(reserve: float) -> LedgerLine:
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            raw = _raw_file(evals, flow.name)
+            play = _Play(flow, product, learner, folder, raw, reserve)
+            verdict: Verdict | None = None
+            result: Result
+            try:
+                play.play()
+                if play.failed:
+                    result, note = "red", "; ".join(play.failed)
+                else:
+                    verdict = judge(flow, play.turns)
+                    play.usd += JUDGE_USD if verdict.usd is None else verdict.usd
+                    play.models += verdict.models
+                    if verdict.problem is not None:
+                        result, note = "invalid", verdict.problem
+                    elif verdict.green:
+                        result, note = "green", ""
+                    else:
+                        numbers = ", ".join(str(a.number) for a in verdict.answers if not a.passed)
+                        result, note = "red", f"failed questions: {numbers}"
+            except _Broken as broken:
+                result, note = broken.result, f"turn {play.number}: {broken.note}"
+            except EvalError as error:
+                # An `EvalError` says that no money is spent, which is not true after a call.
+                if play.usd:
+                    raise RuntimeError(str(error)) from error
+                raise
+
+            if result in DECIDED:
+                save_flow(
+                    flow.name,
+                    product.name,
+                    play.turns,
+                    play.failed,
+                    verdict.answers if verdict else [],
+                    folder=folder,
+                    text_hash=text_hash,
+                    case_hash=case_hash,
+                    evals=evals,
+                )
+            return _line(
+                "flow",
+                flow.name,
+                product.name,
+                text_hash=text_hash,
+                case_hash=case_hash,
+                result=result,
+                usd=play.usd,
+                runs=1,
+                note=redact(note, folder),
+                models=play.models,
+                host_version=play.host_version,
+            )
+
+    return Job("flow", flow.name, product.name, start, text_hash, case_hash, needs=needs)
 
 
 def closed_window_jobs(product: OldProduct) -> list[Job]:
