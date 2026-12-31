@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from datetime import date
 
+import pytest
+
+from lingo_loop.memory import items
 from lingo_loop.memory.items import Item, by_need, read_items
 
 from .conftest import insert, memory_at, take
@@ -31,6 +34,20 @@ def test_items_come_newest_first_with_their_uses() -> None:
     (use,) = pattern.uses
     assert use.sentence == "Yesterday I bought new phone."
     assert (use.day, use.origin, use.right, use.unaided) == (date(2026, 3, 2), "live", False, True)
+
+
+def test_a_sentence_is_cut_only_when_it_is_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    take("2026-03-02T10:00:00Z", "message", PHONE)
+    remember("2026-03-02T10:00:00Z", messages=[PHONE], mistakes=[mistake()])
+
+    def cut(text: str, quote: str) -> str:
+        raise AssertionError("a sentence was cut")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(items, "sentence_with", cut)
+        ((use,),) = [item.uses for item in _read()]
+
+    assert use.sentence == "Yesterday I bought new phone."
 
 
 def test_only_uses_before_the_day_count() -> None:

@@ -14,7 +14,7 @@ from lingo_loop.memory.schedule import Standing, standing
 
 @dataclass(frozen=True)
 class ItemUse:
-    """One use of one item, with the sentence of its message."""
+    """One use of one item, with the text of its message."""
 
     message_id: int
     sent_at: str
@@ -25,7 +25,12 @@ class ItemUse:
     better: str | None
     changes_meaning: bool
     unaided: bool
-    sentence: str
+    text: str
+
+    @property
+    def sentence(self) -> str:
+        """Cut the sentence on each read, because a text shows only a few of the uses."""
+        return sentence_with(self.text, self.quote)
 
     @property
     def age(self) -> tuple[str, int]:
@@ -93,7 +98,7 @@ def read_items(db: sqlite3.Connection) -> tuple[Item, ...]:
                 better=better,
                 changes_meaning=bool(meaning),
                 unaided=bool(unaided),
-                sentence=sentence_with(text, quote),
+                text=text,
             )
         )
     return tuple(
