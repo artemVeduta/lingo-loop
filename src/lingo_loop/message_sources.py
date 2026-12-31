@@ -9,6 +9,8 @@ from pathlib import Path
 
 from lingo_loop.hosts.claude_code import history as claude_code
 from lingo_loop.hosts.codex import history as codex
+from lingo_loop.hosts.hermes import history as hermes
+from lingo_loop.hosts.openclaw import history as openclaw
 from lingo_loop.hosts.opencode import history as opencode
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import FoundMessage, FoundSource
@@ -19,6 +21,8 @@ _READERS: dict[str, _Reader] = {
     "claude_code": claude_code.read_history,
     "codex": codex.read_history,
     "opencode": opencode.read_history,
+    "hermes": hermes.read_history,
+    "openclaw": openclaw.read_history,
 }
 _TEMPORARY = ("/tmp", "/var/tmp", "/private/tmp", "/var/folders", "/private/var/folders")
 # A text with one of these starts is a command, or a note of a program and not of the person.

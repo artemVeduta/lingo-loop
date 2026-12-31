@@ -19,9 +19,10 @@ from mcp.client.stdio import StdioServerParameters
 from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import CANNOT_KEEP, CANNOT_READ, FoundMessage, FoundSource, open_memory
+from lingo_loop.teaching import fixed_copy
 from lingo_loop.tool_server import PROVIDERS
 from tests.lingo_loop.fakes import FakeHostCommands
-from tests.lingo_loop.histories import claude_history
+from tests.lingo_loop.histories import claude_history, hermes_database, openclaw_database
 from tests.lingo_loop.memory import test_database
 from tests.lingo_loop.test_hook import TUTOR, clock, hook, make
 
@@ -166,6 +167,8 @@ def test_wrong_type_names_the_field(folder: LearnerFolder) -> None:
 
 
 OLD_TEXT = "I am agree with this plan."
+SIX_HERMES = "I am agree with this idea."
+SIX_OPENCLAW = "She have two cats at home."
 
 
 def test_count_and_import(folder: LearnerFolder) -> None:
@@ -177,6 +180,8 @@ def test_count_and_import(folder: LearnerFolder) -> None:
         "Claude Code: 2",
         "Codex: not found",
         "OpenCode: not found",
+        "Hermes: not found",
+        "OpenClaw: not found",
         "limit: 300",
         "AI provider: Anthropic",
     ]
@@ -289,6 +294,95 @@ def test_the_provider_of_codex_in_a_count(folder: LearnerFolder) -> None:
     ((_, text),) = answers(folder, ("import_messages", {"action": "count"}), args=args)
 
     assert "AI provider: OpenAI" in text.splitlines()
+
+
+def test_import_from_hermes_and_openclaw(folder: LearnerFolder) -> None:
+    make(folder)
+    home = folder.root.parent
+    plain = "I has two question about it."
+    secret = "My password is hunter2x and I am agree."
+    typed = [SIX_HERMES, secret]
+    hermes_database(
+        home / ".hermes",
+        [{"id": "s1", "cwd": "/invented/work"}],
+        [{"content": text} for text in typed]
+        + [{"role": role, "content": plain} for role in ("assistant", "tool")],
+    )
+    openclaw_database(
+        home / ".openclaw",
+        messages=[{"text": SIX_OPENCLAW}, {"text": secret.replace("agree", "sure")}]
+        + [{"role": role, "text": plain} for role in ("assistant", "toolResult")],
+    )
+    ((_, counted),) = answers(folder, ("import_messages", {"action": "count"}))
+    assert {"Hermes: 2", "OpenClaw: 2"} <= set(counted.splitlines())
+    hook(folder, "message", json.dumps({"session_id": "s", "prompt_id": "p", "prompt": "yes ok"}))
+    call = {"action": "import", "sources": ["hermes", "openclaw"], "yes": "yes ok"}
+    ((is_error, imported),) = answers(folder, ("import_messages", call))
+    assert not is_error
+    assert "stored: 4" in imported.splitlines()
+    with closing(sqlite3.connect(folder.memory)) as db:
+        found = db.execute("SELECT text FROM messages WHERE origin = 'imported'").fetchall()
+    assert sorted(text for (text,) in found) == sorted(
+        [
+            SIX_HERMES,
+            SIX_OPENCLAW,
+            "My password is [removed] and I am agree.",
+            "My password is [removed] and I am sure.",
+        ]
+    )
+
+
+def test_an_import_of_no_source_is_refused(folder: LearnerFolder) -> None:
+    make(folder)
+    call = {"action": "import", "sources": [], "yes": "yes please"}
+    ((is_error, text),) = answers(folder, ("import_messages", call))
+    assert is_error
+    assert text == "sources: name at least one source to import"
+
+
+def test_the_sentences_about_the_new_hosts() -> None:
+    assert fixed_copy("import_nothing") == (
+        "I looked for messages from Claude Code, Codex, OpenCode, Hermes and OpenClaw, and"
+        " there's nothing I can use. What you write here is enough."
+    )
+    for host in ("Hermes", "OpenClaw"):
+        assert fixed_copy("import_skipped", source=host) == (
+            f"I couldn't open the {host} messages, so I skipped them."
+        )
+
+
+def _provider_config(host: str, home: Path, provider: str) -> None:
+    """Write the config of a host that names the provider."""
+    path, text = {
+        "codex": (".codex/config.toml", f'model_provider = "{provider}"\n'),
+        "hermes": (
+            ".hermes/profiles/english-teacher/config.yaml",
+            f"model:\n  provider: {provider}\n",
+        ),
+        "openclaw": (
+            ".openclaw-english-teacher/openclaw.json",
+            json.dumps({"agents": {"defaults": {"model": f"{provider}/invented"}}}),
+        ),
+    }[host]
+    (home / path).parent.mkdir(parents=True)
+    (home / path).write_text(text, encoding="utf-8")
+
+
+@pytest.mark.parametrize("host", ["codex", "hermes", "openclaw"])
+@pytest.mark.parametrize(
+    ("provider", "named"), [("anthropic", "Anthropic"), ("my-proxy", "not known, set up in {}")]
+)
+def test_the_provider_of_a_host_in_a_count(
+    folder: LearnerFolder, host: str, provider: str, named: str
+) -> None:
+    make(folder)
+    _provider_config(host, folder.root.parent, provider)
+    args = _args(folder, host=host)
+
+    ((_, text),) = answers(folder, ("import_messages", {"action": "count"}), args=args)
+
+    label = {"codex": "Codex", "hermes": "Hermes", "openclaw": "OpenClaw"}[host]
+    assert f"AI provider: {named.format(label)}" in text.splitlines()
 
 
 def test_each_host_has_a_provider() -> None:

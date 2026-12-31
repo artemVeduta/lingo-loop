@@ -8,17 +8,13 @@ from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 
-from lingo_loop.hosts.history import CannotRead, blocks, json_object, millisecond_time
+from lingo_loop.hosts.history import CannotRead, blocks, decoded, json_object, millisecond_time
 from lingo_loop.memory import FoundMessage
 
 # `opencode run` of the older tables denies these three, and the newer tables have no such mark.
 _RUN_DENIES = {"question", "plan_enter", "plan_exit"}
 
 _Row = tuple[str | None, str, object]  # folder, text, milliseconds
-
-
-def _decoded(raw: bytes) -> str:
-    return raw.decode(errors="replace")
 
 
 def _is_run(permission: object) -> bool:
@@ -98,7 +94,7 @@ def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     try:
         with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True)) as db:
             db.row_factory = sqlite3.Row
-            db.text_factory = _decoded
+            db.text_factory = decoded
             tables = {name for (name,) in db.execute("SELECT name FROM sqlite_master")}
             dropped = _dropped_sessions(db, tables)
             for needed, layout in _LAYOUTS:

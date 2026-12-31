@@ -126,5 +126,107 @@ def opencode_database(
     return path
 
 
+def hermes_database(
+    root: Path,
+    sessions: Sequence[Record] = ({"id": "s1"},),
+    messages: Sequence[Record] = (),
+) -> Path:
+    """Make the database of one home or profile of Hermes, where a record changes fields."""
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / "state.db"
+    db = sqlite3.connect(path)
+    db.execute(
+        "CREATE TABLE sessions (id TEXT PRIMARY KEY, source TEXT NOT NULL, created_source TEXT,"
+        " parent_session_id TEXT, chat_type TEXT, cwd TEXT)"
+    )
+    db.execute(
+        "CREATE TABLE messages (session_id TEXT NOT NULL, role TEXT NOT NULL, content TEXT,"
+        " timestamp REAL NOT NULL, _compressed_summary INTEGER NOT NULL DEFAULT 0)"
+    )
+    for row in sessions:
+        full = {
+            "source": "cli",
+            "created_source": "cli",
+            "parent_session_id": None,
+            "chat_type": "dm",
+            "cwd": WORK,
+        } | row
+        db.execute(
+            "INSERT INTO sessions VALUES"
+            " (:id, :source, :created_source, :parent_session_id, :chat_type, :cwd)",
+            full,
+        )
+    for row in messages:
+        full = {
+            "session_id": "s1",
+            "role": "user",
+            "timestamp": MILLISECONDS / 1000,
+            "_compressed_summary": 0,
+        } | row
+        db.execute(
+            "INSERT INTO messages VALUES"
+            " (:session_id, :role, :content, :timestamp, :_compressed_summary)",
+            full,
+        )
+    db.commit()
+    db.close()
+    return path
+
+
+def openclaw_database(
+    root: Path,
+    sessions: Sequence[Record] = ({"id": "s1"},),
+    messages: Sequence[Record] = (),
+    agent: str = "main",
+) -> Path:
+    """Make the database of one agent of OpenClaw, where a record changes fields."""
+    path = root / "agents" / agent / "agent" / "openclaw-agent.sqlite"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.execute(
+        "CREATE TABLE session_nodes"
+        " (session_key TEXT PRIMARY KEY, created_via TEXT, spawned_by TEXT)"
+    )
+    db.execute(
+        "CREATE TABLE session_windows (session_id TEXT PRIMARY KEY, session_key TEXT NOT NULL,"
+        " chat_type TEXT, channel TEXT, hook_external_content_source TEXT, spawned_by TEXT)"
+    )
+    db.execute(
+        "CREATE TABLE transcript_events"
+        " (session_id TEXT NOT NULL, seq INTEGER NOT NULL, event_json TEXT, event_zstd BLOB)"
+    )
+    db.execute(
+        "CREATE VIRTUAL TABLE session_transcript_fts USING fts5(text, session_id UNINDEXED,"
+        " message_id UNINDEXED, role UNINDEXED, timestamp UNINDEXED)"
+    )
+    for row in sessions:
+        full = {
+            "key": f"agent:{agent}:{row['id']}",
+            "created_via": None,
+            "spawned_by": None,
+            "chat_type": "direct",
+            "channel": None,
+            "hook": None,
+            "event": json.dumps({"type": "session", "cwd": row.get("cwd", WORK)}),
+        } | row
+        db.execute("INSERT INTO session_nodes VALUES (:key, :created_via, :spawned_by)", full)
+        db.execute(
+            "INSERT INTO session_windows VALUES"
+            " (:id, :key, :chat_type, :channel, :hook, :spawned_by)",
+            full,
+        )
+        # A long event is compressed, and then it has no plain JSON.
+        db.execute("INSERT INTO transcript_events VALUES (:id, 0, :event, NULL)", full)
+    for number, row in enumerate(messages):
+        full = {"session_id": "s1", "role": "user", "timestamp": float(MILLISECONDS)} | row
+        db.execute(
+            "INSERT INTO session_transcript_fts VALUES (?, ?, ?, ?, ?)",
+            (full["text"], full["session_id"], f"m{number}", full["role"], full["timestamp"]),
+        )
+    db.commit()
+    db.close()
+    return path
+
+
 def _data(data: object) -> str:
     return data if isinstance(data, str) else json.dumps(data)

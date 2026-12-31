@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+from contextlib import nullcontext
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,8 @@ from .histories import (
     codex_item,
     codex_meta,
     codex_session,
+    hermes_database,
+    openclaw_database,
     opencode_database,
     typed,
 )
@@ -96,6 +99,8 @@ def test_the_variable_of_a_host_wins(home: Path, monkeypatch: pytest.MonkeyPatch
         ("claude_code", 1),
         ("codex", 1),
         ("opencode", 1),
+        ("hermes", "not found"),
+        ("openclaw", "not found"),
     ]
 
 
@@ -104,7 +109,10 @@ def test_the_folders_of_home(home: Path, monkeypatch: pytest.MonkeyPatch) -> Non
         monkeypatch.delenv(name)
     histories(home / ".claude", home / ".codex", home / ".local" / "share", 1)
 
-    assert [count for _, count in counts(find_messages(current_folder()))] == [1, 1, 1]
+    hermes_database(home / ".hermes", messages=[{"content": SIX}])
+    openclaw_database(home / ".openclaw", messages=[{"text": SIX}])
+
+    assert [count for _, count in counts(find_messages(current_folder()))] == [1] * 5
 
 
 def test_problems_have_names(invented_home: Path) -> None:
@@ -117,7 +125,27 @@ def test_problems_have_names(invented_home: Path) -> None:
         ("claude_code", 2),
         ("codex", "not found"),
         ("opencode", "cannot read"),
+        ("hermes", "not found"),
+        ("openclaw", "not found"),
     ]
+
+
+@pytest.mark.parametrize("name", ["hermes", "openclaw"])
+@pytest.mark.parametrize("fault", ["damaged", "locked"])
+def test_a_fault_of_a_new_host(home: Path, name: str, fault: str) -> None:
+    claude_history(home / ".claude", *[SIX] * 25)
+    path = (
+        hermes_database(home / ".hermes")
+        if name == "hermes"
+        else openclaw_database(home / ".openclaw")
+    )
+    if fault == "damaged":
+        path.write_text("this is no database", encoding="utf-8")
+
+    with closed(path) if fault == "locked" else nullcontext():
+        found = counts(find_messages(current_folder(), ["claude_code", name]))
+
+    assert found == [("claude_code", 25), (name, "cannot read")]
 
 
 @pytest.mark.parametrize(

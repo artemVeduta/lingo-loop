@@ -90,7 +90,8 @@ _TOOLS = {
     ),
     "import_messages": _Tool(
         "Importing messages",
-        "Counts or imports old messages of the learner from Claude Code, Codex and OpenCode."
+        "Counts or imports old messages of the learner from Claude Code, Codex, OpenCode,"
+        " Hermes and OpenClaw."
         " count answers with the number of each source, the limit and the AI provider."
         " import needs the yes of the learner, and answers with the numbers and the newest batch.",
         ImportCall,

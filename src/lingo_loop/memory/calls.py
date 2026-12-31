@@ -183,7 +183,7 @@ class RecallCall(_Input):
 
 class ImportCall(_Input):
     action: Literal["count", "import"] = Field(description="count the messages, or import them")
-    sources: list[Literal["claude_code", "codex", "opencode"]] = Field(
+    sources: list[Literal["claude_code", "codex", "opencode", "hermes", "openclaw"]] = Field(
         [], description="sources; empty means all for count and is refused for import"
     )
     yes: str | None = Field(None, description="words of yes of the learner, necessary for import")

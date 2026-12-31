@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 from collections.abc import Callable, Iterable, Iterator
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from stat import S_ISDIR
-from typing import cast
+from typing import Any, cast
 
 
 class CannotRead(Exception):
@@ -24,13 +26,49 @@ def source_folder(variable: str, default: str) -> Path:
     return folder
 
 
+def paths_in(folder: Path) -> list[Path]:
+    """Give the paths in a folder, or the folder itself when it cannot be listed."""
+    try:
+        return sorted(folder.iterdir())
+    except (FileNotFoundError, NotADirectoryError):
+        return []
+    except OSError:
+        # The read of a path below it fails too, so the caller counts it as content.
+        return [folder]
+
+
+def decoded(raw: bytes) -> str:
+    """Give the text of a database value, also when it is not good UTF-8."""
+    return raw.decode(errors="replace")
+
+
+def database_rows(databases: Iterable[Path], query: str) -> list[tuple[Any, ...]]:
+    """Give the rows of each database that can be read, and never change a file."""
+    rows: list[tuple[Any, ...]] = []
+    read = failed = False
+    for path in databases:
+        try:
+            # `Path.is_file` hides a permission error in newer versions of Python.
+            path.stat()
+            with closing(sqlite3.connect(f"{path.absolute().as_uri()}?mode=ro", uri=True)) as db:
+                db.text_factory = decoded
+                rows += db.execute(query).fetchall()
+            read = True
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        except (OSError, sqlite3.Error):
+            failed = True
+    if read:
+        return rows
+    if failed:
+        raise CannotRead
+    raise FileNotFoundError
+
+
 def jsonl_files(folder: Path, level: int | None = None) -> Iterator[Path]:
     """Give the `.jsonl` files of all levels or of one, and each folder that cannot be listed."""
-    try:
-        paths = sorted(folder.iterdir())
-    except (FileNotFoundError, NotADirectoryError):
-        return
-    except OSError:
+    paths = paths_in(folder)
+    if paths == [folder]:
         # The open of this path fails, so `json_lines` counts it as content that is not good.
         yield folder
         return
