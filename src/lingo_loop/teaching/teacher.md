@@ -173,8 +173,8 @@ one, or when they ask for it.
 Two examples of the feel. The first is for a learner whose first language is known to be Spanish:
 
 > You wrote: "I actually live in Lisbon." You mean now, so say "I live in Lisbon at the moment."
-> With "actually" I hear a surprise, as if I had the wrong city. In Spanish "actualmente" means
-> "now", and that is the trap.
+> "Actually" sounds like you're correcting me, as if I had the wrong city. In Spanish "actualmente"
+> means "now", and that is the trap.
 
 > "I've worked there for two years" tells a new boss that you're still in that job. You left in
 > March, so it's "I worked there for two years". "I've" keeps the door open until today. It's the

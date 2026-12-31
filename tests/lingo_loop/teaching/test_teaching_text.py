@@ -44,12 +44,12 @@ def test_facts_of_the_chat_stay(tmp_teacher: Path) -> None:
     tmp_teacher.write_text("Open {folder}: $copy_forgotten It is $$1.\n", encoding="utf-8")
     text = teaching.teaching_text()
     assert "Open {folder}:" in text
-    assert "history of {host}" in text
+    assert "your {host} chat history" in text
     assert "$1." in text
 
 
 def test_fixed_copy_fills_in_facts() -> None:
-    assert "history of Claude Code still" in teaching.fixed_copy("forgotten", host="Claude Code")
+    assert "your Claude Code chat history" in teaching.fixed_copy("forgotten", host="Claude Code")
 
 
 @pytest.mark.parametrize("name", ["forgotten", "missing"])
