@@ -71,6 +71,8 @@ def test_folders_that_are_dropped(invented_home: Path, folder: str, kept: int) -
         "Report now.\n\n[Orca sent this automation run. No person sent a new message.]",
         "/review the code of this pull request now",
         "!ls all the files of this folder now",
+        "/clear",
+        "// a comment of a program is not my text",
     ],
 )
 def test_agent_notes_are_dropped(invented_home: Path, text: str) -> None:
@@ -79,6 +81,15 @@ def test_agent_notes_are_dropped(invented_home: Path, text: str) -> None:
     (found,) = find_messages(current_folder(), ["claude_code"])
 
     assert [message.text for message in found.messages] == [SIX]
+
+
+def test_a_sentence_that_starts_with_a_path_is_kept(invented_home: Path) -> None:
+    text = "/invented/work/list.py have a error in second line."
+    claude_transcript(invented_home / ".claude", typed(text))
+
+    (found,) = find_messages(current_folder(), ["claude_code"])
+
+    assert [message.text for message in found.messages] == [text]
 
 
 def histories(claude: Path, codex: Path, data: Path, count: int) -> None:

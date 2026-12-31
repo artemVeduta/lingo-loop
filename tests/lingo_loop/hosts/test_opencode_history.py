@@ -88,6 +88,20 @@ def test_a_run_of_the_old_tables_stays_out_of_the_new_tables(root: Path) -> None
     assert texts() == []
 
 
+@pytest.mark.parametrize("columns", ["id, title", "id, parent_id"])
+def test_a_fault_of_the_old_tables_keeps_the_new_rows(root: Path, columns: str) -> None:
+    path = opencode_database(root, messages=[("s1", "user", {"text": "typed"})])
+    db = sqlite3.connect(path)
+    db.execute(f"CREATE TABLE session ({columns})")
+    db.execute("INSERT INTO session VALUES ('old', NULL)")
+    db.execute("CREATE TABLE message (id)")
+    db.execute("CREATE TABLE part (id)")
+    db.commit()
+    db.close()
+
+    assert texts() == ["typed"]
+
+
 def test_a_record_with_no_time_is_skipped(root: Path) -> None:
     path = opencode_database(
         root, messages=[("s1", "user", {"text": "no"}), ("s1", "user", {"text": "yes"})]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 from collections.abc import Callable, Collection, Iterator, Sequence
 from pathlib import Path
@@ -27,7 +28,6 @@ _READERS: dict[str, _Reader] = {
 _TEMPORARY = ("/tmp", "/var/tmp", "/private/tmp", "/var/folders", "/private/var/folders")
 # A text with one of these starts is a command, or a note of a program and not of the person.
 _NOT_PROSE = (
-    "/",
     "!",
     "[Orca",
     "──── From: ",
@@ -36,11 +36,14 @@ _NOT_PROSE = (
     "[Since your last message:",
     "Your last turn ended without a written answer.",
 )
+# A command has one slash, and a path that starts a sentence has more.
+_COMMAND = re.compile(r"/(?:/|[^\s/]*(?:\s|$))")
 _AUTOMATION = "[Orca sent this automation run."
 
 
 def _keeps(folder: str | None, text: str, dropped: Sequence[Path]) -> bool:
-    if text.lstrip().startswith(_NOT_PROSE) or _AUTOMATION in text:
+    start = text.lstrip()
+    if start.startswith(_NOT_PROSE) or _COMMAND.match(start) or _AUTOMATION in text:
         return False
     if folder is None:
         return True

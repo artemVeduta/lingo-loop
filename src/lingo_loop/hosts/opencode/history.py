@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import os
 import sqlite3
 from collections.abc import Iterator
-from contextlib import closing
-from pathlib import Path
+from contextlib import closing, suppress
 
+from lingo_loop.folders import app_folder
 from lingo_loop.hosts.history import CannotRead, blocks, decoded, json_object, millisecond_time
 from lingo_loop.memory import FoundMessage
 
@@ -27,15 +26,14 @@ def _is_run(permission: object) -> bool:
     return set(denied) >= _RUN_DENIES
 
 
-def _dropped_sessions(db: sqlite3.Connection, tables: set[str]) -> set[object]:
+def _dropped_sessions(db: sqlite3.Connection, table: str) -> set[object]:
     """Give each session of a subagent or of a headless run."""
-    dropped: set[object] = set()
-    for table in tables & {"session", "session_v2"}:
-        for row in db.execute(f"SELECT * FROM {table}"):
-            session = dict(row)
-            if session["parent_id"] is not None or _is_run(session.get("permission")):
-                dropped.add(session["id"])
-    return dropped
+    sessions = [dict(row) for row in db.execute(f"SELECT * FROM {table}")]
+    return {
+        session["id"]
+        for session in sessions
+        if session["parent_id"] is not None or _is_run(session.get("permission"))
+    }
 
 
 def _new_rows(db: sqlite3.Connection, dropped: set[object]) -> Iterator[_Row | None]:
@@ -85,8 +83,7 @@ _LAYOUTS = (
 
 def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     """Give each typed message of the database with its folder, and never change the file."""
-    data = os.environ.get("XDG_DATA_HOME") or "~/.local/share"
-    path = Path(data).expanduser().absolute() / "opencode" / "opencode.db"
+    path = app_folder("XDG_DATA_HOME") / "opencode" / "opencode.db"
     # `Path.is_file` hides a permission error in newer versions of Python.
     path.stat()
     rows: list[_Row | None] = []
@@ -96,12 +93,19 @@ def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
             db.row_factory = sqlite3.Row
             db.text_factory = decoded
             tables = {name for (name,) in db.execute("SELECT name FROM sqlite_master")}
-            dropped = _dropped_sessions(db, tables)
+            dropped: set[object] = set()
+            # A fault in the tables of one layout must not lose the rows of the other one.
+            for table in tables & {"session", "session_v2"}:
+                try:
+                    dropped |= _dropped_sessions(db, table)
+                except (sqlite3.Error, KeyError):
+                    tables.remove(table)
             for needed, layout in _LAYOUTS:
                 if needed <= tables:
-                    rows += layout(db, dropped)
-                    read = True
-    except (sqlite3.Error, KeyError) as error:
+                    with suppress(sqlite3.Error):
+                        rows += list(layout(db, dropped))
+                        read = True
+    except sqlite3.Error as error:
         raise CannotRead from error
     if not read or (rows and not any(rows)):
         raise CannotRead

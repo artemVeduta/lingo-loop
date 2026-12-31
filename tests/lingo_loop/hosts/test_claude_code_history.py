@@ -116,10 +116,11 @@ def test_one_broken_line(root: Path) -> None:
 
 
 def test_nothing_can_be_read(root: Path) -> None:
-    claude_transcript(root, "no json")
+    for lines in (["no json"], ['{"broken', '{"also "user" broken']):
+        claude_transcript(root, *lines)
 
-    with pytest.raises(CannotRead):
-        texts()
+        with pytest.raises(CannotRead):
+            texts()
 
 
 def test_no_folder_and_an_empty_folder(root: Path) -> None:
@@ -144,7 +145,7 @@ def test_a_linked_project_folder_is_read(root: Path, tmp_path: Path) -> None:
 
 
 def test_a_line_with_no_mark_is_not_parsed(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    claude_transcript(root, {"type": "assistant"}, typed("I has a dog."))
+    claude_transcript(root, typed("I has a dog."), *[{"type": "assistant"}] * 3)
     parsed: list[bytes] = []
     parse = history.json_object
 
