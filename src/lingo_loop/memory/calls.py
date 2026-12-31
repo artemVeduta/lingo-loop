@@ -42,8 +42,8 @@ class Mistake(_Input):
     tag: Tag | None = Field(None, description="error tag, only for a new pattern")
     explained: bool = Field(
         False,
-        description="for a mistake of this message: true when you explain this form in this "
-        "reply, or explained it earlier in this chat",
+        description="true when you explain this form in this reply, or explained it earlier in "
+        "this chat, for example in the first reply, which had no call",
     )
 
 
@@ -122,7 +122,8 @@ class RememberCall(_Input):
     mistakes: list[Mistake] = Field([], description="mistakes of the learner")
     explained: list[str] = Field(
         [],
-        description="keys of stored patterns that you explain in this reply with no new mistake; "
+        description="keys of stored patterns with no new mistake that you explain in this reply, "
+        "or explained in your first reply, which had no call; "
         "a quoted old mistake goes here and not into mistakes",
     )
     right_uses: list[RightUse] = Field(
@@ -135,7 +136,11 @@ class RememberCall(_Input):
     )
     levels: list[Level] = Field([], description="test results and level estimates")
     settings: list[Setting] = Field([], description="settings that the learner told")
-    offers_made: list[Offer] = Field([], description="offers that this reply makes")
+    offers_made: list[Offer] = Field(
+        [],
+        description="the offer that this reply makes, and an offer of an earlier reply "
+        "that no call reported yet",
+    )
     taken_back: list[str] = Field(
         [], description="quotes of stored mistakes that were not mistakes"
     )

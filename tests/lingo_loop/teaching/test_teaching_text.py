@@ -61,7 +61,7 @@ def test_fixed_copy_with_a_missing_fact_stops(name: str) -> None:
 
 def test_the_teaching_text_has_each_sentence_for_the_chat() -> None:
     text = teaching.teaching_text()
-    not_in_text = ("init_notice", "import_telegram", "opener_prompt", "telegram_notice")
+    not_in_text = ("init_notice", "opener_prompt", "telegram_notice")
     assert [name for name, s in COPY.items() if name not in not_in_text and s not in text] == []
 
 
@@ -94,6 +94,16 @@ def test_the_import_copy_names_telegram() -> None:
         "call recall with level",
         "call recall with imported",
         "a quote of an old mistake is no new mistake",
+        "LAST OPENER",
+        "[lingo-loop: opener]",
+        "NO_REPLY",
+        "at most 50 words",
+        "NOT THE OWNER",
+        "at most 90 words",
+        "opener_hour",
+        "openers",
+        "time_zone",
+        "Never make the import offer in Telegram",
     ],
 )
 def test_the_text_has_the_rule(phrase: str) -> None:
