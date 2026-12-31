@@ -22,7 +22,9 @@ class HostCommands(Protocol):
 
     def which(self, program: str) -> Path | None: ...
 
-    def run(self, args: list[str], cwd: Path | None = None) -> str:
+    def run(
+        self, args: list[str], cwd: Path | None = None, seconds: float = RUN_SECONDS
+    ) -> str:
         """Give the standard output, or raise `TutorError`."""
         ...
 
@@ -38,7 +40,9 @@ class RealHostCommands:
         found = shutil.which(program)
         return Path(found) if found else None
 
-    def run(self, args: list[str], cwd: Path | None = None) -> str:
+    def run(
+        self, args: list[str], cwd: Path | None = None, seconds: float = RUN_SECONDS
+    ) -> str:
         try:
             done = subprocess.run(
                 args,
@@ -46,7 +50,7 @@ class RealHostCommands:
                 capture_output=True,
                 encoding="utf-8",
                 errors="replace",
-                timeout=RUN_SECONDS,
+                timeout=seconds,
                 check=True,
             )
         except (OSError, subprocess.SubprocessError) as error:

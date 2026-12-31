@@ -26,6 +26,8 @@ from lingo_loop.teaching import teaching_text
 _PLUGIN_SOURCE = Path(__file__).parent / "plugin"
 _SERVER = "mcp_servers.tutor"
 _SETTINGS = f"plugins.entries.{PLUGIN}.settings"
+# Hermes installs its own plugins in a new profile, and waits up to 120 seconds for them.
+_CREATE_SECONDS = 180
 
 
 def _rules() -> Path:
@@ -100,7 +102,8 @@ class HermesSetup:
         if not profile.exists():
             commands.run(
                 ["hermes", "-p", "default", "profile", "create", PROFILE]
-                + ["--no-skills", "--no-alias"]
+                + ["--no-skills", "--no-alias"],
+                seconds=_CREATE_SECONDS,
             )
             # The default text of Hermes is not a text of the person.
             _rules().unlink(missing_ok=True)

@@ -11,7 +11,7 @@ from typing import cast
 from ruamel.yaml import YAML
 
 from lingo_loop.errors import TutorError
-from lingo_loop.host_commands import HostCommands
+from lingo_loop.host_commands import RUN_SECONDS, HostCommands
 from lingo_loop.host_config import HostConfig
 from lingo_loop.hosts.base import Check, MadeFile
 from lingo_loop.hosts.hermes.events import hermes_home
@@ -162,12 +162,16 @@ class FakeHostCommands:
         found = found or (self.hermes and program == "hermes")
         return Path("/usr/bin") / program if found else None
 
-    def run(self, args: list[str], cwd: Path | None = None) -> str:
+    def run(
+        self, args: list[str], cwd: Path | None = None, seconds: float = RUN_SECONDS
+    ) -> str:
         if args[0] in _ORCA:
             assert self.orca is not None, args
             return self.orca.run(args[1:])
         if args[0] == "hermes":
             assert self.hermes, args
+            # Hermes waits up to 120 seconds for its own plugins when it makes a profile.
+            assert seconds > 120
             self.hermes_calls.append(args)
             return self._create_profile(args)
         assert args == ["claude", "plugin", "list", "--json"]

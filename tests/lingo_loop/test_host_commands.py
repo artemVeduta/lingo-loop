@@ -42,6 +42,11 @@ def test_slow_run_is_a_tutor_error(monkeypatch: pytest.MonkeyPatch) -> None:
         RealHostCommands().run(["slow"])
 
 
+def test_a_run_can_have_its_own_time_limit() -> None:
+    with pytest.raises(TutorError):
+        RealHostCommands().run(_python("import time; time.sleep(5)"), seconds=0.1)
+
+
 def _python(program: str) -> list[str]:
     return [sys.executable, "-c", program]
 
