@@ -1,0 +1,103 @@
+{
+  "skills": {
+    "skills/tutor-setup/SKILL.md": [
+      "28841e3e2a09b2a5fba7b384d828325cd7f6f27a2f0cab4c89828c662ed39a3c",
+      "30f5eeeb80b6572460cf7d874a2595871aedc6cc4482dd3bdb981cbd015d87f6",
+      "49b60817d973957e7e3acb629dd6f9fafbd9900174aa2e62bc4184b2ec374e5a"
+    ],
+    "skills/tutor-vocab/SKILL.md": [
+      "b8d9c06e541c835b2ccfd0ad873254c7880aabb20f0c922db70988c73dab2b65",
+      "efbff9f2339dc1fa3a9b8866fbf17241559414d50069df25fbaa9a87f1098720",
+      "81b99b0a87dd58bec55680e9dda4fdcc13d93089af4b0678f2e6b9011677feda"
+    ],
+    "skills/tutor-vocab/scripts/run.py": [
+      "579b62a37302d25336f04868cad4eb6b10985af3b5f487580ce6fa882b8d81e9",
+      "1e6460107eb28ac4c4cbce3e12cbd7c1a8ddcb2658be8175677767aa8de2fa32"
+    ],
+    "skills/tutor-writing/SKILL.md": [
+      "94b8cc9fc883876d00b5a095ee28fe2336e1945a9fd52cbcde74dd7e8fa2ad1e",
+      "9319995e08be5af250f16a53b6fcb849d7dc9629eb776fdaec30f7171c8297c0",
+      "929b8cfa813d65b14ea7cf0dab6acc0fa11f7843b7cbbc768c69615293ecb15e"
+    ],
+    "skills/tutor-writing/scripts/run.py": [
+      "8fccc99e1d6a9516336fc028a85612a4978e41a7a68190770104f58efacfa033",
+      "1e6460107eb28ac4c4cbce3e12cbd7c1a8ddcb2658be8175677767aa8de2fa32"
+    ],
+    "skills/tutor-reading/SKILL.md": [
+      "a9780155c995499dff1454d83065b09248041aa6950f33df29a2a7d5eb43919e",
+      "39b1de9401e900f29c45e6b88e44fb36b92af25969e429b44df84f73a3c501ad",
+      "564ec18a58ce2840ba19c8e8a58324ce630825da73c2c32333fa2be0d973e7d4"
+    ],
+    "skills/tutor-lesson/SKILL.md": [
+      "659810994a3ea353f4e20656d56a1bdb1cc4a782623465bd00ce23349050043e",
+      "832b37a824d3afa9d076d47df99666db72042a68be4c7f2648f36cde39df7706",
+      "daab6bab8e755af35014f70d8c8c4fd04aa148f09baa7bfd8fdba2bdf4796dc0"
+    ],
+    "skills/tutor-lesson/assessment-items.md": [
+      "2c02004af3d7f763a3b693267b7692aef0d4f687e034025e15e20c623581196c"
+    ],
+    "skills/tutor-progress/SKILL.md": [
+      "9f742c59466c7306862225d7360dd13d4711e3c07a4a850cab940581f642a3d1",
+      "9fcd5e0a8172feb8f746a22ff533fc52244b7f7da7a35af26e4d4f0b5c939a1d",
+      "47369af4688baba79d9a20718051c6ff31f9d217100fed828164e3981abec2e7"
+    ],
+    "skills/tutor-progress/scripts/run.py": [
+      "8fccc99e1d6a9516336fc028a85612a4978e41a7a68190770104f58efacfa033",
+      "1e6460107eb28ac4c4cbce3e12cbd7c1a8ddcb2658be8175677767aa8de2fa32"
+    ],
+    "skills/tutor-judge/SKILL.md": [
+      "24882f47573d26779c3631636bfd39535907c0c9325ee1d033cec744c1eca66a",
+      "34ab0b4ceefa772fe3bd1dc1ab13c7a5359a0ef1061c34785623c2e35d68d872"
+    ],
+    "skills/tutor-book/SKILL.md": [
+      "a142577cbb61fceb6383379786469936b44777120b60088ec508f8d074411921",
+      "9e1da92e61a2b357e94d8fd7a616c7168759d0296a789d8c40e379da7f1429d0"
+    ]
+  },
+  "claude_code": {
+    "plugins/lingo-loop/plugin.json": [
+      "0f9e115e3a2b20ec3ab8d3685647139d37e3ee0539d2edf6d0d67693d2755e3f"
+    ]
+  },
+  "codex": {
+    "plugins/lingo-loop/plugin.json": [
+      "cfccc2c1238f9a55037659f5002697ec157fcc549cefbbc04660a9263fd6a5d1"
+    ]
+  },
+  "hermes": {
+    "profiles/lingo-loop/distribution.yaml": [
+      "4b4ba6d0c111a70c811ea8318caf2370e91ad151a631f0e805283a29a36322ee",
+      "5892d1418121c2f196a5de8adb3abaab2a487cfc0089d35fa16db21ea7c3282a"
+    ],
+    "profiles/lingo-loop/config.yaml": [
+      "a59cb8e8da4cb9cb7027c98e2680dd6006fafbc8fa7c6c5bdf3fa1fa6d796638"
+    ],
+    "profiles/lingo-loop/SOUL.md": [
+      "0796dd65a42c6964d0cf75a26a750cfbaafe43966eaedca3e6f6a371c7fb3e3d"
+    ]
+  },
+  "openclaw": {
+    "plugins/lingo-loop/package.json": [
+      "cea8df940e1e766f28e3b77019b9b4852d190859fc99d81ded991937f8eab02d"
+    ],
+    "plugins/lingo-loop/openclaw.plugin.json": [
+      "c6f34a2e6fa4aee23210e36e081e91056d4cff1e1c134e517b87164b81e52126"
+    ],
+    "plugins/lingo-loop/tsconfig.json": [
+      "5da90bd6088d7e56ba69470f2cdc54e7ef9e2d0936c6eb7cdee62cf10cc98194"
+    ],
+    "plugins/lingo-loop/src/index.ts": [
+      "04d8f271fd2ead29cb9c471b32ca283565f0a3e562253743bfbce7aeff7ca6d1",
+      "d905dac64509f86d5715e91425f7b0f5a8e9a91e9e14250b2772adf473b1d7ea"
+    ],
+    "plugins/lingo-loop/src/node-shims.d.ts": [
+      "00925d5c1a1c3477ce887f06324c2a626ac5b918a944eec131491c43e83bfdc2"
+    ],
+    "plugins/lingo-loop/dist/index.js": [
+      "8b787a9bfff86605b533c413a0a88f2ab8db6b99e3ed36392bd1797cdd43dc00"
+    ],
+    "plugins/lingo-loop/dist/index.d.ts": [
+      "84b33238011ee44b8593e96cad4e247fca96dd08e6e27d10a1dc54e52e83bdc1"
+    ]
+  }
+}

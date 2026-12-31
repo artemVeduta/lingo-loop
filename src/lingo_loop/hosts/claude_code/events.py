@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from pathlib import Path
 from typing import cast
 from urllib.parse import urlsplit
 
@@ -22,6 +23,11 @@ WRAPPER = re.compile(
 _CLOUDS = ("BEDROCK", "VERTEX", "FOUNDRY", "MANTLE", "ANTHROPIC_AWS", "GATEWAY")
 # The values that Claude Code reads as a switch that is on.
 _ON = {"1", "true", "yes", "on"}
+
+
+def claude_home() -> Path:
+    """Give the folder of the settings of Claude Code."""
+    return Path(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude").expanduser()
 
 
 def ai_provider() -> str | None:

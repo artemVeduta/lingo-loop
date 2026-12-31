@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import shlex
 from contextlib import suppress
 from pathlib import Path
@@ -23,6 +22,7 @@ from lingo_loop.hosts.base import (
     read_object,
     server_entry,
 )
+from lingo_loop.hosts.claude_code.events import claude_home
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.teaching import teaching_text
 from lingo_loop.tool_server import TOOL_NAMES
@@ -53,7 +53,7 @@ def _plugins(commands: HostCommands) -> list[str]:
 
 def _excluded(at: Path) -> list[str]:
     """Give the global rules of the person and the rules of each folder above `at`."""
-    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude").expanduser().absolute()
+    config = claude_home().absolute()
     above = [str(parent / rule) for parent in at.parents for rule in _RULES]
     return [str(config / "CLAUDE.md"), str(config / "rules" / "**"), *above]
 
