@@ -129,11 +129,28 @@ def test_the_state_of_claude_code_keeps_the_import_offer(folder: LearnerFolder) 
     assert "Import offer, one time. Found: Codex 50." in state
 
 
-@pytest.mark.parametrize("what", ["progress", "about_me", "level", "imported"])
-def test_recall_gives_progress_and_about_me(folder: LearnerFolder, what: str) -> None:
+@pytest.mark.parametrize(
+    ("what", "text"),
+    [
+        ("progress", "no pair yet"),
+        ("about_me", "- Time zone: Europe/Lisbon."),
+        ("level", "- Writing level: unknown."),
+        ("imported", "no imported message is left to read"),
+    ],
+)
+def test_recall_gives_each_text(folder: LearnerFolder, what: str, text: str) -> None:
     make(folder)
-    ((is_error, _),) = answers(folder, ("recall", {"what": what}))
+    ((is_error, answer),) = answers(folder, ("recall", {"what": what}))
     assert not is_error
+    assert text in answer.split("\n")
+
+
+def test_recall_gives_the_facts_of_the_learner(folder: LearnerFolder) -> None:
+    make(folder)
+    sql = "INSERT INTO facts (kind, text, created_at) VALUES ('interest', 'Old maps', '2026-03-01')"
+    test_database.query(folder.memory, sql)
+    ((_, answer),) = answers(folder, ("recall", {"what": "about_me"}))
+    assert "Old maps" in answer
 
 
 def test_unknown_field(folder: LearnerFolder) -> None:
