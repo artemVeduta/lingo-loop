@@ -27,7 +27,7 @@ from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import open_memory, system_clock
 from lingo_loop.message_sources import find_messages
 from lingo_loop.old_history import find_old_history
-from lingo_loop.old_skills import find_old_files
+from lingo_loop.old_skills import OldFiles, find_old_files
 from lingo_loop.teaching import fixed_copy
 from lingo_loop.terminal.menu import MenuItem, choose, confirm
 from lingo_loop.terminal.output import Result, prints_result, says_when_slow
@@ -42,6 +42,7 @@ _SEE_WHY = "Run `tutor doctor` to see why."
 _BOT_NOT_CHANGED = Result(False, f"{OrcaSetup.label} was not changed.", action=_SEE_WHY)
 _BOT_LINE = f"{_BOT_NOT_CHANGED.summary} {_SEE_WHY}"
 STOPPED = Result(False, "Nothing was changed.")
+_WHY_KEPT = "because it was changed, is a link or cannot be read"
 _NOT_SET_UP = Result(
     False, "Nothing was changed, because the bot is not set up.", action=RUN_BOT_INSTALL
 )
@@ -69,6 +70,10 @@ def _blocked_action(plan: Plan) -> str | None:
     return "\n".join(actions) or None
 
 
+def _hidden_lines(old: OldFiles) -> list[str]:
+    return [f"I cannot look for old files in this folder: {path}." for path in old.hidden]
+
+
 def _old_plan_lines(plan: Plan) -> list[str]:
     if plan.old is None:
         return []
@@ -76,10 +81,8 @@ def _old_plan_lines(plan: Plan) -> list[str]:
     if plan.old.remove:
         lines.append("I will remove these old files of lingo-loop 0.1:")
         lines += [f"  {path}" for path in plan.old.remove]
-    return lines + [
-        f"I will leave this old file, because it was changed or is a link: {path}"
-        for path in plan.old.kept
-    ]
+    lines += [f"I will leave this old file, {_WHY_KEPT}: {path}" for path in plan.old.kept]
+    return lines + _hidden_lines(plan.old)
 
 
 def plan_lines(plan: Plan, new_memory: bool) -> list[str]:
@@ -139,10 +142,10 @@ def _old_lines(plan: Plan, applied: Applied) -> list[str]:
         lines += [f"  {path}" for path in applied.old.removed]
     planned = plan.old.kept if plan.old else []
     lines += [
-        f"I left this old file, because it was changed or is a link: {path}. "
-        "Delete it if you do not need it."
+        f"I left this old file, {_WHY_KEPT}: {path}. Delete it if you do not need it."
         for path in dict.fromkeys([*planned, *applied.old.kept])
     ]
+    lines += _hidden_lines(plan.old) if plan.old else []
     return lines + [
         f"I could not remove this old file: {path} ({error}). Delete it yourself."
         for path, error in applied.old.failed

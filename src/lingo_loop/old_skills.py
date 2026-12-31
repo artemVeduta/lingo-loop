@@ -29,6 +29,8 @@ _SHARED_FOLDERS = ("skills", "plugins", "profiles")
 class OldFiles:
     remove: list[Path]
     kept: list[Path]
+    hidden: list[Path] = field(default_factory=list[Path])
+    """The folders that the rights of the person do not open."""
 
 
 @dataclass(frozen=True)
@@ -55,6 +57,17 @@ def _folders() -> dict[str, list[Path]]:
     }
 
 
+def _hidden_in(path: Path) -> Path | None:
+    """Give the nearest folder that is there, when nobody can see if `path` is there."""
+    try:
+        path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError:
+        return next(folder for folder in path.parents if os.path.lexists(folder))
+    return None
+
+
 def _is_old(path: Path, depth: int, hashes: list[str]) -> bool | None:
     """Tell if `path` is a released file with no link in its last `depth` parts, or nothing."""
     try:
@@ -77,11 +90,15 @@ def _is_old(path: Path, depth: int, hashes: list[str]) -> bool | None:
 def find_old_files() -> OldFiles:
     """Give the old files that can go and the ones that stay, each file one time."""
     found: dict[str, tuple[tuple[bool, bool], Path]] = {}
+    hidden: dict[str, Path] = {}
     for app, folders in _folders().items():
         for folder in folders:
             for target, hashes in (_KNOWN["skills"] | _KNOWN[app]).items():
                 first, *rest = Path(target).parts
                 path = folder / target
+                if closed := _hidden_in(path):
+                    hidden.setdefault(os.path.realpath(closed), closed)
+                    continue
                 old = _is_old(path, len(rest) + 1, hashes)
                 if old is None:
                     continue
@@ -94,6 +111,7 @@ def find_old_files() -> OldFiles:
     return OldFiles(
         [path for (old, _), path in found.values() if old],
         [path for (old, _), path in found.values() if not old],
+        list(hidden.values()),
     )
 
 
@@ -112,7 +130,7 @@ def remove_old_files(planned: list[Path]) -> Removed:
     now = find_old_files()
     done = Removed()
     for path in planned:
-        if path in now.kept:
+        if path in now.kept or _hidden_in(path):
             done.kept.append(path)
         elif path in now.remove:
             try:

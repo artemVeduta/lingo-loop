@@ -27,6 +27,7 @@ from tests.lingo_loop.histories import claude_history, codex_session
 from tests.lingo_loop.memory import test_database
 from tests.lingo_loop.old_releases import write_old
 from tests.lingo_loop.test_hook import fixture, hook
+from tests.lingo_loop.test_old_skills import with_mode
 
 DOWN, ESC, ENTER, CTRL_C = "\x1b[B", "\x1b", "\r", "\x03"
 YES = ["init", "--provider", "claude_code", "--yes"]
@@ -889,7 +890,7 @@ def test_a_note_in_a_made_file(
 
 
 PLAN_GO = "I will remove these old files of lingo-loop 0.1:"
-PLAN_STAY = "I will leave this old file, because it was changed or is a link: "
+PLAN_STAY = "I will leave this old file, because it was changed, is a link or cannot be read: "
 WENT = "I removed these old files of lingo-loop 0.1:"
 WRITE = "I will write these files:"
 QUESTION = "Do you want to apply this plan?"
@@ -910,9 +911,13 @@ def _changed_old(skill: str = "tutor-book") -> Path:
 
 def _stays_line(path: Path) -> str:
     return (
-        f"I left this old file, because it was changed or is a link: {path}. "
+        f"I left this old file, because it was changed, is a link or cannot be read: {path}. "
         "Delete it if you do not need it."
     )
+
+
+def _hidden_line(folder: Path) -> str:
+    return f"I cannot look for old files in this folder: {folder}."
 
 
 def test_the_old_files_of_each_app_go(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1065,6 +1070,38 @@ def test_a_changed_old_file_is_left(monkeypatch: pytest.MonkeyPatch) -> None:
     start = f"cd {current_folder().root} && claude"
     assert result.stdout.endswith(f"{UPDATED}\n{start}\n{_stays_line(changed)}\n")
     assert changed.exists()
+
+
+def test_a_closed_folder_has_one_line(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _run(monkeypatch, args=YES).exit_code == 0
+    folder = home / ".codex"
+    folder.mkdir()
+    with with_mode(folder, 0o000):
+        result = _run(monkeypatch, args=YES)
+    assert result.exit_code == 0, result.output
+    assert UPDATED in result.stdout
+    assert result.stdout.splitlines().count(_hidden_line(folder)) == 1
+    assert "this old file" not in result.stdout
+
+
+def test_the_plan_names_a_closed_folder(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path, folder = _old(".claude"), home / ".codex"
+    folder.mkdir()
+    with with_mode(folder, 0o000):
+        result = _run(monkeypatch, *SAY_YES)
+    assert result.exit_code == 0, result.output
+    plan, _, done = result.stdout.partition(QUESTION)
+    assert [part.splitlines().count(_hidden_line(folder)) for part in (plan, done)] == [1, 1]
+    assert not path.exists()
+
+
+def test_an_old_file_that_cannot_be_read(monkeypatch: pytest.MonkeyPatch) -> None:
+    path = _old(".claude", skill="tutor-book")
+    with with_mode(path, 0o000):
+        result = _run(monkeypatch, args=YES)
+    assert result.exit_code == 0, result.output
+    assert result.stdout.splitlines().count(_stays_line(path)) == 1
+    assert path.exists()
 
 
 def test_the_old_data_stays(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:

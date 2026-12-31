@@ -26,13 +26,13 @@ def _remove() -> Removed:
 
 
 @contextmanager
-def _mode(folder: Path, mode: int) -> Iterator[None]:
-    before = folder.stat().st_mode
-    folder.chmod(mode)
+def with_mode(path: Path, mode: int) -> Iterator[None]:
+    before = path.stat().st_mode
+    path.chmod(mode)
     try:
         yield
     finally:
-        folder.chmod(before)
+        path.chmod(before)
 
 
 def test_the_list_is_what_the_releases_have() -> None:
@@ -197,7 +197,7 @@ def test_a_file_that_cannot_go(home: Path) -> None:
     [book] = write_old(root, "claude_code", "0.1.5", only=BOOK)
     [judge] = write_old(root, "claude_code", "0.1.5", only="skills/tutor-judge/")
 
-    with _mode(book.parent, 0o500):
+    with with_mode(book.parent, 0o500):
         done = _remove()
 
     assert done.removed == [judge]
@@ -209,13 +209,26 @@ def test_a_file_that_cannot_go(home: Path) -> None:
 def test_a_folder_that_cannot_be_listed(home: Path) -> None:
     [book] = write_old(home / ".claude", "claude_code", "0.1.5", only=BOOK)
 
-    with _mode(book.parent, 0o000):
+    with with_mode(book.parent, 0o000):
         found = find_old_files()
         done = remove_old_files([book])
 
-    assert found == OldFiles([], [book])
+    assert found == OldFiles([], [], [book.parent])
     assert done == Removed(kept=[book])
     assert book.exists()
+
+
+def test_a_closed_folder_counts_one_time(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    folder = home / ".codex"
+    folder.mkdir()
+    (home / "link").symlink_to(folder)
+    monkeypatch.setenv("CODEX_HOME", str(home / "link"))
+
+    with with_mode(folder, 0o000):
+        found = find_old_files()
+
+    assert (found.remove, found.kept) == ([], [])
+    assert [path.resolve() for path in found.hidden] == [folder]
 
 
 def test_a_second_run_removes_the_rest(home: Path) -> None:
