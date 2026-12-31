@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-from lingo_loop.errors import TutorError
+from lingo_loop.errors import RUN_INIT, TutorError
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory.numbers import LOCK_SECONDS
 
@@ -20,7 +20,6 @@ Clock = Callable[[], datetime]
 STEPS = Path(__file__).parent / "steps"
 CANNOT_READ = "MEMORY STATUS: cannot read"
 CANNOT_KEEP = "MEMORY STATUS: cannot keep"
-_INIT = "Run `tutor init`."
 _DAMAGED = (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB)
 
 
@@ -36,14 +35,18 @@ class MemoryUnavailable(TutorError):
         self.status_line = status_line
 
 
+class MemoryDamaged(MemoryUnavailable):
+    """The file is damaged or is not our memory."""
+
+
 @dataclass(frozen=True)
 class Prepared:
     state: Literal["made", "changed", "ready"]
     copy: Path | None
 
 
-def damaged(path: Path) -> MemoryUnavailable:
-    return MemoryUnavailable(
+def damaged(path: Path) -> MemoryDamaged:
+    return MemoryDamaged(
         CANNOT_READ,
         f"The file {path} is damaged or is not a lingo-loop memory.",
         f"Ask for help with the file {path}. Do not delete or move it.",
@@ -178,12 +181,12 @@ def _version(db: sqlite3.Connection, path: Path) -> int:
 def connect_current(path: Path) -> sqlite3.Connection:
     """Open the memory that has the version of the program, and change nothing."""
     if not path.exists():
-        raise MemoryUnavailable(CANNOT_READ, f"There is no memory file {path}.", _INIT)
+        raise MemoryUnavailable(CANNOT_READ, f"There is no memory file {path}.", RUN_INIT)
     with reading(path):
         db = _connect(path)
         try:
             if _version(db, path) < needed_version():
-                raise MemoryUnavailable(CANNOT_READ, f"The memory {path} is old.", _INIT)
+                raise MemoryUnavailable(CANNOT_READ, f"The memory {path} is old.", RUN_INIT)
         except BaseException:
             db.close()
             raise

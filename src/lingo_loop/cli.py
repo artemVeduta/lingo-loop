@@ -9,7 +9,12 @@ import click
 class RootGroup(click.Group):
     """The root command, which loads the module of a command only when the command runs."""
 
-    COMMANDS: ClassVar[dict[str, str]] = {"hook": "hook", "init": "init", "mcp": "mcp"}
+    COMMANDS: ClassVar[dict[str, str]] = {
+        "doctor": "doctor",
+        "hook": "hook",
+        "init": "init",
+        "mcp": "mcp",
+    }
 
     def list_commands(self, ctx: click.Context) -> list[str]:
         from language_tutor.cli import main as old

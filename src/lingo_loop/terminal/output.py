@@ -24,11 +24,14 @@ class Result:
     action: str | None = None
 
 
-def _print(result: Result, as_json: bool) -> None:
+def _print(result: Result, as_json: bool, summary_last: bool) -> None:
     if as_json:
         click.echo(json.dumps(asdict(result), ensure_ascii=False))
         return
-    for line in (result.summary, *result.details, result.action):
+    text = [result.summary, *result.details]
+    if summary_last:
+        text = [*result.details, result.summary]
+    for line in (*text, result.action):
         if line:
             click.echo(line)
 
@@ -45,7 +48,9 @@ def says_when_slow(working: str) -> Generator[None]:
         timer.cancel()
 
 
-def prints_result[**P](working: str | None) -> Callable[[Callable[P, Result]], Callable[..., None]]:
+def prints_result[**P](
+    working: str | None, *, summary_last: bool = False
+) -> Callable[[Callable[P, Result]], Callable[..., None]]:
     """Print the `Result` of a click command, and say `working`, if given, when it is slow."""
 
     def decorate(function: Callable[P, Result]) -> Callable[..., None]:
@@ -57,7 +62,7 @@ def prints_result[**P](working: str | None) -> Callable[[Callable[P, Result]], C
                     result = function(*args, **kwargs)
             except TutorError as error:
                 result = Result(False, error.summary, action=error.action)
-            _print(result, as_json)
+            _print(result, as_json, summary_last)
             if not result.ok:
                 raise click.exceptions.Exit(1)
 

@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import os
 import shlex
+from contextlib import suppress
 from pathlib import Path
 from typing import cast
 
-from lingo_loop.errors import TutorError
+from lingo_loop.errors import RUN_INIT, TutorError
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.hosts.base import Check, MadeFile
 from lingo_loop.learner_folder import LearnerFolder
@@ -20,6 +21,9 @@ MODEL = "claude-sonnet-5-6"
 EFFORT = "medium"
 _EVENTS = {"SessionStart": "start", "UserPromptSubmit": "message", "Stop": "reply"}
 _TOOLS = [f"mcp__tutor__{name}" for name in TOOL_NAMES]
+_AGENT = ".claude/agents/teacher.md"
+_SETTINGS = ".claude/settings.json"
+_SERVER = ".mcp.json"
 
 
 def _plugins(commands: HostCommands) -> list[str]:
@@ -66,6 +70,52 @@ def _json(value: object) -> str:
     return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
 
 
+def _read(path: Path) -> dict[str, object]:
+    """Give the object of a made file, and nothing for a file that the file check reports."""
+    with suppress(OSError, ValueError):
+        found = json.loads(path.read_bytes())
+        if isinstance(found, dict):
+            return cast("dict[str, object]", found)
+    return {}
+
+
+def _programs(settings: Path, server: Path) -> set[Path]:
+    """Give each program that the hooks and the tool server start."""
+    found: list[str] = []
+    # A person can change the files, so each form that is not ours gives no program.
+    with suppress(AttributeError, LookupError, TypeError, ValueError):
+        hooks = cast("dict[str, list[dict[str, list[dict[str, str]]]]]", _read(settings)["hooks"])
+        found += [shlex.split(group[0]["hooks"][0]["command"])[0] for group in hooks.values()]
+    with suppress(LookupError, TypeError):
+        servers = cast("dict[str, dict[str, str]]", _read(server)["mcpServers"])
+        found.append(servers["tutor"]["command"])
+    return {Path(program) for program in found if Path(program).is_absolute()}
+
+
+def _program_checks(settings: Path, server: Path) -> list[Check]:
+    programs = _programs(settings, server)
+    gone = sorted(program for program in programs if not program.is_file())
+    if gone:
+        subject = f"The program {gone[0]} that the teacher starts is not there."
+        return [Check(subject, False, RUN_INIT, (settings, server))]
+    return [Check("The program that the teacher starts is there.", True)] if programs else []
+
+
+def _plugin_checks(settings: Path, commands: HostCommands) -> list[Check]:
+    enabled = _read(settings).get("enabledPlugins")
+    if not isinstance(enabled, dict):
+        return []
+    off = {name for name, on in cast("dict[str, object]", enabled).items() if on is False}
+    try:
+        new = [plugin for plugin in _plugins(commands) if plugin not in off]
+    except TutorError as error:
+        return [Check(error.summary, False, error.action)]
+    if new:
+        subject = f"Claude Code has a new plugin that can change the teacher: {', '.join(new)}."
+        return [Check(subject, False, RUN_INIT, (settings,))]
+    return [Check("No plugin of Claude Code can change the teacher.", True)]
+
+
 class ClaudeCodeSetup:
     """Claude Code, which reads its setup from the folder where it starts."""
 
@@ -86,13 +136,15 @@ class ClaudeCodeSetup:
             "enabledMcpjsonServers": ["tutor"],
             "permissions": {"allow": _TOOLS},
             "claudeMdExcludes": _excluded(folder),
-            "hooks": {name: _hook(folder, program, self.name, event) for name, event in _EVENTS.items()},
+            "hooks": {
+                name: _hook(folder, program, self.name, event) for name, event in _EVENTS.items()
+            },
         }
         server = {"command": str(program), "args": ["mcp", "--folder", str(folder.root)]}
         texts = {
-            ".claude/agents/teacher.md": _agent(folder, self.label),
-            ".claude/settings.json": _json(settings),
-            ".mcp.json": _json({"mcpServers": {"tutor": server}}),
+            _AGENT: _agent(folder, self.label),
+            _SETTINGS: _json(settings),
+            _SERVER: _json({"mcpServers": {"tutor": server}}),
         }
         return [MadeFile(folder.root / path, text) for path, text in texts.items()]
 
@@ -102,8 +154,14 @@ class ClaudeCodeSetup:
             f"cd {shlex.quote(str(folder.root))} && claude",
         ]
 
-    def checks(
-        self, folder: LearnerFolder, program: Path, commands: HostCommands
-    ) -> list[Check]:
-        """Give no check, because `tutor doctor` does not exist yet."""
-        return []
+    def checks(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[Check]:
+        """Check the app, the started program and the plugins of a folder that has our files."""
+        settings, server = folder.root / _SETTINGS, folder.root / _SERVER
+        if not any(path.exists() for path in (folder.root / _AGENT, settings, server)):
+            return []
+        started = _program_checks(settings, server)
+        if not self.find(commands):
+            action = "Install Claude Code, then run `tutor init`."
+            return [Check("Claude Code is not found on this computer.", False, action), *started]
+        app = Check("Claude Code is on this computer.", True)
+        return [app, *started, *_plugin_checks(settings, commands)]

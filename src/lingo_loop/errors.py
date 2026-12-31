@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+RUN_INIT = "Run `tutor init`."
+
 
 class TutorError(Exception):
     """What is wrong, and the one action that a person can do."""

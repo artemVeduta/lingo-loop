@@ -25,6 +25,8 @@ class Check:
     subject: str
     ok: bool
     action: str | None = None
+    explains: tuple[Path, ...] = ()
+    """The made files that differ because of this fault, so that they get no line of their own."""
 
 
 class HostSetup(Protocol):
