@@ -16,7 +16,7 @@ _NEWEST_MESSAGE = "(SELECT max(sent_at) FROM messages WHERE origin = 'live' AND 
 
 
 def unanswered(db: sqlite3.Connection, present: int | None = None) -> list[tuple[str, str, str]]:
-    """Give the time, day and text of each opener after the newest live message, not `present`."""
+    """Give the time, day and text, which can be empty, of each opener that nobody answered."""
     return db.execute(
         "SELECT sent_at, day, text FROM teacher_texts WHERE kind = 'opener'"
         f" AND sent_at > coalesce({_NEWEST_MESSAGE}, '') ORDER BY sent_at, id",

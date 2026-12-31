@@ -212,7 +212,8 @@ def _last_exchange(
     """Give the last teacher texts and learner message of `chat`, else of the newest chat."""
     if chat is None:
         newest = db.execute(
-            "SELECT chat_id FROM (SELECT chat_id, sent_at FROM teacher_texts UNION ALL"
+            "SELECT chat_id FROM (SELECT chat_id, sent_at FROM teacher_texts WHERE text != ''"
+            " UNION ALL"
             f" SELECT chat_id, sent_at FROM messages WHERE {_SAID} AND id IS NOT ?)"
             " ORDER BY sent_at DESC LIMIT 1",
             (present,),
@@ -224,7 +225,8 @@ def _last_exchange(
     found: list[tuple[str, str]] = []
     # A chat can also keep openers, and the text shows as many texts as it keeps replies.
     for sent_at, text in db.execute(
-        "SELECT sent_at, text FROM teacher_texts WHERE chat_id = ? ORDER BY id DESC LIMIT ?",
+        "SELECT sent_at, text FROM teacher_texts WHERE chat_id = ? AND text != ''"
+        " ORDER BY id DESC LIMIT ?",
         (chat, KEPT_REPLIES),
     ):
         moment = datetime.fromisoformat(sent_at).astimezone(zone)
@@ -244,7 +246,7 @@ def _last_exchange(
 
 def _last_opener(db: sqlite3.Connection, now: datetime, present: int | None) -> tuple[str, ...]:
     """Give the newest opener that nobody answered before the message `present`."""
-    openers = unanswered(db, present)
+    openers = [opener for opener in unanswered(db, present) if opener[2]]
     if not openers:
         return ()
     sent_at, _, text = openers[-1]

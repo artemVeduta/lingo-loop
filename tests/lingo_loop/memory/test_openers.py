@@ -78,6 +78,29 @@ def test_one_opener_in_a_day() -> None:
     no(at(0, 19), SENT_TODAY)
 
 
+def begin(moment: str) -> None:
+    """Start an opener run whose reply the memory does not get."""
+    take(moment, "message", chat="bot", host="orca", kind="opener")
+
+
+def test_an_opener_whose_text_was_not_stored_counts() -> None:
+    ready()
+    begin(at())
+    no(at(0, 19), SENT_TODAY)
+    no(at(1), WAITING)
+    assert decide(at(2)).send
+    send(at(2))
+    no(at(3), WAITING)
+    no(at(5), WAITING)
+
+
+def test_a_run_that_wrote_no_opener_does_not_count() -> None:
+    ready()
+    begin(at())
+    take(at(), "reply", "NO_REPLY", chat="bot", host="orca")
+    assert decide(at(0, 19)).send
+
+
 @pytest.mark.parametrize(("hour", "sends"), [(17, False), (18, True), (19, True), (20, False)])
 def test_the_window_of_two_hours(hour: int, sends: bool) -> None:
     ready()

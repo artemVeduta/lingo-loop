@@ -25,7 +25,8 @@ from lingo_loop.memory.openers import delete_answered
 from lingo_loop.memory.state_text import read_state, render
 from lingo_loop.memory.text_filter import REMOVED, clean_text
 
-NOT_OWNER = 'NOT THE OWNER. Say only: "This bot is private."'
+_PRIVATE = "This bot is private."
+NOT_OWNER = f'NOT THE OWNER. Say only: "{_PRIVATE}"'
 # Orca posts nothing for this text.
 _NO_REPLY = "NO_REPLY"
 NO_OPENER = f"NO OPENER. Write only: {_NO_REPLY}"
@@ -156,7 +157,28 @@ def _begin_run(
     with write(db):
         chat = chat_row(db, event.host, event.chat_id, now)
         db.execute("UPDATE chats SET turn = ? WHERE id = ?", (turn, chat))
+        if turn == "opener":
+            # The host can send an opener whose text this memory never gets, so the run counts now.
+            _add_teacher_text(db, chat, "opener", "", now)
     return chat
+
+
+def _add_teacher_text(
+    db: sqlite3.Connection, chat: int, kind: Literal["opener", "reply"], text: str, now: datetime
+) -> None:
+    db.execute(
+        "INSERT INTO teacher_texts (chat_id, kind, text, sent_at, day) VALUES (?, ?, ?, ?, ?)",
+        (chat, kind, text, time_text(now), learner_day(db, now).isoformat()),
+    )
+
+
+def _delete_empty_opener(db: sqlite3.Connection, chat: int) -> None:
+    """Delete the row that the newest opener run of the chat made at its start."""
+    db.execute(
+        "DELETE FROM teacher_texts WHERE id ="
+        " (SELECT max(id) FROM teacher_texts WHERE chat_id = ? AND kind = 'opener' AND text = '')",
+        (chat,),
+    )
 
 
 def _begin_learner_turn(db: sqlite3.Connection, chat: int, channel: str) -> None:
@@ -213,9 +235,14 @@ def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None
     # An empty text does not end the turn, because Orca then asks for the text again.
     if not text.strip():
         return
+    # A lock can hide from the memory that the turn is of a stranger.
+    if text.strip().removesuffix(".") == _PRIVATE.removesuffix("."):
+        return
     with write(db):
         chat = chat_row(db, event.host, event.chat_id, now)
         turn = _end_turn(db, chat)
+        if turn == "opener":
+            _delete_empty_opener(db, chat)
         if turn == "other" or text.strip() == _NO_REPLY:
             return
         kind = "opener" if turn == "opener" else "reply"
@@ -233,10 +260,7 @@ def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None
                 " ON CONFLICT (name) DO NOTHING",
                 (time_text(now),),
             )
-        db.execute(
-            "INSERT INTO teacher_texts (chat_id, kind, text, sent_at, day) VALUES (?, ?, ?, ?, ?)",
-            (chat, kind, text, time_text(now), learner_day(db, now).isoformat()),
-        )
+        _add_teacher_text(db, chat, kind, text, now)
         db.execute(
             "DELETE FROM teacher_texts WHERE chat_id = ?1 AND kind = 'reply' AND id NOT IN ("
             "SELECT id FROM teacher_texts WHERE chat_id = ?1 AND kind = 'reply'"

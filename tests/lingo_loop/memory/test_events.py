@@ -219,7 +219,8 @@ def _opener(moment: str, text: str = LANDLORD) -> None:
 
 
 def _texts() -> list[tuple[object, ...]]:
-    return rows("SELECT kind, text FROM teacher_texts ORDER BY id")
+    # An opener run with no stored text has an empty row.
+    return rows("SELECT kind, text FROM teacher_texts WHERE text != '' ORDER BY id")
 
 
 def test_an_opener_run_gets_the_state() -> None:
@@ -330,6 +331,29 @@ def test_the_reply_to_a_stranger_is_not_kept(line: str) -> None:
     _foreign(MORNING, line, "stranger")
 
     assert _texts() == []
+
+
+@pytest.mark.parametrize("line", ["This bot is private", "This bot is private.\n"])
+def test_the_private_line_is_not_kept_when_the_stranger_was_not_recorded(line: str) -> None:
+    _bot(MORNING, "message", "hi")
+    _bot(LATER, "reply", line)
+
+    assert _texts() == []
+
+
+def test_an_opener_run_with_no_stored_text_does_not_show() -> None:
+    _bot(MORNING, "message", "Hello")
+    _bot("2026-03-02T10:01:00Z", "reply", "Write to the landlord.")
+    _bot(LATER, "message", kind="opener")
+
+    state = take(LATER, "start", chat="other")
+
+    assert state is not None
+    assert entries(state, "LAST OPENER") == []
+    assert entries(state, "LAST EXCHANGE") == [
+        "Learner: Hello",
+        "Teacher, 2026-03-02 10:01: Write to the landlord.",
+    ]
 
 
 @pytest.mark.parametrize(
