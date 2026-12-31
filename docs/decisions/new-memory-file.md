@@ -67,3 +67,17 @@ the teacher knows what it explained, so code cannot compute the sign from the ot
 
 - The teacher reports it with a mistake in `remember`. It is never cleared.
 - An explanation that the old product stored does not set it.
+
+### 2026-12-31 — A fingerprint of a forgotten message
+
+A forgotten message can still be in the history of another tool. An import must not bring back
+what the learner made the teacher forget. The structure step `memory/steps/003.sql` adds a
+fingerprint to the messages.
+
+- A message that the learner removes by name or with its story keeps a hash of its filtered
+  text, unless it is very short (`memory/text_filter.py` → `fingerprint`). An import skips a
+  text with a stored hash.
+- "Forget the messages you imported" deletes their rows and keeps no fingerprint of them.
+- The same story in other words is not recognised.
+
+Rejected: to keep the text, because the learner asked to remove it.

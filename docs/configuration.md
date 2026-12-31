@@ -15,7 +15,9 @@ your time zone, and if you want fewer or more corrections. It has no configurati
 | Variable | Effect |
 |---|---|
 | `LINGO_LOOP_HOME` | The learner folder. The default is `~/lingo-loop`. |
-| `CLAUDE_CONFIG_DIR` | The settings folder of Claude Code. `tutor init` excludes its global rules from the learner folder. |
+| `CLAUDE_CONFIG_DIR` | The settings folder of Claude Code. `tutor init` excludes its global rules from the learner folder, and the import reads its history there. The default is `~/.claude`. |
+| `CODEX_HOME` | The folder of Codex, where the import reads its history. The default is `~/.codex`. |
+| `XDG_DATA_HOME` | The data folder that has the history of OpenCode, for the import. The default is `~/.local/share`. |
 
 `tutor init` writes the files of the host in the learner folder, such as
 `.claude/settings.json` with the model and the effort. Do not edit them: `tutor init` makes

@@ -2,6 +2,13 @@
 
 ## 2026-12-31
 
+- **Update**: [Privacy](/privacy.md), [Memory](/memory/index.md), [Hosts](/hosts/index.md),
+  [The one teacher](/specifications/one-teacher.md), [message](/glossary/message.md),
+  [state text](/glossary/state-text.md), [Configuration](/configuration.md),
+  [Troubleshooting](/troubleshooting.md), [CLI](/cli/index.md),
+  [Claude Code install](/install/claude.md) and [Evals index](/evals/index.md) say how the import
+  works, and [A new memory file](/decisions/new-memory-file.md) has the amendment about the
+  fingerprint of a forgotten message.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says that the tool server gets the
   host and that `import_messages` and `tutor init` use the message sources.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says what `recall` gives.

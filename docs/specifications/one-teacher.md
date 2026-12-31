@@ -17,11 +17,12 @@ The new product is the package `src/lingo_loop/`. The decisions
 
 | Part | What it owns |
 |---|---|
-| `memory/` | The memory file: filter, patterns, names, the calls, the schedule of the items, the state text and the numbers |
+| `memory/` | The memory file: filter, patterns, names, the calls, the import, the schedule of the items, the state text and the numbers |
 | `hook.py`, `commands/hook.py` | One hook event: its time limit and its status line |
 | `tool_server.py` | The four tools over MCP |
 | `teaching/` | The teaching text and the fixed sentences |
-| `hosts/` | For each host: the reader of its hook input and the files that it needs |
+| `hosts/` | For each host: the readers of its hook input and of its history, and the files that it needs. Codex and OpenCode have only the history reader now |
+| `message_sources.py` | The message sources of an import, and the rules of what they leave out |
 | `installation.py` | The plan and the write of all made files |
 | `old_history.py` | The reader of the history of the old product |
 | `doctor.py` | The list of checks |
@@ -42,7 +43,7 @@ Owner: `hook.py` with the memory core. There are three events.
 | `reply` | After the last text of the teacher | Saves that text; prints nothing |
 
 The reader of a host (`hosts/claude_code/events.py`) changes the JSON of the host into one
-event form. A failed hook prints one status line and ends with no error, so that the message
+event form, which also names the AI provider when the host knows it. A failed hook prints one status line and ends with no error, so that the message
 of the learner goes to the model.
 
 ## Seam 2: the model and the tool server
@@ -51,6 +52,8 @@ Owner: `tool_server.py`, which the host starts as `tutor mcp --host <host>`. The
 `remember`, `recall`, `forget` and `import_messages`. `memory/calls.py` has their input. No answer has an
 id, a path or a traceback. `recall` gives the learner state, the progress of the learner, the level
 of each skill, what the memory knows about the learner, or the next batch of imported messages.
+The host argument of the server selects the reader that gives the AI provider, and
+`memory/providers.py` names its company.
 `import_messages` counts or imports the typed messages that `message_sources.py` finds, and
 `tutor init` stores the count of each source. The learner state names the AI provider and permits
 each offer only when `memory/state_text.py` finds its facts.

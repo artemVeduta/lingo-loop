@@ -10,11 +10,17 @@ The memory of the one teacher: one SQLite file in the learner folder. The code i
 - `memory/remember.py` stores what the teacher reports, and `memory/forget.py` removes what
   the learner asks to remove, also the copies in `backups/`. A delete also writes the file
   again. When that is not possible, the next `remember` or `forget` does it.
-- `memory/state_text.py` makes the text that tells the model what the memory knows.
+- `memory/imports.py` counts the messages that the
+  [message sources](/specifications/one-teacher.md) give, and stores them after a yes of the
+  learner.
+- `memory/providers.py` names the company of the AI provider.
+- `memory/state_text.py` makes the text that tells the model what the memory knows, with the
+  level of each skill and the offers that the teacher can make.
 - `memory/items.py` reads each pattern and saved word with its uses, and chooses the items that
   return.
 - `memory/schedule.py` computes from the unaided uses when an item returns and when it is learned.
-- `memory/recall.py` answers the `recall` tool.
+- `memory/recall.py` answers the `recall` tool, also with the level of each skill and with the
+  next batch of imported messages.
 - `memory/steps/` has the structure. `memory/numbers.py` has each limit and count.
 
 ## Concepts

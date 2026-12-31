@@ -74,6 +74,11 @@ The harness has one adapter for the old product and one for the new teacher
 hook and the tools use. For a history with explanations, the adapter also sets the sign that
 the teacher [explained](/glossary/item.md) the form.
 
+A case can give found messages for an import. The adapter writes them as an invented history of
+Claude Code in the case folder, and it stores the offer of the import as the last reply of the
+teacher. `tutor init` and the tool server of a case get the folders of all message sources inside
+the case folder, so that no run reads a real history.
+
 The old product gets one more host line, which keeps each Bash call to plain `tutor`
 commands, because Claude Code refuses all others and the run is then invalid.
 

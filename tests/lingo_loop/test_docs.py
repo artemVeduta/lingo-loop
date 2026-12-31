@@ -73,6 +73,10 @@ def test_claude_page_has(fact: str) -> None:
         "## Delete your data",
         "keeps its own transcript",
         "a copy of the text can stay in the file until the next lesson",
+        "counts the messages that you typed to other AI tools and keeps only the numbers",
+        "An import needs your yes in the chat",
+        "a fingerprint of a forgotten message stays, and it is not the text",
+        "forget the messages you imported",
     ],
 )
 def test_privacy_page_has(fact: str) -> None:

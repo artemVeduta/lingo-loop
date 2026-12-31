@@ -17,6 +17,10 @@ the bot. The model is that of your app, such as Claude Code, and its provider ge
 write and what the teacher remembers. Read the privacy policy of that provider. This version
 has no bot.
 
+The messages that you import go to the same model, also when you typed them to another app.
+The teacher gets them when it reads them for your lesson. The teacher names the provider before
+an import, when `lingo-loop` knows it.
+
 ## What the teacher stores
 
 - each message that you type in the learner folder, after the filter;
@@ -24,6 +28,8 @@ has no bot.
 - your mistakes, your right uses and the words that it keeps;
 - short facts about you, such as interests, goals and stories;
 - level results, and settings such as your native language and time zone;
+- the messages that you imported, and your words of yes for the import;
+- the number of messages that each other AI tool has for an import;
 - after `tutor move`, your old answers and mistakes.
 
 The filter puts `[removed]` in the place of secrets that it knows and of large pastes, before
@@ -31,6 +37,30 @@ a message is saved. It does not find each secret. The model still gets your mess
 typed it. `tutor move` copies the old history with no filter.
 
 `tutor init` tells you one time that your messages are saved on this computer.
+
+## Messages that you typed to other AI tools
+
+`tutor init` counts the messages that you typed to other AI tools and keeps only the numbers.
+For this it reads the histories of Claude Code, Codex and OpenCode on your computer. It does
+not change them.
+
+An import needs your yes in the chat. With no yes, no text of these histories goes into the
+memory or to the model. An import takes your newest typed messages, up to a limit, from the
+apps that you permit. It puts each through the same filter. It leaves out:
+
+- the replies of the AI, and the output of its tools;
+- commands, and messages that a program wrote and marked;
+- runs with no person, and the work of subagents;
+- messages from temporary folders, from the learner folder and from the folder of Orca bots;
+- messages that are very short or very long, or have no English of yours;
+- messages that are there already, and messages that you made the teacher forget.
+
+The rules are in `src/lingo_loop/message_sources.py` and in the `history.py` file of each app
+in `src/lingo_loop/hosts/`.
+
+Two kinds of text can pass as typed by you: a prompt of a headless run of a newer OpenCode,
+which has no mark for such a run, and a prompt that another tool wrote into an interactive
+session.
 
 ## Where it is
 
@@ -47,6 +77,12 @@ Claude Code keeps its transcripts in its settings folder, usually `~/.claude`.
   removes it from the memory and deletes the copies in `backups/`. When the computer cannot
   clean the file at once, a copy of the text can stay in the file until the next lesson.
   `tutor doctor` names this. The transcript of your app still has the text.
+- After you remove a message that you name, or its story, a fingerprint of a forgotten message
+  stays, and it is not the text. With it, no import brings the message back. A very short
+  message keeps none.
+- To remove all imported messages, say "forget the messages you imported". The teacher also
+  removes what came only from them. This keeps no fingerprint of them, so after a new yes an
+  import can take them again.
 - To delete all, close your lessons and delete the learner folder:
 
 ```bash

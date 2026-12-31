@@ -1,13 +1,18 @@
 # Hosts
 
 A host is the program in which the learner talks with the teacher. The new teacher supports
-Claude Code only. The other hosts of the old product come in a later part.
+Claude Code only. From Codex and OpenCode it only imports the messages that the learner typed.
+The other hosts of the old product come in a later part.
 
 ## What a host has
 
-Each host has one folder in `src/lingo_loop/hosts/` with two files: the reader of its hook
-input (`events.py`) and the files that it needs (`setup.py`, with the interface in
-`hosts/base.py`). A host file has no teaching rule, no number and no database access.
+Each host has one folder in `src/lingo_loop/hosts/`. It can have three files: the reader of its
+hook input (`events.py`), the reader of its history (`history.py`, with the shared parts in
+`hosts/history.py`) and the files that it needs (`setup.py`, with the interface in
+`hosts/base.py`). The folders of Codex and OpenCode have only `history.py` now. A host file has
+no teaching rule, no number and no database access.
+
+The readers do not read the compressed session files of Codex (`.jsonl.zst`).
 
 In Claude Code the learner folder has the agent file, the settings with the hooks and the
 exclusions, and the entry of the tool server. The start command is `claude` in that folder.

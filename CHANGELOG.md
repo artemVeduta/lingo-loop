@@ -13,6 +13,7 @@ release section.
 
 ### Added
 - **One teacher in Claude Code:** `tutor init` makes the learner folder `~/lingo-loop` with one teacher, three hooks and four tools. `tutor doctor` names each fault with one action. `tutor move` copies the history of version 0.1 one time.
+- **Import and level:** after your yes, the teacher imports messages that you typed to Claude Code, Codex and OpenCode. It offers a level test and tells your level. A forgotten message does not come back with an import.
 - **Old mistakes and words come back:** the teacher brings back a pattern or a saved word on a later day and sees when it is learned. `recall` also gives the progress and what the memory knows about the learner.
 - **Lesson evals:** `python -m evals run|judge-check|report` measures the quality of a lesson of the old product inside a limit of 25 USD. `evals/` is not part of the wheel.
 - **Save before grade:** `tutor attempt save|pending|grade|discard` save a learner answer before grading and attach feedback to the same attempt.

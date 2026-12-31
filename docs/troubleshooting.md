@@ -25,6 +25,15 @@ Run `tutor doctor` and do the action that it names. The lesson continues without
 
 Run `tutor init`. It turns the plugin off in the learner folder only.
 
+### The teacher says `cannot read` or `not found` for an app
+
+The import continues with the other apps.
+
+- `not found`: the folder or the database of that app is not at its place. When you use the app
+  with another folder, set its [variable](/configuration.md) before you start the lesson.
+- `cannot read`: the history is there, and nothing in it can be read. Make sure that your user
+  can read it. A new version of the app can also have a format that `lingo-loop` does not know.
+
 ### The memory is damaged
 
 Do not delete or move the memory. `tutor doctor` names a copy when there is one. Messages
