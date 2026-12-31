@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 import sys
 from dataclasses import replace
 
@@ -19,8 +20,9 @@ from lingo_loop.installation import (
     make_plan,
     tutor_program,
 )
-from lingo_loop.learner_folder import current_folder
-from lingo_loop.memory import system_clock
+from lingo_loop.learner_folder import LearnerFolder, current_folder
+from lingo_loop.memory import open_memory, system_clock
+from lingo_loop.old_history import find_old_history
 from lingo_loop.teaching import fixed_copy
 from lingo_loop.terminal.menu import MenuItem, choose, confirm
 from lingo_loop.terminal.output import Result, prints_result, says_when_slow
@@ -68,6 +70,17 @@ def _done_lines(plan: Plan, applied: Applied) -> tuple[str, list[str]]:
         for path in applied.moved_aside
     ]
     return "Your teacher is ready. Start a lesson:", lines
+
+
+def _move_lines(folder: LearnerFolder) -> list[str]:
+    """Name the move when there is an old history that the memory does not have."""
+    old = find_old_history()
+    if old is None:
+        return []
+    with open_memory(folder) as memory:
+        if memory.health().moved:
+            return []
+    return [f"I found your old history. To copy it, run `tutor move {shlex.quote(str(old))}`."]
 
 
 @click.command()
@@ -124,5 +137,6 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
     with says_when_slow("I am setting up your teacher."):
         applied = apply(plan, system_clock, computer_time_zone())
     summary, lines = _done_lines(plan, applied)
+    lines += _move_lines(folder)
     action = _MOVE_FILE if blocked else None
     return Result(not blocked, summary, [*lines, *blocked, *notice], action)

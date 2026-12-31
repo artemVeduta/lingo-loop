@@ -12,6 +12,14 @@ class LearnerFolder:
     root: Path
 
     @property
+    def shown(self) -> str:
+        """Give the folder as a person reads it, with `~` for the home folder."""
+        home = Path.home()
+        if self.root.is_relative_to(home):
+            return f"~/{self.root.relative_to(home).as_posix()}"
+        return str(self.root)
+
+    @property
     def memory(self) -> Path:
         return self.root / "memory.sqlite3"
 

@@ -76,6 +76,20 @@ class _Message:
         return self.sent_at, self.id
 
 
+def spread_day(db: sqlite3.Connection, kind: str, today: date) -> str:
+    """Give the first day after today that can take one more item of the kind from an old message."""
+    taken = {
+        date.fromisoformat(day): count
+        for day, count in db.execute(
+            "SELECT first_due, count(*) FROM items"
+            " WHERE kind = ? AND first_due IS NOT NULL GROUP BY first_due",
+            (kind,),
+        )
+    }
+    limit = PATTERNS_IN_LESSON if kind == "pattern" else WORDS_IN_LESSON
+    return free_day(taken, today + timedelta(days=1), limit).isoformat()
+
+
 class _Save:
     """One call in its transaction, with the entries that are not stored."""
 
@@ -183,18 +197,7 @@ class _Save:
 
     def _first_due(self, kind: str, origin: str) -> str | None:
         """Spread the items of old messages over the next days, and give no day to live ones."""
-        if origin == "live":
-            return None
-        taken = {
-            date.fromisoformat(day): count
-            for day, count in self.db.execute(
-                "SELECT first_due, count(*) FROM items"
-                " WHERE kind = ? AND first_due IS NOT NULL GROUP BY first_due",
-                (kind,),
-            )
-        }
-        limit = PATTERNS_IN_LESSON if kind == "pattern" else WORDS_IN_LESSON
-        return free_day(taken, self.today + timedelta(days=1), limit).isoformat()
+        return None if origin == "live" else spread_day(self.db, kind, self.today)
 
     def _new_item(
         self,

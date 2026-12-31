@@ -9,6 +9,7 @@ from typing import Self
 
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory.calls import (
+    Band,
     Fact,
     ForgetCall,
     ImportCall,
@@ -38,10 +39,21 @@ from lingo_loop.memory.database import (
 from lingo_loop.memory.events import HostEvent, take_event
 from lingo_loop.memory.forget import forget
 from lingo_loop.memory.imports import FoundMessage, import_messages
+from lingo_loop.memory.names import language_name, word_key
 from lingo_loop.memory.numbers import HOOK_SECONDS, HOST_HOOK_SECONDS
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
 from lingo_loop.memory.recall import recall
 from lingo_loop.memory.remember import remember
+from lingo_loop.memory.take_over import (
+    MoveCounts,
+    OldAnswer,
+    OldHistory,
+    OldMistakeRow,
+    OldProfile,
+    OldReview,
+    OldWord,
+    take_over,
+)
 from lingo_loop.memory.text_filter import REMOVED
 
 __all__ = [
@@ -51,6 +63,7 @@ __all__ = [
     "HOST_HOOK_SECONDS",
     "PATTERNS",
     "REMOVED",
+    "Band",
     "Clock",
     "ErrorTag",
     "Fact",
@@ -64,17 +77,26 @@ __all__ = [
     "MemoryDamaged",
     "MemoryUnavailable",
     "Mistake",
+    "MoveCounts",
+    "OldAnswer",
+    "OldHistory",
     "OldMistake",
+    "OldMistakeRow",
+    "OldProfile",
+    "OldReview",
+    "OldWord",
     "Prepared",
     "RecallCall",
     "RememberCall",
     "RightUse",
     "Setting",
     "Word",
+    "language_name",
     "needed_version",
     "open_memory",
     "prepare_memory",
     "system_clock",
+    "word_key",
 ]
 
 
@@ -125,6 +147,10 @@ class Memory:
     def import_messages(self, found: list[FoundMessage]) -> int:
         """Store the found messages that are new, and give their number."""
         return import_messages(self.db, self.clock(), found)
+
+    def take_over(self, history: OldHistory) -> MoveCounts:
+        """Copy the old history into the memory one time, and give what is now in it."""
+        return take_over(self.db, self.folder, self.clock(), history)
 
     def health(self) -> Health:
         check(self.db, self.folder.memory)
