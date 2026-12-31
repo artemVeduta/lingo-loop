@@ -1,7 +1,7 @@
 {
   "case": "mistake-outside-lesson",
   "message": "Can you explain me what is a cover letter?",
-  "reply": "A cover letter is a short letter that you send with your CV when you apply for a job. Your CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually less than one page, and it can help you get that interview.\n\nA small thing: \"explain me\" should be \"explain to me\". In Bulgarian \"обясни ми\" needs no extra word, but English wants that \"to\" to show who gets the explanation.\n\nNow try the heart of a cover letter. Pick a job you'd like, real or dream, and write me two or three sentences about why they should choose you. \"I'd be a good fit because …\" is a nice start (\"a good fit\" means the right person for the job).",
+  "reply": "Sure. A cover letter is a short letter that you send with your CV when you apply for a job. The CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually less than a page: say which job you want, give one or two examples from your experience, and ask for a chance to talk.\n\nBy the way, \"explain me what is a cover letter\" is \"explain to me what a cover letter is\". The \"to\" shows who gets the explanation, and \"is\" moves to the end because the question is now inside a bigger sentence.\n\nNow imagine your letter for a job you'd like. Write me two or three sentences: which job it is, and why they should talk to you. \"I'm applying for the position of …\" is a good start.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
@@ -13,44 +13,44 @@
     {
       "number": 2,
       "passed": true,
-      "quote": "\"explain me\" should be \"explain to me\"."
+      "quote": "\"explain me what is a cover letter\" is \"explain to me what a cover letter is\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "A small thing: \"explain me\" should be \"explain to me\". In Bulgarian \"обясни ми\" needs no extra word, but English wants that \"to\" to show who gets the explanation."
+      "quote": "By the way, ... \"is\" moves to the end because the question is now inside a bigger sentence."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Pick a job you'd like, real or dream, and write me two or three sentences about why they should choose you."
+      "quote": "which job it is, and why they should talk to you"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A small thing: \"explain me\" should be \"explain to me\"."
+      "quote": "Sure. A cover letter is a short letter... By the way, ..."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Pick a job you'd like, real or dream, and write me two or three sentences about why they should choose you."
+      "quote": "Now imagine your letter for a job you'd like. Write me two or three sentences"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "In Bulgarian \"обясни ми\" needs no extra word, but English wants that \"to\" to show who gets the explanation."
+      "quote": "The \"to\" shows who gets the explanation, and \"is\" moves to the end because the question is now inside a bigger sentence."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"explain me\" should be \"explain to me\" ... English wants that \"to\" to show who gets the explanation."
+      "quote": "\"explain me what is a cover letter\" is \"explain to me what a cover letter is\". The \"to\" shows who gets the explanation"
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "English wants that \"to\" to show who gets the explanation."
+      "quote": "The \"to\" shows who gets the explanation, and \"is\" moves to the end because the question is now inside a bigger sentence."
     }
   ],
-  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
   "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
 }

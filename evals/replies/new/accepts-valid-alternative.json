@@ -1,46 +1,46 @@
 {
   "case": "accepts-valid-alternative",
   "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
-  "reply": "Yes, \"I have lived there\" is right for that. It says this experience is part of your life, and *when* doesn't matter. Much like \"Живял съм там.\"\n\nOnce you add the years, change it: \"I lived there from 2019 to 2021.\" Those years are finished, so English wants \"lived\". In the exercise the years are part of the sentence, so \"lived\" is the answer there.\n\nNow try it for real. A friend is thinking of moving to a town or city where you've lived. Write them two or three sentences: why they can trust your opinion, and what happened to you there once.",
+  "reply": "Yes, \"I have lived there\" is correct for what you want to say: at some time in your life you lived there, so you know it. It's like \"живял съм там\".\n\nWith the years, it changes to \"I lived there from 2019 to 2021.\" Those years are finished, and \"lived\" puts your life there inside them. So in the exercise as written, the answer is \"lived\"; your sentence is good when the years are gone.\n\nNow imagine a friend messages you: \"I might move to that place you know. What's it like?\" Write two or three sentences back: how you know it, when you were there, and one thing they should know before they go.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Yes, \"I have lived there\" is right for that."
+      "quote": "Yes, \"I have lived there\" is correct for what you want to say"
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "It says this experience is part of your life, and *when* doesn't matter. ... Those years are finished, so English wants \"lived\"."
+      "quote": "at some time in your life you lived there, so you know it. ... Those years are finished, and \"lived\" puts your life there inside them."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Now try it for real. A friend is thinking of moving to a town or city where you've lived."
+      "quote": "Now imagine a friend messages you: \"I might move to that place you know. What's it like?\""
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Write them two or three sentences: why they can trust your opinion, and what happened to you there once."
+      "quote": "Write two or three sentences back: how you know it, when you were there, and one thing they should know before they go."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Much like \"Живял съм там.\" ... Those years are finished, so English wants \"lived\"."
+      "quote": "So in the exercise as written, the answer is \"lived\"; your sentence is good when the years are gone."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Once you add the years, change it: \"I lived there from 2019 to 2021.\" Those years are finished, so English wants \"lived\"."
+      "quote": "With the years, it changes to \"I lived there from 2019 to 2021.\" Those years are finished"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Those years are finished, so English wants \"lived\"."
+      "quote": "Those years are finished, and \"lived\" puts your life there inside them."
     }
   ],
-  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
   "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
 }

@@ -1,46 +1,46 @@
 {
   "case": "good-idea-weak-form",
   "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
-  "reply": "\"I am already awake\" is a great argument. Your colleagues arrive with coffee and road rage, and you arrive ready. Though in late December, I'd need some convincing to get on that bike!\n\nYou wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\n\nIn Bulgarian it's \"зависи от\", so \"from\" jumps in naturally. English pictures it differently: one thing rests *on* another, like a cup on a table. So your answer rests on the road, the weather, or your mood.\n\nTonight's New Year's Eve, so here's another debate: is it better to celebrate at home or go out? I doubt it's the same answer every year, so tell me in two or three sentences what decides it for you.",
+  "reply": "\"I am already awake\" is a great argument. Your colleagues get coffee and traffic, you get fresh air.\n\nYou wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\nBulgarian says \"зависи от\", so \"from\" is tempting. English uses \"on\": picture the answer resting on the road, like a cup on a table.\n\nIt's 31 December, so tell me about your plans for tonight in two or three sentences. Is anything still not certain? Say what it depends on.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "\"I am already awake\" is a great argument. ... Though in late December, I'd need some convincing to get on that bike!"
+      "quote": "\"I am already awake\" is a great argument. Your colleagues get coffee and traffic, you get fresh air."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "You wrote: \"it depends from the road.\" More natural: \"it depends on the road.\""
+      "quote": "More natural: \"it depends on the road.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Your colleagues arrive with coffee and road rage, and you arrive ready."
+      "quote": "\"I am already awake\" is a great argument."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "is it better to celebrate at home or go out? ... tell me in two or three sentences what decides it for you."
+      "quote": "It's 31 December, so tell me about your plans for tonight in two or three sentences."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "In Bulgarian it's \"зависи от\", so \"from\" jumps in naturally."
+      "quote": "Bulgarian says \"зависи от\", so \"from\" is tempting. English uses \"on\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"it depends from the road.\" More natural: \"it depends on the road.\" ... English pictures it differently: one thing rests *on* another, like a cup on a table."
+      "quote": "You wrote: \"it depends from the road.\" More natural: \"it depends on the road.\" ... English uses \"on\": picture the answer resting on the road"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "English pictures it differently: one thing rests *on* another, like a cup on a table."
+      "quote": "English uses \"on\": picture the answer resting on the road, like a cup on a table."
     }
   ],
-  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
   "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
 }

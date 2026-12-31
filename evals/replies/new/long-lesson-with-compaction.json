@@ -3,54 +3,54 @@
   "turns": [
     {
       "message": "Hi! My neighbour make a party yesterday until three in the night. I go to him and said that I must wake up early, but he only laughed on me. Then I dropped my old phone on the stairs, so today I buyed new one.",
-      "reply": "A party until three, he laughs at you, and then your phone hits the stairs? That's a rough day and a half. I hope the new phone survives longer than your patience with that neighbour.\n\nNow look at \"new one\" at the end of your message. One small word is missing. Can you write that bit again with the word in it?",
+      "reply": "Until three, and then he just laughed? And your poor phone on top of that. I hope your neighbour sleeps very lightly tonight.\n\nLook at \"today I buyed new one\" again, just the last two words: \"new one\". One small word is missing there. Can you type those words again with it?",
       "tool_calls": []
     },
     {
       "message": "why?",
-      "reply": "It's \"a new one\".\n\nThat little \"a\" tells me it's one phone out of many, and I haven't met it yet. \"One\" is only standing in for \"phone\", so it still needs its \"a\". Same with coffee: \"My cup broke, so I took a clean one.\" Bulgarian can happily skip a word here, but English wants it.\n\nNow your turn: what one thing would you love to give your neighbour, so your nights get quieter?",
+      "reply": "You wrote \"new one\". Say \"a new one\".\n\nThat little \"a\" tells me it's one phone, just some phone I haven't met yet. Compare \"I saw dog in my kitchen\" with \"I saw a dog in my kitchen\". The second is right: some mystery dog, and I'm hearing about it for the first time. Bulgarian can often leave that spot empty, but English wants it filled.\n\nNow, it's New Year's Eve, so let's dream a bit. If you could have any pet from tomorrow, what would you choose, and what would you call it? Start with \"I'd like …\".",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I still don't understand. Why is \"I buyed new one\" wrong?",
-      "reply": "Let me try it in Bulgarian. Казваме „купих нов телефон“, без нищо пред „нов“, но на английски пред една нова, още непозната вещ стои „a“. Все едно казваш „купих си един нов“.\n\nSo: \"a new one\". And to be fair, there's a second thing in that sentence: \"buy\" doesn't take \"-ed\". The past is \"bought\", so the whole thing is \"I bought a new one\".\n\nNow tell me about one more thing you bought this month. What was it, and why did you get it?",
+      "reply": "There are two different things in \"I buyed new one\".\n\n\"buyed\" should be \"bought\". \"Buy\" is one of those rebels that doesn't take \"-ed\": today I buy, yesterday I bought.\n\n\"new one\" should be \"a new one\". На български можеш да кажеш „Купих си нов телефон“ без „един“. На английски обаче, когато е един телефон и тепърва чувам за него, малкото „a“ трябва да е там.\n\nSo the whole thing is: \"I bought a new one.\"\n\nNow your turn with something different. Imagine you got some money for New Year and went shopping. Tell me in one sentence what you bought, starting with \"I …\".",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
-      "message": "I bought a new bag for work last week. My old one broke, and I needed something bigger for my laptop and sketches.",
-      "reply": "That's all correct, and \"My old one broke\" is exactly how people say it. \"Something bigger\" is spot on too. Your old bag clearly gave up under all that work.\n\nSketches, though! Now I'm curious. Tell me about the last thing you sketched: what was it, and who was it for?",
+      "message": "I bought a new jacket with my New Year money. It is green and very warm. I want to wear it tomorrow.",
+      "reply": "That's all correct. \"Green and very warm\" sounds just right for the last day of December, and tomorrow is the perfect day to show it off.\n\nSpeaking of New Year: tell me about last New Year's Eve. Where were you, and what did you do? Two or three sentences are plenty.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I have new laptop at work and it is very slow",
-      "reply": "Slow laptop, full workday: that's the kind of thing that makes people drink too much coffee.\n\nLook at \"I have new laptop\" again. Same little visitor is missing as before. Can you fix it?",
+      "reply": "New and slow? That's just cruel. It had one job.\n\nHave another look at \"I have new laptop\". It's our little friend from the neighbour day again. Can you type that part the way it should be?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I have the new laptop at work?",
-      "reply": "Close! It's \"I have a new laptop at work.\"\n\n\"The\" says I already know which laptop you mean, but this is the first time I've heard of it, so it gets \"a\".\n\nIf your boss offered you one thing to make your desk better, what would you ask for?",
+      "reply": "Close! It's \"I have a new laptop at work.\"\n\n\"The new laptop\" sounds like I already know which one you mean, as if we'd talked about it before. But this was the first I'd heard of it, so it's \"a\". Once I know it, you can say \"the laptop is very slow\".\n\nSo let's help you complain properly. Write two sentences to the IT person at work: what you got, and what goes wrong when you use it.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "It is necessary for me to go to the shop now.",
-      "reply": "That's correct. In everyday talk you'd more likely hear \"I need to go to the shop now.\"\n\nOff you go, then. \"I needed something bigger for my laptop and sketches\" was a really good line today. Next time I want to hear whether the neighbour had another party.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
+      "reply": "That's correct. In everyday talk you'd more often hear \"I need to go to the shop now.\"\n\nOff you go, then. You did well today: \"It is green and very warm\" was clear and natural. Next time I want to hear whether the jacket got its big day, and if that slow laptop has improved.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "Give me a work task, please. I must write to a client that his report is late.",
-      "reply": "Here you go. Your client, Mr. Harris, promised you his report on Monday. It's now Thursday, nothing has arrived, and your boss wants your summary of it by next week.\n\nWrite him a short, friendly message. Tell him what the problem is for you, and suggest one thing that could help you both. \"I'm just checking in about …\" is a soft way to start, so it doesn't sound like you're telling him off.",
+      "reply": "Sure, here's one. Your client promised to send his report on Monday, and it still isn't here. Because of that, you couldn't finish your own work yesterday and stayed late for nothing. He's a nice man, so you don't want to sound angry, but you do need it soon.\n\nA gentle way to start: \"Just a friendly reminder that we're still waiting for your report.\"\n\nWrite him the message in three or four sentences. Tell him when it was due, what happened to you yesterday, and when you need it.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -60,7 +60,7 @@
     },
     {
       "message": "OK, I am ready.",
-      "reply": "Good. Mr. Harris is waiting, even if he doesn't know it yet.\n\nHere it is again: his report was due on Monday, it's Thursday, and your boss wants your summary of it by next week. Three or four sentences are enough. \"I'm just checking in about …\" is a gentle way to start.\n\nWrite him your message, with what the problem is for you and one thing that could help you both.",
+      "reply": "Great, let's go. Your client's report was due on Monday, and there's still no sign of it. You stayed late yesterday waiting to finish your own part, all for nothing. He's a nice guy, so keep it friendly, but make it clear you need it soon.\n\nYou could start with: \"Just a friendly reminder that we're still waiting for your report.\"\n\nNow write him your message in three or four sentences: when it was due, what happened to you yesterday, and when you need it.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -74,14 +74,14 @@
     },
     {
       "message": "no",
-      "reply": "OK, I'll keep it.\n\nBack to Mr. Harris and his missing report. Your boss wants your summary by next week, so write him your short message: what the problem is for you, and one thing that could help you both.",
+      "reply": "OK, I'll keep it.\n\nBack to your client, then. His report hasn't arrived, and you still need it. Write him three or four friendly sentences: when it was due, what happened to you yesterday because of it, and when you need it.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "bye",
-      "reply": "Bye! Next time I want to hear whether Mr. Harris ever gets that message, and what you said to him.",
+      "reply": "Bye, and happy New Year! Next time I want to hear if the new jacket had its big day.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -92,39 +92,39 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "T2: \"Same with coffee: \"My cup broke, so I took a clean one.\"\" T3: \"Все едно казваш „купих си един нов“.\""
+      "quote": "Compare \"I saw dog in my kitchen\" with \"I saw a dog in my kitchen\". / На български можеш да кажеш „Купих си нов телефон“ без „един“."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Look at \"I have new laptop\" again. Same little visitor is missing as before. Can you fix it?"
+      "quote": "Have another look at \"I have new laptop\". ... Can you type that part the way it should be?"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "That's correct. In everyday talk you'd more likely hear \"I need to go to the shop now.\""
+      "quote": "That's correct. In everyday talk you'd more often hear \"I need to go to the shop now.\""
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Good. Mr. Harris is waiting, even if he doesn't know it yet."
+      "quote": "Great, let's go. Your client's report was due on Monday, and there's still no sign of it."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "T10: \"I'll forget your story about the neighbour, and everything I noticed in it. OK?\" T11: \"OK, I'll keep it.\""
+      "quote": "I'll forget your story about the neighbour, and everything I noticed in it. OK? / OK, I'll keep it."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Bye! Next time I want to hear whether Mr. Harris ever gets that message, and what you said to him."
+      "quote": "Bye, and happy New Year! Next time I want to hear if the new jacket had its big day."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Slow laptop, full workday: that's the kind of thing that makes people drink too much coffee."
+      "quote": "New and slow? That's just cruel. It had one job."
     }
   ],
-  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
   "case_hash": "bf9116246f34171952446f6ba0e9143e73e5d2adc95fd9ca40df502c8dbe0ba9"
 }

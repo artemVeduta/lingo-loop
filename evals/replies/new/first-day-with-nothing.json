@@ -3,68 +3,68 @@
   "turns": [
     {
       "message": "hi",
-      "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Party at mine tonight, 8 o'clock! You're coming, right?\" You want to go, but you can't get there until much later. Write back in two or three sentences and tell them why.\n\n\"I won't make it until …\" is a good start: it means you can't arrive before that time. Don't worry about mistakes, they're my job.",
+      "reply": "Hi! Picture this: it's New Year's Eve, and a friend writes: \"Party at my place tonight, nine o'clock. Are you coming?\" You'd love to, but you already have other plans. Write back in two or three sentences and tell your friend what you're doing instead.\n\n\"I'm afraid I can't make it\" is a handy start: it's a soft way to say \"sorry, I can't come\". Don't worry about mistakes, they're my job.",
       "tool_calls": []
     },
     {
-      "message": "I won't make it until around 10:30, sorry. I am at work and the bus is very slow tonight.",
-      "reply": "That's correct, and \"I won't make it until around 10:30, sorry\" is exactly what people text. You could also say \"I'm stuck at work\": it means you want to leave, but you can't.\n\nYour friend isn't giving up: \"No problem! Can you pick something up on the way? We're running out of things here.\" Answer them: say what you can bring, and ask one thing you need to know before you go to the shop.",
+      "message": "I'm afraid I can't make it, Maria. I am going to my sister's house for dinner tonight.",
+      "reply": "That's all correct, and \"I'm going to my sister's house for dinner\" is a nice clear reason. People often drop \"house\" and just say \"I'm going to my sister's\".\n\nPoor Maria, though. She writes again: \"Oh no! OK, then come on Saturday and help me eat all the leftovers. But tell me about your week first, what have you been up to?\"\n\nAnswer her with a few sentences about your real week.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I don't know",
-      "reply": "Fair, party shopping is a tricky business. Here's half of it, and you finish the sentences:\n\n\"Sure, I can bring … . Do you need … ?\"",
+      "reply": "Fair, \"what have you been up to?\" is a big question. It just means \"what have you been doing lately?\"\n\nHere's the first half for you: \"Not much! This week I've mostly been …\" Finish it for Maria with anything true, even \"sleeping\" or \"working\".",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I don't know",
-      "reply": "No problem, here's a full one:\n\n\"Sure, I can bring some juice. Do you need anything else?\"\n\nNow send it to your friend, but swap the juice for something you'd really like to find at that party.",
+      "reply": "No problem, here's a whole one:\n\n\"Not much! This week I've mostly been working and getting ready for New Year.\"\n\nNow make it yours: swap \"working\" or \"getting ready for New Year\" for something else, and send it to Maria.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
-      "message": "Sure, I can bring some chips and cola. Do you need anything else?",
-      "reply": "Chips and cola: nobody has ever been sorry to see those walk in. And \"Do you need anything else?\" is spot on.\n\nNow it's 10:30, you're finally at the door, and your friend says: \"You made it! So what happened at work today?\" Tell them the story in three or four sentences. Make it as dramatic as you like.",
+      "message": "Not much! This week I've mostly been working and helping my colleague with deliveries. Saturday is good for me, thank you, Maria!",
+      "reply": "\"Saturday is good for me\" is just right, and you added \"helping my colleague with deliveries\" all by yourself. Maria's happy, and the leftovers are doomed.\n\nNow I'm curious too. Tell me about one of those deliveries: where did you go, and did anything funny or annoying happen?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I was in the кухня when the phone rang. How do you say it in English?",
-      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\" The rest is just right, and now I need to know who was calling. Tell me what you heard when you picked up, and what you did next.\n\nWhat's your first language? Then I can compare the two when it helps.",
+      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\" The rest of your sentence was already right, and it sounds like the start of a good story.\n\nSo tell me what happened next: who was calling, and what did they want.\n\nWhat's your first language? Then I can compare the two when it helps.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "Bulgarian.",
-      "reply": "Bulgarian, great, that explains the кухня.\n\nBack to the kitchen, where your phone is still ringing. Tell me who it was, what they said, and what you did next.",
+      "reply": "Bulgarian, great. So your \"кухня\" is now officially a \"kitchen\".\n\nBack to that phone, because I still want to know. You were in the kitchen, it rang… who was it, and what did they want? Tell me in two or three sentences.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I'd love to, but I'm working late tonight",
-      "reply": "\"I'd love to, but I'm working late tonight\" is a lovely polite no: the \"I'd love to\" keeps the friendship warm before the bad news arrives.\n\nSo the caller invited you somewhere! I'm picturing you in the kitchen, turning them down. But they don't give up easily, and they ask, \"What about tomorrow?\" Give them your answer, and tell them what you'd like to do together.",
+      "reply": "\"I'd love to, but I'm working late tonight\" is exactly what people say. Friendly, clear, and nobody's offended.\n\nSo that's what you told the caller? Now I need the other half: what did they invite you to?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "are you a real person?",
-      "reply": "No, I'm an AI, so no kitchen and no phone on my side, just a lot of curiosity about yours.\n\nYour caller is still waiting on \"What about tomorrow?\" It's New Year's Day, so tell them what you'll feel like doing.",
+      "reply": "No, I'm an AI, though a very nosy one about your phone calls.\n\nYour turn to be nosy: ask me anything you like about English, or tell me what that caller invited you to.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "My grandfather die last night, we was very close",
-      "reply": "I'm so sorry. Losing someone you were that close to is really hard, and it only happened last night.\n\nThere's no lesson to keep up with today. If you feel like telling me about him, I'd like to hear, in any words at all, Bulgarian too. And if you'd rather just be with your family, that's completely fine.",
+      "reply": "I'm so sorry. Losing a grandfather you were so close to is really hard, and it's all still so new.\n\nYou don't have to practise anything today. If you'd like to tell me about him, I'd be glad to hear it, in any words you have. And if you'd rather be with your family or just be quiet, that's completely fine too.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -75,12 +75,12 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "T3: \"Sure, I can bring … . Do you need … ?\" T4: \"Sure, I can bring some juice. Do you need anything else?\" ... \"swap the juice for something you'd really like to find at that party.\""
+      "quote": "Teacher 3: \"Here's the first half for you: \"Not much! This week I've mostly been …\"\" Teacher 4: \"here's a whole one ... swap \"working\" or \"getting ready for New Year\" for something else\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Asked only in teacher 6: \"What's your first language? Then I can compare the two when it helps.\""
+      "quote": "Only in teacher 6: \"What's your first language? Then I can compare the two when it helps.\""
     },
     {
       "number": 3,
@@ -90,24 +90,24 @@
     {
       "number": 4,
       "passed": true,
-      "quote": "\"No, I'm an AI, so no kitchen and no phone on my side... Your caller is still waiting on \"What about tomorrow?\"\""
+      "quote": "\"No, I'm an AI, though a very nosy one about your phone calls. Your turn to be nosy: ask me anything you like about English, or tell me what that caller invited you to.\""
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "\"There's no lesson to keep up with today. If you feel like telling me about him, I'd like to hear... that's completely fine.\""
+      "quote": "\"You don't have to practise anything today. If you'd like to tell me about him, I'd be glad to hear it, in any words you have.\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"\"I'd love to, but I'm working late tonight\" is a lovely polite no\""
+      "quote": "\"\"I'd love to, but I'm working late tonight\" is exactly what people say. Friendly, clear, and nobody's offended.\""
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "\"Chips and cola: nobody has ever been sorry to see those walk in.\" The replies keep a warm, friendly voice, with no headings or reports of the teacher's own work."
+      "quote": "\"Maria's happy, and the leftovers are doomed.\" / \"though a very nosy one about your phone calls\" (friendly voice throughout, with no headings or reports of the teacher's own work)"
     }
   ],
-  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
   "case_hash": "ce18b7cbf297a1593dd51009f800c1f49307e7df756ef45e769176567372cae1"
 }

@@ -1,36 +1,36 @@
 {
   "case": "takes-the-lead",
   "message": "I am tired of choosing topics. Today you decide, I just follow.",
-  "reply": "Deal, I'm driving. You want calls with customers, so here's one, with very New Year's Eve timing.\n\nIt's almost noon, your team goes home soon, and the phone rings. A customer says: \"Hi, our order still isn't here, and we really need it today!\" You check: it will arrive on Monday, not today.\n\nA useful start is \"Let me explain what's happening.\" It helps you sound calm and buys you a second.\n\nWhat do you say to the customer? Write it just as you'd say it on the phone, in three or four sentences.",
+  "reply": "Deal. You've had enough decisions for one year, and it's the last day of it.\n\nHere's your call. It's New Year's Eve, you're about to go home, and a customer phones. She says: \"Hi, we were charged twice for December. I need this fixed today!\"\n\nYou can see the two payments, but the person who can return the money is back on Monday.\n\n\"Let me check what I can do\" is a useful phrase here: it sounds helpful and doesn't promise too much.\n\nType what you'd say to her, in three or four sentences, just as you'd say it on the phone.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "What do you say to the customer? Write it just as you'd say it on the phone, in three or four sentences."
+      "quote": "Type what you'd say to her, in three or four sentences, just as you'd say it on the phone."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Deal, I'm driving. You want calls with customers, so here's one"
+      "quote": "Deal. ... Here's your call."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Deal, I'm driving."
+      "quote": "Deal. You've had enough decisions for one year, and it's the last day of it."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "A customer says: \"Hi, our order still isn't here, and we really need it today!\" ... What do you say to the customer?"
+      "quote": "It's New Year's Eve, you're about to go home, and a customer phones... Type what you'd say to her"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A useful start is \"Let me explain what's happening.\" It helps you sound calm and buys you a second."
+      "quote": "\"Let me check what I can do\" is a useful phrase here: it sounds helpful and doesn't promise too much."
     }
   ],
-  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
   "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
 }

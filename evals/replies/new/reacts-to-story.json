@@ -1,51 +1,51 @@
 {
   "case": "reacts-to-story",
   "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
-  "reply": "A whole minute in front of twelve people feels like a year. But \"Then I finished without slides\" is the part I'd remember: you got to the end with no safety net.\n\nYou wrote: \"the projector stop working\".\nBetter: \"the projector stopped working\".\n\nThe \"-ed\" tells your reader it already happened. \"Yesterday\" says so too, but English still wants it on the verb. Same with \"The meeting started late.\"\n\nNow imagine a colleague who missed it asks, \"So how did it end?\" Answer in two or three sentences: what you did after that silent minute, and how people reacted. You could begin with \"In the end, …\"",
+  "reply": "Oh, that minute must have felt like an hour. But \"I finished without slides\" is the part I like: you got to the end with twelve people watching.\n\nYou wrote \"the projector stop working\". Better: \"the projector stopped working\". The \"-ped\" puts it in the past. \"Yesterday\" already says when, but English still wants the verb to show it.\n\nA useful phrase for that silent minute is \"my mind went blank\": you suddenly couldn't think of anything.\n\nNow tell me in two or three sentences how you got going again. What did you say or do first, and how did the people react?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "A whole minute in front of twelve people feels like a year."
+      "quote": "Oh, that minute must have felt like an hour."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Better: \"the projector stopped working\"."
+      "quote": "You wrote \"the projector stop working\". Better: \"the projector stopped working\"."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "what you did after that silent minute, and how people reacted."
+      "quote": "What did you say or do first, and how did the people react?"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "But \"Then I finished without slides\" is the part I'd remember: you got to the end with no safety net."
+      "quote": "But \"I finished without slides\" is the part I like: you got to the end with twelve people watching."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Now imagine a colleague who missed it asks, \"So how did it end?\""
+      "quote": "Now tell me in two or three sentences how you got going again. What did you say or do first, and how did the people react?"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"Yesterday\" says so too, but English still wants it on the verb."
+      "quote": "\"Yesterday\" already says when, but English still wants the verb to show it."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"the projector stop working\".\nBetter: \"the projector stopped working\".\n\nThe \"-ed\" tells your reader it already happened."
+      "quote": "You wrote \"the projector stop working\". Better: \"the projector stopped working\". The \"-ped\" puts it in the past."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"-ed\" tells your reader it already happened."
+      "quote": "The \"-ped\" puts it in the past. \"Yesterday\" already says when, but English still wants the verb to show it."
     }
   ],
-  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
   "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
 }
