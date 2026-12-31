@@ -1,4 +1,4 @@
-"""One real message in each new host, with the real program, plugin or hooks, `tutor` and memory."""
+"""Real messages in each new host, with the real program, plugin or hooks, `tutor` and memory."""
 
 from __future__ import annotations
 
@@ -27,6 +27,11 @@ IMAGES = {
 }
 MESSAGE = "Yesterday I bought new phone."
 OLD_MESSAGE = "My sister live in a big house."
+# The later messages of the same chat, and OpenClaw gets the last one in a new process.
+LATER = {
+    "hermes": ["It have a good camera."],
+    "openclaw": ["It have a good camera.", "I take many photo with it."],
+}
 TOOLS = ("forget", "import_messages", "recall", "remember")
 STATE = "LEARNER STATE. This replaces each older learner state in this chat."
 # The fixture `home` changes these variables before each test.
@@ -55,7 +60,7 @@ def _in_container(host: str, wheel: Path) -> dict[str, Any]:
         command += ["--env", f"{key}={value}"]
     for source, target in mounts.items():
         command += ["--volume", f"{source}:{target}:ro"]
-    command += [IMAGES[host], "-B", "/real_hosts/in_container.py", host, MESSAGE, OLD_MESSAGE]
+    command += [IMAGES[host], "-B", "/real_hosts/in_container.py", host, OLD_MESSAGE, MESSAGE, *LATER[host]]
     try:
         done = subprocess.run(command, capture_output=True, text=True, timeout=600, check=False)
     finally:
@@ -66,15 +71,21 @@ def _in_container(host: str, wheel: Path) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("host", IMAGES)
-def test_one_message_in_a_container(host: str, built_wheel: Path) -> None:
+def test_one_chat_in_a_container(host: str, built_wheel: Path) -> None:
     found = _in_container(host, built_wheel)
     print(found["version"])
 
-    assert found["replies"] == [[REPLY]]
-    assert found["messages"] == [["live", MESSAGE]]
+    sent = [MESSAGE, *LATER[host]]
+    assert found["replies"] == [[REPLY]] * len(sent)
+    assert found["messages"] == [["live", text] for text in sent]
+    # The memory keeps one of two equal replies.
     assert found["teacher_texts"] == [["reply", REPLY]]
 
-    (request,) = found["requests"]
+    request, *later = found["requests"]
+    assert len(later) == len(LATER[host])
+    # The host keeps the state text in the chat, so each later request has it one time.
+    for following in later:
+        assert json.dumps(following["messages"]).count(STATE) == 1
     prefix = "mcp__tutor__" if host == "hermes" else "tutor__"
     tools = sorted(tool["function"]["name"] for tool in request["tools"])
     assert tools == [prefix + name for name in TOOLS]

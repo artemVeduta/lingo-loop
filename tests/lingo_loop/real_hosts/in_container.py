@@ -1,6 +1,6 @@
-"""One real message and one import in a real host, run in a throwaway container.
+"""Real messages in one chat and one import in a real host, run in a throwaway container.
 
-The arguments are the host, the message for the teacher and an old message for the import.
+The arguments are the host, an old message for the import and the messages for the teacher.
 The last line of the output is one JSON object with what was found.
 """
 
@@ -59,8 +59,10 @@ def rows(path: Path, query: str) -> list[list[Any]]:
         return []
 
 
-def in_terminal(command: list[str], cwd: Path, ready: str, text: str, done: Callable[[], bool]) -> None:
-    """Start a chat, type the text when the screen has `ready`, and wait until it is `done`."""
+def in_terminal(
+    command: list[str], cwd: Path, ready: str, typed: list[tuple[str, Callable[[], bool]]]
+) -> None:
+    """Start a chat, and type each text of `typed` after the one before it is `done`."""
     pid, screen = pty.fork()
     if pid == 0:
         os.chdir(cwd)
@@ -85,12 +87,13 @@ def in_terminal(command: list[str], cwd: Path, ready: str, text: str, done: Call
         read(5, lambda: False)
 
     try:
-        if text:
-            wait_for(lambda: ready.encode() in shown)
-            os.write(screen, text.encode())
-            read(1, lambda: False)
-            os.write(screen, b"\r")
-        wait_for(done)
+        for text, done in typed:
+            if text:
+                wait_for(lambda: ready.encode() in shown)
+                os.write(screen, text.encode())
+                read(1, lambda: False)
+                os.write(screen, b"\r")
+            wait_for(done)
     finally:
         os.kill(pid, signal.SIGKILL)
         os.waitpid(pid, 0)
@@ -119,8 +122,11 @@ class Hermes:
     def set_up_profile(self, address: str) -> None:
         """Do nothing, because Hermes copies the model of the default profile."""
 
-    def send(self, start: str, message: str) -> None:
-        run("sh", "-c", f'{start} -q "{message}"')
+    def chat(self, start: str, messages: list[str]) -> None:
+        """Send the first message in a new chat, and the next one in a new process of it."""
+        first, second = messages
+        run("sh", "-c", f'{start} -q "{first}"')
+        run("sh", "-c", f'{start} --continue -q "{second}"')
 
     def settings(self) -> dict[str, str]:
         files = {name: self.profile / name for name in ("config.yaml", ".env")}
@@ -171,23 +177,26 @@ class OpenClaw:
         run(*config, "set", "--batch-json", json.dumps(values))
         run(*config, "validate")
 
-    def send(self, start: str, message: str) -> None:
-        command = ["sh", "-c", f'exec {start} --message "{message}"']
-        saved = LEARNER / "memory.sqlite3"
-        in_terminal(
-            command,
-            LEARNER,
-            self.ready,
-            "",
-            lambda: bool(rows(saved, "SELECT id FROM teacher_texts")),
-        )
+    def chat(self, start: str, messages: list[str]) -> None:
+        """Send two messages in one process, and the third in a new process of the same chat."""
+        first, second, third = messages
+
+        def replied(count: int) -> Callable[[], bool]:
+            return lambda: len(rows(self.history, self.replies)) >= count
+
+        def command(message: str) -> list[str]:
+            return ["sh", "-c", f'exec {start} --message "{message}"']
+
+        typed = [("", replied(1)), (second, replied(2))]
+        in_terminal(command(first), LEARNER, self.ready, typed)
+        in_terminal(command(third), LEARNER, self.ready, [("", replied(3))])
 
     def settings(self) -> dict[str, str]:
         return {}
 
 
 def main() -> None:
-    name, message, old_message = sys.argv[1:]
+    name, old_message, *messages = sys.argv[1:]
     host = {"hermes": Hermes, "openclaw": OpenClaw}[name]()
     (wheel,) = Path("/wheel").iterdir()
     stub = StubModel()
@@ -202,15 +211,14 @@ def main() -> None:
         [host.program, "chat"],
         WORK,
         host.ready,
-        old_message,
-        lambda: bool(rows(host.old_history, host.replies)),
+        [(old_message, lambda: bool(rows(host.old_history, host.replies)))],
     )
     stub.requests.clear()
     init = [TUTOR, "init", "--provider", host.program, "--yes", "--json"]
     first = json.loads(run(*init))
     host.set_up_profile(stub.address)
     start = next(line for line in first["details"] if line.startswith(host.program))
-    host.send(start, message)
+    host.chat(start, messages)
     # `tutor doctor` takes this file for a Codex teacher.
     wrong_rules.unlink()
     memory = LEARNER / "memory.sqlite3"
