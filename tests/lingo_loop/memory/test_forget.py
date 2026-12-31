@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import CANNOT_KEEP, ForgetCall, HostEvent, MemoryUnavailable, RememberCall
-from lingo_loop.memory.database import copy_memory
+from lingo_loop.memory.database import copy_memory, open_cleanup, write
 from lingo_loop.memory.text_filter import fingerprint
 
 from .conftest import add_setting, call, insert, memory_at, rows, source, take, yes_import
@@ -188,6 +188,22 @@ def test_a_reader_that_holds_the_log() -> None:
 
     assert not holds(b"trumpet")
     assert not cleanup_open()
+
+
+def test_a_delete_of_another_chat_during_the_cleanup_keeps_its_mark() -> None:
+    story()
+    with closing(sqlite3.connect(current_folder().memory, isolation_level=None)) as other:
+
+        def delete(statement: str) -> None:
+            if statement.startswith("PRAGMA wal_checkpoint"):
+                with write(other):
+                    open_cleanup(other)
+
+        with memory_at(NOON) as memory:
+            memory.db.set_trace_callback(delete)
+            memory.forget(ForgetCall(facts=[FACT], yes="forget it"))
+
+    assert cleanup_open()
 
 
 def test_a_delete_that_stops_opens_no_cleanup() -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 import sqlite3
 from collections.abc import Callable, Generator
 from contextlib import closing, contextmanager, suppress
@@ -114,24 +115,32 @@ def write(db: sqlite3.Connection) -> Generator[None]:
 
 def open_cleanup(db: sqlite3.Connection) -> None:
     """Mark in the transaction of a delete that the file still needs its cleanup."""
-    db.execute("PRAGMA application_id = 1")
+    # Each delete has its own number, so that a cleanup cannot close the mark of a later delete.
+    db.execute(f"PRAGMA application_id = {secrets.randbelow(2**31 - 1) + 1}")
+
+
+def _cleanup_mark(db: sqlite3.Connection) -> int:
+    return db.execute("PRAGMA application_id").fetchone()[0]
 
 
 def cleanup_is_open(db: sqlite3.Connection) -> bool:
-    return db.execute("PRAGMA application_id").fetchone() != (0,)
+    return _cleanup_mark(db) != 0
 
 
 def clean(db: sqlite3.Connection) -> None:
     """Finish an open cleanup, or leave it for the next call when the file is in use."""
     # The rows are gone already, so a failure here must not change the answer of the caller.
-    with suppress(sqlite3.Error):
-        if not cleanup_is_open(db):
+    with suppress(sqlite3.Error, MemoryUnavailable):
+        if not (mark := _cleanup_mark(db)):
             return
         # `secure_delete` leaves copies that SQLite made when it moved rows.
         db.execute("VACUUM")
         (busy, *_) = db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
-        if not busy:
-            db.execute("PRAGMA application_id = 0")
+        if busy:
+            return
+        with write(db):
+            if _cleanup_mark(db) == mark:
+                db.execute("PRAGMA application_id = 0")
 
 
 def storable(text: str) -> str:
