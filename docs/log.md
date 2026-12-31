@@ -2,6 +2,7 @@
 
 ## 2026-12-31
 
+- **Update**: [Privacy](/privacy.md) says that a short paste can pass as typed.
 - **Update**: [Privacy](/privacy.md), [Memory](/memory/index.md), [Hosts](/hosts/index.md),
   [The one teacher](/specifications/one-teacher.md), [message](/glossary/message.md),
   [state text](/glossary/state-text.md), [Configuration](/configuration.md),

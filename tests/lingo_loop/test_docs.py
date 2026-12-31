@@ -77,6 +77,7 @@ def test_claude_page_has(fact: str) -> None:
         "An import needs your yes in the chat",
         "a fingerprint of a forgotten message stays, and it is not the text",
         "forget the messages you imported",
+        "a short paste that the app did not mark",
     ],
 )
 def test_privacy_page_has(fact: str) -> None:

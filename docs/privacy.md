@@ -58,9 +58,9 @@ apps that you permit. It puts each through the same filter. It leaves out:
 The rules are in `src/lingo_loop/message_sources.py` and in the `history.py` file of each app
 in `src/lingo_loop/hosts/`.
 
-Two kinds of text can pass as typed by you: a prompt of a headless run of a newer OpenCode,
-which has no mark for such a run, and a prompt that another tool wrote into an interactive
-session.
+Three kinds of text can pass as typed by you: a prompt of a headless run of a newer OpenCode,
+which has no mark for such a run, a prompt that another tool wrote into an interactive
+session, and a short paste that the app did not mark.
 
 ## Where it is
 
