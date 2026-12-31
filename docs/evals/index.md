@@ -63,6 +63,8 @@ The stored facts have this shape:
 All paid runs together stay inside 25 USD. Each result adds one line to the ledger. A job
 starts only when its reserve fits in the open money. A run that breaks, or that reports no
 cost, counts the most that it could cost. The ledger never shows less than the real spend.
+The reserve follows only measured costs. After a stopped run, the command starts no more paid
+jobs and names each of them as not proved.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
 costs about 0.01 USD. The estimate for all the work is 15.99 USD.

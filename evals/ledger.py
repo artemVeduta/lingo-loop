@@ -87,7 +87,12 @@ class Ledger:
 
     def reserve(self, kind: Kind, product: str) -> float:
         """Give the money to keep open for the next run of this kind and product."""
-        costs = [line.usd for line in self.lines() if (line.kind, line.product) == (kind, product)]
+        # The cost of a stopped run can be its own reserve, which is not a measured price.
+        costs = [
+            line.usd
+            for line in self.lines()
+            if (line.kind, line.product) == (kind, product) and line.result != "stopped"
+        ]
         return max(RESERVE_USD[_price_key(kind, product)], 2 * max(costs, default=0.0))
 
     def newest(self, kind: Kind, name: str, product: str) -> LedgerLine | None:

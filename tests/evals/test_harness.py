@@ -201,6 +201,19 @@ def test_run_with_no_cost_counts_the_reserve(tmp_path: Path):
     assert (line.result, line.usd) == ("stopped", 0.60)
 
 
+def test_run_with_no_cost_stops_the_paid_jobs_of_each_command(tmp_path: Path):
+    product = StubProduct(replace(RUN, usd=None))
+    ledger = ledger_in(tmp_path)
+    for _ in range(2):
+        paid = [case_job(loaded(name), product, evals=tmp_path) for name in ("one", "two")]
+        report = run_jobs([*paid, *closed_window_jobs(product)], ledger)  # type: ignore[arg-type]
+        assert [line.name for line in report.lines] == ["one", *FLOWS]
+        assert report.not_proved == ["two: not started, because the run of one stopped"]
+    stopped = [line.usd for line in ledger.lines() if line.result == "stopped"]
+    assert stopped == [0.60, 0.60] and product.sent == [pytest.approx(0.50)] * 2
+    assert ledger.left() == pytest.approx(23.80)
+
+
 def test_judge_with_no_cost_counts_its_limit(tmp_path: Path):
     line = one_line(tmp_path, StubProduct(), StubJudge(True, True, usd=None))
     assert line.usd == pytest.approx(0.30)

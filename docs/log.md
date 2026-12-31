@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals index](/evals/index.md) says that a stopped run ends the paid jobs of its
+  command, and that the reserve follows only measured costs.
 - **Update**: [Evals index](/evals/index.md) gives the estimate after the red baseline of the
   old product.
 - **Update**: [Evals index](/evals/index.md) describes the shared quality questions of the

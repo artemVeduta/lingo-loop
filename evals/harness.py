@@ -100,9 +100,15 @@ def _keep_verdict(path: Path, label: Labelled, verdict: Verdict) -> None:
 
 
 def run_jobs(jobs: list[Job], ledger: Ledger) -> RunReport:
-    """Start one job after another, each only when its reserve fits in the open money."""
+    """Start each job whose reserve fits, and no more paid jobs after a stopped run."""
     report = RunReport([], [])
+    stopped: str | None = None
     for job in jobs:
+        if stopped and not job.free:
+            report.not_proved.append(
+                f"{job.name}: not started, because the run of {stopped} stopped"
+            )
+            continue
         reserve = 0.0 if job.free else ledger.reserve(job.kind, job.product)
         if not job.free and reserve > ledger.left():
             report.not_proved.append(
@@ -131,6 +137,8 @@ def run_jobs(jobs: list[Job], ledger: Ledger) -> RunReport:
             raise
         ledger.append(line)
         report.lines.append(line)
+        if line.result == "stopped":
+            stopped = job.name
     return report
 
 

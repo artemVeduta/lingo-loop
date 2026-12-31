@@ -109,6 +109,11 @@ def test_reserve_is_twice_the_highest_cost_when_that_is_more(tmp_path: Path) -> 
     assert ledger.reserve("judge", "old") == 1.00
 
 
+def test_reserve_does_not_read_an_assumed_cost(tmp_path: Path) -> None:
+    ledger = ledger_of(tmp_path, line(usd=0.40), line(result="stopped", usd=5.0))
+    assert ledger.reserve("case", "old") == 0.80
+
+
 def test_estimate_uses_real_prices_when_there_are_some() -> None:
     assert sum(row.usd for row in estimate([])) == pytest.approx(17.36)
     lines = [line(usd=0.20), line(usd=0.60, runs=2), line(usd=9.0, runs=0)]
