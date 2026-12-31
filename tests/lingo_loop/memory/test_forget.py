@@ -401,6 +401,28 @@ def test_a_yes_that_is_only_an_emoji(yes: str) -> None:
     assert forget(facts=[FACT], yes=yes).startswith("forgotten: 1 message")
 
 
+@pytest.mark.parametrize(
+    "message, yes",
+    [("👍🏽", "👍"), ("👍", "👍🏽"), ("👍\ufe0f", "👍"), ("👍", "👍\ufe0f")],
+)
+def test_an_emoji_yes_with_another_skin_tone(message: str, yes: str) -> None:
+    story(message)
+
+    assert forget(facts=[FACT], yes=yes).startswith("forgotten: 1 message")
+
+
+@pytest.mark.parametrize(
+    "message, yes",
+    [("👎", "👍"), ("👍 but wait", "👍"), ("\ufe0f", "\ufe0f"), ("🏽", "🏽"), ("👍", "\ufe0f")],
+)
+def test_an_emoji_that_is_no_yes(message: str, yes: str) -> None:
+    story(message)
+    before = tables()
+
+    assert forget(facts=[FACT], yes=yes).startswith("Nothing is removed")
+    assert tables() == before
+
+
 def test_a_short_complete_message_goes_by_its_name() -> None:
     take(MORNING, "message", "I am tired")
     take(MORNING, "message", "I am tired of my job")

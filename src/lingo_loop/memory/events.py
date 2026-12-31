@@ -30,6 +30,8 @@ NOT_OWNER = 'NOT THE OWNER. Say only: "This bot is private."'
 _NO_REPLY = "NO_REPLY"
 NO_OPENER = f"NO OPENER. Write only: {_NO_REPLY}"
 _ENGLISH_LETTER = re.compile("[A-Za-z]")
+# The emoji style mark and the 5 skin tones, which do not change what an emoji says.
+_EMOJI_VARIANT = re.compile("[\ufe0f\U0001f3fb-\U0001f3ff]")
 # These hosts add text to a message only, so their start cannot give the state text.
 _STATE_WITH_MESSAGE = ("hermes", "openclaw")
 
@@ -142,7 +144,8 @@ def said(db: sqlite3.Connection, yes: str) -> bool:
         return False
     if not any(c.isalnum() for c in yes):
         # Marks and emoji have no words, so they must be the complete message.
-        return bool(yes.strip()) and yes.strip() == newest[0].strip()
+        emoji = _EMOJI_VARIANT.sub("", yes).strip()
+        return bool(emoji) and emoji == _EMOJI_VARIANT.sub("", newest[0]).strip()
     return holds(same_text(newest[0]), same_text(yes))
 
 

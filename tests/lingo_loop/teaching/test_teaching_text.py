@@ -113,10 +113,19 @@ def test_the_import_copy_names_telegram() -> None:
         "time_zone",
         "Never make the import offer in Telegram",
         "in Telegram, also that the messages of this chat go through Telegram",
+        "exactly this emoji in",
+        "ask the question of step 2 one more time",
+        "Each fact names the message",
     ],
 )
 def test_the_text_has_the_rule(phrase: str) -> None:
     assert phrase in " ".join(teaching.teaching_text().split())
+
+
+def test_forget_that_names_the_status_of_a_failed_memory() -> None:
+    text = teaching.teaching_text()
+    part = text[text.index('**"Forget that"**') : text.index('**"Forget everything"**')]
+    assert "MEMORY STATUS" in part
 
 
 def test_the_quote_rule_permits_one_mistake() -> None:

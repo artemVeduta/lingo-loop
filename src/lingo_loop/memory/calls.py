@@ -160,8 +160,8 @@ class ForgetCall(_Input):
     imported: bool = Field(False, description="true to remove all imported messages")
     yes: str | None = Field(
         None,
-        description="words of yes from the newest message of the learner; "
-        "without them, nothing is removed",
+        description="words of yes from the newest message of the learner, "
+        "or the emoji that is the complete message; without them, nothing is removed",
     )
 
     @model_validator(mode="after")
