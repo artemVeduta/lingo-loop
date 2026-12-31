@@ -231,7 +231,7 @@ def _learned(db: sqlite3.Connection, items: tuple[Item, ...], today: date) -> tu
     )
 
 
-def open_facts(db: sqlite3.Connection, kind: str) -> list[tuple[str | None, str]]:
+def _open_facts(db: sqlite3.Connection, kind: str) -> list[tuple[str | None, str]]:
     found = db.execute(
         "SELECT on_day, text FROM facts WHERE kind = ? AND closed_at IS NULL"
         " ORDER BY created_at DESC, id DESC",
@@ -248,7 +248,7 @@ def person_lines(db: sqlite3.Connection, settings: dict[str, str]) -> tuple[str,
         entries.append(f"Target level: {target}.")
     entries += [line for skill in _SKILLS if (line := _level(db, skill))]
     for kind in ("interest", "goal", "wish"):
-        entries += [f"{kind.capitalize()}: {text}" for _, text in open_facts(db, kind)]
+        entries += [f"{kind.capitalize()}: {text}" for _, text in _open_facts(db, kind)]
     if corrections := settings.get("corrections"):
         entries.append(f"Corrections: {corrections}.")
     return tuple(entries)
@@ -293,7 +293,7 @@ def _tasks_agree(db: sqlite3.Connection, skill: str) -> bool:
 def stories(db: sqlite3.Connection) -> tuple[str, ...]:
     """Give each open story, the newest first, with its day when it has one."""
     return tuple(
-        text if on_day is None else f"{on_day}: {text}" for on_day, text in open_facts(db, "story")
+        text if on_day is None else f"{on_day}: {text}" for on_day, text in _open_facts(db, "story")
     )
 
 

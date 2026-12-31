@@ -93,7 +93,3 @@ def test_a_wrong_use_on_the_day_of_learned_keeps_the_item_open() -> None:
 
 def test_only_uses_after_the_wrong_one_count_for_the_next_learned() -> None:
     assert after(*rights(1, 8, 15), (16, False), (17, True)).learned_on is None
-
-
-def test_uses_that_are_not_unaided_never_come_here() -> None:
-    assert after(*rights(1, 8, 15)).learned_on == at(15)

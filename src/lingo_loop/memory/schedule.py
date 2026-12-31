@@ -36,7 +36,7 @@ def standing(
                 learned_on = day
         else:
             step = 0
-            # A use after a mistake of the same day is never unaided, so the right uses of this day came before it.
+            # These right uses came before the mistake, because a later one is not unaided.
             before = [right for right in uses if right]
             if learned_on or (before and _is_learned({**counted, day: before}, day)):
                 learned_on = None
