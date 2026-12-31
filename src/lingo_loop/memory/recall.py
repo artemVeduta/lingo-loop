@@ -29,7 +29,7 @@ def recall(
     with reading(path):
         match call.what:
             case "state":
-                return render(read_state(db, now, None, host=host, provider=provider))
+                return render(read_state(db, now, None, host=host, provider=provider, channel=None))
             case "progress":
                 return _progress(db)
             case "level":

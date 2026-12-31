@@ -93,11 +93,14 @@ def read_state(
     *,
     host: str,
     provider: str | None,
+    channel: str | None,
     compacted: bool = False,
     present: int | None = None,
-    channel: str = "app",
 ) -> StateText:
-    """Read the state for a chat, without the message `present` that the model has already."""
+    """Read the state for a chat, without the message `present` that the model has already.
+
+    The channel is None for a caller that does not know its chat.
+    """
     local = learner_time(db, now)
     # An import does not make a returning learner.
     known = db.execute(
@@ -107,7 +110,7 @@ def read_state(
     settings: dict[str, str] = dict(db.execute("SELECT name, value FROM settings"))
     not_checked, old_mistakes = _unchecked(db, present)
     company = provider_name(provider, host)
-    way = f" Channel: {channel}." if host == "orca" else ""
+    way = f" Channel: {channel}." if host == "orca" and channel else ""
     today = local.date()
     items = read_items(db)
     returning = bring_back(items, today)
@@ -136,17 +139,18 @@ def _permitted(
     today: date,
     company: str,
     host: str,
-    channel: str,
+    channel: str | None,
 ) -> tuple[str, ...]:
     """Give the line of the bot notice and of each offer that the teacher can make now."""
     lines: list[str] = []
-    if host == "orca" and "bot_notice" not in settings:
+    if host == "orca" and "bot_notice" not in settings and settings.get("openers") != "off":
         lines.append(
             f"Bot notice, one time, also in the first reply. Opener hour: {opener_hour(settings)}."
         )
     if "native_language" not in settings and "language_question" not in settings:
         lines.append(_ASK_LANGUAGE)
-    if channel != "telegram" and "import_offer" not in settings and "import_counts" in settings:
+    can_import = host != "orca" or channel == "app"
+    if can_import and "import_offer" not in settings and "import_counts" in settings:
         counts: dict[str, int] = json.loads(settings["import_counts"])["sources"]
         if sum(counts.values()) >= OFFER_MESSAGES:
             found = ", ".join(

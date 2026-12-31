@@ -13,7 +13,7 @@ from lingo_loop.hosts.claude_code.events import read_event
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import CANNOT_READ, HostEvent, MemoryUnavailable, events, open_memory
 
-from .conftest import entries, memory_at, rows, take
+from .conftest import add_setting, entries, memory_at, rows, take
 from .test_remember import PHONE, mistake, remember
 
 MORNING = "2026-03-02T10:00:00Z"
@@ -415,6 +415,15 @@ def test_the_bot_notice_is_given_one_time() -> None:
     assert rows("SELECT value FROM settings WHERE name = 'bot_notice'") == [
         ("2026-03-02T11:00:00.000000Z",)
     ]
+
+
+def test_no_bot_notice_while_the_openers_are_off() -> None:
+    add_setting("openers", "off")
+
+    state = _bot(MORNING, "message", "hi there")
+
+    assert state is not None
+    assert "Bot notice" not in state
 
 
 def test_an_opener_and_another_host_do_not_give_the_bot_notice() -> None:

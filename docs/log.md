@@ -3,6 +3,9 @@
 ## 2026-12-31
 
 - **Update**: [The one teacher](/specifications/one-teacher.md) and
+  [state text](/glossary/state-text.md) say what the learner state of `recall` leaves out in a
+  bot, and that the bot notice needs openers that are on.
+- **Update**: [The one teacher](/specifications/one-teacher.md) and
   [Set up the teacher in an Orca bot](/install/bot.md) say which texts of a bot chat store no
   reply, and when a new bot chat gets the learner state, also when the memory is locked.
 - **Creation**: [Set up the teacher in an Orca bot](/install/bot.md) and

@@ -76,7 +76,8 @@ The host argument of the server selects the reader that gives the AI provider, a
 `memory/providers.py` names its company.
 `import_messages` counts or imports the typed messages that `message_sources.py` finds, and
 `tutor init` stores the count of each source. The learner state names the AI provider and permits
-each offer only when `memory/state_text.py` finds its facts.
+each offer only when `memory/state_text.py` finds its facts. The tool server does not know its
+chat, so in a bot the learner state of `recall` names no channel and permits no import offer.
 
 ## Seam 3: the memory of all hosts
 

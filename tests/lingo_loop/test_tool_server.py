@@ -18,11 +18,11 @@ from mcp.client.stdio import StdioServerParameters
 
 from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.learner_folder import LearnerFolder
-from lingo_loop.memory import CANNOT_KEEP, CANNOT_READ
+from lingo_loop.memory import CANNOT_KEEP, CANNOT_READ, FoundMessage, FoundSource, open_memory
 from tests.lingo_loop.fakes import FakeHostCommands
 from tests.lingo_loop.histories import claude_history
 from tests.lingo_loop.memory import test_database
-from tests.lingo_loop.test_hook import TUTOR, hook, make
+from tests.lingo_loop.test_hook import TUTOR, clock, hook, make
 
 folder = test_database.folder
 
@@ -103,12 +103,28 @@ def test_remember_and_recall_use_the_memory(folder: LearnerFolder) -> None:
     assert "Polish" in state[1]
 
 
-def test_the_state_of_the_bot_host(folder: LearnerFolder) -> None:
+def _with_counts(folder: LearnerFolder) -> None:
+    """Make a memory that counted enough messages for the import offer."""
     make(folder)
+    found = tuple(FoundMessage(f"I has the dog number {n} at home", clock()) for n in range(50))
+    with open_memory(folder, clock) as memory:
+        memory.store_counts([FoundSource("codex", found)])
+
+
+def test_the_state_of_the_bot_host(folder: LearnerFolder) -> None:
+    _with_counts(folder)
     args = _args(folder, host="orca")
     ((is_error, state),) = answers(folder, ("recall", {"what": "state"}), args=args)
     assert not is_error
-    assert "Host: Orca. Channel: app. AI provider: Anthropic." in state
+    assert "Host: Orca. AI provider: Anthropic." in state
+    assert "Channel:" not in state
+    assert "Import offer" not in state
+
+
+def test_the_state_of_claude_code_keeps_the_import_offer(folder: LearnerFolder) -> None:
+    _with_counts(folder)
+    ((_, state),) = answers(folder, ("recall", {"what": "state"}))
+    assert "Import offer, one time. Found: Codex 50." in state
 
 
 @pytest.mark.parametrize("what", ["progress", "about_me", "level", "imported"])
