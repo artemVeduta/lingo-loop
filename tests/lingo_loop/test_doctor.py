@@ -585,6 +585,49 @@ def test_codex_is_gone(
     assert failure == "Codex is not found on this computer. | Install Codex, then run `tutor init`."
 
 
+def test_a_teacher_is_known_after_the_home_folder_moved(
+    computer: FakeHostCommands, program: Path, home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    computer.programs = ("claude", "openclaw")
+    computer.hermes = True
+    monkeypatch.setattr(init, "RealHostCommands", lambda: computer)
+    monkeypatch.setattr(init, "tutor_program", lambda: program)
+
+    def install(user: Path, *hosts: str) -> None:
+        monkeypatch.setenv("HOME", str(user))
+        monkeypatch.setenv("LINGO_LOOP_HOME", str(user / "lingo-loop"))
+        providers = [word for host in hosts for word in ("--provider", host)]
+        done = CliRunner().invoke(main, ["init", *providers, "--yes"])
+        assert done.exit_code == 0, done.output
+
+    old, new = home / "old", home / "new"
+    old.mkdir()
+    install(old, "claude_code", "hermes", "openclaw")
+    old.rename(new)
+    install(new, "claude_code")
+
+    result = _doctor()
+
+    assert result.exit_code == 1, result.output
+    failed = [line for line in result.stdout.splitlines() if line.startswith("FAIL")]
+    for name in ("Hermes", "openclaw"):
+        assert any(name.lower() in line.lower() for line in failed), result.stdout
+
+
+def test_a_teacher_of_another_openclaw_home_is_known(
+    computer: FakeHostCommands, program: Path, home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    computer.programs = ("openclaw",)
+    folder = current_folder()
+    monkeypatch.setenv("OPENCLAW_HOME", str(home / "other"))
+    apply(make_plan(folder, [HOSTS["openclaw"]], computer, program), system_clock, "UTC")
+    monkeypatch.delenv("OPENCLAW_HOME")
+
+    failures = _failures(folder, computer, program)
+
+    assert any("openclaw" in failure.lower() for failure in failures)
+
+
 @pytest.mark.parametrize("installed", [False, True], ids=["no program", "the three programs"])
 def test_no_teacher_in_the_new_hosts(
     folder: LearnerFolder,
