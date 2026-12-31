@@ -16,6 +16,10 @@ exclusions, and the entry of the tool server. The start command is `claude` in t
 
 - `claudeMdExcludes` with `<config>/CLAUDE.md` and `<config>/rules/**` keeps the global rules
   of the person out of the learner folder.
+- `claudeMdExcludes` also keeps out `CLAUDE.local.md`, `.claude/CLAUDE.md` and
+  `.claude/rules/**` of the folders above the learner folder.
+- `permissions.defaultMode` with `default` starts the folder in the normal (manual) mode, also
+  when the user settings select another mode. A permitted tool then runs with no question.
 - The hooks of the user settings still run in the learner folder.
 - The label of a tool call comes from the `title` in the annotations of the tool. The closed
   row of a call shows `Called tutor`.

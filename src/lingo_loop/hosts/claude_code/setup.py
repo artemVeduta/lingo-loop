@@ -24,6 +24,7 @@ _TOOLS = [f"mcp__tutor__{name}" for name in TOOL_NAMES]
 _AGENT = ".claude/agents/teacher.md"
 _SETTINGS = ".claude/settings.json"
 _SERVER = ".mcp.json"
+_RULES = ("CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md", ".claude/rules/**")
 
 
 def _plugins(commands: HostCommands) -> list[str]:
@@ -41,9 +42,9 @@ def _plugins(commands: HostCommands) -> list[str]:
 
 
 def _excluded(folder: LearnerFolder) -> list[str]:
-    """Give the global rules of the person and each `CLAUDE.md` above the learner folder."""
+    """Give the global rules of the person and the rules of each folder above the learner folder."""
     config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude").expanduser().absolute()
-    above = [str(parent / "CLAUDE.md") for parent in folder.root.parents]
+    above = [str(parent / rule) for parent in folder.root.parents for rule in _RULES]
     return [str(config / "CLAUDE.md"), str(config / "rules" / "**"), *above]
 
 
@@ -134,7 +135,7 @@ class ClaudeCodeSetup:
             "promptSuggestionEnabled": False,
             "enabledPlugins": dict.fromkeys(_plugins(commands), False),
             "enabledMcpjsonServers": ["tutor"],
-            "permissions": {"allow": _TOOLS},
+            "permissions": {"defaultMode": "default", "allow": _TOOLS},
             "claudeMdExcludes": _excluded(folder),
             "hooks": {
                 name: _hook(folder, program, self.name, event) for name, event in _EVENTS.items()

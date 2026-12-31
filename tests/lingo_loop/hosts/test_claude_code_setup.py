@@ -41,10 +41,11 @@ def test_the_settings(home: Path) -> None:
     assert settings["promptSuggestionEnabled"] is False
     assert settings["enabledPlugins"] == {"coding@market": False}
     assert settings["enabledMcpjsonServers"] == ["tutor"]
-    assert settings["permissions"] == {"allow": TOOLS}
+    assert settings["permissions"] == {"defaultMode": "default", "allow": TOOLS}
     excludes = settings["claudeMdExcludes"]
     assert excludes[:2] == [str(home / ".claude" / "CLAUDE.md"), str(home / ".claude/rules/**")]
-    assert excludes[2:] == [str(parent / "CLAUDE.md") for parent in folder.parents]
+    rules = ("CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md", ".claude/rules/**")
+    assert excludes[2:] == [str(parent / rule) for parent in folder.parents for rule in rules]
 
 
 def test_the_agent_has_only_the_four_tools(home: Path) -> None:

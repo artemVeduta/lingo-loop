@@ -50,7 +50,8 @@ Then write anything, for example: hi
 - A Claude Code that never ran before also asks its own first questions, such as the text
   style and the sign-in.
 - It asks no permission for a memory call, because `tutor init` permits the four tools.
-- It can show a notice about its permission mode. The teacher has only its four tools.
+- The lesson starts in the normal permission mode, which Claude Code shows as `manual mode on`,
+  also when your user settings select another mode.
 
 ## What you see of the memory
 
@@ -66,8 +67,8 @@ Then write anything, for example: hi
 - A plugin that you install after `tutor init` is on in the learner folder, and it can change
   the teacher. `tutor doctor` names it, and `tutor init` turns it off there.
 - Hooks in your user settings run in the learner folder too. `tutor` cannot turn them off.
-- `tutor init` turns off your global rules, the automatic memory and the suggested answers in
-  the learner folder only.
+- `tutor init` turns off your global rules, the rules of the folders above the learner folder,
+  the automatic memory and the suggested answers in the learner folder only.
 - Claude Code keeps its own transcript of each chat. See [privacy](../privacy.md).
 - Do not use one learner folder from your computer and from a container of Docker Desktop on
   macOS or Windows. The memory file is safe only when all programs run on one system kernel. A
