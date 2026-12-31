@@ -60,7 +60,13 @@ def test_the_project_config(home: Path) -> None:
             "tutor": {
                 "command": str(PROGRAM),
                 "args": ["mcp", "--host", "codex", "--folder", str(folder)],
-                "env_vars": ["CODEX_HOME", "CLAUDE_CONFIG_DIR", "HERMES_HOME", "XDG_DATA_HOME"],
+                "env_vars": [
+                    "CODEX_HOME",
+                    "CLAUDE_CONFIG_DIR",
+                    "HERMES_HOME",
+                    "XDG_DATA_HOME",
+                    "OPENCLAW_HOME",
+                ],
                 "default_tools_approval_mode": "approve",
             }
         },

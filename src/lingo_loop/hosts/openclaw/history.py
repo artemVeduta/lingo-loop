@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from pathlib import Path
 
 from lingo_loop.hosts.history import database_rows, json_object, millisecond_time, paths_in
+from lingo_loop.hosts.openclaw.events import openclaw_home
 from lingo_loop.memory import FoundMessage
 
 _AUTOMATED = {"cron", "hook", "subagent"}
@@ -24,8 +24,8 @@ _QUERY = (
 
 
 def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
-    """Give each typed message of each agent of `~/.openclaw` with its folder."""
-    agents = paths_in(Path.home() / ".openclaw" / "agents")
+    """Give each typed message of each agent of the default profile with its folder."""
+    agents = paths_in(openclaw_home() / ".openclaw" / "agents")
     databases = [agent / "agent" / "openclaw-agent.sqlite" for agent in agents]
     for event, key, text, time in database_rows(databases, _QUERY):
         if _AUTOMATED & set(str(key).split(":")):

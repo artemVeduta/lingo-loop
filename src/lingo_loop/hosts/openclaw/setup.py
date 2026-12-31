@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
+from lingo_loop.errors import TutorError
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
 from lingo_loop.hosts.base import (
@@ -15,7 +17,12 @@ from lingo_loop.hosts.base import (
     server_entry,
     started_programs,
 )
-from lingo_loop.hosts.openclaw.events import config_path, profile_folder, read_config
+from lingo_loop.hosts.openclaw.events import (
+    config_path,
+    openclaw_home,
+    profile_folder,
+    read_config,
+)
 from lingo_loop.hosts.plugin_events import PLUGIN, PROFILE, setting
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.teaching import teaching_text
@@ -23,6 +30,8 @@ from lingo_loop.teaching import teaching_text
 _PLUGIN_SOURCE = Path(__file__).parent / "plugin"
 _SERVER = "mcp.servers.tutor"
 _ENTRY = f"plugins.entries.{PLUGIN}"
+# Each of these wins over `--profile`, so OpenClaw would not read our files.
+_NO_OWN_PROFILE = ("OPENCLAW_STATE_DIR", "OPENCLAW_CONFIG_PATH")
 
 
 def _workspace() -> Path:
@@ -31,6 +40,27 @@ def _workspace() -> Path:
 
 def _plugin() -> Path:
     return profile_folder() / f"{PLUGIN}-plugin"
+
+
+def _check_own_profile() -> None:
+    found = [name for name in _NO_OWN_PROFILE if os.environ.get(name, "").strip()]
+    if not found:
+        return
+    verb = "takes" if len(found) == 1 else "take"
+    without = " ".join(f"-u {name}" for name in found)
+    raise TutorError(
+        f"OpenClaw is not set up, because {' and '.join(found)} {verb} the place"
+        " of its own profile.",
+        f"Remove the variable for the teacher: run `env {without} tutor init`,"
+        " and start the lesson in the same way.",
+    )
+
+
+def _server(folder: LearnerFolder, program: Path, host: str) -> dict[str, object]:
+    """Give the entry of the tool server, which does not get `OPENCLAW_HOME` from OpenClaw."""
+    entry = server_entry(folder, program, host)
+    home = openclaw_home()
+    return entry if home == Path.home() else entry | {"env": {"OPENCLAW_HOME": str(home)}}
 
 
 class OpenClawSetup:
@@ -55,6 +85,8 @@ class OpenClawSetup:
     def configs(
         self, folder: LearnerFolder, program: Path, commands: HostCommands
     ) -> list[HostConfig]:
+        # Not in `files`, which must still tell `tutor doctor` if the teacher is there.
+        _check_own_profile()
         values: dict[str, object] = {
             "agents.defaults.workspace": str(_workspace()),
             "agents.defaults.skipBootstrap": True,
@@ -65,7 +97,7 @@ class OpenClawSetup:
             "agents.defaults.compaction.memoryFlush.enabled": False,
             "tools.allow": ["tutor__*"],
             "tools.toolSearch": False,
-            _SERVER: server_entry(folder, program, self.name),
+            _SERVER: _server(folder, program, self.name),
             "plugins.slots.memory": "none",
             _ENTRY: {
                 "enabled": True,

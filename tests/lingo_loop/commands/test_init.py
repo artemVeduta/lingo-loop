@@ -753,6 +753,40 @@ def test_a_named_app_that_is_absent(monkeypatch: pytest.MonkeyPatch, computer: C
     assert result.stdout.startswith("Your other apps are up to date.\n")
 
 
+@pytest.mark.parametrize("variable", ["OPENCLAW_STATE_DIR", "OPENCLAW_CONFIG_PATH"])
+def test_a_variable_with_no_own_profile(
+    home: Path, monkeypatch: pytest.MonkeyPatch, computer: Computer, variable: str
+) -> None:
+    computer(programs=("codex", "openclaw"))
+    config = _write(home / "own" / "openclaw.json", '{"my_key": 1}')
+    path = config.parent if variable == "OPENCLAW_STATE_DIR" else config
+    monkeypatch.setenv(variable, str(path))
+
+    result = _run(monkeypatch, args=_of("codex", "openclaw"))
+
+    assert result.exit_code == 1, result.output
+    assert f"OpenClaw is not set up, because {variable} takes the place" in result.stdout
+    assert f"`env -u {variable} tutor init`" in result.stdout
+    assert _files(config.parent) == {config: b'{"my_key": 1}'}
+    assert not _profile("openclaw").exists()
+    assert not (home / ".openclaw").exists()
+    assert _rules("codex").is_file()
+
+
+def test_both_variables_with_no_own_profile(
+    home: Path, monkeypatch: pytest.MonkeyPatch, computer: Computer
+) -> None:
+    computer(programs=("openclaw",))
+    monkeypatch.setenv("OPENCLAW_STATE_DIR", str(home / "own"))
+    monkeypatch.setenv("OPENCLAW_CONFIG_PATH", str(home / "own" / "openclaw.json"))
+
+    result = _run(monkeypatch, args=_of("openclaw"))
+
+    assert result.exit_code == 1, result.output
+    assert "OPENCLAW_STATE_DIR and OPENCLAW_CONFIG_PATH take the place" in result.stdout
+    assert "`env -u OPENCLAW_STATE_DIR -u OPENCLAW_CONFIG_PATH tutor init`" in result.stdout
+
+
 def test_an_absent_and_a_blocked_app(monkeypatch: pytest.MonkeyPatch, computer: Computer) -> None:
     computer(programs=("codex", "openclaw"))
     soul = _write(_soul("openclaw"), "My own soul.")

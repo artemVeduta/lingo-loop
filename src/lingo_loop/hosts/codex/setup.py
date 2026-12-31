@@ -33,7 +33,13 @@ _CONFIG = ".codex/config.toml"
 _DOC_BYTES = 65536
 _TRUSTED = ("trusted", "managed")
 # Codex gives a tool server only a few variables, so name each one that finds the folder of an app.
-_ENV_VARS = ["CODEX_HOME", "CLAUDE_CONFIG_DIR", "HERMES_HOME", "XDG_DATA_HOME"]
+_ENV_VARS = [
+    "CODEX_HOME",
+    "CLAUDE_CONFIG_DIR",
+    "HERMES_HOME",
+    "XDG_DATA_HOME",
+    "OPENCLAW_HOME",
+]
 
 
 def _config_text(folder: LearnerFolder, program: Path, host: str) -> str:

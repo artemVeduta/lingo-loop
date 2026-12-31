@@ -50,6 +50,7 @@ Each line starts with `FAIL`. Do the action below it.
 | Line | Cause and action |
 |---|---|
 | Codex, Hermes or OpenClaw is not found on this computer. | Install the app, then run `tutor init`. |
+| OpenClaw is not set up, because ... takes (or take) the place of its own profile. | Run `tutor init` without the named variables, as the action shows, and start the lesson in the same way. |
 | Codex does not trust the learner folder. | Start `codex` in the learner folder and answer yes to trust the folder. |
 | Codex does not trust the hooks of the teacher. | Start `codex` in the learner folder and trust all three hooks. |
 | A hook of the teacher is turned off in Codex. | Start `codex` in the learner folder, enter `/hooks`, and turn on all three hooks of the teacher. |

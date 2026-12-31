@@ -110,7 +110,9 @@ them in their profile `english-teacher`, with a copy of our plugin. Before the f
 `HostSetup.prepare` makes what must be there: Hermes makes its own profile, because it takes
 each folder that is there as a profile. When that command is stopped, the new folder is removed,
 because the profile can have no key. OpenClaw gets a private profile folder, and a folder that
-is there does not change. The other hosts need nothing.
+is there does not change. The other hosts need nothing. That profile is below `OPENCLAW_HOME`
+when it is set. With `OPENCLAW_STATE_DIR` or `OPENCLAW_CONFIG_PATH`, OpenClaw has no own
+profile, so `tutor init` does not set it up.
 
 `tutor init` records each file that it makes in `made-files.json`. It does not replace a file
 that is not in the list. A made file that a person changed is made again, and the changed file

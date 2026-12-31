@@ -119,6 +119,20 @@ def test_the_folders(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert hermes.hermes_home() == home / "h"
 
 
+def test_the_home_of_openclaw(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def of(value: str) -> Path:
+        monkeypatch.setenv("OPENCLAW_HOME", value)
+        assert openclaw.profile_folder() == openclaw.openclaw_home() / ".openclaw-english-teacher"
+        return openclaw.openclaw_home()
+
+    for value in ("", "  ", "undefined", "null"):
+        assert of(value) == home
+    assert of("~/svc") == home / "svc"
+    assert of(str(home / "other")) == home / "other"
+    monkeypatch.chdir(home)
+    assert of("relative") == Path.cwd() / "relative"
+
+
 @pytest.mark.parametrize("in_profile", [False, True])
 @pytest.mark.parametrize(
     ("config", "provider"),

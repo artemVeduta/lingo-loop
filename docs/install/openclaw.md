@@ -24,9 +24,13 @@ tutor init --provider openclaw --yes
 ```
 
 The teacher gets its own profile, `english-teacher`, in `~/.openclaw-english-teacher`. Your
-default profile stays as it is. `tutor init` writes the teaching text `workspace/SOUL.md`, the
-plugin folder `lingo-loop-plugin/` and the settings of the teacher in `openclaw.json`. It
-selects no model and no effort.
+default profile stays as it is. When `OPENCLAW_HOME` is set, the profile is in
+`.openclaw-english-teacher` below that folder. `OPENCLAW_STATE_DIR` and `OPENCLAW_CONFIG_PATH`
+must not be set for the teacher, because each one takes the place of its profile.
+
+`tutor init` writes the teaching text `workspace/SOUL.md`, the plugin folder
+`lingo-loop-plugin/` and the settings of the teacher in `openclaw.json`. It selects no model and
+no effort.
 
 The new profile has no model. Set it one time:
 
@@ -73,6 +77,8 @@ Close your lessons first. To remove the complete profile, with its chats and its
 ```bash
 rm -r ~/.openclaw-english-teacher
 ```
+
+When `OPENCLAW_HOME` is set, remove `.openclaw-english-teacher` below that folder.
 
 To keep the profile, delete `workspace/SOUL.md` and `lingo-loop-plugin/` in it. In its
 `openclaw.json`, remove `mcp.servers.tutor`, `plugins.entries.lingo-loop`, the plugin folder in

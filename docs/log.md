@@ -2,6 +2,14 @@
 
 ## 2026-12-31
 
+- **Update**: [Configuration](/configuration.md), [Install for OpenClaw](/install/openclaw.md),
+  [Troubleshooting](/troubleshooting.md) and
+  [The one teacher](/specifications/one-teacher.md) say where the profile of OpenClaw is, and
+  which variables stop its setup.
+- **Update**: [Troubleshooting](/troubleshooting.md) has the line for a hook of Codex that is off,
+  [Install for Hermes](/install/hermes.md) says which key turns off the tools, and
+  [The one teacher](/specifications/one-teacher.md) says that the profile folder of OpenClaw is
+  private and which hosts `tutor doctor` checks.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says what happens when Hermes is stopped while it makes the profile.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says that the import leaves out a note of Hermes.
 - **Update**: The install pages of [Codex](/install/codex.md), [Hermes](/install/hermes.md) and

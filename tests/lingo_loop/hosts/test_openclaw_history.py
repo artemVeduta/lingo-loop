@@ -36,6 +36,16 @@ def test_each_agent_and_no_other_profile(root: Path) -> None:
     assert texts() == ["main", "work"]
 
 
+def test_the_history_of_another_home(
+    root: Path, home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    openclaw_database(root, messages=[said("no")])
+    openclaw_database(home / "service" / ".openclaw", messages=[said("typed")])
+    monkeypatch.setenv("OPENCLAW_HOME", str(home / "service"))
+
+    assert texts() == ["typed"]
+
+
 def test_the_time_the_folder_and_a_long_text(root: Path) -> None:
     long = "I am here now. " * 162 + "I am here now"
     assert len(long) == 2443

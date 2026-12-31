@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from functools import partial
 from pathlib import Path
 
@@ -11,9 +12,17 @@ from lingo_loop.hosts import plugin_events
 read_event = partial(plugin_events.read_event, "openclaw")
 
 
+def openclaw_home() -> Path:
+    """Give the folder that OpenClaw uses as the home folder."""
+    named = os.environ.get("OPENCLAW_HOME", "").strip()
+    if named in ("", "undefined", "null"):
+        return Path.home()
+    return Path(named).expanduser().absolute()
+
+
 def profile_folder() -> Path:
     """Give the folder of our profile."""
-    return Path.home() / f".openclaw-{plugin_events.PROFILE}"
+    return openclaw_home() / f".openclaw-{plugin_events.PROFILE}"
 
 
 def config_path() -> Path:

@@ -24,6 +24,9 @@ message.
 | `CODEX_HOME` | The folder of Codex. The import reads its history there, and the teacher reads the AI provider and names your global rules file. The default is `~/.codex`. |
 | `HERMES_HOME` | The folder of Hermes. The profile of the teacher is in it, and the import reads the history there. It can also name one profile. The default is `~/.hermes`. |
 | `XDG_DATA_HOME` | The data folder that has the history of OpenCode, for the import. The default is `~/.local/share`. |
+| `OPENCLAW_HOME` | The home folder of OpenClaw. The profile of the teacher is below it, and the import reads the history there. The default is your home folder. |
+| `OPENCLAW_STATE_DIR` | It takes the place of the own profile of the teacher in OpenClaw. Do not set it for the teacher: `tutor init` does not set up OpenClaw with it. |
+| `OPENCLAW_CONFIG_PATH` | It takes the place of the config of the own profile in OpenClaw. Do not set it for the teacher: `tutor init` does not set up OpenClaw with it. |
 
 `tutor init` writes the files of Claude Code and Codex in the learner folder, and those of
 Hermes and OpenClaw in their own profile `english-teacher`. Only the settings of Claude Code and

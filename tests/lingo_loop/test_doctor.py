@@ -189,6 +189,25 @@ def test_a_plugin_list_that_fails_is_one_line(
     ]
 
 
+def test_a_variable_that_takes_the_profile_of_openclaw(
+    folder: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    computer.programs = ("claude", "openclaw")
+    monkeypatch.setenv("OPENCLAW_STATE_DIR", str(home / "own"))
+    assert _failures(folder, computer, program) == []
+
+    monkeypatch.delenv("OPENCLAW_STATE_DIR")
+    apply(make_plan(folder, [HOSTS["openclaw"]], computer, program), system_clock, "UTC")
+    monkeypatch.setenv("OPENCLAW_STATE_DIR", str(home / "own"))
+
+    (failure,) = _failures(folder, computer, program)
+    assert "OPENCLAW_STATE_DIR takes the place" in failure
+
+
 def test_unknown_forms_are_counted(folder: LearnerFolder) -> None:
     with sqlite3.connect(folder.memory) as db:
         db.execute(

@@ -96,6 +96,21 @@ def test_a_profile_that_is_there_keeps_its_mode(
     assert profile.stat().st_mode & 0o777 == 0o755
 
 
+def test_the_install_in_another_home(
+    computer: FakeHostCommands, home: Path, profile: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = home / "service"
+    monkeypatch.setenv("OPENCLAW_HOME", str(other))
+
+    _init()
+
+    made = other / ".openclaw-english-teacher"
+    assert (made / "workspace" / "SOUL.md").is_file()
+    assert not profile.exists()
+    assert _load(made)["mcp"]["servers"]["tutor"]["env"] == {"OPENCLAW_HOME": str(other)}
+    assert all(check.ok for check in run_checks(current_folder(), computer, tutor_program()))
+
+
 def test_our_keys(computer: FakeHostCommands, profile: Path) -> None:
     folder = current_folder()
     program = Path("/opt/bin/tutor")
