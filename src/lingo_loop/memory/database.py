@@ -1,0 +1,276 @@
+"""The SQLite file of the memory: open, prepare, transaction, copy and log."""
+
+from __future__ import annotations
+
+import os
+import sqlite3
+from collections.abc import Callable, Generator
+from contextlib import closing, contextmanager, suppress
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from pathlib import Path
+from typing import Literal
+from zoneinfo import ZoneInfo
+
+from lingo_loop.errors import TutorError
+from lingo_loop.learner_folder import LearnerFolder
+from lingo_loop.memory.numbers import LOCK_SECONDS
+
+Clock = Callable[[], datetime]
+STEPS = Path(__file__).parent / "steps"
+CANNOT_READ = "MEMORY STATUS: cannot read"
+CANNOT_KEEP = "MEMORY STATUS: cannot keep"
+_INIT = "Run `tutor init`."
+_DAMAGED = (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB)
+
+
+def system_clock() -> datetime:
+    return datetime.now(UTC)
+
+
+class MemoryUnavailable(TutorError):
+    """The memory cannot be used: a status line for the model and an action for a person."""
+
+    def __init__(self, status_line: str, summary: str, action: str) -> None:
+        super().__init__(summary, action)
+        self.status_line = status_line
+
+
+@dataclass(frozen=True)
+class Prepared:
+    state: Literal["made", "changed", "ready"]
+    copy: Path | None
+
+
+def damaged(path: Path) -> MemoryUnavailable:
+    return MemoryUnavailable(
+        CANNOT_READ,
+        f"The file {path} is damaged or is not a lingo-loop memory.",
+        f"Ask for help with the file {path}. Do not delete or move it.",
+    )
+
+
+def _cannot_keep(summary: str) -> MemoryUnavailable:
+    return MemoryUnavailable(
+        CANNOT_KEEP,
+        summary,
+        "Close other programs that use the memory, examine the disk space and try again.",
+    )
+
+
+def _is_damage(error: sqlite3.Error) -> bool:
+    # The low byte is the primary result code of SQLite.
+    return getattr(error, "sqlite_errorcode", 0) & 0xFF in _DAMAGED
+
+
+@contextmanager
+def reading(path: Path) -> Generator[None]:
+    """Change each SQLite error of a read of `path` into `MemoryUnavailable`."""
+    try:
+        yield
+    except sqlite3.Error as error:
+        if _is_damage(error):
+            raise damaged(path) from error
+        raise MemoryUnavailable(
+            CANNOT_READ,
+            f"The memory {path} cannot be read: {error}.",
+            "Close other programs that use the memory and try again.",
+        ) from error
+
+
+@contextmanager
+def _failures() -> Generator[None]:
+    """Change an error of the file into `MemoryUnavailable`, and let an error of the program pass."""
+    try:
+        yield
+    except sqlite3.DatabaseError as error:
+        if _is_damage(error):
+            raise MemoryUnavailable(
+                CANNOT_READ,
+                "The memory file is damaged.",
+                "Ask for help. Do not delete or move the file.",
+            ) from error
+        if isinstance(error, sqlite3.OperationalError):
+            raise _cannot_keep(f"The memory cannot be changed: {error}.") from error
+        raise
+
+
+@contextmanager
+def write(db: sqlite3.Connection) -> Generator[None]:
+    """Run one transaction that takes the write lock at its start."""
+    with _failures():
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            yield
+            db.execute("COMMIT")
+        finally:
+            if db.in_transaction:
+                with suppress(sqlite3.Error):
+                    db.execute("ROLLBACK")
+
+
+def empty_log(db: sqlite3.Connection) -> None:
+    # A reader that holds the log longer than the lock time keeps it until the next call.
+    with _failures():
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+
+def time_text(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
+def learner_day(db: sqlite3.Connection, moment: datetime) -> date:
+    (zone,) = db.execute("SELECT value FROM settings WHERE name = 'time_zone'").fetchone()
+    return moment.astimezone(ZoneInfo(zone)).date()
+
+
+def _steps() -> dict[int, Path]:
+    return {int(path.stem): path for path in sorted(STEPS.glob("*.sql"))}
+
+
+def needed_version() -> int:
+    return max(_steps())
+
+
+def _connect(path: Path) -> sqlite3.Connection:
+    """Open a file that is there, because `mode=rw` never makes one."""
+    db = sqlite3.connect(
+        f"{path.as_uri()}?mode=rw", uri=True, timeout=LOCK_SECONDS, isolation_level=None
+    )
+    try:
+        db.execute("PRAGMA foreign_keys = ON")
+        db.execute("PRAGMA secure_delete = ON")
+    except sqlite3.Error:
+        db.close()
+        raise
+    return db
+
+
+def _version(db: sqlite3.Connection, path: Path) -> int:
+    """Give the version of our memory, and refuse a file that this program cannot know."""
+    version: int = db.execute("PRAGMA user_version").fetchone()[0]
+    if version == 0:
+        raise damaged(path)
+    if version > needed_version():
+        raise MemoryUnavailable(
+            CANNOT_READ,
+            f"The memory {path} is from a newer lingo-loop.",
+            "Update lingo-loop.",
+        )
+    return version
+
+
+def connect_current(path: Path) -> sqlite3.Connection:
+    """Open the memory that has the version of the program, and change nothing."""
+    if not path.exists():
+        raise MemoryUnavailable(CANNOT_READ, f"There is no memory file {path}.", _INIT)
+    with reading(path):
+        db = _connect(path)
+        try:
+            if _version(db, path) < needed_version():
+                raise MemoryUnavailable(CANNOT_READ, f"The memory {path} is old.", _INIT)
+        except BaseException:
+            db.close()
+            raise
+    return db
+
+
+def check(db: sqlite3.Connection, path: Path) -> None:
+    with reading(path):
+        result = db.execute("PRAGMA quick_check").fetchall()
+    if result != [("ok",)]:
+        raise damaged(path)
+
+
+def _new_private_file(path: Path) -> None:
+    os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
+
+
+def _private_folder(path: Path) -> None:
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path.chmod(0o700)
+
+
+def copy_memory(db: sqlite3.Connection, folder: LearnerFolder, version: int, now: datetime) -> Path:
+    """Copy the memory to `backups/`, and keep only this copy."""
+    stamp = now.astimezone(UTC).strftime("%Y%m%dT%H%M%S%fZ")
+    copy = folder.backups / f"memory-v{version}-{stamp}.sqlite3"
+    try:
+        _private_folder(folder.backups)
+        _new_private_file(copy)
+        try:
+            with closing(sqlite3.connect(copy)) as target:
+                db.backup(target)
+        except BaseException:
+            copy.unlink()
+            raise
+        for old in folder.backups.glob("memory-v*"):
+            if old != copy:
+                old.unlink()
+    except (OSError, sqlite3.Error) as error:
+        raise _cannot_keep(f"The copy {copy} cannot be made: {error}.") from error
+    return copy
+
+
+def _run_steps(db: sqlite3.Connection, version: int) -> None:
+    """Run each step after `version`, each one with its number in one transaction."""
+    for number, step in _steps().items():
+        if number <= version:
+            continue
+        sql = step.read_text(encoding="utf-8")
+        try:
+            db.executescript(f"BEGIN IMMEDIATE;\n{sql}\nPRAGMA user_version = {number};\nCOMMIT;")
+        except sqlite3.Error as error:
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+            raise _cannot_keep(f"Step {number} of the memory structure failed: {error}.") from error
+
+
+def _store_time_zone(db: sqlite3.Connection, time_zone: str, now: datetime) -> None:
+    # A stored zone stays, because the learner can change it in the chat.
+    with write(db):
+        db.execute(
+            "INSERT OR IGNORE INTO settings (name, value, updated_at) VALUES ('time_zone', ?, ?)",
+            (time_zone, time_text(now)),
+        )
+
+
+def _make(path: Path, time_zone: str, now: datetime) -> None:
+    _new_private_file(path)
+    try:
+        with reading(path), closing(_connect(path)) as db:
+            db.execute("PRAGMA journal_mode = WAL")
+            _run_steps(db, 0)
+            _store_time_zone(db, time_zone, now)
+    except BaseException:
+        with closing(sqlite3.connect(path)) as db:
+            made: int = db.execute("PRAGMA user_version").fetchone()[0]
+        if made == 0:
+            path.unlink()
+        raise
+
+
+def _change(folder: LearnerFolder, time_zone: str, now: datetime) -> Prepared:
+    path = folder.memory
+    with reading(path), closing(_connect(path)) as db:
+        version = _version(db, path)
+        check(db, path)
+        copy = None
+        if version < needed_version():
+            copy = copy_memory(db, folder, version, now)
+            _run_steps(db, version)
+        _store_time_zone(db, time_zone, now)
+    return Prepared("changed" if copy else "ready", copy)
+
+
+def prepare_memory(folder: LearnerFolder, clock: Clock, time_zone: str) -> Prepared:
+    """Make the memory or bring its structure to the version of the program."""
+    now = clock()
+    try:
+        _private_folder(folder.root)
+        if folder.memory.exists():
+            return _change(folder, time_zone, now)
+        _make(folder.memory, time_zone, now)
+    except OSError as error:
+        raise _cannot_keep(f"The memory {folder.memory} cannot be made: {error}.") from error
+    return Prepared("made", None)

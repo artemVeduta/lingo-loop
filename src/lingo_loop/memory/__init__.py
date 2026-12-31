@@ -1,0 +1,78 @@
+"""The memory core, and the only part of it that callers use."""
+
+from __future__ import annotations
+
+import sqlite3
+from dataclasses import dataclass
+from types import TracebackType
+from typing import Self
+
+from lingo_loop.learner_folder import LearnerFolder
+from lingo_loop.memory.database import (
+    CANNOT_KEEP,
+    CANNOT_READ,
+    Clock,
+    MemoryUnavailable,
+    Prepared,
+    check,
+    connect_current,
+    prepare_memory,
+    reading,
+    system_clock,
+)
+
+__all__ = [
+    "CANNOT_KEEP",
+    "CANNOT_READ",
+    "Clock",
+    "Health",
+    "Memory",
+    "MemoryUnavailable",
+    "Prepared",
+    "open_memory",
+    "prepare_memory",
+    "system_clock",
+]
+
+
+@dataclass(frozen=True)
+class Health:
+    """The facts of the memory for `tutor doctor`."""
+
+    messages: int
+    unknown_form: int
+    moved: bool
+
+
+class Memory:
+    """One open memory, which closes its connection at the end of its `with` block."""
+
+    def __init__(self, db: sqlite3.Connection, folder: LearnerFolder, clock: Clock) -> None:
+        self.db = db
+        self.folder = folder
+        self.clock = clock
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> None:
+        self.db.close()
+
+    def health(self) -> Health:
+        check(self.db, self.folder.memory)
+        with reading(self.folder.memory):
+            messages, unknown_form, moved = self.db.execute(
+                "SELECT count(*), count(*) FILTER (WHERE state = 'unknown_form'),"
+                " EXISTS (SELECT 1 FROM chats WHERE host = 'old_lingo_loop') FROM messages"
+            ).fetchone()
+        return Health(messages, unknown_form, bool(moved))
+
+
+def open_memory(folder: LearnerFolder, clock: Clock = system_clock) -> Memory:
+    """Open the memory that `tutor init` made, and never make or change one."""
+    return Memory(connect_current(folder.memory), folder, clock)
