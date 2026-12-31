@@ -9,8 +9,9 @@ from lingo_loop.hosts.hermes import events as hermes
 from lingo_loop.hosts.openclaw import events as openclaw
 from lingo_loop.hosts.plugin_events import PLUGIN, PROFILE, company_of
 from lingo_loop.learner_folder import LearnerFolder
+from lingo_loop.memory import FoundMessage, FoundSource, open_memory
 from tests.lingo_loop.memory import test_database
-from tests.lingo_loop.test_hook import FIXTURES, make, run
+from tests.lingo_loop.test_hook import FIXTURES, NOW, clock, make, run
 
 folder = test_database.folder
 PHONE = "Yesterday I bought new phone."
@@ -82,6 +83,23 @@ def test_another_form_gives_nothing(folder: LearnerFolder, host: str, raw: str) 
     assert READERS[host]("message", raw) is None
     run(folder, host, "message", raw)
     assert stored(folder) == []
+
+
+@pytest.mark.parametrize("host", ["hermes", "openclaw"])
+@pytest.mark.parametrize(("name", "channel"), [("message", "app"), ("telegram", "telegram")])
+def test_the_saved_input_of_telegram(
+    folder: LearnerFolder, host: str, name: str, channel: str
+) -> None:
+    make(folder)
+    found = tuple(FoundMessage(f"I has the dog number {n} at home", NOW) for n in range(640))
+    with open_memory(folder, clock) as memory:
+        memory.store_counts([FoundSource("claude_code", found)])
+    raw = (FIXTURES.parent / host / f"{name}.json").read_text(encoding="utf-8")
+
+    state = run(folder, host, "message", raw)
+
+    assert f"Channel: {channel}." in state
+    assert ("Import offer" in state) is (channel == "app")
 
 
 def write(path: Path, text: str) -> None:

@@ -50,10 +50,12 @@ from tests.lingo_loop.histories import (
     codex_message,
     codex_meta,
     codex_session,
+    hermes_database,
+    openclaw_database,
     opencode_database,
 )
 
-ROOTS = ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "XDG_DATA_HOME")
+ROOTS = ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "XDG_DATA_HOME", "HOME")
 FOUND = History(
     native_language="bg",
     level="B1",
@@ -111,7 +113,7 @@ BOT = Path("home/.orca/bots/english-teacher")
 
 @pytest.fixture(autouse=True)
 def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    for name in ("HOME", "LINGO_LOOP_HOME", *ROOTS):
+    for name in ("LINGO_LOOP_HOME", *ROOTS):
         monkeypatch.setenv(name, str(tmp_path / name.lower()))
     fake_claude.install(tmp_path / "fake", monkeypatch)
     return tmp_path / "fake"
@@ -237,7 +239,8 @@ def server_entry(folder: Path) -> dict[str, object]:
 
 def test_no_real_history_is_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     home = tmp_path / "home"
-    real = dict(zip(ROOTS, (home / ".claude", home / ".codex", home / ".local/share"), strict=True))
+    folders = (home / ".claude", home / ".codex", home / ".local/share", home)
+    real = dict(zip(ROOTS, folders, strict=True))
     for name, root in real.items():
         monkeypatch.setenv(name, str(root))
     texts = [f"This invented sentence has the number {number}." for number in range(30)]
@@ -246,6 +249,8 @@ def test_no_real_history_is_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     opencode_database(
         real["XDG_DATA_HOME"], messages=[("s1", "user", {"text": text}) for text in texts]
     )
+    hermes_database(home / ".hermes", messages=[{"content": text} for text in texts])
+    openclaw_database(home / ".openclaw", messages=[{"text": text} for text in texts])
     folder = prepared(tmp_path, History())
     ((counts,),) = rows(folder, "SELECT value FROM settings WHERE name = 'import_counts'")
     assert json.loads(str(counts))["sources"] == {}

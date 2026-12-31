@@ -33,7 +33,12 @@ _BOT_OPTIONS = ["--append-system-prompt-file", "SOUL.md", *_OPTIONS]
 _AUTOMATION_NOTE = "[Orca sent this automation run. No person sent a new message.]"
 _OFFERS = "('language_question', 'import_offer', 'test_offer', 'new_test_offer')"
 # The folder of each message source inside a case folder, so that no case reads a real history.
-_ROOTS = {"CLAUDE_CONFIG_DIR": "claude-config", "CODEX_HOME": "codex-home", "XDG_DATA_HOME": "xdg"}
+_ROOTS = {
+    "CLAUDE_CONFIG_DIR": "claude-config",
+    "CODEX_HOME": "codex-home",
+    "XDG_DATA_HOME": "xdg",
+    "HOME": _HOME,
+}
 
 
 def _learner(folder: Path) -> LearnerFolder:
@@ -125,7 +130,6 @@ def _set_up(folder: Path, in_bot: bool) -> None:
     command, programs = ["init", "--provider", _HOST], None
     if in_bot:
         command, programs = ["bot", "install"], _invent_orca(folder)
-        extra["HOME"] = str(folder / _HOME)
     done = subprocess.run(
         [Path(sys.executable).parent / "tutor", *command, "--yes", "--json"],
         cwd=folder,
