@@ -14,6 +14,7 @@ from lingo_loop.memory.database import (
     MemoryUnavailable,
     learner_day,
     reading,
+    storable,
     time_text,
     write,
 )
@@ -52,11 +53,6 @@ def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEve
     return _print_state(db, path, now, event, chat, present=message)
 
 
-def _storable(text: str) -> str:
-    # SQLite cannot store a lone surrogate, and this changes each one to "?".
-    return text.encode("utf-8", "replace").decode("utf-8")
-
-
 def _find_chat(db: sqlite3.Connection, event: HostEvent) -> int | None:
     row = db.execute(
         "SELECT id FROM chats WHERE host = ? AND host_chat_id = ?", (event.host, event.chat_id)
@@ -81,7 +77,7 @@ def _changed(db: sqlite3.Connection, chat: int, now: datetime) -> None:
 
 def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tuple[int, int]:
     """Store the message one time, and give the ids of its chat and of its row."""
-    text = clean_text(_storable(event.text))
+    text = clean_text(storable(event.text))
     state = "unchecked" if _ENGLISH_LETTER.search(text.replace(REMOVED, "")) else "not_evidence"
     with write(db):
         chat = _chat(db, event, now)
@@ -110,7 +106,7 @@ def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tu
 
 def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None:
     """Store the reply, and keep only the last replies of its chat."""
-    text = _storable(event.text)
+    text = storable(event.text)
     if not text.strip():
         return
     with write(db):

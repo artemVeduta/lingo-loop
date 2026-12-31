@@ -8,6 +8,16 @@ from types import TracebackType
 from typing import Self
 
 from lingo_loop.learner_folder import LearnerFolder
+from lingo_loop.memory.calls import (
+    Fact,
+    Level,
+    Mistake,
+    OldMistake,
+    RememberCall,
+    RightUse,
+    Setting,
+    Word,
+)
 from lingo_loop.memory.database import (
     CANNOT_KEEP,
     CANNOT_READ,
@@ -22,18 +32,27 @@ from lingo_loop.memory.database import (
 )
 from lingo_loop.memory.events import HostEvent, take_event
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
+from lingo_loop.memory.remember import remember
 
 __all__ = [
     "CANNOT_KEEP",
     "CANNOT_READ",
+    "PATTERNS",
     "Clock",
     "ErrorTag",
+    "Fact",
     "Health",
     "HostEvent",
+    "Level",
     "Memory",
     "MemoryUnavailable",
-    "PATTERNS",
+    "Mistake",
+    "OldMistake",
     "Prepared",
+    "RememberCall",
+    "RightUse",
+    "Setting",
+    "Word",
     "open_memory",
     "prepare_memory",
     "system_clock",
@@ -71,6 +90,10 @@ class Memory:
     def take_event(self, event: HostEvent) -> str | None:
         """Save one host event, and give the state text when the model needs it."""
         return take_event(self.db, self.folder.memory, self.clock(), event)
+
+    def remember(self, call: RememberCall) -> str:
+        """Store what the model reports before its reply, and give the answer for the model."""
+        return remember(self.db, self.clock(), call)
 
     def health(self) -> Health:
         check(self.db, self.folder.memory)

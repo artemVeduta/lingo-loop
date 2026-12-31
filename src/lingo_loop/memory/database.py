@@ -115,6 +115,11 @@ def empty_log(db: sqlite3.Connection) -> None:
         db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 
 
+def storable(text: str) -> str:
+    """Change each lone surrogate to "?", because SQLite cannot store it."""
+    return text.encode("utf-8", "replace").decode("utf-8")
+
+
 def time_text(moment: datetime) -> str:
     return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 

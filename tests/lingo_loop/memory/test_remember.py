@@ -1,0 +1,531 @@
+from __future__ import annotations
+
+import multiprocessing
+from multiprocessing.synchronize import Barrier
+
+import pytest
+from pydantic import ValidationError
+
+from lingo_loop.learner_folder import LearnerFolder, current_folder
+from lingo_loop.memory import ErrorTag, RememberCall, open_memory
+
+from .conftest import entries, insert, memory_at, rows, take
+
+MORNING = "2026-03-02T10:00:00Z"
+LATER = "2026-03-02T11:00:00Z"
+NOON = "2026-03-02T12:00:00Z"
+NEXT_DAY = "2026-03-03T10:00:00Z"
+PHONE = "Yesterday I bought new phone."
+NOT_STORED = "ok, but not stored:"
+
+
+def remember(moment: str = LATER, **call: object) -> str:
+    with memory_at(moment) as memory:
+        return memory.remember(RememberCall.model_validate(call))
+
+
+def mistake(quote: str = "new phone", **more: object) -> dict[str, object]:
+    return {"quote": quote, "better": "better", "pattern": "article-first-mention"} | more
+
+
+def tables() -> list[list[tuple[object, ...]]]:
+    names = ("chats", "messages", "items", "uses", "facts", "levels", "settings")
+    return [rows(f"SELECT * FROM {name}") for name in names]
+
+
+def test_a_mistake_is_stored() -> None:
+    take(MORNING, "message", PHONE)
+
+    answer = remember(
+        messages=["Yesterday I bought new phone"], mistakes=[mistake(better="a new phone")]
+    )
+
+    assert answer == "ok"
+    assert rows("SELECT state FROM messages") == [("checked",)]
+    assert rows(
+        "SELECT result, quote, better, unaided, key, kind, tag FROM uses"
+        " JOIN items ON items.id = item_id"
+    ) == [("wrong", "new phone", "a new phone", 1, "article-first-mention", "pattern", "articles")]
+
+
+def test_the_same_call_twice() -> None:
+    take(MORNING, "message", PHONE)
+    call: dict[str, object] = {
+        "messages": [PHONE],
+        "mistakes": [mistake()],
+        "facts": [{"kind": "story", "text": "bought a phone"}],
+        "words": [{"word": "bargain"}],
+        "levels": [{"skill": "writing", "band": "B1", "source": "texts"}],
+        "settings": [{"name": "corrections", "value": "more"}],
+        "offers_made": ["language"],
+    }
+    assert remember(**call) == "ok"
+    before = tables()
+
+    assert remember(NOON, **call) == "ok"
+
+    assert tables() == before
+    assert [len(rows(f"SELECT * FROM {t}")) for t in ("uses", "items", "facts")] == [1, 2, 1]
+
+
+def test_a_repeat_after_a_newer_message() -> None:
+    take(MORNING, "message", "Yesterday I bought new phone.")
+    call: dict[str, object] = {
+        "messages": ["Yesterday I bought new phone"],
+        "mistakes": [mistake()],
+        "facts": [{"kind": "story", "text": "bought a phone"}],
+    }
+    remember(**call)
+    take(LATER, "message", "My brother wants new phone too.")
+
+    assert remember(NOON, **call) == "ok"
+    # A call with no message name must also find its stored quote.
+    remember(NOON, messages=["My brother wants"])
+    assert remember(NOON, mistakes=[mistake()]) == "ok"
+
+    assert rows("SELECT message_id FROM uses") == [(1,)]
+    assert rows("SELECT count(*) FROM facts") == [(1,)]
+
+
+def test_the_newest_named_message_gets_the_quote() -> None:
+    take(MORNING, "message", "I want new phone.")
+    take(LATER, "message", "She has new phone too.")
+
+    remember(messages=["I want", "She has"], mistakes=[mistake()])
+
+    assert rows("SELECT message_id FROM uses") == [(2,)]
+
+
+def test_a_bad_quote_leaves_the_good_entries() -> None:
+    take(MORNING, "message", "I bought new phone and she go to office.")
+
+    answer = remember(
+        messages=["I bought new phone and"],
+        mistakes=[
+            mistake(),
+            mistake("to office"),
+            mistake("she go home", pattern="subject-verb-agreement"),
+        ],
+    )
+
+    assert answer.split("\n")[0] == NOT_STORED
+    assert len(answer.split("\n")) == 2
+    assert "she go home" in answer
+    assert rows("SELECT count(*) FROM uses") == [(2,)]
+    assert rows("SELECT count(*) FROM items") == [(1,)]
+
+
+def test_a_tag_outside_the_list() -> None:
+    take(MORNING, "message", PHONE)
+
+    answer = remember(
+        messages=[PHONE], mistakes=[mistake(pattern="new-key", label="a label", tag="grammar")]
+    )
+
+    assert "grammar" in answer
+    assert rows("SELECT count(*) FROM items") == [(0,)]
+    assert rows("SELECT count(*) FROM uses") == [(0,)]
+
+
+def test_a_new_pattern() -> None:
+    take(MORNING, "message", "I live here since two years.")
+
+    remember(
+        messages=["I live here since two"],
+        mistakes=[
+            mistake(
+                "since two years",
+                pattern="Since for Duration",
+                label="since or for with a period",
+                tag="prepositions",
+            )
+        ],
+    )
+
+    assert rows("SELECT key, label, tag FROM items") == [
+        ("since-for-duration", "since or for with a period", "prepositions")
+    ]
+
+
+def test_a_listed_pattern_keeps_its_label_and_tag() -> None:
+    take(MORNING, "message", PHONE)
+
+    remember(messages=[PHONE], mistakes=[mistake(label="other", tag="tense")])
+
+    assert rows("SELECT label, tag FROM items") == [('no "a" or "an" for a new thing', "articles")]
+
+
+def test_taken_back_removes_the_use_and_the_pattern() -> None:
+    take(MORNING, "message", "I lost a key.")
+    remember(messages=["I lost a key"], mistakes=[mistake("a key")])
+
+    assert remember(taken_back=["A key"]) == "ok"
+
+    assert rows("SELECT count(*) FROM uses") == [(0,)]
+    assert rows("SELECT count(*) FROM items") == [(0,)]
+    assert remember(taken_back=["a key"]).startswith(NOT_STORED)
+
+
+def test_an_old_day_does_not_change() -> None:
+    take("2026-03-02T23:30:00Z", "message", "I can not sleep")
+
+    remember(settings=[{"name": "time_zone", "value": "Asia/Tokyo"}])
+    take("2026-03-02T23:30:00Z", "message", "I am awake")
+
+    assert rows("SELECT day FROM messages ORDER BY id") == [("2026-03-02",), ("2026-03-03",)]
+
+
+def test_a_time_zone_that_does_not_exist() -> None:
+    answer = remember(
+        settings=[
+            {"name": "time_zone", "value": "Mars/Olympus"},
+            {"name": "native_language", "value": "pl"},
+            {"name": "target_level", "value": "Z9"},
+        ]
+    )
+
+    assert "Mars/Olympus" in answer
+    assert "Z9" in answer
+    assert rows("SELECT name, value FROM settings ORDER BY name") == [
+        ("native_language", "Polish"),
+        ("time_zone", "Europe/Lisbon"),
+    ]
+
+
+def test_a_corrected_fact_changes_its_row() -> None:
+    take(MORNING, "message", "The exam is in May.")
+    remember(facts=[{"kind": "story", "text": "the exam is in May"}])
+    take(LATER, "message", "No, it is in June.")
+    call: dict[str, object] = {
+        "messages": ["No, it is in June"],
+        "facts": [
+            {
+                "kind": "story",
+                "text": "the exam is in June",
+                "on_day": "2026-06-10",
+                "replaces": "The exam is in May!",
+            }
+        ],
+    }
+
+    assert remember(NOON, **call) == "ok"
+    assert remember(NOON, **call) == "ok"
+
+    assert rows("SELECT text, on_day, message_id FROM facts") == [
+        ("the exam is in June", "2026-06-10", 2)
+    ]
+
+
+def test_a_fact_name_fits_one_text_that_contains_it() -> None:
+    take(MORNING, "message", "I like tea.")
+    remember(
+        facts=[
+            {"kind": "interest", "text": "likes green tea"},
+            {"kind": "interest", "text": "likes black tea"},
+        ]
+    )
+
+    assert remember(closed=["tea"]).startswith(NOT_STORED)
+    assert remember(closed=["green"]) == "ok"
+    assert remember(NOON, closed=["green"]) == "ok"
+
+    assert rows("SELECT text FROM facts WHERE closed_at IS NULL") == [("likes black tea",)]
+
+
+def test_a_bad_fact_is_named() -> None:
+    take(MORNING, "message", "I like tea.")
+
+    answer = remember(
+        facts=[
+            {"kind": "interest", "text": "x" * 201},
+            {"kind": "story", "text": "a trip", "on_day": "soon"},
+            {"kind": "story", "text": "\ud800 trip"},
+        ]
+    )
+
+    assert len(answer.split("\n")) == 3
+    assert rows("SELECT text FROM facts") == [("? trip",)]
+
+
+def test_an_entry_with_no_message() -> None:
+    answer = remember(
+        facts=[{"kind": "goal", "text": "a new job"}],
+        words=[{"word": "bargain"}],
+        levels=[{"skill": "writing", "band": "B1", "source": "texts"}],
+    )
+
+    assert len(answer.split("\n")) == 4
+    assert rows("SELECT count(*) FROM items") == [(0,)]
+
+
+def test_the_input_refuses_a_wrong_shape() -> None:
+    for wrong in ({"mood": []}, {"messages": "one"}, {"offers_made": ["import"]}):
+        with pytest.raises(ValidationError):
+            RememberCall.model_validate(wrong)
+
+    schema = RememberCall.model_json_schema()["$defs"]
+    assert schema["OldMistake"]["properties"]["tag"]["enum"] == [tag.value for tag in ErrorTag]
+
+
+def test_the_same_level_twice() -> None:
+    take(MORNING, "message", "Here is my essay.")
+    level = {"skill": "writing", "band": "B1", "source": "texts"}
+
+    remember(levels=[level])
+    remember(NOON, levels=[level])
+
+    assert rows("SELECT skill, band, source FROM levels") == [("writing", "B1", "texts")]
+
+
+def test_levels_from_texts_are_for_writing_only() -> None:
+    take(MORNING, "message", "Here is my essay.")
+
+    answer = remember(
+        levels=[
+            {"skill": "speaking", "band": "B1", "source": "texts"},
+            {"skill": "writing", "band": "B1", "source": "texts", "taken_on": "2026"},
+            {"skill": "speaking", "band": "B2", "source": "test", "taken_on": "2026-13"},
+            {"skill": "reading", "band": "C1", "source": "test", "taken_on": "2026-02"},
+        ]
+    )
+
+    assert len(answer.split("\n")) == 4
+    assert rows("SELECT skill, taken_on FROM levels") == [("reading", "2026-02")]
+
+
+def test_a_word_has_one_row() -> None:
+    take(MORNING, "message", "What is postpone?")
+    remember(words=[{"word": "postpone"}])
+
+    assert remember(words=[{"word": "To postpone", "meaning": "to do it later"}]) == "ok"
+
+    assert rows("SELECT key, label, meaning, added_by, message_id, first_due FROM items") == [
+        ("postpone", "postpone", "to do it later", "learner", 1, None)
+    ]
+
+
+def test_a_fourth_word_of_the_teacher() -> None:
+    take(MORNING, "message", "Give me some words.")
+    remember(words=[{"word": w, "asked": False} for w in ("one", "two", "three")])
+
+    answer = remember(words=[{"word": "deadline", "asked": False}])
+
+    assert answer.startswith(NOT_STORED)
+    assert "deadline" in answer
+    assert rows("SELECT count(*) FROM items WHERE key = 'deadline'") == [(0,)]
+    assert remember(words=[{"word": "deadline"}]) == "ok"
+
+
+def test_another_chat_gets_a_new_state() -> None:
+    take(MORNING, "start")
+    take(LATER, "message", PHONE, chat="2")
+    remember(NOON, messages=[PHONE], mistakes=[mistake()])
+
+    state = take("2026-03-02T12:10:00Z", "message", "More")
+
+    assert state is not None
+    assert any("article-first-mention" in entry for entry in entries(state, "OPEN"))
+
+
+def test_the_change_belongs_to_the_chat_of_the_newest_live_message() -> None:
+    take(MORNING, "message", PHONE)
+    take(LATER, "start", chat="2")
+
+    remember(NOON, messages=[PHONE], mistakes=[mistake()])
+    state = take("2026-03-02T12:10:00Z", "message", "More", chat="2")
+
+    assert state is not None
+    assert any("article-first-mention" in entry for entry in entries(state, "OPEN"))
+
+
+def test_first_words_that_fit_no_message() -> None:
+    take(MORNING, "message", "I have new laptop")
+
+    answer = remember(messages=["Yesterday the projector stop working"])
+
+    assert answer.startswith(NOT_STORED)
+    assert "Yesterday the projector stop working" in answer
+    assert rows("SELECT state FROM messages") == [("unchecked",)]
+
+
+def test_first_words_after_a_removed_paste() -> None:
+    paste = "\n".join(f"line {number}" for number in range(12))
+    take(MORNING, "message", f"{paste}\n\nWhy it don’t work?")
+
+    assert remember(messages=["why IT don't work"]) == "ok"
+
+    assert rows("SELECT state FROM messages") == [("checked",)]
+
+
+def test_each_entry_checks_the_oldest_message() -> None:
+    take(MORNING, "message", "I am agree.", message_id="a")
+    take(LATER, "message", "I am agree.", message_id="b")
+
+    remember(messages=["I am agree"])
+
+    assert rows("SELECT state FROM messages ORDER BY id") == [("checked",), ("unchecked",)]
+
+
+def test_the_second_mistake_of_a_day_is_not_unaided() -> None:
+    take(MORNING, "message", "I bought new phone.")
+    remember(messages=["I bought new phone"], mistakes=[mistake()])
+    take(NOON, "message", "I want new case.")
+    take(NEXT_DAY, "message", "I have new plan.")
+
+    remember(NOON, messages=["I want new case"], mistakes=[mistake("new case")])
+    remember(NEXT_DAY, messages=["I have new plan"], mistakes=[mistake("new plan", helped=True)])
+
+    assert rows("SELECT unaided FROM uses ORDER BY id") == [(1,), (0,), (0,)]
+
+
+def test_a_right_use_of_a_form_that_is_not_open() -> None:
+    take(MORNING, "message", "I bought new phone. Please postpone it.")
+    remember(mistakes=[mistake()], messages=["I bought new phone"], words=[{"word": "postpone"}])
+    take(NEXT_DAY, "message", "I see a dog, postpone the walk.")
+
+    answer = remember(
+        NEXT_DAY,
+        messages=["I see a dog"],
+        right_uses=[
+            {"quote": "a dog", "item": "article-first-mention"},
+            {"quote": "postpone the walk", "item": "To postpone", "helped": True},
+            {"quote": "I see", "item": "subject-verb-agreement"},
+        ],
+    )
+
+    assert answer.startswith(NOT_STORED)
+    assert "I see" in answer
+    assert len(answer.split("\n")) == 2
+    assert rows("SELECT quote, unaided FROM uses WHERE result = 'right' ORDER BY id") == [
+        ("a dog", 1),
+        ("postpone the walk", 0),
+    ]
+
+
+def test_a_wrong_use_of_a_saved_word() -> None:
+    take(MORNING, "message", "We postponed to do it.")
+
+    remember(
+        messages=["We postponed to do it"],
+        mistakes=[
+            mistake(
+                "postponed to do",
+                pattern="gerund-after-verb",
+                word="To postpone",
+                label="-ing after a verb",
+                tag="verb_form",
+            )
+        ],
+        words=[{"word": "postpone"}],
+    )
+    answer = remember(mistakes=[mistake("do it", word="unsaved")])
+
+    assert rows(
+        "SELECT kind, count(*) FROM uses JOIN items ON items.id = item_id GROUP BY kind"
+    ) == [("pattern", 2), ("word", 1)]
+    assert "unsaved" in answer
+
+
+def test_a_quote_of_a_message_that_the_call_does_not_name() -> None:
+    take(MORNING, "message", PHONE)
+    assert remember(mistakes=[mistake()]).startswith(NOT_STORED)
+
+    remember(messages=[PHONE])
+    assert remember(NEXT_DAY, mistakes=[mistake()]).startswith(NOT_STORED)
+    assert remember(NOON, mistakes=[mistake()]) == "ok"
+
+    assert rows("SELECT message_id FROM uses") == [(1,)]
+
+
+def test_old_mistakes_get_a_pattern() -> None:
+    chat = insert("chats", host="old_lingo_loop", host_chat_id="old", changed_at=MORNING)
+    for number in (1, 2):
+        message = insert(
+            "messages",
+            chat_id=chat,
+            host_message_id=str(number),
+            origin="moved",
+            state="checked",
+            text="I bought new phone.",
+            sent_at=MORNING,
+            day="2026-03-01",
+        )
+        insert(
+            "uses",
+            message_id=message,
+            result="wrong",
+            quote="new phone",
+            unaided=0,
+            old_tag="articles",
+        )
+    call: dict[str, object] = {
+        "old_mistakes": [
+            {"tag": "articles", "quote": "New phone", "pattern": "article-first-mention"}
+        ]
+    }
+
+    assert remember(**call) == "ok"
+    assert remember(**call) == "ok"
+
+    assert rows("SELECT key, first_due, message_id FROM items") == [
+        ("article-first-mention", "2026-03-03", None)
+    ]
+    assert rows("SELECT count(*) FROM uses JOIN items ON items.id = item_id") == [(2,)]
+    assert remember(
+        old_mistakes=[{"tag": "tense", "quote": "nothing", "pattern": "article-first-mention"}]
+    ).startswith(NOT_STORED)
+
+
+def test_moved_messages_spread_their_new_items() -> None:
+    chat = insert("chats", host="old_lingo_loop", host_chat_id="old", changed_at=MORNING)
+    insert(
+        "messages",
+        chat_id=chat,
+        host_message_id="1",
+        origin="moved",
+        text="alpha beta gamma delta",
+        sent_at=MORNING,
+        day="2026-03-01",
+    )
+
+    remember(
+        messages=["alpha beta gamma delta"],
+        words=[{"word": w} for w in ("alpha", "beta", "gamma", "delta")],
+        right_uses=[{"quote": "alpha", "item": "alpha"}],
+    )
+
+    assert rows("SELECT first_due FROM items ORDER BY id") == [
+        ("2026-03-03",),
+        ("2026-03-03",),
+        ("2026-03-03",),
+        ("2026-03-04",),
+    ]
+    assert rows("SELECT unaided FROM uses") == [(0,)]
+
+
+def _remember_at_the_barrier(folder: LearnerFolder, text: str, barrier: Barrier) -> None:
+    with open_memory(folder) as memory:
+        barrier.wait(timeout=30)
+        memory.remember(
+            RememberCall.model_validate({"messages": [text], "mistakes": [mistake(text)]})
+        )
+
+
+def test_two_calls_at_once() -> None:
+    texts = ("new phone", "new laptop")
+    for text in texts:
+        take(MORNING, "message", text)
+    context = multiprocessing.get_context("spawn")
+    barrier = context.Barrier(2)
+    calls = [
+        context.Process(target=_remember_at_the_barrier, args=(current_folder(), text, barrier))
+        for text in texts
+    ]
+    for process in calls:
+        process.start()
+    for process in calls:
+        process.join(timeout=60)
+
+    assert [process.exitcode for process in calls] == [0, 0]
+    assert rows("SELECT count(*) FROM uses") == [(2,)]
+    assert rows("SELECT count(*) FROM items") == [(1,)]
