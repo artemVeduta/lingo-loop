@@ -146,6 +146,8 @@ class FakeHostCommands:
         self.asked: list[str] = []
         self.hermes = hermes
         self.hermes_calls: list[list[str]] = []
+        self.hermes_stops: BaseException | None = None
+        """What stops the next `profile create` after it made the folder."""
 
     def ask(self, args: list[str], lines: list[str], accepts: Callable[[str], bool]) -> str:
         assert args == ["codex", "app-server"]
@@ -190,13 +192,18 @@ class FakeHostCommands:
         profile.mkdir(parents=True)
         yaml = YAML(typ="safe", pure=True)
         config: dict[str, object] = {"_config_version": 30}
+        (profile / "SOUL.md").write_text("You are Hermes.\n", encoding="utf-8")
+        if self.hermes_stops is not None:
+            # Hermes copies the keys only after it installed its plugins, which takes long.
+            stop, self.hermes_stops = self.hermes_stops, None
+            yaml.dump(config, profile / "config.yaml")  # pyright: ignore[reportUnknownMemberType]
+            raise stop
         if (default / "config.yaml").exists():
             model: object = yaml.load(default / "config.yaml")["model"]  # pyright: ignore[reportUnknownMemberType]
             config["model"] = model
         yaml.dump(config, profile / "config.yaml")  # pyright: ignore[reportUnknownMemberType]
         if (default / ".env").exists():
             (profile / ".env").write_bytes((default / ".env").read_bytes())
-        (profile / "SOUL.md").write_text("You are Hermes.\n", encoding="utf-8")
         return ""
 
 

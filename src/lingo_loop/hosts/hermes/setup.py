@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shlex
+import shutil
 from pathlib import Path
 
 from ruamel.yaml import YAML, YAMLError
@@ -100,11 +101,16 @@ class HermesSetup:
         """Let Hermes make the profile, because it takes a folder that is there as a profile."""
         profile = profile_folder()
         if not profile.exists():
-            commands.run(
-                ["hermes", "-p", "default", "profile", "create", PROFILE]
-                + ["--no-skills", "--no-alias"],
-                seconds=_CREATE_SECONDS,
-            )
+            try:
+                commands.run(
+                    ["hermes", "-p", "default", "profile", "create", PROFILE]
+                    + ["--no-skills", "--no-alias"],
+                    seconds=_CREATE_SECONDS,
+                )
+            except BaseException:
+                # A profile that was stopped can have no key, and no person wrote in it.
+                shutil.rmtree(profile, ignore_errors=True)
+                raise
             # The default text of Hermes is not a text of the person.
             _rules().unlink(missing_ok=True)
         _workspace().mkdir(parents=True, exist_ok=True)

@@ -172,6 +172,23 @@ def test_a_stop_after_the_profile(
     assert (profile / "SOUL.md").exists() and not list(profile.rglob("*.old"))
 
 
+@pytest.mark.parametrize(
+    "stop", [TutorError("The command `hermes` failed.", RUN_INIT), KeyboardInterrupt()]
+)
+def test_a_stop_while_hermes_makes_the_profile(
+    computer: FakeHostCommands, profile: Path, stop: BaseException
+) -> None:
+    computer.hermes_stops = stop
+    assert CliRunner().invoke(main, ARGS).exit_code == 1
+    assert not profile.exists()
+    result = _init()
+    assert computer.hermes_calls == [CREATE, CREATE]
+    assert "is not from lingo-loop" not in result.stdout
+    assert _load(profile / "config.yaml")["model"] == MODEL
+    assert (profile / ".env").read_text(encoding="utf-8") == ENV
+    assert not list(profile.rglob("*.old"))
+
+
 def test_the_old_profile_stays(computer: FakeHostCommands, default: Path) -> None:
     old = default / "profiles" / "lingo-loop"
     (old / "plugins").mkdir(parents=True)
