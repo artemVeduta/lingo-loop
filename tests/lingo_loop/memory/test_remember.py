@@ -1,13 +1,22 @@
 from __future__ import annotations
 
 import multiprocessing
+from datetime import UTC, datetime
 from multiprocessing.synchronize import Barrier
 
 import pytest
 from pydantic import ValidationError
 
 from lingo_loop.learner_folder import LearnerFolder, current_folder
-from lingo_loop.memory import ErrorTag, HostEvent, RememberCall, open_memory
+from lingo_loop.memory import (
+    ErrorTag,
+    FoundMessage,
+    FoundSource,
+    HostEvent,
+    ImportCall,
+    RememberCall,
+    open_memory,
+)
 
 from .conftest import entries, insert, memory_at, rows, take
 
@@ -92,6 +101,7 @@ def _on_the_next_day(**more: object) -> str:
     "more",
     [
         {},
+        {"explained": True},
         {"explained": True, "quote": "saw cat"},
         {"explained": True, "pattern": "agree-verb", "label": "a label", "tag": "verb_form"},
     ],
@@ -103,16 +113,6 @@ def test_an_old_quote_is_refused(more: dict[str, object]) -> None:
     assert "the quote is in no message that this call names" in _on_the_next_day(**more)
 
     assert _signs() == [("pattern", 0)]
-    assert rows("SELECT count(*) FROM uses") == [(1,)]
-
-
-def test_an_old_quote_adds_no_use_for_a_word() -> None:
-    take(MORNING, "message", PHONE)
-    remember(messages=[PHONE], words=[{"word": "phone"}], mistakes=[mistake()])
-
-    assert _on_the_next_day(explained=True, word="phone") == "ok"
-
-    assert sorted(_signs()) == [("pattern", 1), ("word", 0)]
     assert rows("SELECT count(*) FROM uses") == [(1,)]
 
 
@@ -446,7 +446,12 @@ def test_an_entry_with_no_message() -> None:
 
 
 def test_the_input_refuses_a_wrong_shape() -> None:
-    for wrong in ({"mood": []}, {"messages": "one"}, {"offers_made": ["import"]}):
+    for wrong in (
+        {"mood": []},
+        {"messages": "one"},
+        {"offers_made": ["lesson"]},
+        {"batches": ["1"]},
+    ):
         with pytest.raises(ValidationError):
             RememberCall.model_validate(wrong)
 
@@ -888,3 +893,126 @@ def test_a_repeat_leaves_a_new_message_that_only_holds_the_words() -> None:
     assert remember(NOON, messages=["I am tired"]) == "ok"
 
     assert rows("SELECT state FROM messages ORDER BY id") == [("checked",), ("unchecked",)]
+
+
+PLAN = "I am agree with this plan today"
+AGREE = mistake("I am agree", pattern="agree-verb", label="a label", tag="verb_form")
+
+
+def _import_the_plan() -> None:
+    """Store the plan as the imported message of batch 1."""
+    take(MORNING, "message", "yes please")
+    text = FoundMessage(PLAN, datetime(2026, 1, 5, 12, 0, tzinfo=UTC))
+    with memory_at(MORNING) as memory:
+        memory.import_messages(
+            ImportCall(action="import", sources=["codex"], yes="yes please"),
+            (FoundSource("codex", (text,)),),
+            "claude_code",
+            None,
+        )
+
+
+def test_a_batch_is_checked_and_owns_a_quote() -> None:
+    _import_the_plan()
+
+    assert remember(batches=[1], mistakes=[AGREE]) == "ok"
+
+    assert rows("SELECT origin, unaided FROM uses JOIN messages ON messages.id = message_id") == [
+        ("imported", 0)
+    ]
+    assert rows("SELECT state FROM messages WHERE batch = 1") == [("checked",)]
+    before = tables()
+
+    assert remember(NOON, batches=[1], mistakes=[AGREE]) == "ok"
+
+    assert tables() == before
+
+
+def test_a_batch_owns_no_fact_and_no_level() -> None:
+    _import_the_plan()
+    take(LATER, "message", PHONE)
+
+    answer = remember(
+        batches=[1],
+        facts=[{"kind": "story", "text": "has a plan", "message": PLAN}],
+        levels=[{"skill": "writing", "band": "B1", "source": "texts"}],
+    )
+
+    assert "its message is not one that this call names" in answer
+    assert rows("SELECT text FROM levels JOIN messages ON messages.id = message_id") == [(PHONE,)]
+
+
+def test_an_unknown_batch_is_refused() -> None:
+    _import_the_plan()
+
+    assert "batch 9" in remember(batches=[9])
+
+
+def _next_days() -> list[list[str]]:
+    """Give the keys that come back on each of the next days."""
+    states = (take(f"2026-03-{day:02}T11:00:00Z", "start", chat="reader") for day in range(5, 15))
+    return [[e.split(" ")[0] for e in entries(state or "", "BRING BACK")] for state in states]
+
+
+def test_a_question_about_an_old_mistake_adds_no_use() -> None:
+    take(MORNING, "message", PLAN)
+    remember(messages=[PLAN], mistakes=[AGREE])
+    question = 'Why is "I am agree" wrong?'
+    moment = "2026-03-05T10:00:00Z"
+    take(moment, "message", question)
+    days = _next_days()
+    uses = rows("SELECT * FROM uses")
+
+    assert remember(moment, messages=[question], explained=["agree-verb"]) == "ok"
+
+    assert rows("SELECT * FROM uses") == uses
+    assert len(uses) == 1
+    assert _signs() == [("pattern", 1)]
+    assert _next_days() == days
+    assert ["agree-verb"] in days
+
+
+def test_an_unknown_explained_key_is_refused() -> None:
+    take(MORNING, "message", PHONE)
+
+    answer = remember(messages=[PHONE], mistakes=[mistake()], explained=["no-such-pattern"])
+
+    assert answer.startswith(NOT_STORED)
+    assert "no-such-pattern" in answer
+    assert rows("SELECT count(*) FROM uses") == [(1,)]
+
+
+def test_a_pattern_of_the_same_call_can_be_explained() -> None:
+    take(MORNING, "message", PHONE)
+
+    answer = remember(messages=[PHONE], mistakes=[mistake()], explained=["article-first-mention"])
+
+    assert answer == "ok"
+    assert _signs() == [("pattern", 1)]
+
+
+def _offers() -> list[tuple[object, ...]]:
+    return rows(
+        "SELECT name, updated_at FROM settings WHERE name LIKE '%offer'"
+        " OR name = 'language_question' ORDER BY name"
+    )
+
+
+def test_each_offer_is_stored() -> None:
+    offers = ["import", "test", "new_test", "language"]
+
+    assert remember(offers_made=offers) == "ok"
+    first = _offers()
+
+    assert [name for name, _ in first] == [
+        "import_offer",
+        "language_question",
+        "new_test_offer",
+        "test_offer",
+    ]
+    assert remember(NOON, offers_made=offers) == "ok"
+    assert _offers() == first
+
+    remember(NEXT_DAY, offers_made=["new_test"])
+
+    assert dict(_offers())["new_test_offer"] == "2026-03-03T10:00:00.000000Z"

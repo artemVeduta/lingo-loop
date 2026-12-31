@@ -413,16 +413,13 @@ def test_an_explained_pattern_has_the_sign(stored_before: bool) -> None:
     assert back.startswith("agree-verb (") and back.endswith(f'), explained: "{AGREE_TEXT}"')
 
 
-@pytest.mark.parametrize("quote", [AGREE_TEXT, "I am agree"])
-def test_a_later_explanation_sets_the_sign(quote: str) -> None:
+def test_a_later_explanation_sets_the_sign() -> None:
     take(_on("03-02"), "message", AGREE_TEXT)
     remember(_on("03-02"), messages=[AGREE_TEXT], mistakes=[AGREE])
     request = "Show me where I had problems."
     take(_on("03-05"), "message", request)
 
-    answer = remember(
-        _on("03-05"), messages=[request], mistakes=[AGREE | {"quote": quote, "explained": True}]
-    )
+    answer = remember(_on("03-05"), messages=[request], explained=["agree-verb"])
     (back,) = entries(_state(_on("03-05")), "BRING BACK")
 
     assert answer == "ok"

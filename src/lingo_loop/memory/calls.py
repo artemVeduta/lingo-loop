@@ -14,6 +14,7 @@ from lingo_loop.memory.patterns import ErrorTag
 Tag = Annotated[str, Field(json_schema_extra={"enum": [tag.value for tag in ErrorTag]})]
 Skill = Literal["reading", "listening", "writing", "speaking"]
 Band = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
+Offer = Literal["import", "test", "new_test", "language"]
 
 
 class _Input(BaseModel):
@@ -41,8 +42,8 @@ class Mistake(_Input):
     tag: Tag | None = Field(None, description="error tag, only for a new pattern")
     explained: bool = Field(
         False,
-        description="true when you explain this form in this reply, or explained it earlier "
-        "in this chat",
+        description="for a mistake of this message: true when you explain this form in this "
+        "reply, or explained it earlier in this chat",
     )
 
 
@@ -114,7 +115,15 @@ class RememberCall(_Input):
         description=f"for each checked message, the first {NAME_WORDS} words that the learner typed, "
         "or the complete message when it is shorter",
     )
+    batches: list[int] = Field(
+        [], description="numbers of the batches of imported messages that you read"
+    )
     mistakes: list[Mistake] = Field([], description="mistakes of the learner")
+    explained: list[str] = Field(
+        [],
+        description="keys of stored patterns that you explain in this reply with no new mistake; "
+        "a quoted old mistake goes here and not into mistakes",
+    )
     right_uses: list[RightUse] = Field(
         [], description="right uses of open patterns and saved words"
     )
@@ -125,7 +134,7 @@ class RememberCall(_Input):
     )
     levels: list[Level] = Field([], description="test results and level estimates")
     settings: list[Setting] = Field([], description="settings that the learner told")
-    offers_made: list[Literal["language"]] = Field([], description="offers that the teacher made")
+    offers_made: list[Offer] = Field([], description="offers that this reply makes")
     taken_back: list[str] = Field(
         [], description="quotes of stored mistakes that were not mistakes"
     )

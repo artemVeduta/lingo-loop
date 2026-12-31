@@ -16,6 +16,7 @@ from lingo_loop.memory.calls import (
     Fact,
     Level,
     Mistake,
+    Offer,
     OldMistake,
     RememberCall,
     RightUse,
@@ -51,6 +52,12 @@ _NO_MESSAGE = "there is no message for it"
 _NO_QUOTE = "the quote is in no message that this call names"
 _REMOVED_FORM = f"{same_text(REMOVED)} "
 _DATE = re.compile(r"\d{4}(-\d\d(-\d\d)?)?")
+_OFFER_SETTINGS: dict[Offer, str] = {
+    "import": "import_offer",
+    "test": "test_offer",
+    "new_test": "new_test_offer",
+    "language": "language_question",
+}
 
 
 def _is_date(text: str) -> bool:
@@ -73,6 +80,7 @@ class _Message:
     day: str
     sent_at: str
     text: str
+    batch: int | None
 
     @cached_property
     def form(self) -> str:
@@ -105,11 +113,13 @@ class _Save:
         self.now = now
         self.refused: list[str] = []
         self.named: list[_Message] = []
+        # Apart from `named`, because words, facts and levels belong to a message of a chat.
+        self.batched: list[_Message] = []
         # ponytail: each call reads all messages; search in SQL if a large import makes it slow.
         self.messages = [
             _Message(*row)
             for row in db.execute(
-                "SELECT id, chat_id, origin, state, day, sent_at, text FROM messages"
+                "SELECT id, chat_id, origin, state, day, sent_at, text, batch FROM messages"
                 " WHERE state != 'forgotten' ORDER BY sent_at, id"
             )
         ]
@@ -165,13 +175,21 @@ class _Save:
             return
         unchecked = [m for m in found if m.state == "unchecked"]
         message = unchecked[0] if unchecked else found[-1]
-        self.db.execute(
-            "UPDATE messages SET state = 'checked' WHERE id = ? AND state = 'unchecked'",
-            (message.id,),
-        )
-        if message.state == "unchecked":
-            message.state = "checked"
+        self._mark_checked(message)
         self.named.append(message)
+
+    def check_batch(self, batch: int) -> None:
+        found = [m for m in self.messages if m.batch == batch]
+        if not found:
+            self.refuse(f"batch {batch}", "no stored message has this batch")
+        for message in found:
+            self._mark_checked(message)
+        self.batched += found
+
+    def _mark_checked(self, message: _Message) -> None:
+        if message.state == "unchecked":
+            self.db.execute("UPDATE messages SET state = 'checked' WHERE id = ?", (message.id,))
+            message.state = "checked"
 
     def set_value(self, setting: Setting) -> None:
         name, value = setting.name, " ".join(setting.value.split())
@@ -193,11 +211,17 @@ class _Save:
             (name, value, time_text(self.now)),
         )
 
-    def offer_language(self) -> None:
+    def offer(self, offer: Offer) -> None:
+        """Store the time of an offer, and change it only on a later learner day."""
+        name = _OFFER_SETTINGS[offer]
+        made = self.db.execute("SELECT updated_at FROM settings WHERE name = ?", (name,)).fetchone()
+        if made and learner_day(self.db, datetime.fromisoformat(made[0])) >= self.today:
+            return
         self.db.execute(
-            "INSERT OR IGNORE INTO settings (name, value, updated_at)"
-            " VALUES ('language_question', ?1, ?1)",
-            (time_text(self.now),),
+            "INSERT INTO settings (name, value, updated_at) VALUES (?1, ?2, ?2)"
+            " ON CONFLICT (name) DO UPDATE SET value = excluded.value,"
+            " updated_at = excluded.updated_at",
+            (name, time_text(self.now)),
         )
 
     def take_back(self, quote: str) -> None:
@@ -280,7 +304,11 @@ class _Save:
         form = same_text(quote)
         # A message that is not evidence can be a pasted log, so no use comes from it.
         named = sorted(
-            (m for m in self.named if m.state != "not_evidence" and holds(m.form, form)),
+            (
+                m
+                for m in (*self.named, *self.batched)
+                if m.state != "not_evidence" and holds(m.form, form)
+            ),
             key=lambda m: m.age,
         )
         if named:
@@ -330,29 +358,16 @@ class _Save:
             (item, message.id, result, quote, better, changes_meaning, unaided),
         )
 
-    def _was_wrong(self, item: int, quote: str) -> bool:
-        """Tell if a stored wrong use of the item, or the message of that use, has the quote."""
-        form = same_text(quote)
-        wrong = self.db.execute(
-            "SELECT quote, text FROM uses JOIN messages ON messages.id = message_id"
-            " WHERE item_id = ? AND result = 'wrong'",
-            (item,),
-        )
-        return any(holds(same_text(text), form) for use in wrong for text in use)
-
     def _explain(self, item: int) -> None:
         self.db.execute("UPDATE items SET explained = 1 WHERE id = ? AND explained = 0", (item,))
 
     def mistake(self, entry: Mistake) -> tuple[list[_Message], Mistake] | None:
-        """Store the use, or only the sign for an old one, and give the messages of a stored use."""
+        """Store the use, and give the messages of a stored use."""
         messages = self._quoted(entry.quote)
         key = pattern_key(entry.pattern)
         item = self._item("pattern", key)
         if not messages:
-            if entry.explained and item is not None and self._was_wrong(item, entry.quote):
-                self._explain(item)
-            else:
-                self.refuse(entry.quote, _NO_QUOTE)
+            self.refuse(entry.quote, _NO_QUOTE)
             return None
         if item is None:
             made = self._new_pattern(key, entry.label, entry.tag)
@@ -436,6 +451,13 @@ class _Save:
             "UPDATE OR IGNORE uses SET item_id = ? WHERE id = ?",
             [(item, use) for use in unsorted],
         )
+
+    def explain(self, pattern: str) -> None:
+        item = self._item("pattern", pattern_key(pattern))
+        if item is None:
+            self.refuse(pattern, "no stored pattern has this key")
+            return
+        self._explain(item)
 
     def word(self, entry: Word) -> None:
         key = word_key(entry.word)
@@ -606,12 +628,15 @@ class _Save:
     def run(self, call: RememberCall) -> None:
         """Store the entries in the one sequence that lets a later one use an earlier one."""
         before = self.db.total_changes
+        # Before the messages, so that an unchecked chat message wins over one of a batch.
+        for batch in call.batches:
+            self.check_batch(batch)
         for first_words in call.messages:
             self.check_message(first_words)
         for setting in call.settings:
             self.set_value(setting)
-        if call.offers_made:
-            self.offer_language()
+        for offer in call.offers_made:
+            self.offer(offer)
         for quote in call.taken_back:
             self.take_back(quote)
         of_words: list[tuple[list[_Message], Mistake]] = []
@@ -621,6 +646,9 @@ class _Save:
                 of_words.append(stored)
         for old_mistake in call.old_mistakes:
             self.old_mistake(old_mistake)
+        # After the mistakes, so that a pattern of this call has its key.
+        for pattern in call.explained:
+            self.explain(pattern)
         for word in call.words:
             self.word(word)
         # A word can be saved by the same call that says it was used wrong.
