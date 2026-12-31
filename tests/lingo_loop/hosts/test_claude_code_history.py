@@ -135,6 +135,14 @@ def test_the_folder_is_the_working_folder(root: Path) -> None:
     assert [folder for folder, _ in read_history()] == [WORK]
 
 
+def test_a_linked_project_folder_is_read(root: Path, tmp_path: Path) -> None:
+    claude_transcript(tmp_path / "other", typed("one"))
+    (root / "projects").mkdir(parents=True)
+    (root / "projects" / "link").symlink_to(tmp_path / "other" / "projects" / "-invented-work")
+
+    assert texts() == ["one"]
+
+
 def test_a_line_with_no_mark_is_not_parsed(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     claude_transcript(root, {"type": "assistant"}, typed("I has a dog."))
     parsed: list[bytes] = []

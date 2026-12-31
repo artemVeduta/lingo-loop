@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import re
 from collections.abc import Iterator
 from itertools import chain
@@ -15,7 +14,9 @@ from lingo_loop.hosts.history import (
     blocks,
     iso_time,
     json_lines,
+    jsonl_files,
     millisecond_time,
+    source_folder,
 )
 from lingo_loop.memory import REMOVED, FoundMessage
 
@@ -76,11 +77,10 @@ def _transcript(record: dict[str, object]) -> str | None:
 
 def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     """Give each typed message of the terminal history and of the transcripts with its folder."""
-    root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or "~/.claude").expanduser()
-    if not root.is_dir():
-        raise FileNotFoundError(root)
+    root = source_folder("CLAUDE_CONFIG_DIR", "~/.claude")
     history = root / "history.jsonl"
-    files = chain([history] if history.exists() else [], root.glob("projects/*/*.jsonl"))
+    # The files of subagents are below the second level.
+    files = chain([history] if history.exists() else [], jsonl_files(root / "projects", 2))
 
     def skips(path: Path, line: bytes) -> bool:
         return path != history and not any(mark in line for mark in _MARKS)

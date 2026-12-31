@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 
 WORK = "/invented/work"
@@ -12,6 +13,17 @@ STAMP = "2026-03-01T09:00:00.000Z"
 MILLISECONDS = 1_772_355_600_000
 
 Record = dict[str, object]
+
+
+@contextmanager
+def closed(path: Path) -> Iterator[None]:
+    """Take the access to a folder away, and give it back also after a failure."""
+    mode = path.stat().st_mode
+    path.chmod(0)
+    try:
+        yield
+    finally:
+        path.chmod(mode)
 
 
 def json_file(path: Path, records: Sequence[object]) -> Path:

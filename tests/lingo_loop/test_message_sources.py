@@ -12,6 +12,7 @@ from lingo_loop.message_sources import find_messages
 from .histories import (
     claude_history,
     claude_transcript,
+    closed,
     codex_item,
     codex_meta,
     codex_session,
@@ -117,6 +118,53 @@ def test_problems_have_names(invented_home: Path) -> None:
         ("codex", "not found"),
         ("opencode", "cannot read"),
     ]
+
+
+@pytest.mark.parametrize(
+    ("name", "folder"),
+    [
+        ("codex", ".codex"),
+        ("codex", ".codex/sessions"),
+        ("codex", ".codex/sessions/2026"),
+        ("claude_code", ".claude"),
+        ("claude_code", ".claude/projects"),
+        ("claude_code", ".claude/projects/-invented-work"),
+        ("opencode", ".local/share/opencode"),
+        ("opencode", ".local/share"),
+    ],
+)
+def test_a_closed_folder_cannot_be_read(home: Path, name: str, folder: str) -> None:
+    codex_session(home / ".codex", codex_meta(), codex_item(SIX))
+    claude_transcript(home / ".claude", typed(SIX))
+    opencode_database(home / ".local" / "share", messages=[("s1", "user", {"text": SIX})])
+
+    with closed(home / folder):
+        assert counts(find_messages(current_folder(), [name])) == [(name, "cannot read")]
+
+
+def test_a_closed_parent_is_not_a_missing_folder(
+    home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    outer = home / "outer"
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(outer / "claude"))
+    monkeypatch.setenv("CODEX_HOME", str(outer / "codex"))
+    claude_transcript(outer / "claude", typed(SIX))
+    codex_session(outer / "codex", codex_meta(), codex_item(SIX))
+
+    with closed(outer):
+        assert counts(find_messages(current_folder(), ["claude_code", "codex"])) == [
+            ("claude_code", "cannot read"),
+            ("codex", "cannot read"),
+        ]
+
+
+def test_a_closed_folder_beside_a_good_one(home: Path) -> None:
+    root = home / ".codex"
+    codex_session(root, codex_meta(), codex_item(SIX))
+    codex_session(root, codex_meta(), codex_item(SIX), name="archived_sessions/b.jsonl")
+
+    with closed(root / "sessions"):
+        assert counts(find_messages(current_folder(), ["codex"])) == [("codex", 1)]
 
 
 def test_the_filter_runs_on_an_imported_text(home: Path) -> None:

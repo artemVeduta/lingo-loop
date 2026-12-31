@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Iterator
 from itertools import chain
 from pathlib import Path
 from typing import cast
 
-from lingo_loop.hosts.history import block_text, iso_time, json_lines
+from lingo_loop.hosts.history import (
+    block_text,
+    iso_time,
+    json_lines,
+    jsonl_files,
+    source_folder,
+)
 from lingo_loop.memory import FoundMessage
 
 # The sources of a session in which a person types.
@@ -49,12 +54,10 @@ def _text(record: dict[str, object]) -> str | None:
 
 def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     """Give each typed message of the sessions and the archive with its folder."""
-    root = Path(os.environ.get("CODEX_HOME") or "~/.codex").expanduser()
-    if not root.is_dir():
-        raise FileNotFoundError(root)
+    root = source_folder("CODEX_HOME", "~/.codex")
     # ponytail: compressed `.jsonl.zst` files are not read; `compression.zstd` needs Python 3.14.
     files = chain.from_iterable(
-        sorted(root.glob(f"{name}/**/*.jsonl")) for name in ("sessions", "archived_sessions")
+        jsonl_files(root / name) for name in ("sessions", "archived_sessions")
     )
     sessions: dict[Path, tuple[bool, str | None]] = {}
     for path, record in json_lines(files):

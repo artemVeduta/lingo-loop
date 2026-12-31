@@ -3,14 +3,46 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable, Iterable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+from stat import S_ISDIR
 from typing import cast
 
 
 class CannotRead(Exception):
     """Nothing in the history of a source can be read."""
+
+
+def source_folder(variable: str, default: str) -> Path:
+    """Give the folder of a source, and raise `FileNotFoundError` when there is none."""
+    folder = Path(os.environ.get(variable) or default).expanduser()
+    # `Path.is_dir` hides a permission error in newer versions of Python.
+    if not S_ISDIR(folder.stat().st_mode):
+        raise FileNotFoundError(folder)
+    return folder
+
+
+def jsonl_files(folder: Path, level: int | None = None) -> Iterator[Path]:
+    """Give the `.jsonl` files of all levels or of one, and each folder that cannot be listed."""
+    try:
+        paths = sorted(folder.iterdir())
+    except (FileNotFoundError, NotADirectoryError):
+        return
+    except OSError:
+        # The open of this path fails, so `json_lines` counts it as content that is not good.
+        yield folder
+        return
+    for path in paths:
+        if level in (None, 1) and path.name.endswith(".jsonl"):
+            yield path
+        elif level is None:
+            # A link can make a loop when the number of levels has no limit.
+            if not os.path.islink(path):
+                yield from jsonl_files(path)
+        elif level > 1:
+            yield from jsonl_files(path, level - 1)
 
 
 def json_object(raw: str | bytes) -> dict[str, object] | None:

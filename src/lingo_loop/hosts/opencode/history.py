@@ -91,8 +91,8 @@ def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     """Give each typed message of the database with its folder, and never change the file."""
     data = os.environ.get("XDG_DATA_HOME") or "~/.local/share"
     path = Path(data).expanduser().absolute() / "opencode" / "opencode.db"
-    if not path.is_file():
-        raise FileNotFoundError(path)
+    # `Path.is_file` hides a permission error in newer versions of Python.
+    path.stat()
     rows: list[_Row | None] = []
     read = False
     try:
