@@ -18,7 +18,7 @@ from lingo_loop.memory import (
     open_memory,
 )
 
-from .conftest import entries, insert, memory_at, rows, take
+from .conftest import add_item, add_message, entries, insert, memory_at, rows, take
 
 MORNING = "2026-03-02T10:00:00Z"
 LATER = "2026-03-02T11:00:00Z"
@@ -292,7 +292,7 @@ def test_a_pasted_log_gives_no_mistake_and_no_right_use() -> None:
 
 
 def test_an_unchecked_message_wins_over_one_that_is_not_evidence() -> None:
-    take(MORNING, "message", "Лондон")
+    take(MORNING, "message", "Лондон город")
     take(LATER, "message", "Лондон is big.")
 
     remember(messages=["Лондон"])
@@ -1016,3 +1016,73 @@ def test_each_offer_is_stored() -> None:
     remember(NEXT_DAY, offers_made=["new_test"])
 
     assert dict(_offers())["new_test_offer"] == "2026-03-03T10:00:00.000000Z"
+
+
+BEFORE = "2026-01-05T12:00:00.000000Z"
+
+
+def _checked() -> list[tuple[object, ...]]:
+    return rows("SELECT text FROM messages WHERE state = 'checked' ORDER BY id")
+
+
+def test_a_short_live_message_goes_before_a_longer_imported_one() -> None:
+    add_message("I agree, but why does it has two titles", "imported", BEFORE)
+    add_item("pattern", "article-first-mention", "a label")
+    take(MORNING, "message", "I agree")
+    call: dict[str, object] = {
+        "messages": ["I agree"],
+        "right_uses": [{"item": "article-first-mention", "quote": "I agree"}],
+    }
+
+    assert remember(**call) == "ok"
+    # The same call a second time must not take the imported message.
+    assert remember(NOON, **call) == "ok"
+
+    assert _checked() == [("I agree",)]
+    assert rows("SELECT text, unaided FROM uses JOIN messages ON messages.id = message_id") == [
+        ("I agree", 1)
+    ]
+
+
+def test_a_live_message_goes_before_an_imported_one_with_the_same_five_words() -> None:
+    add_message("Can you please check the old one", "imported", BEFORE)
+    take(MORNING, "message", "Can you please check the text what I writed")
+
+    answer = remember(messages=["Can you please check the"], mistakes=[mistake("I writed")])
+
+    assert answer == "ok"
+    assert rows("SELECT text FROM uses JOIN messages ON messages.id = message_id") == [
+        ("Can you please check the text what I writed",)
+    ]
+
+
+def test_the_newest_imported_message_is_checked_first() -> None:
+    add_message("Can you please check the old one", "imported", BEFORE)
+    add_message("Can you please check the new one", "imported")
+
+    remember(messages=["Can you please check the"])
+
+    assert _checked() == [("Can you please check the new one",)]
+
+
+def test_a_moved_message_goes_before_an_imported_one() -> None:
+    add_message("Can you please check the moved one", "moved", BEFORE)
+    add_message("Can you please check the imported one", "imported")
+
+    remember(messages=["Can you please check the"])
+
+    assert _checked() == [("Can you please check the moved one",)]
+
+
+def test_a_fact_of_a_short_name_belongs_to_the_complete_message() -> None:
+    take(MORNING, "message", "I agree")
+    take(LATER, "message", "I agree, but not today")
+
+    remember(
+        NOON,
+        messages=["I agree", "I agree, but not today"],
+        facts=[{"kind": "story", "text": "agrees", "message": "I agree"}],
+    )
+
+    sql = "SELECT messages.text FROM facts JOIN messages ON messages.id = message_id"
+    assert rows(sql) == [("I agree",)]

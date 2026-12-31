@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from functools import cached_property
@@ -90,6 +90,16 @@ class _Message:
     def age(self) -> tuple[str, int]:
         return self.sent_at, self.id
 
+    def form_for(self, words: str) -> str:
+        """Give the form without a first removed paste if the words start it there."""
+        rest = self.form.removeprefix(_REMOVED_FORM)
+        return rest if f"{rest} ".startswith(f"{words} ") else self.form
+
+
+def _fits(words: str, messages: Iterable[_Message]) -> list[_Message]:
+    """Give the messages that the first words can name."""
+    return by_first_words(words, ((m, m.form_for(words)) for m in messages))
+
 
 def spread_day(db: sqlite3.Connection, kind: str, today: date) -> str:
     """Give the first day after today that can take one more item of the kind from an old message."""
@@ -147,34 +157,31 @@ class _Save:
     def teller(self, first_words: str) -> _Message | None:
         """Give the newest message that this call names and that fits the first words."""
         words = same_text(first_words)
-        found = by_first_words(words, ((m, m.form) for m in self.named)) if words else []
+        found = _fits(words, self.named) if words else []
         return max(found, key=lambda m: m.age, default=None)
 
     def check_message(self, first_words: str) -> None:
-        """Check the oldest unchecked message that fits, or find one that is checked already."""
+        """Check one unchecked message that fits, or find one that is checked already."""
         words = same_text(first_words)
         if not words:
             self.refuse(first_words, "there are no words to find a message")
             return
-        free = [
-            m
-            for m in self.messages
-            if m.state in ("unchecked", "checked", "not_evidence") and m not in self.named
-        ]
-        # A removed paste before the first words must not let a checked message win.
-        after_paste = [
-            m
-            for m in free
-            if m.state == "unchecked"
-            and f"{m.form.removeprefix(_REMOVED_FORM)} ".startswith(f"{words} ")
-        ]
-        found = after_paste or by_first_words(words, ((m, m.form) for m in free))
+        # With the named ones, so that a longer message does not take the place of a named one.
+        fits = _fits(
+            words,
+            (m for m in self.messages if m.state in ("unchecked", "checked", "not_evidence")),
+        )
+        found = [m for m in fits if m not in self.named]
         if not found:
             if not any(holds(m.form, words) for m in self.named):
                 self.refuse(first_words, "no message starts with these words")
             return
         unchecked = [m for m in found if m.state == "unchecked"]
-        message = unchecked[0] if unchecked else found[-1]
+        # Live, then moved, the oldest first; then imported, the newest first as the state shows them.
+        queue = sorted(
+            (m for m in unchecked if m.origin != "imported"), key=lambda m: m.origin != "live"
+        ) + [m for m in reversed(unchecked) if m.origin == "imported"]
+        message = queue[0] if queue else found[-1]
         self._mark_checked(message)
         self.named.append(message)
 

@@ -98,11 +98,14 @@ def sentence_with(text: str, quote: str) -> str:
 
 
 def by_first_words[T](words: str, found: Iterable[tuple[T, str]]) -> list[T]:
-    """Give the things whose form starts with the words, else the ones that hold them."""
+    """Give the things that the words can name: a start of their form, else a part of it."""
     pairs = list(found)
-    starts = [thing for thing, form in pairs if f"{form} ".startswith(f"{words} ")]
+    starts = [(thing, form) for thing, form in pairs if f"{form} ".startswith(f"{words} ")]
+    if len(words.split()) < numbers.NAME_WORDS:
+        # A short name is the complete message, so a longer one does not fit.
+        starts = [(thing, form) for thing, form in starts if form == words] or starts
     # A removed paste can come before the first words.
-    return starts or [thing for thing, form in pairs if holds(form, words)]
+    return [thing for thing, _ in starts] or [thing for thing, form in pairs if holds(form, words)]
 
 
 def by_text[T](name: str, found: Iterable[tuple[T, str]]) -> tuple[list[T], list[T]]:

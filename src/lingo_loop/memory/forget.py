@@ -70,9 +70,6 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
     for name in call.messages:
         start = same_text(name)
         fits = by_first_words(start, forms.items()) if start else []
-        if len(start.split()) < NAME_WORDS:
-            # A short name is the complete message, so a longer one does not fit.
-            fits = [row for row in fits if forms[row] == start] or fits
         messages.update(_one(name, [(row, forms[row]) for row in fits], problems))
     imported: set[int] = set()
     if call.imported:
