@@ -13,6 +13,7 @@ from typing import Protocol, cast
 from lingo_loop.errors import RUN_INIT
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.host_config import HostConfig
+from lingo_loop.hosts.plugin_events import setting
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import HOST_HOOK_SECONDS
 
@@ -150,3 +151,22 @@ def program_checks(programs: Collection[str], explains: tuple[Path, ...]) -> lis
         subject = f"The program {gone[0]} that the teacher starts is not there."
         return [Check(subject, False, RUN_INIT, explains)]
     return [Check("The program that the teacher starts is there.", True)] if found else []
+
+
+def started_programs(data: object, *keys: str) -> list[str]:
+    """Give the program of each key, which is a path with dots in the config of a host."""
+    found = (setting(data, *key.split(".")) for key in keys)
+    return [program for program in found if isinstance(program, str)]
+
+
+def profile_checks(
+    label: str, files: list[MadeFile], found: bool, programs: list[str], config: Path
+) -> list[Check]:
+    """Check the app and the started programs of a profile that has our files."""
+    if not any(file.path.exists() for file in files):
+        return []
+    started = program_checks(programs, (config,))
+    if not found:
+        action = f"Install {label}, then run `tutor init`."
+        return [Check(f"{label} is not found on this computer.", False, action), *started]
+    return [Check(f"{label} is on this computer.", True), *started]

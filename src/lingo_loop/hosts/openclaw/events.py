@@ -16,14 +16,22 @@ def profile_folder() -> Path:
     return Path.home() / f".openclaw-{plugin_events.PROFILE}"
 
 
-def ai_provider() -> str | None:
-    """Give the provider of our profile, or nothing when it cannot name the company."""
+def config_path() -> Path:
+    """Give the config file of our profile."""
+    return profile_folder() / "openclaw.json"
+
+
+def read_config() -> object:
+    """Give the config of our profile, or nothing when it cannot be read."""
     try:
-        config: object = json.loads(
-            (profile_folder() / "openclaw.json").read_text(encoding="utf-8")
-        )
+        return json.loads(config_path().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def ai_provider() -> str | None:
+    """Give the provider of our profile, or nothing when it cannot name the company."""
+    config = read_config()
     model = plugin_events.setting(config, "agents", "defaults", "model")
     primary = model if isinstance(model, str) else plugin_events.setting(model, "primary")
     if not isinstance(primary, str) or "/" not in primary:
