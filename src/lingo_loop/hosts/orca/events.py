@@ -222,7 +222,7 @@ def _read_plain(prompt: str) -> _Words:
         if not lines:
             return _Words(kind="nobody") if has_note else _Words(prompt)
         if lines[0].startswith(_AUTOMATION):
-            has_mark = any(OPENER_MARK in line for line in lines)
+            has_mark = any(line.startswith(OPENER_MARK) for line in lines)
             return _Words(kind="opener" if has_mark else "nobody")
         if lines[0].startswith(_BACKGROUND):
             return _Words(kind="nobody")
@@ -237,6 +237,9 @@ def _read_plain(prompt: str) -> _Words:
     if rest.startswith(_NOBODY) or _MAIL_COUNT.match(rest):
         return _Words(kind="nobody")
     if rest.startswith(_UNKNOWN):
+        # A teammate note can be below a note with no certain end.
+        if any(_is_of_teammate(lines[at]) for at, _ in _outside_blocks(lines)):
+            return _Words(kind="stranger")
         return _Words(prompt, unknown_form=True)
     *interrupted, typed = _INTERRUPTED.split(rest)
     if interrupted:

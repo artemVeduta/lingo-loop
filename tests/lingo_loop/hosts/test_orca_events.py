@@ -8,9 +8,10 @@ from typing import Any
 import pytest
 
 from lingo_loop.hook import run_hook
-from lingo_loop.hosts.orca.events import read_event
+from lingo_loop.hosts.orca.events import OPENER_MARK, read_event
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import RememberCall, open_memory, prepare_memory
+from lingo_loop.teaching import fixed_copy, teaching_text
 from tests.lingo_loop.memory import test_database
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "orca"
@@ -295,6 +296,37 @@ def test_a_teammate_note_before_a_header(folder: LearnerFolder) -> None:
     note = prompt_of("teammate_message").removesuffix("Hello there")
     assert hook(folder, "message", with_prompt(note + prompt_of("telegram"))) == NOT_OWNER
     assert messages(folder) == []
+
+
+@pytest.mark.parametrize("name", ["new_soul", "new_rules", "saved_history"])
+def test_a_teammate_below_a_note_with_no_certain_end(folder: LearnerFolder, name: str) -> None:
+    prompt = prompt_of(name).removesuffix(TYPED) + prompt_of("teammate_message")
+
+    assert hook(folder, "message", with_prompt(prompt)) == NOT_OWNER
+
+    assert messages(folder) == []
+
+
+def after_the_real_soul(prompt: str) -> str:
+    run, soul, *_ = prompt_of("opener_after_soul").split("\n\n")
+    return with_prompt("\n\n".join((run, soul, teaching_text(), prompt)))
+
+
+def test_the_mark_in_the_teaching_text_makes_no_opener_run(folder: LearnerFolder) -> None:
+    assert OPENER_MARK in teaching_text()
+    prompt = "Look around: find what is waiting on your owner."
+
+    assert hook(folder, "message", after_the_real_soul(prompt)) == ""
+
+
+def test_the_opener_run_after_the_real_teaching_text(folder: LearnerFolder) -> None:
+    raw = after_the_real_soul(fixed_copy("opener_prompt"))
+
+    assert hook(folder, "message", raw).startswith("LEARNER STATE.")
+
+
+def test_no_line_of_the_teaching_text_starts_with_the_mark() -> None:
+    assert not any(line.startswith(OPENER_MARK) for line in teaching_text().split("\n"))
 
 
 def test_the_day_of_a_recorded_message(folder: LearnerFolder) -> None:
