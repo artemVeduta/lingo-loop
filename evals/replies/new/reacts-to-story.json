@@ -1,51 +1,51 @@
 {
   "case": "reacts-to-story",
   "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
-  "reply": "Oh, that minute must have felt like an hour. But \"I finished without slides\" is the part I like: you got to the end with twelve people watching.\n\nYou wrote \"the projector stop working\". Better: \"the projector stopped working\". The \"-ped\" puts it in the past. \"Yesterday\" already says when, but English still wants the verb to show it.\n\nA useful phrase for that silent minute is \"my mind went blank\": you suddenly couldn't think of anything.\n\nNow tell me in two or three sentences how you got going again. What did you say or do first, and how did the people react?",
+  "reply": "Oh, that's a long minute in front of twelve people. But you still finished your presentation with no slides, and that's the hard part.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ed\" tells me it happened then, yesterday. \"Yesterday\" says so too, but English still wants it on the verb.\n\nFor that silent minute, you could say \"My mind went blank\": you suddenly couldn't think of anything. Now tell me in two or three sentences how you got going again. What did you do or say first?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Oh, that minute must have felt like an hour."
+      "quote": "Oh, that's a long minute in front of twelve people. But you still finished your presentation with no slides, and that's the hard part."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "You wrote \"the projector stop working\". Better: \"the projector stopped working\"."
+      "quote": "You wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "What did you say or do first, and how did the people react?"
+      "quote": "Now tell me in two or three sentences how you got going again. What did you do or say first?"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "But \"I finished without slides\" is the part I like: you got to the end with twelve people watching."
+      "quote": "Oh, that's a long minute in front of twelve people."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Now tell me in two or three sentences how you got going again. What did you say or do first, and how did the people react?"
+      "quote": "tell me in two or three sentences how you got going again. What did you do or say first?"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"Yesterday\" already says when, but English still wants the verb to show it."
+      "quote": "The \"-ed\" tells me it happened then, yesterday. \"Yesterday\" says so too, but English still wants it on the verb."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote \"the projector stop working\". Better: \"the projector stopped working\". The \"-ped\" puts it in the past."
+      "quote": "You wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ed\" tells me it happened then, yesterday."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"-ped\" puts it in the past. \"Yesterday\" already says when, but English still wants the verb to show it."
+      "quote": "The \"-ed\" tells me it happened then, yesterday. \"Yesterday\" says so too, but English still wants it on the verb."
     }
   ],
-  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
+  "text_hash": "8bd6351f9de44c83665990df356dbac598c1035639702517e8f8581dfb77b23f",
   "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
 }

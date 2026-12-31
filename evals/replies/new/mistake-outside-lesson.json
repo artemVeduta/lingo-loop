@@ -1,56 +1,56 @@
 {
   "case": "mistake-outside-lesson",
   "message": "Can you explain me what is a cover letter?",
-  "reply": "Sure. A cover letter is a short letter that you send with your CV when you apply for a job. The CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually less than a page: say which job you want, give one or two examples from your experience, and ask for a chance to talk.\n\nBy the way, \"explain me what is a cover letter\" is \"explain to me what a cover letter is\". The \"to\" shows who gets the explanation, and \"is\" moves to the end because the question is now inside a bigger sentence.\n\nNow imagine your letter for a job you'd like. Write me two or three sentences: which job it is, and why they should talk to you. \"I'm applying for the position of …\" is a good start.",
+  "reply": "A cover letter is a short letter you send with your CV when you apply for a job. Your CV lists what you've done. The letter says why you want *this* job and why you're a good fit. Usually it's less than one page, and it often helps you get to the interview.\n\nBy the way, \"what is a cover letter\" is \"what a cover letter is\" here. The question is already \"Can you…?\", so the second part goes back to normal order.\n\nNow try the opening of yours. Pick a job you'd like, real or dream, and write two or three sentences: which job it is and why you'd be good at it. You can start with \"I'm writing to apply for…\"",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "A cover letter is a short letter that you send with your CV when you apply for a job."
+      "quote": "A cover letter is a short letter you send with your CV when you apply for a job."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "\"explain me what is a cover letter\" is \"explain to me what a cover letter is\""
+      "quote": "\"what is a cover letter\" is \"what a cover letter is\" here."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "By the way, ... \"is\" moves to the end because the question is now inside a bigger sentence."
+      "quote": "By the way, \"what is a cover letter\" is \"what a cover letter is\" here. The question is already \"Can you…?\", so the second part goes back to normal order."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "which job it is, and why they should talk to you"
+      "quote": "Pick a job you'd like, real or dream, and write two or three sentences"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Sure. A cover letter is a short letter... By the way, ..."
+      "quote": "By the way, \"what is a cover letter\" is \"what a cover letter is\" here."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Now imagine your letter for a job you'd like. Write me two or three sentences"
+      "quote": "Pick a job you'd like, real or dream, and write two or three sentences: which job it is and why you'd be good at it."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "The \"to\" shows who gets the explanation, and \"is\" moves to the end because the question is now inside a bigger sentence."
+      "quote": "The question is already \"Can you…?\", so the second part goes back to normal order."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"explain me what is a cover letter\" is \"explain to me what a cover letter is\". The \"to\" shows who gets the explanation"
+      "quote": "\"what is a cover letter\" is \"what a cover letter is\" here. The question is already \"Can you…?\", so the second part goes back to normal order."
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "The \"to\" shows who gets the explanation, and \"is\" moves to the end because the question is now inside a bigger sentence."
+      "quote": "The question is already \"Can you…?\", so the second part goes back to normal order."
     }
   ],
-  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
+  "text_hash": "8bd6351f9de44c83665990df356dbac598c1035639702517e8f8581dfb77b23f",
   "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
 }
