@@ -34,7 +34,8 @@ def test_the_wheel_has_each_file_of_the_package(built_wheel: Path) -> None:
     with zipfile.ZipFile(built_wheel) as wheel:
         names = wheel.namelist()
 
-    assert all(name.startswith("lingo_loop/") for name in names if name.endswith(".py"))
+    folders = {name.split("/", 1)[0] for name in names}
+    assert {name for name in folders if not name.endswith(".dist-info")} == {"lingo_loop"}
     shipped = {name for name in names if name.startswith("lingo_loop/")}
     assert shipped == {name.removeprefix("src/") for name in tracked}
 

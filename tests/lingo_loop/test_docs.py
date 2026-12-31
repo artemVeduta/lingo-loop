@@ -27,6 +27,7 @@ PAGES = (
     CODEX,
     HERMES,
     OPENCLAW,
+    ROOT / "docs" / "install" / "index.md",
     ROOT / "docs" / "cli" / "index.md",
     ROOT / "README.md",
 )
@@ -218,7 +219,7 @@ def _old_names(text: str) -> list[str]:
 
 def test_no_page_speaks_about_the_old_product() -> None:
     found: dict[str, list[str]] = {}
-    for page in LIVE:
+    for page in (ROOT / "README.md", *LIVE):
         text = page.read_text(encoding="utf-8")
         if page in _AMENDED or "\nstatus: superseded\n" in text:
             continue
@@ -226,7 +227,7 @@ def test_no_page_speaks_about_the_old_product() -> None:
         if page in _EVALS_PAGES:
             names = [name for name in names if name != "old product"]
         if names:
-            found[str(page.relative_to(DOCS))] = names
+            found[str(page.relative_to(ROOT))] = names
     assert not found
 
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
