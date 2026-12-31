@@ -1,0 +1,209 @@
+from __future__ import annotations
+
+import os
+import sqlite3
+import subprocess
+import sys
+import time
+from contextlib import closing
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from lingo_loop.hook import run_hook
+from lingo_loop.learner_folder import LearnerFolder
+from lingo_loop.memory import CANNOT_KEEP, CANNOT_READ, prepare_memory
+from tests.lingo_loop.memory import test_database
+
+FIXTURES = Path(__file__).parent / "fixtures" / "claude_code"
+TUTOR = "from lingo_loop.cli import main; main()"
+NOW = datetime(2026, 3, 2, 10, 0, tzinfo=UTC)
+
+folder = test_database.folder
+step_two = test_database.step_two
+
+
+def clock() -> datetime:
+    return NOW
+
+
+def fixture(name: str) -> str:
+    return (FIXTURES / f"{name}.json").read_text(encoding="utf-8")
+
+
+def make(folder: LearnerFolder) -> None:
+    prepare_memory(folder, clock, "Europe/Lisbon")
+
+
+def hook(folder: LearnerFolder, event: str, raw: str) -> str:
+    return run_hook(event, "claude_code", folder, raw, clock)
+
+
+def command(
+    folder: LearnerFolder,
+    *args: str,
+    raw: str = "",
+    code: str = TUTOR,
+    flags: tuple[str, ...] = (),
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(
+        [sys.executable, *flags, "-c", code, "hook", *args, "--folder", str(folder.root)],
+        input=raw.encode("utf-8"),
+        capture_output=True,
+        env={**os.environ, **(env or {})},
+        timeout=20,
+        check=False,
+    )
+
+
+def test_message_is_saved(folder: LearnerFolder) -> None:
+    make(folder)
+    hook(folder, "message", fixture("message"))
+    assert test_database.query(folder.memory, "SELECT origin, state, text, day FROM messages") == [
+        ("live", "unchecked", "Yesterday I bought new phone.", "2026-03-02")
+    ]
+
+
+def test_start_gives_the_state_and_reply_nothing(folder: LearnerFolder) -> None:
+    make(folder)
+    assert "Host: " in hook(folder, "start", fixture("start"))
+    assert hook(folder, "reply", fixture("reply")) == ""
+    assert test_database.query(folder.memory, "SELECT count(*) FROM teacher_texts") == [(1,)]
+
+
+def test_locked_memory(folder: LearnerFolder) -> None:
+    make(folder)
+    holder = (
+        "import sqlite3, sys, time\n"
+        "db = sqlite3.connect(sys.argv[1], isolation_level=None)\n"
+        "db.execute('BEGIN IMMEDIATE')\n"
+        "print('locked', flush=True)\n"
+        "time.sleep(10)\n"
+    )
+    with subprocess.Popen(
+        [sys.executable, "-c", holder, str(folder.memory)], stdout=subprocess.PIPE
+    ) as other:
+        try:
+            assert other.stdout is not None
+            assert other.stdout.readline().strip() == b"locked"
+            began = time.monotonic()
+            result = command(folder, "message", "--host", "claude_code", raw=fixture("message"))
+            assert time.monotonic() - began < 2
+        finally:
+            other.kill()
+    assert (result.returncode, result.stdout) == (0, f"{CANNOT_KEEP}\n".encode())
+    assert result.stderr == b""
+
+
+@pytest.mark.parametrize(
+    ("event", "name", "out"),
+    [("start", "start", CANNOT_READ), ("message", "message", CANNOT_READ), ("reply", "reply", "")],
+)
+def test_damaged_memory_is_not_changed(
+    folder: LearnerFolder, event: str, name: str, out: str
+) -> None:
+    folder.root.mkdir()
+    folder.memory.write_bytes(b"not a database" * 100)
+    assert hook(folder, event, fixture(name)) == out
+    assert folder.memory.read_bytes() == b"not a database" * 100
+
+
+def test_missing_memory_makes_nothing(folder: LearnerFolder) -> None:
+    assert hook(folder, "start", fixture("start")) == CANNOT_READ
+    assert hook(folder, "message", fixture("message")) == CANNOT_READ
+    assert hook(folder, "reply", fixture("reply")) == ""
+    assert not folder.root.exists()
+
+
+def test_newer_memory(folder: LearnerFolder) -> None:
+    make(folder)
+    with closing(sqlite3.connect(folder.memory)) as db:
+        db.execute("PRAGMA user_version = 99")
+    before = folder.memory.read_bytes()
+    assert hook(folder, "message", fixture("message")) == CANNOT_READ
+    assert folder.memory.read_bytes() == before
+
+
+def test_only_prepare_changes_the_version(folder: LearnerFolder, step_two: None) -> None:
+    assert hook(folder, "message", fixture("message")) == CANNOT_READ
+    assert test_database.query(folder.memory, "PRAGMA user_version") == [(1,)]
+    assert not folder.backups.exists()
+    make(folder)
+    (copy,) = folder.backups.iterdir()
+    assert test_database.query(copy, "PRAGMA user_version") == [(1,)]
+    assert test_database.query(folder.memory, "PRAGMA user_version") == [(2,)]
+
+
+@pytest.mark.parametrize(
+    ("args", "raw", "out"),
+    [
+        (("start", "--host", "claude_code"), "{", CANNOT_READ),
+        (("message", "--host", "claude_code"), "", CANNOT_KEEP),
+        (("message", "--host", "claude_code"), "[" * 100_000, CANNOT_KEEP),
+        (("start", "--host", "other"), "{}", CANNOT_READ),
+        (("other", "--host", "claude_code"), "{}", CANNOT_READ),
+        (("message", "--new", "value"), "{}", CANNOT_KEEP),
+        (("reply", "--host", "claude_code"), "{", None),
+    ],
+)
+def test_broken_input_prints_one_status_line(
+    folder: LearnerFolder, args: tuple[str, ...], raw: str, out: str | None
+) -> None:
+    make(folder)
+    result = command(folder, *args, raw=raw)
+    assert result.returncode == 0
+    assert result.stdout == (b"" if out is None else f"{out}\n".encode())
+    assert result.stderr == b""
+
+
+@pytest.mark.parametrize(("event", "out"), [("message", f"{CANNOT_KEEP}\n"), ("reply", "")])
+def test_slow_memory_stops_at_the_limit(folder: LearnerFolder, event: str, out: str) -> None:
+    make(folder)
+    slow = (
+        "import time\n"
+        "from lingo_loop.memory import Memory\n"
+        "Memory.take_event = lambda self, event: time.sleep(5)\n"
+    )
+    began = time.monotonic()
+    result = command(folder, event, "--host", "claude_code", raw=fixture(event), code=slow + TUTOR)
+    assert time.monotonic() - began < 2
+    assert (result.returncode, result.stdout) == (0, out.encode())
+
+
+def test_open_input_stops_at_the_limit(folder: LearnerFolder) -> None:
+    args = ["hook", "start", "--host", "claude_code", "--folder", str(folder.root)]
+    with subprocess.Popen(
+        [sys.executable, "-c", TUTOR, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as run:
+        try:
+            assert run.wait(timeout=2) == 0
+            assert run.stdout is not None
+            assert run.stdout.read() == f"{CANNOT_READ}\n".encode()
+        finally:
+            run.kill()
+
+
+def test_text_is_utf8_in_each_locale(folder: LearnerFolder) -> None:
+    make(folder)
+    raw = '{"session_id": "chat-1", "prompt_id": "prompt-1", "prompt": "I like the café."}'
+    ascii_only = {"LC_ALL": "C", "PYTHONUTF8": "0", "PYTHONIOENCODING": "ascii"}
+    command(folder, "message", "--host", "claude_code", raw=raw, env=ascii_only)
+    assert test_database.query(folder.memory, "SELECT text FROM messages") == [
+        ("I like the café.",)
+    ]
+    result = command(
+        folder, "start", "--host", "claude_code", raw=fixture("compact"), env=ascii_only
+    )
+    assert "café" in result.stdout.decode("utf-8")
+
+
+def test_light_start(folder: LearnerFolder) -> None:
+    make(folder)
+    result = command(
+        folder, "start", "--host", "claude_code", raw=fixture("start"), flags=("-X", "importtime")
+    )
+    loaded = {line.rsplit("|", 1)[-1].strip() for line in result.stderr.decode().splitlines()}
+    assert "lingo_loop.hook" in loaded
+    assert not {name for name in loaded if name.split(".")[0] in {"mcp", "language_tutor"}}

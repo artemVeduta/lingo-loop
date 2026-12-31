@@ -36,14 +36,18 @@ from lingo_loop.memory.database import (
 from lingo_loop.memory.events import HostEvent, take_event
 from lingo_loop.memory.forget import forget
 from lingo_loop.memory.imports import FoundMessage, import_messages
+from lingo_loop.memory.numbers import HOOK_SECONDS
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
 from lingo_loop.memory.recall import recall
 from lingo_loop.memory.remember import remember
+from lingo_loop.memory.text_filter import REMOVED
 
 __all__ = [
     "CANNOT_KEEP",
     "CANNOT_READ",
+    "HOOK_SECONDS",
     "PATTERNS",
+    "REMOVED",
     "Clock",
     "ErrorTag",
     "Fact",

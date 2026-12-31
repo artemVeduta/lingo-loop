@@ -1,0 +1,39 @@
+"""One hook event: the input of a host goes in, and the text for the model comes out."""
+
+from __future__ import annotations
+
+from lingo_loop.hosts.claude_code import events as claude_code
+from lingo_loop.learner_folder import LearnerFolder
+from lingo_loop.memory import (
+    CANNOT_KEEP,
+    CANNOT_READ,
+    Clock,
+    MemoryUnavailable,
+    open_memory,
+    system_clock,
+)
+
+_READERS = {"claude_code": claude_code.read_event}
+
+
+def failure_line(event: str, error: Exception | None = None) -> str:
+    """Give the status line of a failed event, which is empty for a reply."""
+    if event == "reply":
+        return ""
+    if event != "message":
+        return CANNOT_READ
+    return error.status_line if isinstance(error, MemoryUnavailable) else CANNOT_KEEP
+
+
+def run_hook(
+    event: str, host: str, folder: LearnerFolder, raw: str, clock: Clock = system_clock
+) -> str:
+    """Give one event to the memory, and never raise, because a hook must not harm the chat."""
+    try:
+        found = _READERS[host](event, raw)
+        if found is None:
+            return failure_line(event)
+        with open_memory(folder, clock) as memory:
+            return memory.take_event(found) or ""
+    except Exception as error:
+        return failure_line(event, error)
