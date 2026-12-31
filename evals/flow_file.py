@@ -20,6 +20,8 @@ class Step(Strict):
     # What the model learner must do.
     write: str | None = Field(default=None, min_length=1)
     event: Event | None = None
+    # An opener with this text was sent from another chat.
+    told: str | None = Field(default=None, min_length=1)
     checks: Checks = Checks()
     # No mistake is stored from this message.
     clean: bool = False
@@ -28,11 +30,17 @@ class Step(Strict):
 
     @model_validator(mode="after")
     def _one_action(self) -> Self:
-        if sum(action is not None for action in (self.say, self.write, self.event)) != 1:
-            raise ValueError("a step has exactly one of say, write and event")
-        if self.event and (self.checks != Checks() or self.clean or self.tool):
-            raise ValueError("an event has no checks, no clean and no tool")
+        actions = (self.say, self.write, self.event, self.told)
+        if sum(action is not None for action in actions) != 1:
+            raise ValueError("a step has exactly one of say, write, event and told")
+        if not self.is_message and (self.checks != Checks() or self.clean or self.tool):
+            raise ValueError("only a message has checks, clean and tool")
         return self
+
+    @property
+    def is_message(self) -> bool:
+        """Say if the learner writes in this step."""
+        return self.say is not None or self.write is not None
 
 
 class Flow(Strict):
@@ -55,7 +63,7 @@ class Flow(Strict):
 
     @model_validator(mode="after")
     def _messages_are_in_the_limits(self) -> Self:
-        counts = [sum(step.event is None for step in chat) for chat in self.chats()]
+        counts = [sum(step.is_message for step in chat) for chat in self.chats()]
         if sum(counts) > FLOW_MESSAGES or max(counts) > CHAT_MESSAGES:
             raise ValueError(
                 f"a flow has at most {FLOW_MESSAGES} messages, and {CHAT_MESSAGES} in one chat"
@@ -71,7 +79,7 @@ class LoadedFlow:
 
 @dataclass(frozen=True)
 class Turn:
-    """One message of the learner with the reply of the teacher."""
+    """One message of the learner, which is empty for an opener, with the text of the teacher."""
 
     message: str
     run: ClaudeRun

@@ -1,6 +1,7 @@
 """A `claude` program for tests, which lists no plugin and answers stream-json lines with no model."""
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -42,6 +43,7 @@ def _serve(folder: Path, argv: list[str]) -> None:
         print("[]")
         return
     (folder / "argv.json").write_text(json.dumps([str(Path.cwd()), *argv]), encoding="utf-8")
+    (folder / "path").write_text(os.environ["PATH"], encoding="utf-8")
     turns = json.loads((folder / "turns.json").read_text(encoding="utf-8"))
     model = (folder / "model").read_text(encoding="utf-8")
     for number, raw in enumerate(sys.stdin):

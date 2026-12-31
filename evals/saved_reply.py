@@ -7,7 +7,7 @@ from pathlib import Path
 
 from evals.case_file import LoadedCase
 from evals.claude_code import ClaudeRun
-from evals.flow_file import Event, Turn
+from evals.flow_file import Turn
 from evals.judge import Answer
 from evals.settings import EVALS
 
@@ -86,7 +86,7 @@ def save_reply(
 def save_flow(
     name: str,
     product: str,
-    turns: list[Turn | Event],
+    turns: list[Turn | str],
     failed: list[str],
     answers: list[Answer],
     *,

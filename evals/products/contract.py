@@ -72,3 +72,15 @@ class ChatProduct(Product, Protocol):
     def chat(self, folder: Path, max_usd: float) -> AbstractContextManager[Chat]:
         """Open a chat of many turns, which has one money limit."""
         ...
+
+    def opener_input(self) -> str:
+        """Give the text that starts an opener run."""
+        ...
+
+    def tell_opener(self, folder: Path, text: str) -> None:
+        """Store an opener with this text from another chat, with no paid run."""
+        ...
+
+    def locked(self, folder: Path) -> AbstractContextManager[None]:
+        """Let no other program write to the memory."""
+        ...

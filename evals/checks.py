@@ -14,6 +14,8 @@ _ID = re.compile(
 _APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "＇": "'"})
 _MARKDOWN_MARKS = str.maketrans("", "", "*_`")
 _EMPHASIS_MARKS = str.maketrans("", "", "*`")
+# A copy of `OPENER_WORDS`, because only the adapter imports the product.
+_OPENER_WORDS = 50
 _MACHINE_FORMS = (
     r"\bverdict\s*(?::|is\b)",
     r"\bscore\s*(?::|is\b)\s*\d+",
@@ -55,6 +57,16 @@ def turn_failures(turns: list[ClaudeRun], tools: list[str | None], *, first: int
             failed.append(
                 f"turn {first + number}: the teacher gave {given}, but the rule is {', '.join(rule)}"
             )
+    return failed
+
+
+def opener_failures(text: str) -> list[str]:
+    """Give one sentence for each limit that the opener breaks."""
+    failed: list[str] = []
+    if (words := len(text.split())) > _OPENER_WORDS:
+        failed.append(f"the opener has {words} words, but the maximum is {_OPENER_WORDS}")
+    if (marks := text.count("?")) != 1:
+        failed.append(f"the opener has {marks} question marks, but the rule is 1")
     return failed
 
 

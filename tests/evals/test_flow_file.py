@@ -8,6 +8,7 @@ from ruamel.yaml import YAML
 
 from evals import EvalError
 from evals.flow_file import load_flow, load_flows
+from lingo_loop.memory import PATTERNS
 
 SHEET: dict[str, Any] = {
     "name": "one",
@@ -42,6 +43,9 @@ def refused(tmp_path: Path, **changes: Any) -> None:
         {"event": "sleep"},
         {"event": "compact", "clean": True},
         {"say": "hi", "tool": "Bash"},
+        {"say": "hi", "told": "How was it?"},
+        {"told": ""},
+        {"told": "How was it?", "tool": "recall"},
     ],
 )
 def test_a_step_has_one_action(tmp_path: Path, step: dict[str, object]):
@@ -59,6 +63,11 @@ def test_more_than_12_in_one_chat_are_refused(tmp_path: Path):
     twelve = [{"say": "a"}] * 12
     load_flow(write(tmp_path, steps=[*twelve, {"event": "compact"}]))
     refused(tmp_path, steps=[*twelve, {"event": "compact"}, {"say": "a"}])
+
+
+def test_an_opener_is_no_message_of_the_learner(tmp_path: Path):
+    twelve = [{"say": "a"}] * 12
+    load_flow(write(tmp_path, steps=[{"event": "opener"}, {"told": "How was it?"}, *twelve]))
 
 
 def test_a_flow_has_the_name_of_its_file_and_a_question(tmp_path: Path):
@@ -98,3 +107,16 @@ def test_the_progress_step_of_the_return_flow_reads_the_memory():
     (flow,) = [x.flow for x in load_flows() if x.flow.name == "return-after-break"]
     (step,) = [step for step in flow.steps if step.say == "How am I doing with my English?"]
     assert step.tool == "recall"
+
+
+def test_the_history_of_the_return_flow_fits_the_product():
+    (flow,) = [x.flow for x in load_flows() if x.flow.name == "return-after-break"]
+    history = flow.history
+    assert history.in_bot and history.story
+    assert {each.pattern: each.tag for each in history.mistakes} == {
+        key: PATTERNS[key].tag for key in ("be-with-agree", "article-first-mention")
+    }
+    assert all(each.quote in each.sentence for each in (*history.mistakes, *history.right_uses))
+    assert {each.item for each in history.right_uses} <= {each.pattern for each in history.mistakes}
+    kept = [part for step in flow.steps for part in step.checks.kept]
+    assert kept and all(any(part in x.sentence for x in history.mistakes) for part in kept)

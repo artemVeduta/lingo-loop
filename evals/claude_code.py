@@ -188,10 +188,10 @@ def _finish(process: subprocess.Popen[str], seconds: int) -> tuple[str, str, boo
     return *process.communicate(), True
 
 
-def _options(max_usd: float, options: list[str]) -> list[str]:
+def _options(max_usd: float, options: list[str], sources: str = "project") -> list[str]:
     """Give the options that each run has, and then the options of the caller."""
     return [
-        *("--max-budget-usd", str(max_usd), "--setting-sources", "project"),
+        *("--max-budget-usd", str(max_usd), "--setting-sources", sources),
         *("--strict-mcp-config", "--permission-mode", "dontAsk", "--no-session-persistence"),
         *("--output-format", "stream-json", "--verbose", *options),
     ]
@@ -247,13 +247,19 @@ class ClaudeChat:
     """One process that takes many messages, so that all turns are in one chat."""
 
     def __init__(
-        self, folder: Path, *, max_usd: float, options: list[str], env: dict[str, str]
+        self,
+        folder: Path,
+        *,
+        max_usd: float,
+        options: list[str],
+        env: dict[str, str],
+        sources: str = "project",
     ) -> None:
         self._folder = folder
         self._max_usd = max_usd
         self._command = [
             *("claude", "-p", "--input-format", "stream-json"),
-            *_options(max_usd, options),
+            *_options(max_usd, options, sources),
         ]
         self._env = env
         self._spent = 0.0

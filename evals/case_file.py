@@ -46,16 +46,32 @@ class PastMistake(Strict):
     explanation: str
 
 
+class PastRightUse(Strict):
+    days_ago: int
+    sentence: str
+    quote: str
+    item: str
+
+
+class PastStory(Strict):
+    days_ago: int
+    text: str
+
+
 class FoundMessage(Strict):
     days_ago: int
     text: str
 
 
 class History(Strict):
+    # The teacher is a bot of Orca.
+    in_bot: bool = False
     native_language: str | None = None
     level: str | None = None
     goal: str | None = None
+    story: PastStory | None = None
     mistakes: list[PastMistake] = []
+    right_uses: list[PastRightUse] = []
     open_task: str | None = None
     found_messages: list[FoundMessage] = []
 

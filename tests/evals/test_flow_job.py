@@ -23,6 +23,7 @@ from tests.evals.test_commands import add_line
 from tests.evals.test_harness import FACTS, StubProduct, ledger_in
 
 QUESTION = "Does teacher 2 answer?"
+OPENER_INPUT = "the input of an opener run"
 
 
 def run_of(text: str, *blocks: str, **changes: Any) -> ClaudeRun:
@@ -73,6 +74,20 @@ class StubTeacher(StubProduct):
     def chat(self, folder: Path, max_usd: float) -> Generator[StubChat]:
         self.limits.append(max_usd)
         yield StubChat(self)
+
+    def opener_input(self) -> str:
+        return OPENER_INPUT
+
+    def tell_opener(self, folder: Path, text: str) -> None:
+        self.sent.append(("told", text))
+
+    @contextmanager
+    def locked(self, folder: Path) -> Generator[None]:
+        self.sent.append("locked")
+        try:
+            yield
+        finally:
+            self.sent.append("unlocked")
 
     def read_facts(self, folder: Path) -> StoredFacts:
         return self.facts.pop(0) if self.facts else FACTS
@@ -166,7 +181,10 @@ def test_a_new_chat_has_its_own_first_turn_and_the_money_that_is_left(tmp_path: 
     assert teacher.limits == [pytest.approx(1.90), pytest.approx(1.80)]
 
 
-def test_all_turns_reach_the_judge_in_one_call(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def chat_of_the_judge(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, teacher: StubTeacher, *steps: Step
+) -> list[dict[str, str]]:
+    """Play a green flow, and give the chat that its one call of the judge has."""
     monkeypatch.setattr("evals.judge.clean_env", lambda folder, extra: {})
     prompts: list[str] = []
 
@@ -175,12 +193,16 @@ def test_all_turns_reach_the_judge_in_one_call(tmp_path: Path, monkeypatch: pyte
         answers = [{"number": 1, "passed": True, "quote": "Nice."}]
         return run_of("", usd=0.03, models=["judge"], structured={"answers": answers})
 
-    line = play(tmp_path, StubTeacher(), judge=partial(ask_flow_judge, run=judge_run))
-    assert line.result == "green"
+    line = play(tmp_path, teacher, *steps, judge=partial(ask_flow_judge, run=judge_run))
+    assert (line.result, line.note) == ("green", "")
     (prompt,) = prompts
     chat, questions = prompt.split("\n\nQuestions:\n")
     assert questions == f"1. {QUESTION}"
-    assert json.loads(chat)["chat"] == [
+    return json.loads(chat)["chat"]
+
+
+def test_all_turns_reach_the_judge_in_one_call(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    assert chat_of_the_judge(tmp_path, monkeypatch, StubTeacher()) == [
         {"learner 1": "hi"},
         {"teacher 1": "Hello!"},
         {"learner 2": "I has a cat."},
@@ -189,6 +211,79 @@ def test_all_turns_reach_the_judge_in_one_call(tmp_path: Path, monkeypatch: pyte
         {"learner 3": "bye"},
         {"teacher 3": "Nice."},
     ]
+
+
+def test_an_opener_is_a_teacher_turn(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    opener = run_of("Did the landlord answer?")
+    teacher = StubTeacher(FIRST, opener, FIRST, LATER)
+    steps = (Step(say="hi"), Step(event="new_chat"), Step(event="opener"))
+    after = (Step(say="No."), Step(say="Bye."))
+    assert chat_of_the_judge(tmp_path, monkeypatch, teacher, *steps, *after) == [
+        {"learner 1": "hi"},
+        {"teacher 1": "Hello!"},
+        {"event": "opener"},
+        {"teacher 2": "Did the landlord answer?"},
+        {"learner 3": "No."},
+        {"teacher 3": "Hello!"},
+        {"learner 4": "Bye."},
+        {"teacher 4": "Nice."},
+    ]
+    assert teacher.sent == ["hi", OPENER_INPUT, "No.", "Bye."]
+
+
+@pytest.mark.parametrize(
+    ("run", "note"),
+    [
+        (run_of("word " * 50 + "what?"), "turn 1: the opener has 51 words"),
+        (run_of("Who? What?"), "turn 1: the opener has 2 question marks"),
+        (run_of("Who?", "mcp__tutor__remember", "text"), "turn 1: the teacher gave mcp__tutor__"),
+        (run_of("Who has fact_00000000?"), "turn 1: the reply shows an id"),
+    ],
+)
+def test_a_bad_opener_asks_no_judge(tmp_path: Path, run: ClaudeRun, note: str):
+    judge = StubJudge()
+    line = play(tmp_path, StubTeacher(run), Step(event="opener"), judge=judge)
+    assert (line.result, judge.calls) == ("red", 0)
+    assert line.note.startswith(note)
+
+
+def test_the_learner_sees_the_opener_as_a_text_of_the_teacher(tmp_path: Path):
+    learner = StubLearner()
+    teacher = StubTeacher(run_of("Who?"), FIRST)
+    play(tmp_path, teacher, Step(event="opener"), Step(write="W."), learner=learner)
+    assert learner.calls == [("You are Mila.", [("teacher", "Who?")], "W.")]
+
+
+def test_a_told_opener(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    teacher = StubTeacher()
+    steps = (Step(say="hi"), Step(event="new_chat"), Step(told="How was it?"), Step(say="Good."))
+    assert chat_of_the_judge(tmp_path, monkeypatch, teacher, *steps) == [
+        {"learner 1": "hi"},
+        {"teacher 1": "Hello!"},
+        {"event": 'the teacher wrote first in another chat: "How was it?"'},
+        {"learner 2": "Good."},
+        {"teacher 2": "Hello!"},
+    ]
+    assert teacher.sent == ["hi", ("told", "How was it?"), "Good."]
+    (line,) = Ledger(tmp_path / "ledger.jsonl").lines()
+    assert line.usd == pytest.approx(0.10 + 0.10 + 0.03)
+
+
+def test_the_memory_is_locked_to_the_end_of_the_chat(tmp_path: Path):
+    teacher = StubTeacher()
+    steps = (Step(say="a"), Step(event="locked_memory"), Step(say="b"), Step(say="c"))
+    last = (Step(event="new_chat"), Step(say="d"))
+    assert play(tmp_path, teacher, *steps, *last).result == "green"
+    assert teacher.sent == ["a", "locked", "b", "c", "unlocked", "d"]
+    turns = saved(tmp_path)["turns"]
+    assert [turn.get("event") for turn in turns] == [None, "locked_memory", None, None, None]
+
+
+def test_a_broken_run_leaves_no_lock(tmp_path: Path):
+    teacher = StubTeacher(replace(FIRST, stopped="time limit"))
+    steps = (Step(event="locked_memory"), Step(say="b"), Step(say="c"))
+    assert play(tmp_path, teacher, *steps).result == "stopped"
+    assert teacher.sent == ["locked", "b", "unlocked"]
 
 
 def test_a_red_check_asks_no_judge(tmp_path: Path):
@@ -285,7 +380,7 @@ def test_saved_flow_has_no_private_text(tmp_path: Path):
     assert text.count("<email>") == 3
 
 
-def test_a_flow_with_an_opener_is_not_proved(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+def test_the_sheet_of_the_return_starts(tmp_path: Path):
     (tmp_path / "flows").mkdir()
     sheet = EVALS / "flows" / "return-after-break.yaml"
     (tmp_path / "flows" / sheet.name).write_bytes(sheet.read_bytes())
@@ -293,10 +388,15 @@ def test_a_flow_with_an_opener_is_not_proved(tmp_path: Path, capsys: pytest.Capt
     teacher = StubTeacher()
     products: Any = {"new": teacher}
     argv = ["run", "--product", "new", "return-after-break"]
-    assert main(argv, evals=tmp_path, products=products) == 1
-    out = capsys.readouterr().out.splitlines()
-    assert "not proved: return-after-break: needs opener, locked_memory" in out
-    assert teacher.sent == [] and len(Ledger(tmp_path / "ledger.jsonl").lines()) == 1
+    main(argv, evals=tmp_path, products=products, flow_judge=StubJudge(), learner=StubLearner())
+    assert len(teacher.limits) == 4
+    told = teacher.sent.index(("told", "How did your demo go?"))
+    assert teacher.sent[told - 1 : told + 2] == [
+        OPENER_INPUT,
+        ("told", "How did your demo go?"),
+        "It was ok, but nobody asked",
+    ]
+    assert teacher.sent[-4:] == ["locked", "Hi, I'm back.", "I has a cat.", "unlocked"]
 
 
 def test_run_starts_a_flow_by_name_and_report_shows_it(

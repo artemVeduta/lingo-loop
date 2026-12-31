@@ -5,8 +5,8 @@ import json
 import sqlite3
 import subprocess
 import sys
-from collections.abc import Mapping
-from contextlib import closing
+from collections.abc import Generator, Mapping
+from contextlib import closing, contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -19,9 +19,18 @@ from lingo_loop.memory import HostEvent, Memory, RememberCall, open_memory
 from lingo_loop.teaching import fixed_copy, teaching_text
 
 _HOST = "claude_code"
+_BOT_HOST = "orca"
+# The bot folder inside a case folder, whose home folder only the install has.
+_HOME = "home"
+_BOT = f"{_HOME}/.orca/bots/english-teacher"
+_BOT_ID = "invented-bot"
+_BOT_NAME = "English Teacher"
 _TOOLS = [f"mcp__tutor__{name}" for name in ("remember", "recall", "forget", "import_messages")]
 # The made settings give the model and the effort, so this list has neither.
 _OPTIONS = ["--mcp-config", ".mcp.json", "--allowedTools", *_TOOLS]
+# Orca adds the rules of the bot to the system prompt.
+_BOT_OPTIONS = ["--append-system-prompt-file", "SOUL.md", *_OPTIONS]
+_AUTOMATION_NOTE = "[Orca sent this automation run. No person sent a new message.]"
 _OFFERS = "('language_question', 'import_offer', 'test_offer', 'new_test_offer')"
 # The folder of each message source inside a case folder, so that no case reads a real history.
 _ROOTS = {"CLAUDE_CONFIG_DIR": "claude-config", "CODEX_HOME": "codex-home", "XDG_DATA_HOME": "xdg"}
@@ -31,8 +40,16 @@ def _learner(folder: Path) -> LearnerFolder:
     return LearnerFolder(folder.resolve() / "learner")
 
 
-def _env(learner: LearnerFolder, extra: dict[str, str] | None = None) -> dict[str, str]:
-    return clean_env(None, {"LINGO_LOOP_HOME": str(learner.root)} | (extra or {}))
+def _bot(folder: Path) -> Path | None:
+    """Give the bot folder of the case, if the teacher is a bot."""
+    bot = folder.resolve() / _BOT
+    return bot if bot.is_dir() else None
+
+
+def _env(
+    learner: LearnerFolder, extra: dict[str, str] | None = None, programs: Path | None = None
+) -> dict[str, str]:
+    return clean_env(programs, {"LINGO_LOOP_HOME": str(learner.root)} | (extra or {}))
 
 
 def _roots(folder: Path) -> dict[str, str]:
@@ -58,39 +75,68 @@ def _write_found(folder: Path, found: list[FoundMessage]) -> None:
 
 def _isolate(folder: Path) -> None:
     """Change the made files, so that the run has the invented sources and no global rules."""
-    learner = _learner(folder)
-    settings = learner.root / ".claude" / "settings.json"
+    bot = _bot(folder)
+    start = bot or _learner(folder).root
+    settings = start / ".claude" / ("settings.local.json" if bot else "settings.json")
     made = json.loads(settings.read_bytes())
     # `claude` keeps the real configuration folder for its sign-in, so its rules stay excluded.
     invented, real = _roots(folder)["CLAUDE_CONFIG_DIR"], str(Path.home() / ".claude")
     made["claudeMdExcludes"] = [path.replace(invented, real) for path in made["claudeMdExcludes"]]
     settings.write_text(json.dumps(made), encoding="utf-8")
-    server = learner.root / ".mcp.json"
+    server = start / ".mcp.json"
     made = json.loads(server.read_bytes())
     made["mcpServers"]["tutor"]["env"] = _roots(folder)
     server.write_text(json.dumps(made), encoding="utf-8")
 
 
-def _init(folder: Path) -> None:
-    """Run the real `tutor init` of this checkout for the learner folder."""
-    learner = _learner(folder)
+def _invent_orca(folder: Path) -> Path:
+    """Make a bot folder and an Orca that knows only this bot, and give the folder of its program."""
+    bot = folder / _BOT
+    bot.mkdir(parents=True)
+    (bot / "bot.json").write_text(json.dumps({"id": _BOT_ID}), encoding="utf-8")
+    listed: dict[str, object] = {
+        "id": _BOT_ID,
+        "name": _BOT_NAME,
+        "agent": "claude",
+        "linked": [],
+    }
+    answers: dict[str, dict[str, object]] = {
+        "bot list": {"bots": [listed]},
+        "bot set": {},
+        "automations list": {"automations": []},
+        "automations create": {},
+    }
+    cases = "\n".join(
+        f"'{command}') echo '{json.dumps({'ok': True, 'result': result})}' ;;"
+        for command, result in answers.items()
+    )
+    programs = folder / "programs"
+    programs.mkdir()
+    program = programs / "orca-ide"
+    program.write_text(f'#!/bin/sh\ncase "$1 $2" in\n{cases}\n*) exit 1 ;;\nesac\n', "utf-8")
+    program.chmod(0o755)
+    return programs
+
+
+def _set_up(folder: Path, in_bot: bool) -> None:
+    """Run the real `tutor init` or `tutor bot install` of this checkout for the learner folder."""
+    # The setup looks for an old history, and it must not read the one of the person.
+    extra = {"LANGUAGE_TUTOR_HOME": str(folder / "no-old-history"), **_roots(folder)}
+    command, programs = ["init", "--provider", _HOST], None
+    if in_bot:
+        command, programs = ["bot", "install"], _invent_orca(folder)
+        extra["HOME"] = str(folder / _HOME)
     done = subprocess.run(
-        [
-            Path(sys.executable).parent / "tutor",
-            *("init", "--provider", _HOST, "--yes", "--json"),
-        ],
+        [Path(sys.executable).parent / "tutor", *command, "--yes", "--json"],
         cwd=folder,
-        # `init` looks for an old history, and it must not read the one of the person.
-        env=_env(
-            learner, {"LANGUAGE_TUTOR_HOME": str(folder / "no-old-history"), **_roots(folder)}
-        ),
+        env=_env(_learner(folder), extra, programs),
         stdin=subprocess.DEVNULL,
         capture_output=True,
         encoding="utf-8",
         check=False,
     )
     if done.returncode:
-        raise EvalError(f"tutor init: {(done.stderr + done.stdout).strip()}")
+        raise EvalError(f"tutor {command[0]}: {(done.stderr + done.stdout).strip()}")
 
 
 def _open(learner: LearnerFolder, when: datetime) -> Memory:
@@ -124,6 +170,18 @@ def _mistake(mistake: PastMistake) -> dict[str, object]:
     return {"mistakes": [entry]}
 
 
+def _past(history: History) -> list[tuple[int, str, dict[str, object]]]:
+    """Give the days, the text and the entries of each past message, the oldest first."""
+    past = [(each.days_ago, each.sentence, _mistake(each)) for each in history.mistakes]
+    for use in history.right_uses:
+        entry = {"quote": use.quote, "item": use.item}
+        past.append((use.days_ago, use.sentence, {"right_uses": [entry]}))
+    if story := history.story:
+        fact = {"kind": "story", "text": story.text, "message": story.text}
+        past.append((story.days_ago, story.text, {"facts": [fact]}))
+    return sorted(past, key=lambda each: -each[0])
+
+
 def _offer_import(learner: LearnerFolder, count: int) -> None:
     """Store the end of a first task, and the offer of the import as the reply to it."""
     now = datetime.now(UTC)
@@ -147,16 +205,15 @@ def _write_history(learner: LearnerFolder, history: History) -> None:
     if settings := [{"name": name, "value": value} for name, value in told.items() if value]:
         with _open(learner, now) as memory:
             _remember(memory, {"settings": settings})
-    mistakes = sorted(history.mistakes, key=lambda mistake: -mistake.days_ago)
+    past = _past(history)
     if history.goal:
-        # The goal is as old as the oldest mistake, and yesterday with no mistake.
-        when = now - timedelta(days=mistakes[0].days_ago if mistakes else 1)
+        # The goal is as old as the oldest message, and yesterday with no message.
+        when = now - timedelta(days=past[0][0] if past else 1)
         fact = {"kind": "goal", "text": history.goal, "message": history.goal}
         goal = {"facts": [fact]}
         _say(learner, when, "history-goal", history.goal, goal)
-    for number, mistake in enumerate(mistakes):
-        when = now - timedelta(days=mistake.days_ago)
-        _say(learner, when, f"history-{number}", mistake.sentence, _mistake(mistake))
+    for number, (days_ago, text, entries) in enumerate(past):
+        _say(learner, now - timedelta(days=days_ago), f"history-{number}", text, entries)
     if history.open_task:
         with _open(learner, now) as memory:
             memory.take_event(HostEvent("reply", _HOST, "history-task", text=history.open_task))
@@ -179,13 +236,33 @@ class NewProduct:
         folder = folder.resolve()
         if history.found_messages:
             _write_found(folder, history.found_messages)
-        _init(folder)
+        _set_up(folder, history.in_bot)
         _isolate(folder)
         _write_history(_learner(folder), history)
 
     def chat(self, folder: Path, max_usd: float) -> ClaudeChat:
         learner = _learner(folder)
-        return ClaudeChat(learner.root, max_usd=max_usd, options=_OPTIONS, env=_env(learner))
+        env = _env(learner)
+        if bot := _bot(folder):
+            # The made settings of a bot are in the local file.
+            sources = "project,local"
+            return ClaudeChat(bot, max_usd=max_usd, options=_BOT_OPTIONS, env=env, sources=sources)
+        return ClaudeChat(learner.root, max_usd=max_usd, options=_OPTIONS, env=env)
+
+    def opener_input(self) -> str:
+        return f"{_AUTOMATION_NOTE}\n\n{fixed_copy('opener_prompt')}"
+
+    def tell_opener(self, folder: Path, text: str) -> None:
+        with _open(_learner(folder), datetime.now(UTC)) as memory:
+            memory.take_event(HostEvent("message", _BOT_HOST, "told", kind="opener"))
+            memory.take_event(HostEvent("reply", _BOT_HOST, "told", text=text))
+
+    @contextmanager
+    def locked(self, folder: Path) -> Generator[None]:
+        memory = _learner(folder).memory
+        with closing(sqlite3.connect(memory, isolation_level=None)) as db:
+            db.execute("BEGIN IMMEDIATE")
+            yield
 
     def send(self, folder: Path, message: str, max_usd: float) -> ClaudeRun:
         with self.chat(folder, max_usd) as chat:

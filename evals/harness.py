@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -11,9 +12,9 @@ from pydantic import TypeAdapter
 
 from evals import EvalError
 from evals.case_file import Case, LoadedCase, load_case
-from evals.checks import failed_checks, machine_words, turn_failures
+from evals.checks import failed_checks, machine_words, opener_failures, turn_failures
 from evals.claude_code import ClaudeRun
-from evals.flow_file import Event, Flow, LoadedFlow, Step, Turn
+from evals.flow_file import Flow, LoadedFlow, Step, Turn
 from evals.judge import (
     Labelled,
     Verdict,
@@ -44,10 +45,8 @@ FLOWS = ("mistake-returns", "return-after-break")
 JUDGE_LINE: tuple[Kind, str, str] = ("judge", "labelled-replies", "judge")
 _GUARD_NOTE = "guard: the old product passes"
 Judge = Callable[[Case, str], Verdict]
-FlowJudge = Callable[[Flow, list[Turn | Event]], Verdict]
+FlowJudge = Callable[[Flow, list[Turn | str]], Verdict]
 Learner = Callable[[str, list[tuple[str, str]], str], ClaudeRun]
-# No product can do these events yet, so a flow with one of them has no paid run.
-_NO_EVENT: tuple[Event, ...] = ("opener", "locked_memory")
 
 
 @dataclass(frozen=True)
@@ -61,8 +60,6 @@ class Job:
     text_hash: str = ""
     case_hash: str = ""
     free: bool = False
-    # What no product can do yet, so that the job cannot start.
-    needs: str = ""
 
 
 @dataclass(frozen=True)
@@ -122,9 +119,6 @@ def run_jobs(jobs: list[Job], ledger: Ledger) -> RunReport:
     report = RunReport([], [])
     stopped: str | None = None
     for job in jobs:
-        if job.needs:
-            report.not_proved.append(f"{job.name}: needs {job.needs}")
-            continue
         if stopped and not job.free:
             report.not_proved.append(
                 f"{job.name}: not started, because the run of {stopped} stopped"
@@ -307,11 +301,12 @@ class _Play:
     reserve: float
     usd: float = 0.0
     teacher_usd: float = 0.0
-    turns: list[Turn | Event] = field(default_factory=list[Turn | Event])
+    # A text between the turns names an event.
+    turns: list[Turn | str] = field(default_factory=list[Turn | str])
     failed: list[str] = field(default_factory=list[str])
     models: list[str] = field(default_factory=list[str])
     host_version: str = ""
-    # The number of the newest message of the learner.
+    # The number of the newest turn.
     number: int = 0
 
     def _count(self, run: ClaudeRun, most: float) -> None:
@@ -338,6 +333,7 @@ class _Play:
             for turn in self.turns
             if isinstance(turn, Turn)
             for line in (("learner", turn.message), ("teacher", turn.run.text))
+            if line[1]
         ]
         run = self.learner(self.flow.learner, chat, task)
         self._count(run, LEARNER_USD)
@@ -362,28 +358,50 @@ class _Play:
             failed.append(f"the reply shows machine words: {', '.join(words)}")
         self.failed.extend(f"turn {self.number}: {sentence}" for sentence in failed)
 
+    def _turn(self, chat: Chat, step: Step, text: str, message: str) -> ClaudeRun:
+        """Send the text, and check the reply to the message of the learner, if there is one."""
+        before = self.product.read_facts(self.folder)
+        run = chat.send(text)
+        self.turns.append(Turn(message, run))
+        self._teacher(run)
+        if TEACHER_MODEL not in run.models:
+            raise _Broken("invalid", f"the teacher model is not in: {', '.join(run.models)}")
+        self._check(step, run, before)
+        return run
+
+    def _opener(self, chat: Chat, step: Step) -> None:
+        """Start an opener run, which has its own rules and is no first reply of the chat."""
+        self.number += 1
+        run = self._turn(chat, step, self.product.opener_input(), "")
+        failed = opener_failures(run.text)
+        self.failed.extend(f"turn {self.number}: {sentence}" for sentence in failed)
+        self.failed.extend(turn_failures([run], [None], first=self.number))
+
     def _chat(self, chat: Chat, steps: list[Step]) -> None:
         runs: list[ClaudeRun] = []
         tools: list[str | None] = []
-        first = self.number + 1
-        for step in steps:
-            if step.event:
-                # `compact` is the one event inside a chat that a product can do.
-                self.turns.append(step.event)
-                self._teacher(chat.compact())
-                continue
-            self.number += 1
-            message = step.say or self._write(step.write or "")
-            before = self.product.read_facts(self.folder)
-            run = chat.send(message)
-            self.turns.append(Turn(message, run))
-            self._teacher(run)
-            if TEACHER_MODEL not in run.models:
-                raise _Broken("invalid", f"the teacher model is not in: {', '.join(run.models)}")
-            self._check(step, run, before)
-            runs.append(run)
-            tools.append(step.tool)
-        self.failed.extend(turn_failures(runs, tools, first=first))
+        with ExitStack() as held:
+            for step in steps:
+                if step.told:
+                    self.product.tell_opener(self.folder, step.told)
+                    self.turns.append(f'the teacher wrote first in another chat: "{step.told}"')
+                    continue
+                if step.event:
+                    self.turns.append(step.event)
+                match step.event:
+                    case "opener":
+                        self._opener(chat, step)
+                    case "locked_memory":
+                        held.enter_context(self.product.locked(self.folder))
+                    case "compact":
+                        self._teacher(chat.compact())
+                    case _:
+                        self.number += 1
+                        message = step.say or self._write(step.write or "")
+                        runs.append(self._turn(chat, step, message, message))
+                        tools.append(step.tool)
+        # An opener run is the first turn of its chat, so the messages have the last numbers.
+        self.failed.extend(turn_failures(runs, tools, first=self.number - len(runs) + 1))
 
     def play(self) -> None:
         """Run each chat, with the money that the judge and the learner leave for the teacher."""
@@ -406,7 +424,6 @@ def flow_job(
     """Make the job of one flow: each turn with its free checks, then one call of the judge."""
     flow = loaded.flow
     text_hash, case_hash = product.text_hash(), result_hash(loaded.hash)
-    needs = ", ".join(dict.fromkeys(step.event for step in flow.steps if step.event in _NO_EVENT))
 
     def start(reserve: float) -> LedgerLine:
         with TemporaryDirectory() as name:
@@ -464,7 +481,7 @@ def flow_job(
                 host_version=play.host_version,
             )
 
-    return Job("flow", flow.name, product.name, start, text_hash, case_hash, needs=needs)
+    return Job("flow", flow.name, product.name, start, text_hash, case_hash)
 
 
 def closed_window_jobs(product: OldProduct) -> list[Job]:

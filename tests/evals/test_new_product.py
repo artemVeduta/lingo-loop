@@ -15,13 +15,23 @@ from mcp import Client, types
 from mcp.client.stdio import StdioServerParameters
 
 from evals.__main__ import main
-from evals.case_file import Case, Checks, FoundMessage, History, PastMistake
+from evals.case_file import (
+    Case,
+    Checks,
+    FoundMessage,
+    History,
+    PastMistake,
+    PastRightUse,
+    PastStory,
+)
 from evals.ledger import Ledger
 from evals.products.contract import StoredMessage, StoredMistake
 from evals.products.new import NewProduct
 from evals.settings import EVALS, TEACHER_MODEL
+from lingo_loop.hook import run_hook
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import (
+    CANNOT_KEEP,
     Fact,
     HostEvent,
     Level,
@@ -67,6 +77,36 @@ HISTORY = History(
         )
     ],
 )
+
+TASK = "Offer the client a call: write that message in two sentences."
+STORY = "The landlord did not answer the letter about the broken heater."
+IN_BOT = History(
+    in_bot=True,
+    native_language="es",
+    level="B1",
+    open_task=TASK,
+    story=PastStory(days_ago=6, text=STORY),
+    mistakes=[
+        PastMistake(
+            days_ago=60,
+            sentence="I am agree with this plan.",
+            quote="am agree",
+            better="agree",
+            tag="verb_form",
+            pattern="be-with-agree",
+            explanation="It is a verb.",
+        )
+    ],
+    right_uses=[
+        PastRightUse(
+            days_ago=1,
+            sentence="I agree with your idea about the price.",
+            quote="I agree with your idea",
+            item="be-with-agree",
+        )
+    ],
+)
+BOT = Path("home/.orca/bots/english-teacher")
 
 
 @pytest.fixture(autouse=True)
@@ -284,3 +324,92 @@ def test_run_new_writes_one_line(tmp_path: Path):  # r150
     assert (line.name, line.product, line.result) == ("new-learner-hi", "new", "green")
     assert line.text_hash == NewProduct().text_hash() and len(line.text_hash) == 64
     assert not line.guard and line.models == [TEACHER_MODEL, "judge"]
+
+
+def bot_hook(folder: Path, event: str, chat: str, **fields: str) -> str:
+    raw = json.dumps({"session_id": chat, "prompt_id": "p", **fields})
+    return run_hook(event, "orca", LearnerFolder(folder / "learner"), raw)
+
+
+def test_a_bot_folder_is_made(tmp_path: Path, fake: Path):
+    # The folder of `claude` is on each `PATH`, as the real Orca can be.
+    real = fake / "orca-ide"
+    real.write_text(f"#!/bin/sh\ntouch '{fake}/called'\nexit 1\n", encoding="utf-8")
+    real.chmod(0o755)
+    folder = prepared(tmp_path, IN_BOT)
+    bot = folder / BOT
+    assert (bot / "SOUL.md").is_file() and (bot / ".claude/agents/teacher.md").is_file()
+    settings = json.loads((bot / ".claude/settings.local.json").read_text(encoding="utf-8"))
+    commands = [group[0]["hooks"][0]["command"] for group in settings["hooks"].values()]
+    assert len(commands) == 3 and all("--host orca" in command for command in commands)
+    assert str(tmp_path / "home" / ".claude" / "CLAUDE.md") in settings["claudeMdExcludes"]
+    server = json.loads((bot / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["tutor"]
+    assert server["args"][:3] == ["mcp", "--host", "orca"]
+    assert all(Path(root).is_relative_to(folder) for root in server["env"].values())
+    assert set(server["env"]) == set(ROOTS)
+    assert not (fake / "called").exists()
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["case", "fake"]
+
+
+def test_the_chat_of_a_bot(tmp_path: Path, fake: Path):
+    folder = prepared(tmp_path, IN_BOT)
+    assert NewProduct().send(folder, "hi", 0.2).stopped is None
+    cwd, *argv = json.loads((fake / "argv.json").read_text(encoding="utf-8"))
+    assert cwd == str(folder / BOT)
+    assert argv.count("--setting-sources") == 1
+    assert argv[argv.index("--setting-sources") + 1] == "project,local"
+    assert argv[argv.index("--append-system-prompt-file") + 1] == "SOUL.md"
+    assert argv[argv.index("--mcp-config") + 1] == ".mcp.json"
+    assert str(folder) not in (fake / "path").read_text(encoding="utf-8")
+
+
+def test_the_history_of_the_bot(tmp_path: Path):
+    folder = prepared(tmp_path, IN_BOT)
+    facts = NewProduct().read_facts(folder)
+    assert [message.text for message in facts.messages] == [
+        "I am agree with this plan.",
+        STORY,
+        "I agree with your idea about the price.",
+    ]
+    assert facts.right_uses == ["I agree with your idea"]
+    assert rows(folder, "SELECT kind, text FROM facts") == [("story", STORY)]
+    assert rows(folder, "SELECT 1 FROM settings WHERE name = 'bot_notice'") == []
+    state = bot_hook(folder, "start", "first")
+    assert TASK in state.split("LAST EXCHANGE\n")[1].split("\nABOUT THE LEARNER")[0]
+    assert f"STORIES\n- {STORY}" in state
+    assert "Bot notice, one time" in state and "LAST OPENER" not in state
+
+
+def test_a_told_opener_waits_for_its_answer(tmp_path: Path):
+    folder = prepared(tmp_path, IN_BOT)
+    NewProduct().tell_opener(folder, "How did your demo go?")
+    openers = rows(folder, "SELECT text FROM teacher_texts WHERE kind = 'opener'")
+    assert openers == [("How did your demo go?",)]
+    (line, *_) = bot_hook(folder, "start", "new").split("LAST OPENER\n")[1].splitlines()
+    assert line.endswith(": How did your demo go?")
+    assert rows(folder, "SELECT 1 FROM settings WHERE name = 'bot_notice'") == []
+
+
+def test_the_input_of_an_opener_run(tmp_path: Path):
+    folder = prepared(tmp_path, IN_BOT)
+    before = NewProduct().read_facts(folder).messages
+    state = bot_hook(folder, "message", "timer", prompt=NewProduct().opener_input())
+    assert state.startswith("LEARNER STATE")
+    assert rows(folder, "SELECT turn FROM chats WHERE host_chat_id = 'timer'") == [("opener",)]
+    assert NewProduct().read_facts(folder).messages == before
+
+
+def test_the_lock_of_the_memory(tmp_path: Path):
+    folder = prepared(tmp_path, IN_BOT)
+    product = NewProduct()
+    before = product.read_facts(folder)
+    with product.locked(folder):
+        assert bot_hook(folder, "start", "c").startswith("LEARNER STATE")
+        assert bot_hook(folder, "message", "c", prompt="Hi, I'm back.") == CANNOT_KEEP
+        assert product.read_facts(folder) == before
+    assert bot_hook(folder, "message", "c", prompt="Hi again.").startswith("LEARNER STATE")
+    assert product.read_facts(folder).messages[-1] == StoredMessage("Hi again.", "unchecked")
+    with pytest.raises(KeyboardInterrupt), product.locked(folder):
+        raise KeyboardInterrupt
+    bot_hook(folder, "message", "d", prompt="Me again.")
+    assert product.read_facts(folder).messages[-1] == StoredMessage("Me again.", "unchecked")

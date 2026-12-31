@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from evals import EvalError
 from evals.case_file import Case, History, load_case, load_yaml, shared_questions
 from evals.claude_code import ClaudeRun, Runner, clean_env, run_claude
-from evals.flow_file import Event, Flow, Turn
+from evals.flow_file import Flow, Turn
 from evals.settings import EVALS, JUDGE_MODEL, JUDGE_SECONDS, JUDGE_USD
 
 JUDGE_TEXT = """\
@@ -148,21 +148,22 @@ def ask_judge(case: Case, reply: str, *, run: Runner = run_claude) -> Verdict:
     return _ask(prompt, len(questions), run)
 
 
-def _numbered_chat(turns: list[Turn | Event]) -> list[dict[str, str]]:
+def _numbered_chat(turns: list[Turn | str]) -> list[dict[str, str]]:
     """Give the chat of a flow, where the number of a message counts no event."""
     chat: list[dict[str, str]] = []
     number = 0
     for turn in turns:
         if isinstance(turn, Turn):
             number += 1
-            chat.append({f"learner {number}": turn.message})
+            if turn.message:
+                chat.append({f"learner {number}": turn.message})
             chat.append({f"teacher {number}": turn.run.text})
         else:
             chat.append({"event": turn})
     return chat
 
 
-def ask_flow_judge(flow: Flow, turns: list[Turn | Event], *, run: Runner = run_claude) -> Verdict:
+def ask_flow_judge(flow: Flow, turns: list[Turn | str], *, run: Runner = run_claude) -> Verdict:
     """Judge the complete chat of a flow with the questions of its sheet."""
     chat = _numbered_chat(turns)
     prompt = judge_input(flow.situation, flow.history, chat, flow.questions)

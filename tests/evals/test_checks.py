@@ -5,9 +5,16 @@ from pathlib import Path
 import pytest
 
 from evals.case_file import Checks, PhraseCount
-from evals.checks import failed_checks, leaked_ids, machine_words, turn_failures
+from evals.checks import (
+    failed_checks,
+    leaked_ids,
+    machine_words,
+    opener_failures,
+    turn_failures,
+)
 from evals.claude_code import ClaudeRun, ToolCall, parse_stream
 from evals.products.contract import StoredFacts, StoredMessage, StoredMistake
+from lingo_loop.memory.numbers import OPENER_WORDS
 from lingo_loop.teaching import TEACHER
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -178,3 +185,13 @@ def test_a_forgotten_message_is_not_kept():
     stored = replace(EMPTY, messages=[StoredMessage("So my neighbour sang.", "checked")])
     assert run(checks, after=stored) == []
     assert run(checks, after=EMPTY) == ['the message with "my neighbour" is not stored']
+
+
+def test_an_opener_is_short_and_has_one_question():
+    words = "word " * (OPENER_WORDS - 1)
+    assert opener_failures(f"{words}what?") == []
+    assert opener_failures(f"{words}and what?") == [
+        "the opener has 51 words, but the maximum is 50"
+    ]
+    assert opener_failures("Who? What?") == ["the opener has 2 question marks, but the rule is 1"]
+    assert opener_failures("NO_REPLY") == ["the opener has 0 question marks, but the rule is 1"]
