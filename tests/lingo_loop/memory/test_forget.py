@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import CANNOT_KEEP, ForgetCall, HostEvent, MemoryUnavailable, RememberCall
 from lingo_loop.memory.database import copy_memory
+from lingo_loop.memory.text_filter import fingerprint
 
 from .conftest import insert, memory_at, rows, take
 
@@ -111,6 +112,21 @@ def test_a_forgotten_message_stays_empty() -> None:
     take(NOON, "message", STORY, message_id="story")
 
     assert rows("SELECT text, state FROM messages ORDER BY id LIMIT 1") == [("", "forgotten")]
+
+
+def test_a_forgotten_message_keeps_a_fingerprint() -> None:
+    long, short = "I has a very old red bicycle", "I has a trumpet now"
+    take(MORNING, "message", long)
+    take(MORNING, "message", short)
+    take(NOON, "message", YES, chat="2")
+
+    forget(messages=[long, short], yes="forget it")
+
+    assert rows("SELECT text, state, fingerprint FROM messages ORDER BY id LIMIT 2") == [
+        ("", "forgotten", fingerprint(long)),
+        ("", "forgotten", None),
+    ]
+    assert fingerprint(long) is not None
 
 
 @pytest.mark.parametrize("yes", ["yes forget it", "", "n", "👍", " ", "!"])

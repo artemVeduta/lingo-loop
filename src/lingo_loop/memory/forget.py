@@ -11,6 +11,7 @@ from lingo_loop.memory.calls import ForgetCall
 from lingo_loop.memory.database import clean, delete_copies, open_cleanup, reading, write
 from lingo_loop.memory.names import by_first_words, by_text, holds, same_text, word_key
 from lingo_loop.memory.numbers import NAME_WORDS
+from lingo_loop.memory.text_filter import fingerprint
 
 _NOTHING = "Nothing is removed."
 _NO_YES = f"{_NOTHING} The newest message of the learner does not have these words of yes."
@@ -109,7 +110,10 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
 
 def _delete(db: sqlite3.Connection, found: _Found) -> None:
     messages = [(row,) for row, _, _ in found.messages]
-    db.executemany("UPDATE messages SET text = '', state = 'forgotten' WHERE id = ?", messages)
+    db.executemany(
+        "UPDATE messages SET text = '', state = 'forgotten', fingerprint = ? WHERE id = ?",
+        [(fingerprint(text), row) for row, _, text in found.messages],
+    )
     db.executemany("DELETE FROM levels WHERE message_id = ?", messages)
     db.executemany("DELETE FROM uses WHERE id = ?", [(use,) for use in found.uses])
     db.executemany("DELETE FROM facts WHERE id = ?", [(fact,) for fact in found.facts])

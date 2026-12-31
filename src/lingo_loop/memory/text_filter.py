@@ -1,12 +1,19 @@
-"""The one filter for secrets and pastes, which runs before a save of a new message."""
+"""The one filter for secrets and pastes, and the words and the fingerprint of a filtered text."""
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections.abc import Callable
 from itertools import groupby
 
-from lingo_loop.memory.numbers import MACHINE_LINES, PASTE_LINES, SECRET_CHARACTERS
+from lingo_loop.memory.names import same_text
+from lingo_loop.memory.numbers import (
+    IMPORT_WORDS,
+    MACHINE_LINES,
+    PASTE_LINES,
+    SECRET_CHARACTERS,
+)
 
 REMOVED = "[removed]"
 
@@ -84,3 +91,15 @@ def clean_text(text: str) -> str:
     text = _URL_USER.sub(REMOVED, "\n".join(lines))
     text = _NAMED_SECRET.sub(_named, _KNOWN_SECRET.sub(REMOVED, text))
     return _MARKS.sub(REMOVED, _TOKEN.sub(_token, text))
+
+
+def word_count(text: str) -> int:
+    """Count the words of a filtered text, where the mark `[removed]` is no word."""
+    return len(same_text(text.replace(REMOVED, " ")).split())
+
+
+def fingerprint(text: str) -> str | None:
+    """Give the SHA-256 of the compare form of a filtered text, or `None` for a short text."""
+    if word_count(text) < IMPORT_WORDS:
+        return None
+    return hashlib.sha256(same_text(text).encode()).hexdigest()

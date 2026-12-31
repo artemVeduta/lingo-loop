@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from lingo_loop.memory.text_filter import REMOVED, clean_text
+from lingo_loop.memory.text_filter import REMOVED, clean_text, fingerprint, word_count
 
 
 @pytest.mark.parametrize(
@@ -119,3 +119,15 @@ def test_a_long_text_is_fast(unit: str) -> None:
         began = time.perf_counter()
         clean_text(text)
         assert time.perf_counter() - began < 0.5
+
+
+def test_word_count() -> None:
+    assert word_count("I has [removed] a - trumpet!") == 4
+
+
+def test_fingerprint() -> None:
+    assert fingerprint("I has a trumpet now") is None
+    first = fingerprint("I has a very old red bicycle")
+    assert first == fingerprint("i has a very OLD, red bicycle!")
+    assert first is not None and len(first) == 64
+    assert not any(word in first for word in ("has", "very", "old", "red", "bicycle"))
