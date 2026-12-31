@@ -4,8 +4,9 @@
 
 - **Update**: [The one teacher](/specifications/one-teacher.md) names `folders.py` and
   `commands/plan.py`, the variables of a tool server, and the line ends of the old files on Windows.
-- **Update**: [Evals](/evals/index.md) has the new money limit of 28 USD, and names the operations of a flow, the assumed cost of a judge
-  call, and all results that a change of a shared question makes stale.
+- **Update**: [Evals](/evals/index.md) has the new money limit of 28 USD, and names the operations
+  of a flow, the assumed cost of a judge call, and all results that a change of a shared question
+  makes stale.
 - **Update**: [Troubleshooting](/troubleshooting.md) has the words that the teacher says for an app
   that it cannot open.
 - **Update**: [Privacy](/privacy.md) names the variables that move a profile, and says what to remove
