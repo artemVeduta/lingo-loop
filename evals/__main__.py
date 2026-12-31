@@ -1,4 +1,4 @@
-"""The commands of the evals: `run`, `final`, `judge-check` and `report`."""
+"""The commands of the evals: `run`, `final`, `pairs`, `judge-check` and `report`."""
 
 import argparse
 import signal
@@ -29,6 +29,7 @@ from evals.harness import (
 from evals.judge import ask_flow_judge, ask_judge, result_hash
 from evals.learner import write_message
 from evals.ledger import DECIDED, Kind, Ledger, LedgerLine, estimate, is_stale
+from evals.pairs import write_pairs
 from evals.products.contract import ChatProduct, Product
 from evals.products.new import NewProduct
 from evals.products.old import OldProduct
@@ -50,6 +51,8 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     )
     final = commands.add_parser("final", help="run the final check of the new teacher (paid)")
     final.add_argument("names", nargs="*", metavar="NAME")
+    pairs = commands.add_parser("pairs", help="write unlabelled pairs of replies (free)")
+    pairs.add_argument("folder", type=Path, metavar="FOLDER")
     commands.add_parser("judge-check", help="check the judge with the labelled replies (paid)")
     commands.add_parser("report", help="show the results and the money (free)")
     args = parser.parse_args(argv)
@@ -197,6 +200,12 @@ def _final(
     return 0 if green else 1
 
 
+def _pairs(folder: Path, product: Product, evals: Path) -> int:
+    for path in write_pairs(load_cases(evals), product.text_hash(), folder, evals=evals):
+        print(path)
+    return 0
+
+
 def _judge_check(ledger: Ledger, judge: Judge, evals: Path) -> int:
     line = judge_check(ledger, judge=judge, evals=evals)
     print(_text(line, set()))
@@ -281,6 +290,8 @@ def main(
         if args.command == "final":
             new = cast(ChatProduct, products["new"])
             return _final(args.names, ledger, new, judge, flow_judge, learner, evals)
+        if args.command == "pairs":
+            return _pairs(args.folder, products["new"], evals)
         if args.command == "judge-check":
             return _judge_check(ledger, judge, evals)
         return _report(ledger, products, evals)
