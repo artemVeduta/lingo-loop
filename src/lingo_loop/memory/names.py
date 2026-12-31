@@ -9,7 +9,10 @@ from collections.abc import Iterable
 from lingo_loop.memory import numbers
 
 _NOT_IN_KEY = re.compile(r"[\W_]+")
-_SENTENCE_END = re.compile(r"(?<=[.!?…])\s+")
+# The full stop of a title, such as "Mr.", ends no sentence.
+_SENTENCE_END = re.compile(
+    r"(?<=[.!?…])(?<!\bMr\.)(?<!\bMrs\.)(?<!\bMs\.)(?<!\bDr\.)\s+", re.IGNORECASE
+)
 _APOSTROPHES = str.maketrans(dict.fromkeys("’‘ʼ′`´", "'"))
 _LOOSE_APOSTROPHE = re.compile(r"(?<![^\W_])'|'(?![^\W_])")
 _ARTICLES = ("to", "a", "an", "the")
@@ -71,20 +74,16 @@ def holds(form: str, part: str) -> bool:
 
 
 def sentence_with(text: str, quote: str) -> str:
-    """Give the sentence of the text that has the quote, else the quote, on one line."""
+    """Give the only sentence of the text that has the quote, else the quote, on one line."""
     form = same_text(quote)
-    found = next(
-        (
-            sentence
-            for line in text.splitlines()
-            for sentence in _SENTENCE_END.split(line)
-            if holds(same_text(sentence), form)
-        ),
-        None,
-    )
-    shown = " ".join((found or "").split())
-    if shown and len(shown) <= numbers.SENTENCE_CHARACTERS:
-        return shown
+    found = [
+        " ".join(sentence.split())
+        for line in text.splitlines()
+        for sentence in _SENTENCE_END.split(line)
+        if holds(same_text(sentence), form)
+    ]
+    if len(found) == 1 and len(found[0]) <= numbers.SENTENCE_CHARACTERS:
+        return found[0]
     return " ".join(quote.split())[: numbers.SENTENCE_CHARACTERS]
 
 

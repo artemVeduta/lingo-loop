@@ -57,6 +57,14 @@ def test_language_name() -> None:
         ("Hello there\nI am  agree with you\nBye", "i am agree", "I am agree with you"),
         ("I am here. You are there.", "here. You", "here. You"),
         ("No such words here.", "I am\nagree", "I am agree"),
+        (
+            "Yesterday Mr. Smith are late again.",
+            "Smith are late",
+            "Yesterday Mr. Smith are late again.",
+        ),
+        ("hi. mrs. Smith are here. Bye.", "Smith are here", "mrs. Smith are here."),
+        ("The life of a sailor is hard. I like the life in London.", "the life", "the life"),
+        ("I am agree that I am agree. Bye.", "I am agree", "I am agree that I am agree."),
     ],
 )
 def test_sentence_with(text: str, quote: str, sentence: str) -> None:
