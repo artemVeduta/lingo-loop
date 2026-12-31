@@ -23,6 +23,7 @@ An Open Knowledge Format (OKF) v0.1 bundle. Lifecycle policy:
 - [Installer](/installer/index.md) - source-backed, privacy-preserving host setup that detects, plans, applies, and verifies per provider
 - [Engine](/engine/index.md) - pure, golden-tested core decision logic: contracts, lifecycle, SRS, scoring, learning modes, progress
 - [CLI](/cli/index.md) - the single `tutor` Click entrypoint that user-facing skills shell out to
+- [Evals](/evals/index.md) - quality measurement of a language lesson, with a money limit and a public cost ledger
 
 ## Guides
 

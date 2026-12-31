@@ -1,0 +1,192 @@
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+
+from evals.__main__ import main
+from evals.judge import judge_hash, labelled_hash
+from evals.ledger import Ledger, LedgerLine
+from tests.evals.test_harness import FLOWS, StubJudge, StubProduct
+
+SECRET = "Secret sentence."
+
+
+def write_case(folder: Path, name: str, message: str = "m") -> None:
+    folder.mkdir(exist_ok=True)
+    text = (
+        f"name: {name}\nsituation: s\nhistory: {{}}\nmessage: {message}\n"
+        "checks: {}\nquestions: [q]\n"
+    )
+    (folder / f"{name}.yaml").write_text(text, encoding="utf-8")
+
+
+def add_line(evals: Path, **changes: object) -> None:
+    fields: dict[str, object] = {
+        "date": datetime.now(UTC),
+        "kind": "judge",
+        "name": "labelled-replies",
+        "product": "judge",
+        "text_hash": judge_hash(),
+        "case_hash": labelled_hash(evals),
+        "models": [],
+        "host_version": "",
+        "runs": 0,
+        "result": "green",
+        "usd": 0.0,
+    }
+    Ledger(evals / "ledger.jsonl").append(LedgerLine.model_validate(fields | changes))
+
+
+class Stubs:
+    def __init__(self, evals: Path) -> None:
+        self.evals = evals
+        self.product = StubProduct()
+        self.judge = StubJudge(True, True)
+
+    def __call__(self, *argv: str) -> int:
+        return main(list(argv), evals=self.evals, product=self.product, judge=self.judge)  # type: ignore[arg-type]
+
+
+@pytest.fixture
+def evals(tmp_path: Path) -> Stubs:
+    return Stubs(tmp_path)
+
+
+def names(evals: Path) -> list[str]:
+    return [line.name for line in Ledger(evals / "ledger.jsonl").lines()]
+
+
+def test_run_prints_each_line_and_the_money(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "cases", "park")
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "park") == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "park old green 0.22 USD: guard: the old product passes",
+        "spent 0.22 of 25.00 USD",
+    ]
+
+
+def test_red_result_is_exit_0_and_a_stop_is_exit_1(evals: Stubs):
+    write_case(evals.evals / "cases", "park")
+    add_line(evals.evals)
+    evals.judge = StubJudge(False, True)
+    assert evals("run", "--product", "old", "park") == 0
+    evals.judge = StubJudge(problem="broken")
+    assert evals("run", "--product", "old", "park") == 1
+
+
+def test_run_refuses_an_untrusted_judge(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "cases", "park")
+    assert evals("run", "--product", "old", "--baseline") == 1
+    assert "`judge-check`" in capsys.readouterr().err
+    assert evals.product.sent == [] and names(evals.evals) == []
+
+
+def test_run_refuses_the_name_of_an_unseen_case(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "unseen", "hidden")
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "hidden") == 1
+    assert "`--baseline`" in capsys.readouterr().err
+    assert evals.product.sent == []
+
+
+def test_run_refuses_an_unknown_name(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "nothing") == 1
+    assert "nothing" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("argv", [[], ["park", "--baseline"]])
+def test_run_needs_names_or_baseline(evals: Stubs, argv: list[str]):
+    with pytest.raises(SystemExit):
+        evals("run", "--product", "old", *argv)
+
+
+def test_unseen_case_prints_only_name_and_result(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "unseen", "hidden", SECRET)
+    add_line(evals.evals)
+    evals.judge = StubJudge(False, True)
+    assert evals("run", "--product", "old", "--baseline") == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0] == "hidden red"
+    add_line(evals.evals, kind="flow", name="x", usd=24.9)
+    write_case(evals.evals / "unseen", "other", SECRET)
+    assert evals("run", "--product", "old", "--baseline") == 1
+    assert "not proved: other" in capsys.readouterr().out.splitlines()
+
+
+def test_bad_unseen_file_shows_no_text(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "unseen", "hidden", f"[{SECRET}]")
+    assert evals("report") == 1
+    assert capsys.readouterr().err == "hidden.yaml: not a valid case file\n"
+
+
+def test_baseline_leaves_out_a_case_with_a_current_result(evals: Stubs):
+    for name in ("done", "old-text", "broken"):
+        write_case(evals.evals / "cases", name)
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "done") == 0
+    hashes = Ledger(evals.evals / "ledger.jsonl").lines()[-1]
+    case = {"kind": "case", "product": "old", "usd": 0.0}
+    add_line(evals.evals, **case, name="old-text", text_hash="before", case_hash=hashes.case_hash)
+    add_line(evals.evals, **case, name="broken", result="invalid", text_hash="text")
+    before = len(names(evals.evals))
+    assert evals("run", "--product", "old", "--baseline") == 0
+    assert names(evals.evals)[before:] == ["broken", "old-text", *FLOWS]
+
+
+def test_report_shows_an_old_result_as_stale(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    write_case(evals.evals / "cases", "reacts-to-story")
+    write_case(evals.evals / "cases", "fresh")
+    add_line(evals.evals, kind="case", name="reacts-to-story", product="old", text_hash="before")
+    assert evals("report") == 0
+    out = capsys.readouterr().out.splitlines()
+    assert "reacts-to-story old stale" in out  # r141
+    assert "fresh old not run" in out
+    assert "mistake-returns old not run" in out
+    assert "judge: not trusted" in out
+
+
+@pytest.mark.parametrize(
+    ("changes", "state"),
+    [({"guard": True}, "guard"), ({}, "green"), ({"result": "stopped"}, "stopped")],
+)
+def test_report_shows_the_state(
+    evals: Stubs, capsys: pytest.CaptureFixture[str], changes: dict[str, object], state: str
+):
+    add_line(evals.evals)
+    add_line(
+        evals.evals,
+        **{"kind": "flow", "name": "mistake-returns", "product": "old"},
+        text_hash="text",
+        case_hash="",
+        **changes,
+    )
+    assert evals("report") == 0
+    out = capsys.readouterr().out.splitlines()
+    assert f"mistake-returns old {state}" in out and "judge: trusted" in out
+
+
+def test_report_shows_spent_left_and_estimate(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    assert evals("report") == 0
+    out = capsys.readouterr().out
+    assert "spent 0.00 of 25.00 USD\nleft 25.00 USD\n" in out
+    assert "red baseline: 12 runs x 0.130 USD = 1.56 USD" in out
+    assert "total 17.36 USD" in out and "the owner decides" not in out
+    add_line(evals.evals, kind="flow", name="x", runs=1, usd=3.0)
+    evals("report")
+    assert "the owner decides" in capsys.readouterr().out
+
+
+def test_judge_check_with_no_labels_is_red(evals: Stubs, capsys: pytest.CaptureFixture[str]):
+    assert evals("judge-check") == 1
+    assert capsys.readouterr().out.splitlines() == [
+        "labelled-replies judge red 0.00 USD",
+        "spent 0.00 of 25.00 USD",
+    ]
+
+
+def test_empty_folders_run_the_free_flows(evals: Stubs):
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "--baseline") == 0
+    assert names(evals.evals)[1:] == FLOWS

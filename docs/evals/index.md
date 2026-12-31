@@ -1,0 +1,72 @@
+# Evals
+
+This subsystem measures the quality of a language lesson. It gives proof that a teacher does
+what a case asks, on an invented learner and invented sentences. It is outside the wheel.
+
+A case is one message of a learner, with an invented history, free checks that code decides,
+and yes-or-no questions that a judge model answers. The judge runs only after the free
+checks pass. A flow is a result that spans more than one message.
+
+## Commands
+
+Start each one with `uv run python -m evals`.
+
+- `run --product old NAME...` - run the named cases (paid).
+- `run --product old --baseline` - run each case with no current `green` or `red` result, and
+  the flows that cost nothing (paid). This is the only way to run an unseen case.
+- `judge-check` - let the judge decide each labelled reply (paid). `run` starts no job until
+  the newest check is `green` for the current judge and labels.
+- `report` - show each state, the trust of the judge, the money and the price estimate
+  (free).
+
+## Homes
+
+- `evals/harness.py` - the jobs, the money rule and the check of the judge.
+- `evals/__main__.py` - the commands.
+- `evals/settings.py` - models, limits and paths.
+- `evals/case_file.py`, `evals/checks.py`, `evals/judge.py` - the case form, the free checks
+  and the judge.
+- `evals/claude_code.py` - the one part that starts Claude Code.
+- `evals/products/` - one adapter for each product.
+- `evals/ledger.py`, `evals/ledger.jsonl` - the public cost ledger.
+- `evals/saved_reply.py` - the reply files, with private data replaced.
+- `evals/cases/`, `evals/replies/`, `evals/labelled/` - cases, saved replies and labelled
+  replies.
+- `evals/unseen/` - the unseen cases and their replies.
+- `evals/runs/` - the raw output of each run. Git ignores it, and it can hold private text.
+
+## Operations of a product
+
+The evals see a teacher through three operations (`evals/products/contract.py`):
+
+- prepare a learner folder from an invented history;
+- send one message of the learner;
+- read the stored facts.
+
+The stored facts have this shape:
+
+- messages: text and state;
+- mistakes: quote, better form, and pattern or tag;
+- right uses, words, facts and offers: lists of text;
+- levels: name to level.
+
+## Money
+
+All paid runs together stay inside 25 USD. Each result adds one line to the ledger. A job
+starts only when its reserve fits in the open money. A run that breaks, or that reports no
+cost, counts the most that it could cost. The ledger never shows less than the real spend.
+
+## Unseen cases
+
+An unseen case shows if work on the lesson text also helps a case that nobody worked on. Do
+not open the folder or print text from it. A command shows only its name and its result. Its
+ledger note holds no text of the case or of the reply.
+
+## States
+
+- `green`, `red` - the reply passes or fails the checks and the judge.
+- `guard` - the old product passes the case. The case then guards against a loss.
+- `stale` - the lesson text or the case changed after the result.
+- `invalid` - the run does not count, because of a denied tool call or a bad judge answer.
+- `stopped` - the run did not end, for example at a time limit or an interrupt.
+- `not run` - the ledger has no result.

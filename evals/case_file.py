@@ -80,10 +80,17 @@ def load_yaml[Model: BaseModel](data: bytes, file_name: str, model: type[Model])
 def load_case(path: Path) -> LoadedCase:
     """Read one case file, whose stem must be the case name."""
     data = path.read_bytes()
-    case = load_yaml(data, path.name, Case)
-    if case.name != path.stem:
-        raise EvalError(f"{path.name}: the case name is {case.name!r}, not the file name")
-    return LoadedCase(case, hashlib.sha256(data).hexdigest(), path.parent.name == "unseen")
+    unseen = path.parent.name == "unseen"
+    try:
+        case = load_yaml(data, path.name, Case)
+        if case.name != path.stem:
+            raise EvalError(f"{path.name}: the case name is {case.name!r}, not the file name")
+    except EvalError:
+        if unseen:
+            # The error quotes the file, and the text of an unseen case is never printed.
+            raise EvalError(f"{path.name}: not a valid case file") from None
+        raise
+    return LoadedCase(case, hashlib.sha256(data).hexdigest(), unseen)
 
 
 def load_cases(evals: Path = EVALS) -> list[LoadedCase]:

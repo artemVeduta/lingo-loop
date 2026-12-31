@@ -41,6 +41,7 @@ class Verdict:
     usd: float | None
     models: list[str]
     problem: str | None
+    host_version: str = ""
 
     @property
     def green(self) -> bool:
@@ -119,7 +120,7 @@ def ask_judge(case: Case, reply: str, *, run: Runner = run_claude) -> Verdict:
         answers, problem = _read_answers(result, len(questions_of(case))), None
     except ValueError as error:
         answers, problem = [], str(error)
-    return Verdict(answers, result.usd, result.models, problem)
+    return Verdict(answers, result.usd, result.models, problem, result.host_version)
 
 
 def load_labelled(evals: Path = EVALS) -> list[Labelled]:

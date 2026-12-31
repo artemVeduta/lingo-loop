@@ -1,5 +1,10 @@
 # Bundle change log
 
+## 2026-12-31
+
+- **Creation**: Added the [Evals index](/evals/index.md) for the new `evals/` package, which
+  measures the quality of a language lesson.
+
 ## 2026-12-30
 
 - **Creation**: Added [Documentation store rules for agents](/agents/documentation-store.md) and
