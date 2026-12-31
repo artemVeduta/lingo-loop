@@ -348,6 +348,18 @@ def test_learned_stays_until_the_next_day_with_a_message(later: str | None, show
     assert bool(entries(_state(_on("03-20")), "LEARNED")) is shown
 
 
+def test_a_mistake_on_the_day_of_learned_brings_the_item_back() -> None:
+    item = add_item("word", "deadline", "deadline", created_day="2026-02-01")
+    _right_on(item, "02-02", "02-09", "02-16")
+    add_right(said("02-09"), item, "a second use")
+    _wrong_on(item, "02-16")
+
+    state = _state(_on("02-17"))
+
+    assert entries(state, "LEARNED") == []
+    assert _keys(entries(state, "BRING BACK")) == ["deadline"]
+
+
 def test_open_has_no_due_and_no_learned_pattern() -> None:
     due = add_item("pattern", "article-first-mention", "a label")
     _wrong_on(due, "02-20")

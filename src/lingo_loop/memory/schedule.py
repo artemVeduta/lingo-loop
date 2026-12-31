@@ -31,15 +31,18 @@ def standing(
     for day, uses in sorted(days.items()):
         if all(uses):
             step = min(step + 1, len(steps) - 1)
+            counted[day] = uses
+            if learned_on is None and _is_learned(counted, day):
+                learned_on = day
         else:
             step = 0
-            if learned_on is not None:
+            # The right uses of a day with a wrong use all came before the mistake (m25).
+            before = [right for right in uses if right]
+            if learned_on or (before and _is_learned({**counted, day: before}, day)):
                 learned_on = None
                 counted.clear()
+            counted[day] = uses
         next_day = day + timedelta(days=steps[step])
-        counted[day] = uses
-        if learned_on is None and _is_learned(counted, day):
-            learned_on = day
     return Standing(None if learned_on else next_day, learned_on)
 
 

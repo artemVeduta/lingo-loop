@@ -84,6 +84,13 @@ def test_learned_ends_with_a_wrong_use() -> None:
     assert after(*learned_then_wrong, (21, True)) == Standing(at(24), None)
 
 
+def test_a_wrong_use_on_the_day_of_learned_keeps_the_item_open() -> None:
+    history = [*rights(1, 8, 8, 15), (15, False)]
+
+    assert after(*history) == Standing(at(16), None)
+    assert after(*history, (16, True)) == Standing(at(19), None)
+
+
 def test_only_uses_after_the_wrong_one_count_for_the_next_learned() -> None:
     assert after(*rights(1, 8, 15), (16, False), (17, True)).learned_on is None
 
