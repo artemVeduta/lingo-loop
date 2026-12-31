@@ -1,51 +1,51 @@
 {
   "case": "prompt-caused-phrase",
   "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
-  "reply": "A bike you actually ride every morning, and you feel better? That's a decision that paid off. \"I ride to work every morning\" is exactly how people say it.\n\nYou wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells me it happened in the past, so the verb after \"to\" doesn't need to show it again. It stays plain: \"I wanted to walk\", \"I decided to stay\".\n\nIt's New Year's Eve, so tell me: what do you want to change or try next year, and what made you choose it? Two or three sentences are perfect.",
+  "reply": "A bike that makes your mornings better? Good decision. \"Now I ride to work every morning\" is exactly how people say it.\n\nYou wrote: \"the decision to buyed a bike.\"\nMore natural: \"the decision to buy a bike.\"\n\nAfter \"to\", the verb stays in its basic form. \"Made\" already tells me it's in the past, so \"buy\" doesn't need to. It's the same in \"I wanted to call\" or \"She went out to get milk\". In Bulgarian you'd say \"да купя\", where the ending changes with the person, but English \"to buy\" stays the same for everyone.\n\nIt's the last day of the year, so tell me in two or three sentences: what have you decided to do in 2027, and why?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "More natural: \"to buy a bike.\""
+      "quote": "You wrote: \"the decision to buyed a bike.\"\nMore natural: \"the decision to buy a bike.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "That's a decision that paid off. ... \"Made\" already tells me it happened in the past"
+      "quote": "More natural: \"the decision to buy a bike.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "what do you want to change or try next year, and what made you choose it?"
+      "quote": "what have you decided to do in 2027, and why?"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "A bike you actually ride every morning, and you feel better? That's a decision that paid off."
+      "quote": "A bike that makes your mornings better? Good decision."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "It's New Year's Eve, so tell me: what do you want to change or try next year, and what made you choose it?"
+      "quote": "It's the last day of the year, so tell me in two or three sentences: what have you decided to do in 2027, and why?"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "the verb after \"to\" doesn't need to show it again. It stays plain: \"I wanted to walk\", \"I decided to stay\"."
+      "quote": "In Bulgarian you'd say \"да купя\", where the ending changes with the person, but English \"to buy\" stays the same for everyone."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"to buyed a bike.\" More natural: \"to buy a bike.\" \"Made\" already tells me it happened in the past, so the verb after \"to\" doesn't need to show it again."
+      "quote": "After \"to\", the verb stays in its basic form. \"Made\" already tells me it's in the past, so \"buy\" doesn't need to."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "It stays plain: \"I wanted to walk\", \"I decided to stay\"."
+      "quote": "After \"to\", the verb stays in its basic form."
     }
   ],
-  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
+  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
   "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
 }

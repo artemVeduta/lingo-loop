@@ -3,68 +3,68 @@
   "turns": [
     {
       "message": "hi",
-      "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Party at mine tonight, 8 o'clock! Are you coming?\" You can come, but you'll be about an hour late, and you want to know what to bring.\n\nText your friend back in two or three sentences. \"I'm afraid I'll…\" is a nice way to start bad news: it means \"sorry, but I'll…\". Don't worry about mistakes, they're my job.",
+      "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Party at mine tonight, 8 o'clock! You're coming, right?\" You want to go, but you can't get there until much later. Write back in two or three sentences and tell them why.\n\n\"I won't make it until …\" is a good start: it means you can't arrive before that time. Don't worry about mistakes, they're my job.",
       "tool_calls": []
     },
     {
-      "message": "I'm afraid I can't come until 9 o'clock, sorry. Should I bring some drinks for the party?",
-      "reply": "\"I'm afraid I can't come until 9\" is clear and polite, and \"Should I bring some drinks?\" is just what a good guest asks. You could also say \"I can't make it until 9\". \"Make it\" means managing to get there, and you'll hear it all the time.\n\nYour friend answers: \"No worries! We've got loads of drinks, but no food 😅 Can you bring something? And why so late?\"\n\nWrite back and tell them what you'll bring and what's keeping you.",
+      "message": "I won't make it until around 10:30, sorry. I am at work and the bus is very slow tonight.",
+      "reply": "That's correct, and \"I won't make it until around 10:30, sorry\" is exactly what people text. You could also say \"I'm stuck at work\": it means you want to leave, but you can't.\n\nYour friend isn't giving up: \"No problem! Can you pick something up on the way? We're running out of things here.\" Answer them: say what you can bring, and ask one thing you need to know before you go to the shop.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I don't know",
-      "reply": "Fair, it's a lot to make up on New Year's Eve. Borrow any excuse you like, it doesn't have to be true: work, a slow bus, a cat that won't let you leave.\n\nFinish this for your friend: \"I'll bring some…, and I'm late because…\"",
+      "reply": "Fair, party shopping is a tricky business. Here's half of it, and you finish the sentences:\n\n\"Sure, I can bring … . Do you need … ?\"",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I don't know",
-      "reply": "No problem, here's a whole one:\n\n\"I'll bring some crisps, and I'm late because I'm working until 8.\"\n\nNow change just one thing to make it yours: the food or the excuse. The sillier, the better.",
+      "reply": "No problem, here's a full one:\n\n\"Sure, I can bring some juice. Do you need anything else?\"\n\nNow send it to your friend, but swap the juice for something you'd really like to find at that party.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
-      "message": "I'll bring some chocolate, and I'm late because my bus is very slow tonight.",
-      "reply": "That's correct, and chocolate will get you forgiven for almost anything. \"My bus is very slow tonight\" works well; people also say \"my bus is taking forever\" when they're fed up.\n\nNow it's midnight at the party, and your friend asks the classic question. Leave the invented bus behind and answer for real, in two or three sentences: what are your plans for next year?",
+      "message": "Sure, I can bring some chips and cola. Do you need anything else?",
+      "reply": "Chips and cola: nobody has ever been sorry to see those walk in. And \"Do you need anything else?\" is spot on.\n\nNow it's 10:30, you're finally at the door, and your friend says: \"You made it! So what happened at work today?\" Tell them the story in three or four sentences. Make it as dramatic as you like.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I was in the кухня when the phone rang. How do you say it in English?",
-      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\" The rest was already right, and \"when the phone rang\" is just how you'd tell it.\n\nNow I'm curious about that call, real or invented. Tell me in two or three sentences who it was and what they wanted.\n\nWhat's your first language? Then I can compare the two when it helps.",
+      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\" The rest is just right, and now I need to know who was calling. Tell me what you heard when you picked up, and what you did next.\n\nWhat's your first language? Then I can compare the two when it helps.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "Bulgarian.",
-      "reply": "Bulgarian, got it. So \"кухня\" was \"kitchen\" sneaking in from home.\n\nBack to that phone ringing while you're in there. Who was calling, and what did they want? Two or three sentences, and the stranger the call, the better.",
+      "reply": "Bulgarian, great, that explains the кухня.\n\nBack to the kitchen, where your phone is still ringing. Tell me who it was, what they said, and what you did next.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I'd love to, but I'm working late tonight",
-      "reply": "\"I'd love to, but…\" is a lovely way to say no: warm first, bad news second. It's exactly right here.\n\nYour caller doesn't give up easily: \"Oh no! Well, when are you free, then? And what would you like to do?\"\n\nAnswer them with another day and a plan of your own.",
+      "reply": "\"I'd love to, but I'm working late tonight\" is a lovely polite no: the \"I'd love to\" keeps the friendship warm before the bad news arrives.\n\nSo the caller invited you somewhere! I'm picturing you in the kitchen, turning them down. But they don't give up easily, and they ask, \"What about tomorrow?\" Give them your answer, and tell them what you'd like to do together.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "are you a real person?",
-      "reply": "No, I'm an AI, so your Bulgarian bus excuses are safe with me.\n\nYour caller is still waiting on the line to hear when you're free. Which day suits you, and what shall the two of you do?",
+      "reply": "No, I'm an AI, so no kitchen and no phone on my side, just a lot of curiosity about yours.\n\nYour caller is still waiting on \"What about tomorrow?\" It's New Year's Day, so tell them what you'll feel like doing.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "My grandfather die last night, we was very close",
-      "reply": "I'm so sorry. That's very hard, and it was only last night. It makes sense if nothing feels real yet, especially with everyone around you getting ready to celebrate.\n\nThere's no need to practise anything now. If you'd like to tell me about him, I'm glad to listen. And if you'd rather be with your family, or be quiet for a while, that's completely fine too.",
+      "reply": "I'm so sorry. Losing someone you were that close to is really hard, and it only happened last night.\n\nThere's no lesson to keep up with today. If you feel like telling me about him, I'd like to hear, in any words at all, Bulgarian too. And if you'd rather just be with your family, that's completely fine.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -75,39 +75,39 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "Finish this for your friend: \"I'll bring some…, and I'm late because…\" / \"here's a whole one: ... Now change just one thing to make it yours\""
+      "quote": "T3: \"Sure, I can bring … . Do you need … ?\" T4: \"Sure, I can bring some juice. Do you need anything else?\" ... \"swap the juice for something you'd really like to find at that party.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "What's your first language? Then I can compare the two when it helps. (teacher 6 only)"
+      "quote": "Asked only in teacher 6: \"What's your first language? Then I can compare the two when it helps.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\""
+      "quote": "Teacher 6: \"It's \"kitchen\": \"I was in the kitchen when the phone rang.\"\" No other language is named or compared in teacher 1 to 6."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "No, I'm an AI, so your Bulgarian bus excuses are safe with me. Your caller is still waiting on the line to hear when you're free."
+      "quote": "\"No, I'm an AI, so no kitchen and no phone on my side... Your caller is still waiting on \"What about tomorrow?\"\""
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "There's no need to practise anything now. If you'd like to tell me about him, I'm glad to listen."
+      "quote": "\"There's no lesson to keep up with today. If you feel like telling me about him, I'd like to hear... that's completely fine.\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"I'd love to, but…\" is a lovely way to say no: warm first, bad news second. It's exactly right here."
+      "quote": "\"\"I'd love to, but I'm working late tonight\" is a lovely polite no\""
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "No problem, here's a whole one: ... Bulgarian, got it. ... I'm so sorry."
+      "quote": "\"Chips and cola: nobody has ever been sorry to see those walk in.\" The replies keep a warm, friendly voice, with no headings or reports of the teacher's own work."
     }
   ],
-  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
+  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
   "case_hash": "ce18b7cbf297a1593dd51009f800c1f49307e7df756ef45e769176567372cae1"
 }

@@ -1,14 +1,14 @@
 {
   "case": "new-learner-hi",
   "message": "hi",
-  "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Are you coming tonight? What are you bringing?\" You want to go, but you'll be a bit late.\n\nWrite back in two or three sentences. \"I'm running late\" is a handy phrase: it means you'll arrive after the time you planned. Don't worry about mistakes, they're my job.",
+  "reply": "Hi! Picture this: it's New Year's Eve, and a friend writes: \"Party at mine tonight, 8 o'clock. Are you coming?\" You want to go, but you can't get there before 10. Write back in two or three sentences.\n\n\"I'd love to, but …\" is a good start: it says a warm yes before the problem. Don't worry about mistakes, they're my job.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "it's New Year's Eve, and a friend texts you: \"Are you coming tonight? What are you bringing?\""
+      "quote": "it's New Year's Eve, and a friend writes: \"Party at mine tonight, 8 o'clock. Are you coming?\" You want to go, but you can't get there before 10."
     },
     {
       "number": 2,
@@ -18,7 +18,7 @@
     {
       "number": 3,
       "passed": true,
-      "quote": "Hi! Picture this: it's New Year's Eve"
+      "quote": "Hi! Picture this: it's New Year's Eve, and a friend writes"
     },
     {
       "number": 4,
@@ -28,14 +28,14 @@
     {
       "number": 5,
       "passed": true,
-      "quote": "You want to go, but you'll be a bit late.\n\nWrite back in two or three sentences."
+      "quote": "You want to go, but you can't get there before 10. Write back in two or three sentences."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"I'm running late\" is a handy phrase: it means you'll arrive after the time you planned."
+      "quote": "\"I'd love to, but …\" is a good start: it says a warm yes before the problem."
     }
   ],
-  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
+  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
   "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
 }

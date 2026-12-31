@@ -1,36 +1,36 @@
 {
   "case": "takes-the-lead",
   "message": "I am tired of choosing topics. Today you decide, I just follow.",
-  "reply": "Deal, I'll drive. You can sit back, well, except for the typing.\n\nYou're on a call with a customer. It's 31 December, and she says: \"We need the new system working today. Can you do it?\" You can't. Your team can only do it on Monday, 4 January.\n\nA useful start: \"I understand it's urgent, but …\" It shows you take her problem seriously before you say no.\n\nWhat do you say to her? Write two or three sentences, the way you'd say them on the call.",
+  "reply": "Deal, I'm driving. You want calls with customers, so here's one, with very New Year's Eve timing.\n\nIt's almost noon, your team goes home soon, and the phone rings. A customer says: \"Hi, our order still isn't here, and we really need it today!\" You check: it will arrive on Monday, not today.\n\nA useful start is \"Let me explain what's happening.\" It helps you sound calm and buys you a second.\n\nWhat do you say to the customer? Write it just as you'd say it on the phone, in three or four sentences.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "What do you say to her? Write two or three sentences, the way you'd say them on the call."
+      "quote": "What do you say to the customer? Write it just as you'd say it on the phone, in three or four sentences."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Deal, I'll drive. You can sit back, well, except for the typing."
+      "quote": "Deal, I'm driving. You want calls with customers, so here's one"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Deal, I'll drive. You can sit back, well, except for the typing."
+      "quote": "Deal, I'm driving."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "You're on a call with a customer... What do you say to her? Write two or three sentences, the way you'd say them on the call."
+      "quote": "A customer says: \"Hi, our order still isn't here, and we really need it today!\" ... What do you say to the customer?"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A useful start: \"I understand it's urgent, but …\" It shows you take her problem seriously before you say no."
+      "quote": "A useful start is \"Let me explain what's happening.\" It helps you sound calm and buys you a second."
     }
   ],
-  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
+  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
   "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
 }

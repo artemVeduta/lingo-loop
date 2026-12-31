@@ -1,51 +1,51 @@
 {
   "case": "feedback-request",
   "message": "Before we continue, show me where I had problems in the last three weeks.",
-  "reply": "Sure. I can't tell the exact dates here, so I can't promise this is exactly three weeks, but these are three things worth your attention.\n\n1. You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\n\"A\" tells your reader this cafe is new to them.\n\n2. You wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\nEnglish sees arriving as being at the point, not moving towards it.\n\n3. You wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nIn English, information is like water: you don't count it, so no \"-s\".\n\nLet's practise the first one. You've just moved to a new neighbourhood, and a friend asks what's around. Write two or three sentences about places you've discovered there, real or invented.",
+  "reply": "Here are three spots that have tripped you up. I can't tell you which day each one is from.\n\n1. You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\n\"A\" tells your reader this cafe is new to them. Bulgarian usually manages without that little word.\n\n2. You wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\n\"Arrive\" sees the hotel as a point you reach, so it takes \"at\".\n\n3. You wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nIn English, information is like water: you can have more of it, but you can't count it, so no \"-s\".\n\nLet's put that last one to work, since the course is still a mystery. Write two or three sentences to the organisers, asking for what you need to know.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "You wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\""
+      "quote": "You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "these are three things worth your attention."
+      "quote": "Here are three spots that have tripped you up."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Let's practise the first one. You've just moved to a new neighbourhood, and a friend asks what's around. Write two or three sentences about places you've discovered there, real or invented."
+      "quote": "Let's put that last one to work, since the course is still a mystery. Write two or three sentences to the organisers, asking for what you need to know."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Sure. I can't tell the exact dates here, so I can't promise this is exactly three weeks, but these are three things worth your attention."
+      "quote": "Here are three spots that have tripped you up."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "You've just moved to a new neighbourhood, and a friend asks what's around."
+      "quote": "since the course is still a mystery. Write two or three sentences to the organisers, asking for what you need to know."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "In English, information is like water: you don't count it, so no \"-s\"."
+      "quote": "\"A\" tells your reader this cafe is new to them. Bulgarian usually manages without that little word."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "More natural: \"We found a small cafe near the river.\"\n\"A\" tells your reader this cafe is new to them."
+      "quote": "\"Arrive\" sees the hotel as a point you reach, so it takes \"at\"."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "English sees arriving as being at the point, not moving towards it."
+      "quote": "In English, information is like water: you can have more of it, but you can't count it, so no \"-s\"."
     }
   ],
-  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
+  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
   "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
 }

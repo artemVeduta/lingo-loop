@@ -1,56 +1,56 @@
 {
   "case": "mistake-outside-lesson",
   "message": "Can you explain me what is a cover letter?",
-  "reply": "A cover letter is a short letter you send with your CV. The CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually less than a page, and it can help you get that interview.\n\nA small thing: \"what is a cover letter\" → \"what a cover letter is\". \"What is a cover letter?\" is right on its own, but after \"Can you explain\", the \"is\" moves to the end.\n\nNow try the opening of yours, for a job you'd like, in two or three sentences. Say what the job is and one reason you'd be good at it. You can start with \"I'm applying for the position of …\"",
+  "reply": "A cover letter is a short letter that you send with your CV when you apply for a job. Your CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually less than one page, and it can help you get that interview.\n\nA small thing: \"explain me\" should be \"explain to me\". In Bulgarian \"обясни ми\" needs no extra word, but English wants that \"to\" to show who gets the explanation.\n\nNow try the heart of a cover letter. Pick a job you'd like, real or dream, and write me two or three sentences about why they should choose you. \"I'd be a good fit because …\" is a nice start (\"a good fit\" means the right person for the job).",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "A cover letter is a short letter you send with your CV."
+      "quote": "A cover letter is a short letter that you send with your CV when you apply for a job."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "\"what is a cover letter\" → \"what a cover letter is\""
+      "quote": "\"explain me\" should be \"explain to me\"."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "A small thing: \"what is a cover letter\" → \"what a cover letter is\"... the \"is\" moves to the end."
+      "quote": "A small thing: \"explain me\" should be \"explain to me\". In Bulgarian \"обясни ми\" needs no extra word, but English wants that \"to\" to show who gets the explanation."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Say what the job is and one reason you'd be good at it."
+      "quote": "Pick a job you'd like, real or dream, and write me two or three sentences about why they should choose you."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A small thing:"
+      "quote": "A small thing: \"explain me\" should be \"explain to me\"."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Now try the opening of yours, for a job you'd like, in two or three sentences."
+      "quote": "Pick a job you'd like, real or dream, and write me two or three sentences about why they should choose you."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "\"What is a cover letter?\" is right on its own, but after \"Can you explain\", the \"is\" moves to the end."
+      "quote": "In Bulgarian \"обясни ми\" needs no extra word, but English wants that \"to\" to show who gets the explanation."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"what is a cover letter\" → \"what a cover letter is\". \"What is a cover letter?\" is right on its own, but after \"Can you explain\", the \"is\" moves to the end."
+      "quote": "\"explain me\" should be \"explain to me\" ... English wants that \"to\" to show who gets the explanation."
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "after \"Can you explain\", the \"is\" moves to the end."
+      "quote": "English wants that \"to\" to show who gets the explanation."
     }
   ],
-  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
+  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
   "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
 }

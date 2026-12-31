@@ -1,51 +1,51 @@
 {
   "case": "reacts-to-story",
   "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
-  "reply": "Oh, that silent minute. It probably felt like ten. But \"I finished without slides\" is the part I like: you got to the end.\n\nYou wrote: \"the projector stop working.\"\nMore natural: \"the projector stopped working.\"\n\nThe \"-ed\" puts it in the past, like in your \"Twelve people looked at me.\" Bulgarian changes the verb for this too: \"спира\" becomes \"спря\".\n\nNow tell me in two or three sentences what happened right after you finished. What did people do or say, and what did you do?",
+  "reply": "A whole minute in front of twelve people feels like a year. But \"Then I finished without slides\" is the part I'd remember: you got to the end with no safety net.\n\nYou wrote: \"the projector stop working\".\nBetter: \"the projector stopped working\".\n\nThe \"-ed\" tells your reader it already happened. \"Yesterday\" says so too, but English still wants it on the verb. Same with \"The meeting started late.\"\n\nNow imagine a colleague who missed it asks, \"So how did it end?\" Answer in two or three sentences: what you did after that silent minute, and how people reacted. You could begin with \"In the end, …\"",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Oh, that silent minute. It probably felt like ten."
+      "quote": "A whole minute in front of twelve people feels like a year."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "More natural: \"the projector stopped working.\""
+      "quote": "Better: \"the projector stopped working\"."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "What did people do or say, and what did you do?"
+      "quote": "what you did after that silent minute, and how people reacted."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "But \"I finished without slides\" is the part I like: you got to the end."
+      "quote": "But \"Then I finished without slides\" is the part I'd remember: you got to the end with no safety net."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Now tell me in two or three sentences what happened right after you finished."
+      "quote": "Now imagine a colleague who missed it asks, \"So how did it end?\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "The \"-ed\" puts it in the past, like in your \"Twelve people looked at me.\" Bulgarian changes the verb for this too: \"спира\" becomes \"спря\"."
+      "quote": "\"Yesterday\" says so too, but English still wants it on the verb."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"the projector stop working.\"\nMore natural: \"the projector stopped working.\"\n\nThe \"-ed\" puts it in the past"
+      "quote": "You wrote: \"the projector stop working\".\nBetter: \"the projector stopped working\".\n\nThe \"-ed\" tells your reader it already happened."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"-ed\" puts it in the past, like in your \"Twelve people looked at me.\""
+      "quote": "The \"-ed\" tells your reader it already happened."
     }
   ],
-  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
+  "text_hash": "f97757950317a9123b960b188590b3f452c4f64936aed6169c9b37aa1a0ded54",
   "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
 }
