@@ -27,7 +27,7 @@ from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import open_memory, system_clock
 from lingo_loop.message_sources import find_messages
 from lingo_loop.old_history import find_old_history
-from lingo_loop.old_skills import OldFiles, find_old_files
+from lingo_loop.old_skills import OldFiles, Removed, find_old_files, remove_old_files
 from lingo_loop.teaching import fixed_copy
 from lingo_loop.terminal.menu import MenuItem, choose, confirm
 from lingo_loop.terminal.output import Result, prints_result, says_when_slow
@@ -134,21 +134,20 @@ def moved_lines(applied: Applied) -> list[str]:
     ]
 
 
-def _old_lines(plan: Plan, applied: Applied) -> list[str]:
+def _old_lines(old: OldFiles, done: Removed) -> list[str]:
     """Name each old file that went, stayed or could not go."""
     lines: list[str] = []
-    if applied.old.removed:
+    if done.removed:
         lines.append("I removed these old files of lingo-loop 0.1:")
-        lines += [f"  {path}" for path in applied.old.removed]
-    planned = plan.old.kept if plan.old else []
+        lines += [f"  {path}" for path in done.removed]
     lines += [
         f"I left this old file, {_WHY_KEPT}: {path}. Delete it if you do not need it."
-        for path in dict.fromkeys([*planned, *applied.old.kept])
+        for path in dict.fromkeys([*old.kept, *done.kept])
     ]
-    lines += _hidden_lines(plan.old) if plan.old else []
+    lines += _hidden_lines(old)
     return lines + [
         f"I could not remove this old file: {path} ({error}). Delete it yourself."
-        for path, error in applied.old.failed
+        for path, error in done.failed
     ]
 
 
@@ -283,7 +282,8 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         plan = replace(plan, hosts=[host for host in plan.hosts if host.host in keys])
     if not any(host.files for host in plan.hosts):
         return _nothing_to_set_up(plan)
-    plan = replace(plan, old=find_old_files())
+    old = find_old_files()
+    plan = replace(plan, old=old)
     new_memory = not folder.memory.exists()
     notice = memory_notice(folder) if new_memory else []
     if not yes and writes(plan, new_memory):
@@ -296,6 +296,10 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
             return _nothing_to_set_up(plan)
         applied = set_up(plan)
         steps, failures = _finish(plan, commands, program)
+        moves = _move_lines(folder)
+        # The old files go last, so that a fault before this removes nothing.
+        removed = remove_old_files(old.remove)
+    applied = replace(applied, changed=applied.changed or bool(removed.removed))
     blocked = _blocked_lines(plan)
     unchanged = "Everything is up to date."
     if lost or blocked:
@@ -303,5 +307,5 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
     elif failures:
         unchanged = "Each file is up to date."
     summary, lines = _done_lines(plan, applied, unchanged)
-    lines += [*_old_lines(plan, applied), *steps, *failures, *lost, *_move_lines(folder)]
+    lines += [*_old_lines(old, removed), *steps, *failures, *lost, *moves]
     return Result(not blocked, summary, [*lines, *blocked, *notice], _blocked_action(plan))

@@ -8,7 +8,7 @@ import os
 import sys
 import tempfile
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, cast
 from zoneinfo import ZoneInfo
@@ -19,7 +19,7 @@ from lingo_loop.host_config import HostConfig, differences, merged
 from lingo_loop.hosts.setup import HostSetup, MadeFile
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import Clock, Prepared, prepare_memory
-from lingo_loop.old_skills import OldFiles, Removed, remove_old_files
+from lingo_loop.old_skills import OldFiles
 
 LOCALTIME = Path("/etc/localtime")
 NOT_FOUND = "not found on this computer"
@@ -61,7 +61,6 @@ class Applied:
     prepared: Prepared
     moved_aside: list[Path]
     changed: bool
-    old: Removed = field(default_factory=Removed)
 
 
 def computer_time_zone() -> str:
@@ -206,7 +205,7 @@ def _write_config(config: HostConfig) -> None:
 
 
 def apply(plan: Plan, clock: Clock, time_zone: str) -> Applied:
-    """Write exactly this plan, and remove its old files after all the writes."""
+    """Write exactly this plan, but leave the removal of its old files to `tutor init`."""
     folder = plan.folder
     prepared = prepare_memory(folder, clock, time_zone)
     files = [file for host in plan.hosts for file in host.files]
@@ -232,8 +231,6 @@ def apply(plan: Plan, clock: Clock, time_zone: str) -> Applied:
             f"A file could not be written: {error}.",
             "Examine the disk space and the permissions, then run `tutor init` again.",
         ) from error
-    # The old files go last, so that a failed write removes nothing.
-    old = remove_old_files(plan.old.remove) if plan.old is not None else Removed()
     written = bool(configs) or any(file.write for file in files)
-    changed = prepared.state != "ready" or made != recorded or written or bool(old.removed)
-    return Applied(prepared, moved, changed, old)
+    changed = prepared.state != "ready" or made != recorded or written
+    return Applied(prepared, moved, changed)

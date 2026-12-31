@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ from lingo_loop.hosts.setup import HOSTS, HostSetup
 from lingo_loop.installation import Applied, Plan, apply, computer_time_zone, make_plan
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import system_clock
+from lingo_loop.old_skills import find_old_files
 from tests.lingo_loop.fakes import FakeHostCommands, FakeHostSetup
 from tests.lingo_loop.old_releases import write_old
 
@@ -65,9 +67,9 @@ def test_a_second_apply_changes_nothing() -> None:
     assert (applied.changed, applied.moved_aside, applied.prepared.state) == (False, [], "ready")
 
 
-def test_a_plan_with_no_old_files_removes_nothing(home: Path) -> None:
+def test_apply_removes_no_old_file(home: Path) -> None:
     (path,) = write_old(home / ".claude", "claude_code", "0.1.5", "skills/tutor-setup/")
-    assert _init().old.removed == []
+    apply(replace(_plan(), old=find_old_files()), system_clock, "Europe/Lisbon")
     assert path.exists()
 
 

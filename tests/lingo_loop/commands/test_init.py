@@ -16,6 +16,7 @@ from ruamel.yaml import YAML
 from lingo_loop import teaching
 from lingo_loop.cli import main
 from lingo_loop.commands import doctor, init
+from lingo_loop.errors import TutorError
 from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import tutor_program
 from lingo_loop.learner_folder import current_folder
@@ -965,6 +966,7 @@ def test_only_old_files_are_left(monkeypatch: pytest.MonkeyPatch) -> None:
     assert result.exit_code == 0, result.output
     assert f"{PLAN_GO}\n  {path}\n{QUESTION}" in result.stdout
     assert WRITE not in result.stdout
+    assert READY in result.stdout
     assert not path.exists()
 
 
@@ -1101,6 +1103,20 @@ def test_an_old_file_that_cannot_be_read(monkeypatch: pytest.MonkeyPatch) -> Non
         result = _run(monkeypatch, args=YES)
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines().count(_stays_line(path)) == 1
+    assert path.exists()
+
+
+@pytest.mark.parametrize("step", ["find_messages", "find_old_history"])
+def test_a_later_fault_removes_no_old_file(monkeypatch: pytest.MonkeyPatch, step: str) -> None:
+    path = _old(".claude")
+
+    def fails(*_: object) -> None:
+        raise TutorError("The step failed.", "Run it again.")
+
+    monkeypatch.setattr(init, step, fails)
+    result = _run(monkeypatch, args=YES)
+    assert result.exit_code == 1
+    assert "The step failed." in result.output
     assert path.exists()
 
 
