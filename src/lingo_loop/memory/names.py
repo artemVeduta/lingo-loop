@@ -125,3 +125,8 @@ def by_text[T](name: str, found: Iterable[tuple[T, str]]) -> tuple[list[T], list
 def language_name(value: str) -> str:
     """Give the English name of a two-letter code, and give another value back as it is."""
     return _LANGUAGES.get(value.lower(), value)
+
+
+def one_line(text: str) -> str:
+    """Keep an entry on one line, so that a line break of the learner cannot start an entry."""
+    return " ".join(text.split())

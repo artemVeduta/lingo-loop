@@ -1086,3 +1086,36 @@ def test_a_fact_of_a_short_name_belongs_to_the_complete_message() -> None:
 
     sql = "SELECT messages.text FROM facts JOIN messages ON messages.id = message_id"
     assert rows(sql) == [("I agree",)]
+
+
+def _set(name: str, value: str) -> str:
+    return remember(MORNING, settings=[{"name": name, "value": value}])
+
+
+@pytest.mark.parametrize(
+    ("value", "stored"),
+    [
+        ("07:40", "08:00"),
+        ("8:00", "08:00"),
+        ("18:29", "18:00"),
+        ("18:30", "19:00"),
+        ("23:40", "00:00"),
+    ],
+)
+def test_the_opener_hour_goes_to_the_full_hour(value: str, stored: str) -> None:
+    assert _set("opener_hour", value) == "ok"
+    assert rows("SELECT value FROM settings WHERE name = 'opener_hour'") == [(stored,)]
+
+
+@pytest.mark.parametrize(
+    ("name", "value"), [("opener_hour", "25:00"), ("opener_hour", "later"), ("openers", "no")]
+)
+def test_a_wrong_opener_setting_is_refused(name: str, value: str) -> None:
+    assert _set(name, value) == f"{NOT_STORED}\n- {name} {value}: this value is not permitted"
+    assert rows(f"SELECT * FROM settings WHERE name = '{name}'") == []
+
+
+@pytest.mark.parametrize("value", ["on", "off"])
+def test_openers_takes_on_and_off(value: str) -> None:
+    assert _set("openers", value) == "ok"
+    assert rows("SELECT value FROM settings WHERE name = 'openers'") == [(value,)]

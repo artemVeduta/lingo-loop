@@ -8,8 +8,9 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from lingo_loop.memory.database import learner_day, learner_time
+from lingo_loop.memory.facts import open_facts, stories
 from lingo_loop.memory.items import Item, bring_back, read_items
-from lingo_loop.memory.names import HOST_LABELS
+from lingo_loop.memory.names import HOST_LABELS, one_line
 from lingo_loop.memory.numbers import (
     IMPORT_MESSAGES,
     KEPT_REPLIES,
@@ -18,7 +19,6 @@ from lingo_loop.memory.numbers import (
     OFFER_MESSAGES,
     OLD_MISTAKES,
     OPEN_ITEMS,
-    OPENER_HOUR,
     SITUATIONS,
     STATE_CHARACTERS,
     STORIES,
@@ -26,7 +26,7 @@ from lingo_loop.memory.numbers import (
     UNCHECKED_CHARACTERS,
     UNCHECKED_MESSAGES,
 )
-from lingo_loop.memory.openers import unanswered
+from lingo_loop.memory.openers import opener_hour, unanswered
 from lingo_loop.memory.providers import provider_name
 from lingo_loop.memory.remember import HAS_SORTED_TWIN
 
@@ -141,8 +141,9 @@ def _permitted(
     """Give the line of the bot notice and of each offer that the teacher can make now."""
     lines: list[str] = []
     if host == "orca" and "bot_notice" not in settings:
-        hour = settings.get("opener_hour", f"{OPENER_HOUR}:00")
-        lines.append(f"Bot notice, one time, also in the first reply. Opener hour: {hour}.")
+        lines.append(
+            f"Bot notice, one time, also in the first reply. Opener hour: {opener_hour(settings)}."
+        )
     if "native_language" not in settings and "language_question" not in settings:
         lines.append(_ASK_LANGUAGE)
     if channel != "telegram" and "import_offer" not in settings and "import_counts" in settings:
@@ -200,11 +201,6 @@ def _newest_test(db: sqlite3.Connection) -> tuple[date, str, str] | None:
             day = date.fromisoformat(f"{taken_on}-01-01"[:10])
             found.append((day, taken_on, created_at))
     return max(found, default=None)
-
-
-def one_line(text: str) -> str:
-    """Keep an entry on one line, so that a line break of the learner cannot start an entry."""
-    return " ".join(text.split())
 
 
 def _last_exchange(
@@ -299,11 +295,7 @@ def _returning(item: Item) -> str:
 
 def _open_items(items: tuple[Item, ...], returning: tuple[Item, ...]) -> tuple[str, ...]:
     """Give each item that is not learned and does not come back now."""
-    found = (
-        _named(item)
-        for item in items
-        if item not in returning and (at := item.standing()) is not None and at.learned_on is None
-    )
+    found = (_named(item) for item in items if item not in returning and item.is_open)
     return tuple(found)[:OPEN_ITEMS]
 
 
@@ -322,15 +314,6 @@ def _learned(db: sqlite3.Connection, items: tuple[Item, ...], today: date) -> tu
     )
 
 
-def _open_facts(db: sqlite3.Connection, kind: str) -> list[tuple[str | None, str]]:
-    found = db.execute(
-        "SELECT on_day, text FROM facts WHERE kind = ? AND closed_at IS NULL"
-        " ORDER BY created_at DESC, id DESC",
-        (kind,),
-    )
-    return [(on_day, one_line(text)) for on_day, text in found]
-
-
 def person_lines(db: sqlite3.Connection, settings: dict[str, str]) -> tuple[str, ...]:
     entries: list[str] = []
     if language := settings.get("native_language"):
@@ -339,7 +322,7 @@ def person_lines(db: sqlite3.Connection, settings: dict[str, str]) -> tuple[str,
         entries.append(f"Target level: {target}.")
     entries += [line for line in level_lines(db).values() if line]
     for kind in ("interest", "goal", "wish"):
-        entries += [f"{kind.capitalize()}: {text}" for _, text in _open_facts(db, kind)]
+        entries += [f"{kind.capitalize()}: {text}" for _, text in open_facts(db, kind)]
     if corrections := settings.get("corrections"):
         entries.append(f"Corrections: {corrections}.")
     return tuple(entries)
@@ -389,13 +372,6 @@ def _tasks_agree(db: sqlite3.Connection, skill: str) -> bool:
         )
     ]
     return len(bands) == 2 and abs(bands[0] - bands[1]) <= 1
-
-
-def stories(db: sqlite3.Connection) -> tuple[str, ...]:
-    """Give each open story, the newest first, with its day when it has one."""
-    return tuple(
-        text if on_day is None else f"{on_day}: {text}" for on_day, text in _open_facts(db, "story")
-    )
 
 
 def _situations(db: sqlite3.Connection) -> tuple[str, ...]:

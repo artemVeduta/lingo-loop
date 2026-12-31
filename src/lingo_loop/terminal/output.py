@@ -49,22 +49,24 @@ def says_when_slow(working: str) -> Generator[None]:
 
 
 def prints_result[**P](
-    working: str | None, *, summary_last: bool = False
+    working: str | None, *, summary_last: bool = False, error_exit: int = 1
 ) -> Callable[[Callable[P, Result]], Callable[..., None]]:
-    """Print the `Result` of a click command, and say `working`, if given, when it is slow."""
+    """Print the `Result` of a click command, with exit code `error_exit` for a `TutorError`."""
 
     def decorate(function: Callable[P, Result]) -> Callable[..., None]:
         @functools.wraps(function)
         def command(*args: P.args, **kwargs: P.kwargs) -> None:
             as_json = bool(kwargs.pop("as_json"))
+            code = 1
             try:
                 with says_when_slow(working) if working else nullcontext():
                     result = function(*args, **kwargs)
             except TutorError as error:
-                result = Result(False, error.summary, action=error.action)
+                result = Result(False, error.summary, action=error.action or None)
+                code = error_exit
             _print(result, as_json, summary_last)
             if not result.ok:
-                raise click.exceptions.Exit(1)
+                raise click.exceptions.Exit(code)
 
         return click.option("--json", "as_json", is_flag=True, help="Print one JSON object.")(
             command

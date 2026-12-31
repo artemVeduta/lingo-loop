@@ -202,11 +202,15 @@ class _Save:
         name, value = setting.name, " ".join(setting.value.split())
         if name == "native_language":
             value = language_name(value)
+        if name == "opener_hour":
+            value = _full_hour(value) or value
         valid = {
             "native_language": bool(value),
             "time_zone": value in available_timezones(),
             "target_level": value in get_args(Band),
             "corrections": value in ("fewer", "usual", "more"),
+            "openers": value in ("on", "off"),
+            "opener_hour": _full_hour(value) == value,
         }
         if not valid[name]:
             self.refuse(f"{name} {value}", "this value is not permitted")
@@ -684,3 +688,12 @@ def remember(db: sqlite3.Connection, now: datetime, call: RememberCall) -> str:
         save.run(call)
     clean(db)
     return "\n".join(["ok, but not stored:", *save.refused]) if save.refused else "ok"
+
+
+def _full_hour(value: str) -> str | None:
+    """Give the nearest full hour of an `H:MM` time, or None for another text."""
+    try:
+        moment = datetime.strptime(value, "%H:%M")
+    except ValueError:
+        return None
+    return f"{moment + timedelta(minutes=30):%H}:00"

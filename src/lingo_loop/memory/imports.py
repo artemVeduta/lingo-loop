@@ -22,7 +22,7 @@ from lingo_loop.memory.database import (
     write,
 )
 from lingo_loop.memory.events import chat_row, first_state, mark_changed, said
-from lingo_loop.memory.names import HOST_LABELS
+from lingo_loop.memory.names import HOST_LABELS, one_line
 from lingo_loop.memory.numbers import (
     BATCH_CHARACTERS,
     IMPORT_BATCH,
@@ -31,7 +31,6 @@ from lingo_loop.memory.numbers import (
     IMPORT_MESSAGES,
 )
 from lingo_loop.memory.providers import provider_name
-from lingo_loop.memory.state_text import one_line
 from lingo_loop.memory.text_filter import clean_text, fingerprint
 
 _CHAT = "import"

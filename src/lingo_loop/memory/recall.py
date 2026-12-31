@@ -10,16 +10,11 @@ from pathlib import Path
 from lingo_loop.memory import numbers
 from lingo_loop.memory.calls import RecallCall
 from lingo_loop.memory.database import learner_time, reading
+from lingo_loop.memory.facts import stories
 from lingo_loop.memory.imports import batch_lines
 from lingo_loop.memory.items import Item, ItemUse, by_need, read_items
-from lingo_loop.memory.state_text import (
-    level_lines,
-    one_line,
-    person_lines,
-    read_state,
-    render,
-    stories,
-)
+from lingo_loop.memory.names import one_line
+from lingo_loop.memory.state_text import level_lines, person_lines, read_state, render
 
 
 def recall(
@@ -117,11 +112,7 @@ def _about_me(db: sqlite3.Connection, now: datetime) -> str:
 
 def _hard_forms(items: tuple[Item, ...], today: date) -> list[str]:
     """Name each open pattern with the sentence of its last mistake, in the order of need."""
-    opened = (
-        item
-        for item in items
-        if item.kind == "pattern" and (at := item.standing()) is not None and at.learned_on is None
-    )
+    opened = (item for item in items if item.kind == "pattern" and item.is_open)
     lines: list[str] = []
     for item in by_need(opened, today)[: numbers.OPEN_ITEMS]:
         last = item.wrong[-1]

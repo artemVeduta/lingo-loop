@@ -53,6 +53,12 @@ class Item:
     def wrong(self) -> tuple[ItemUse, ...]:
         return tuple(use for use in self.uses if not use.right)
 
+    @property
+    def is_open(self) -> bool:
+        """Tell if the item has a standing and is not learned."""
+        at = self.standing()
+        return at is not None and at.learned_on is None
+
     def standing(self, before: date | None = None) -> Standing | None:
         """Give where the item stands, or None for a pattern with no wrong use."""
         uses = [use for use in self.uses if before is None or use.day < before]

@@ -90,12 +90,13 @@ class Level(_Input):
 
 
 class Setting(_Input):
-    name: Literal["native_language", "time_zone", "target_level", "corrections"] = Field(
-        description="name of the setting"
-    )
+    name: Literal[
+        "native_language", "time_zone", "target_level", "corrections", "openers", "opener_hour"
+    ] = Field(description="name of the setting")
     value: str = Field(
         description="native_language: a language name or two-letter code; time_zone: an IANA name; "
-        "target_level: A1 to C2; corrections: fewer, usual or more"
+        "target_level: A1 to C2; corrections: fewer, usual or more; openers: on or off; "
+        "opener_hour: HH:MM"
     )
 
 

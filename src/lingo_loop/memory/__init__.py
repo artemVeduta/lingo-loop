@@ -43,6 +43,7 @@ from lingo_loop.memory.forget import forget
 from lingo_loop.memory.imports import FoundMessage, FoundSource, import_messages, store_counts
 from lingo_loop.memory.names import language_name, word_key
 from lingo_loop.memory.numbers import HOOK_SECONDS, HOST_HOOK_SECONDS
+from lingo_loop.memory.openers import OpenerDecision, OpenerTimes, decide, times
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
 from lingo_loop.memory.recall import recall
 from lingo_loop.memory.remember import remember
@@ -90,6 +91,8 @@ __all__ = [
     "OldProfile",
     "OldReview",
     "OldWord",
+    "OpenerDecision",
+    "OpenerTimes",
     "Prepared",
     "RecallCall",
     "RememberCall",
@@ -165,6 +168,16 @@ class Memory:
     def take_over(self, history: OldHistory) -> MoveCounts:
         """Copy the old history into the memory one time, and give what is now in it."""
         return take_over(self.db, self.folder, self.clock(), history)
+
+    def opener_decision(self) -> OpenerDecision:
+        """Tell if the bot writes first now, and only read."""
+        with reading(self.folder.memory):
+            return decide(self.db, self.clock())
+
+    def opener_times(self) -> OpenerTimes:
+        """Give the time zone and the opener hour of the learner."""
+        with reading(self.folder.memory):
+            return times(self.db)
 
     def health(self) -> Health:
         check(self.db, self.folder.memory)

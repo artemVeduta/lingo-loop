@@ -15,6 +15,7 @@ class RootGroup(click.Group):
         "init": "init",
         "mcp": "mcp",
         "move": "move",
+        "nudge": "nudge",
     }
 
     def list_commands(self, ctx: click.Context) -> list[str]:
