@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import resource
 import shutil
 import subprocess
 import sys
@@ -53,6 +54,11 @@ def compaction(**ctx: Any) -> Call:
     return ("after_compaction", {"messageCount": -1}, ctx or {**PERSON})
 
 
+def _few_files() -> None:
+    """Give the new process a low limit of open files."""
+    resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+
+
 def chat(
     program: Path,
     folder: Path,
@@ -60,6 +66,7 @@ def chat(
     config: dict[str, Any] | None = None,
     registrations: int = 1,
     together: bool = False,
+    no_files: bool = False,
 ) -> list[Any]:
     assert NODE
     done = subprocess.run(
@@ -70,6 +77,7 @@ def chat(
                 "config": config or {},
                 "registrations": registrations,
                 "together": together,
+                "noFiles": no_files,
                 "calls": calls,
             }
         ),
@@ -77,6 +85,7 @@ def chat(
         encoding="utf-8",
         check=True,
         timeout=30,
+        preexec_fn=_few_files if no_files else None,
     )
     assert done.stderr == ""
     return json.loads(done.stdout)
@@ -271,6 +280,15 @@ def test_the_chat_goes_on(home: Path, fault: dict[str, int] | None) -> None:
     assert chat(program, home, message()) == [None]
 
     assert time.monotonic() - start < 2.5
+
+
+def test_no_free_file_for_the_program(home: Path) -> None:
+    program = fake_program(home / "tutor", prints="Said.")
+
+    results = chat(program, home, message(), reply(), no_files=True)
+
+    assert results == [None, None]
+    assert sent(program) == []
 
 
 def test_a_path_with_a_space(home: Path) -> None:

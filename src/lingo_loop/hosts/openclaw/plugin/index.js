@@ -28,6 +28,8 @@ function run(program, args, input) {
   return new Promise((resolve) => {
     try {
       const child = spawn(program, args, { stdio: ["pipe", "pipe", "ignore"] });
+      // This listener comes first, because a child that did not start has no streams.
+      child.on("error", () => resolve(""));
       const timer = setTimeout(() => {
         child.kill("SIGKILL");
         resolve("");
@@ -35,7 +37,6 @@ function run(program, args, input) {
       let output = "";
       child.stdout.setEncoding("utf8").on("data", (part) => (output += part));
       child.stdin.on("error", () => {});
-      child.on("error", () => resolve(""));
       child.on("close", (code) => {
         clearTimeout(timer);
         resolve(code === 0 ? output.trim() : "");
