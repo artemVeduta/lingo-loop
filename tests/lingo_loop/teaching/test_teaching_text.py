@@ -59,7 +59,6 @@ def test_fixed_copy_with_a_missing_fact_stops(name: str) -> None:
     assert name in error.value.summary
 
 
-@pytest.mark.xfail(strict=True, reason="teacher.md has only three lines at this time")
 def test_the_teaching_text_has_each_sentence_for_the_chat() -> None:
     text = teaching.teaching_text()
     assert [name for name, s in COPY.items() if name != "init_notice" and s not in text] == []
