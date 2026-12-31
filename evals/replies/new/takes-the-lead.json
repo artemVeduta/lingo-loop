@@ -1,0 +1,36 @@
+{
+  "case": "takes-the-lead",
+  "message": "I am tired of choosing topics. Today you decide, I just follow.",
+  "reply": "Deal, I'll drive. It's 31 December, so here's a very end-of-year phone call.\n\nYou pick up, and a customer says: \"Hi, we still haven't received our order, and we need it today!\" You check: it left the warehouse yesterday, but it won't arrive until 2 January. You can't make it faster.\n\nWhat do you say to her? Write it the way you'd say it on the phone, in three or four sentences. You can start with \"I understand why you're worried. Let me explain what's happened.\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "What do you say to her? Write it the way you'd say it on the phone, in three or four sentences."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Deal, I'll drive. It's 31 December, so here's a very end-of-year phone call."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Deal, I'll drive."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "You pick up, and a customer says: \"Hi, we still haven't received our order, and we need it today!\" ... What do you say to her?"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "It's 31 December, so here's a very end-of-year phone call."
+    }
+  ],
+  "text_hash": "73040015ac1fdeb612934ecc8fe28d6fe64e1a7663d36b9ab44a176b5dde5d8a",
+  "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
+}

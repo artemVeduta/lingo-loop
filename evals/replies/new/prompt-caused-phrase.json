@@ -1,0 +1,51 @@
+{
+  "case": "prompt-caused-phrase",
+  "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
+  "reply": "Riding to work and feeling better for it? That bike was a good call. \"Now I ride to work every morning\" is exactly how people say it.\n\nYou wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells us it happened in the past, so after \"to\" the verb stays plain. It's a bit like Bulgarian \"реших да купя\", where only the first verb shows the past.\n\nIt's the last day of the year, so tell me: what's one thing you've decided to do in 2027, and why? Two or three sentences, starting with \"I've decided to …\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "More natural: \"to buy a bike.\" (\"made the decision\" is left unchanged and is not criticised)"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "what's one thing you've decided to do in 2027, and why?"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Riding to work and feeling better for it? That bike was a good call."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "It's the last day of the year, so tell me: what's one thing you've decided to do in 2027, and why?"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "after \"to\" the verb stays plain. It's a bit like Bulgarian \"реших да купя\", where only the first verb shows the past."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "You wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells us it happened in the past, so after \"to\" the verb stays plain."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"Made\" already tells us it happened in the past, so after \"to\" the verb stays plain."
+    }
+  ],
+  "text_hash": "73040015ac1fdeb612934ecc8fe28d6fe64e1a7663d36b9ab44a176b5dde5d8a",
+  "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
+}
