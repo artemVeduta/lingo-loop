@@ -21,6 +21,7 @@ classifiers = [
 ]
 dependencies = [
   "click>=8.1",
+  "mcp>=2.4,<3",
   "platformdirs>=4.2",
   "pydantic>=2.7",
   "ruamel.yaml>=0.18",
@@ -43,7 +44,7 @@ dev = [
 ]
 
 [project.scripts]
-tutor = "language_tutor.cli:main"
+tutor = "lingo_loop.cli:main"
 
 [tool.hatch.build]
 include = [
@@ -58,7 +59,7 @@ include = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/language_tutor"]
+packages = ["src/language_tutor", "src/lingo_loop"]
 
 # Ship bundled host plugin/profile assets in the wheel so `tutor init` can read
 # them via importlib.resources after `uv tool install lingo-loop`. Editable /
@@ -95,7 +96,7 @@ packages = ["src/language_tutor"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=language_tutor --cov-report=term-missing --cov-fail-under=80"
+addopts = "--cov=language_tutor --cov=lingo_loop --cov-report=term-missing --cov-fail-under=80"
 
 [tool.ruff]
 line-length = 100
@@ -107,7 +108,7 @@ ignore = ["E501"]
 
 [tool.coverage.run]
 branch = true
-source = ["language_tutor"]
+source = ["language_tutor", "lingo_loop"]
 
 [tool.coverage.report]
 fail_under = 80

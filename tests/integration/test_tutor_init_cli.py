@@ -309,16 +309,23 @@ def test_init_human_render_does_not_crash_on_blocked_actions(
     assert "blocked" in result.output
 
 
+def _press(monkeypatch: pytest.MonkeyPatch, *keys: str) -> None:
+    """Give the menu whole keys, as a real terminal does."""
+    pressed = iter(keys)
+    monkeypatch.setattr("click.getchar", lambda: next(pressed))
+
+
 def test_init_interactive_default_lists_providers(
-    fake_clis: dict[str, str], fake_home: Path, tty_stdin: None
+    fake_clis: dict[str, str], fake_home: Path, tty_stdin: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     del fake_clis, tty_stdin
+    _press(monkeypatch, "\r", "\r")
     runner = CliRunner()
-    result = runner.invoke(main, ["init"], input="\n\n")
+    result = runner.invoke(main, ["init"])
     assert result.exit_code == 0, result.output
     assert "Detected providers" in result.output
     assert "Install providers" in result.output
-    assert "Arrow keys move" in result.output
+    assert "Up and Down move" in result.output
     assert "Claude" in result.output
     assert str(fake_home / ".claude") not in result.output
     assert "Install Hermes first" not in result.output
@@ -328,11 +335,12 @@ def test_init_interactive_default_lists_providers(
 
 
 def test_init_interactive_keyboard_menu_applies_selection(
-    fake_clis: dict[str, str], fake_home: Path, tty_stdin: None
+    fake_clis: dict[str, str], fake_home: Path, tty_stdin: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     del fake_clis, tty_stdin
+    _press(monkeypatch, "\x1b[B", " ", "\r", "\x1b[B", "\r")
     runner = CliRunner()
-    result = runner.invoke(main, ["init"], input="\x1b[B \n\x1b[B\n")
+    result = runner.invoke(main, ["init"])
     assert result.exit_code == 0, result.output
     assert "Result:" in result.output
     assert (fake_home / ".claude" / "skills" / "tutor-setup" / "SKILL.md").exists()
@@ -340,13 +348,26 @@ def test_init_interactive_keyboard_menu_applies_selection(
 
 
 def test_init_interactive_keyboard_menu_redraws_in_place(
-    fake_clis: dict[str, str], fake_home: Path, tty_stdin: None
+    fake_clis: dict[str, str], fake_home: Path, tty_stdin: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     del fake_clis, fake_home, tty_stdin
+    _press(monkeypatch, "\x1b[B", "\r", "\x1b[B", "\r")
     runner = CliRunner()
-    result = runner.invoke(main, ["init"], input="\x1b[B\n\x1b[B\n", color=True)
+    result = runner.invoke(main, ["init"], color=True)
     assert result.exit_code == 0, result.output
-    assert "\x1b[2J\x1b[H" in result.output
+    assert "F\x1b[J" in result.output
+    assert result.output.count("Detected providers") == 1
+
+
+def test_init_interactive_esc_aborts(
+    fake_clis: dict[str, str], fake_home: Path, tty_stdin: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del fake_clis, tty_stdin
+    _press(monkeypatch, "\x1b")
+    result = CliRunner().invoke(main, ["init"])
+    assert result.exit_code == 1
+    assert "init_aborted" in result.output
+    assert not (fake_home / ".claude" / "skills" / "tutor-setup" / "SKILL.md").exists()
 
 
 def test_hermes_init_preserves_learner_state_and_unrelated_files(

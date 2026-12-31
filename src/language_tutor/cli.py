@@ -83,6 +83,7 @@ from language_tutor.vocab import (
     start_vocab,
 )
 from language_tutor.writing import record_writing, writing_prompt
+from lingo_loop.terminal.menu import MenuItem, choose, confirm
 
 
 def emit(value: BaseModel | dict[str, Any]) -> None:
@@ -114,90 +115,20 @@ def open_repo() -> tuple[TutorRepository, Any]:
     return TutorRepository(conn), conn
 
 
-def _read_menu_key() -> str:
-    key = click.getchar()
-    if key in ("\n", "\r"):
-        return "enter"
-    if key == " ":
-        return "toggle"
-    if key in ("\x1b[A", "\x00H"):
-        return "up"
-    if key in ("\x1b[B", "\x00P"):
-        return "down"
-    if key in ("\x1b[C", "\x00M"):
-        return "right"
-    if key in ("\x1b[D", "\x00K"):
-        return "left"
-    if key == "\x1b":
-        try:
-            second = click.getchar()
-            if second == "[":
-                third = click.getchar()
-                return {"A": "up", "B": "down", "C": "right", "D": "left"}.get(
-                    third, "escape"
-                )
-        except EOFError:
-            return "escape"
-        return "escape"
-    if key == "\x03":
-        raise KeyboardInterrupt
-    return "other"
-
-
-def _is_selectable_provider(status: ProviderStatus) -> bool:
-    return status.state not in {ProviderState.BLOCKED, ProviderState.UNKNOWN}
-
-
-def _provider_state_text(status: ProviderStatus) -> str:
-    return str(status.state)
-
-
-def _selectable_cursor(statuses: list[ProviderStatus], start: int, step: int) -> int:
-    if not statuses:
-        return 0
-    index = start
-    for _ in statuses:
-        index = (index + step) % len(statuses)
-        if _is_selectable_provider(statuses[index]):
-            return index
-    return start
-
-
-def _clear_terminal_screen() -> None:
-    click.echo("\x1b[2J\x1b[H", nl=False)
-
-
 def _render_detected_providers(statuses: list[ProviderStatus]) -> None:
     click.echo("Lingo Loop setup")
     click.echo("\nDetected providers")
     for status in statuses:
         marker = "x" if status.state == ProviderState.INSTALLED else " "
-        click.echo(f"  [{marker}] {status.display_name:<14} {_provider_state_text(status):<12}")
-
-
-def _render_provider_menu(
-    statuses: list[ProviderStatus],
-    selected: set[HostId],
-    cursor: int,
-    *,
-    replace_previous: bool = False,
-) -> None:
-    if replace_previous:
-        _clear_terminal_screen()
-        _render_detected_providers(statuses)
-    click.echo("\nInstall providers")
-    click.echo("  Arrow keys move, Space toggles, Enter continues.")
-    for idx, status in enumerate(statuses):
-        selectable = _is_selectable_provider(status)
-        pointer = ">" if idx == cursor and selectable else " "
-        checkbox = "x" if status.host in selected else " "
-        click.echo(
-            f"  {pointer} [{checkbox}] {status.display_name:<14} {_provider_state_text(status):<12}"
-        )
+        click.echo(f"  [{marker}] {status.display_name:<14} {str(status.state):<12}")
 
 
 def _choose_providers(statuses: list[ProviderStatus]) -> list[HostId]:
-    selectable = [s for s in statuses if _is_selectable_provider(s)]
+    selectable = {
+        s.host
+        for s in statuses
+        if s.state not in {ProviderState.BLOCKED, ProviderState.UNKNOWN}
+    }
     if not selectable:
         raise TutorError(
             "no_providers_available",
@@ -205,54 +136,23 @@ def _choose_providers(statuses: list[ProviderStatus]) -> list[HostId]:
             "Install at least one of: claude, codex, hermes, openclaw, then rerun.",
         )
 
-    cursor = next(i for i, s in enumerate(statuses) if _is_selectable_provider(s))
     selected = {
         s.host
         for s in statuses
         if s.state in {ProviderState.INSTALLED, ProviderState.NEEDS_REPAIR}
-    }
-    if not selected:
-        selected.add(statuses[cursor].host)
+    } or {next(s.host for s in statuses if s.host in selectable)}
 
     _render_detected_providers(statuses)
-
-    replace_previous_render = False
-    while True:
-        _render_provider_menu(statuses, selected, cursor, replace_previous=replace_previous_render)
-        replace_previous_render = True
-        key = _read_menu_key()
-        if key == "up":
-            cursor = _selectable_cursor(statuses, cursor, -1)
-        elif key == "down":
-            cursor = _selectable_cursor(statuses, cursor, 1)
-        elif key == "toggle":
-            host = statuses[cursor].host
-            if host in selected:
-                selected.remove(host)
-            else:
-                selected.add(host)
-        elif key == "enter":
-            if selected:
-                return [s.host for s in statuses if s.host in selected]
-            click.echo("Select at least one provider.")
-        elif key == "escape":
-            raise TutorError("init_aborted", "Provider selection aborted.", "Rerun tutor init.")
-
-
-def _confirm_plan_apply() -> bool:
-    selected = False
-    while True:
-        click.echo("\nApply install plan?")
-        click.echo(f"  {'>' if not selected else ' '} No")
-        click.echo(f"  {'>' if selected else ' '} Apply")
-        click.echo("  Arrow keys move, Enter chooses.")
-        key = _read_menu_key()
-        if key in {"up", "down", "left", "right", "toggle"}:
-            selected = not selected
-        elif key == "enter":
-            return selected
-        elif key == "escape":
-            return False
+    click.echo("\nInstall providers")
+    chosen = choose(
+        [
+            MenuItem(s.host, s.display_name, str(s.state), s.host in selectable, s.host in selected)
+            for s in statuses
+        ]
+    )
+    if chosen is None:
+        raise TutorError("init_aborted", "Provider selection aborted.", "Rerun tutor init.")
+    return [s.host for s in statuses if s.host in chosen]
 
 
 @click.group()
@@ -1332,9 +1232,11 @@ def init_cmd(
                 click.echo(f"  {pp.status.display_name} [{pp.status.state}]")
                 for action in pp.actions:
                     click.echo(f"    - {action.kind}: {action.description}")
-            if not dry_run and not yes and not _confirm_plan_apply():
-                click.echo("Aborted.")
-                return
+            if not dry_run and not yes:
+                click.echo()
+                if not confirm("Apply install plan?"):
+                    click.echo("Aborted.")
+                    return
 
         result = run_init(ctx, request)
 
