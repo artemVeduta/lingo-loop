@@ -96,7 +96,8 @@ packages = ["src/language_tutor", "src/lingo_loop"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=language_tutor --cov=lingo_loop --cov-report=term-missing --cov-fail-under=80"
+addopts = "--cov=language_tutor --cov=lingo_loop --cov-report=term-missing --cov-fail-under=80 -m 'not real_host'"
+markers = ["real_host: sends one real message in a real host, and needs Docker, two large images and the network"]
 
 [tool.ruff]
 line-length = 100
