@@ -139,6 +139,13 @@ def _no_app(hosts: list[HostSetup], named: bool) -> Result:
     return Result(False, first, others, "\n".join(error.action for error in absent))
 
 
+def _unwritten(label: str, error: OSError) -> TutorError:
+    return TutorError(
+        f"{label} is not set up, because a file could not be written: {error}.",
+        "Examine the disk space and the permissions, then run `tutor init` again.",
+    )
+
+
 def _prepare(plan: Plan, commands: HostCommands) -> Plan:
     """Let each host with files make what must be there, and block a host that cannot."""
     hosts: list[HostPlan] = []
@@ -146,8 +153,9 @@ def _prepare(plan: Plan, commands: HostCommands) -> Plan:
         if host.files:
             try:
                 HOSTS[host.host].prepare(plan.folder, commands)
-            except TutorError as error:
-                host = replace(host, files=[], configs=[], blocked=error)
+            except (OSError, TutorError) as error:
+                blocked = _unwritten(host.label, error) if isinstance(error, OSError) else error
+                host = replace(host, files=[], configs=[], blocked=blocked)
         hosts.append(host)
     return replace(plan, hosts=hosts)
 

@@ -787,6 +787,28 @@ def test_both_variables_with_no_own_profile(
     assert "`env -u OPENCLAW_STATE_DIR -u OPENCLAW_CONFIG_PATH tutor init`" in result.stdout
 
 
+def test_a_folder_that_cannot_be_made_stops_only_its_app(
+    home: Path, monkeypatch: pytest.MonkeyPatch, computer: Computer
+) -> None:
+    computer(programs=("codex", "openclaw"))
+    # A file in the place of a parent folder stops each user, also root.
+    monkeypatch.setenv("OPENCLAW_HOME", str(_write(home / "file", "mine") / "below"))
+
+    result = _run(monkeypatch, args=_of("codex", "openclaw"))
+
+    assert result.exit_code == 1, result.output
+    assert isinstance(result.exception, SystemExit), result.exception
+    why = "OpenClaw is not set up, because a file could not be written: "
+    assert len([line for line in result.stdout.splitlines() if line.startswith(why)]) == 1, (
+        result.stdout
+    )
+    assert "Examine the disk space and the permissions, then run `tutor init` again." in (
+        result.stdout
+    )
+    assert _rules("codex").is_file()
+    assert _start("codex") in result.stdout
+
+
 def test_an_absent_and_a_blocked_app(monkeypatch: pytest.MonkeyPatch, computer: Computer) -> None:
     computer(programs=("codex", "openclaw"))
     soul = _write(_soul("openclaw"), "My own soul.")

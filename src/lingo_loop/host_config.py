@@ -51,7 +51,7 @@ def _read(config: HostConfig) -> MutableMapping[str, object]:
     try:
         try:
             text = config.path.read_text(encoding="utf-8")
-        except FileNotFoundError:
+        except (FileNotFoundError, NotADirectoryError):
             return CommentedMap()
         if config.form == "json":
             found: object = json.loads(text)
