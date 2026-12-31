@@ -18,6 +18,8 @@ An Open Knowledge Format (OKF) v0.1 bundle. Lifecycle policy:
 
 ## Subsystems
 
+- [Memory](/memory/index.md) - the one file that holds what the teacher knows about the learner
+- [Hosts](/hosts/index.md) - the programs in which the learner talks with the teacher
 - [Adapters](/adapters/index.md) - host-adapter shims that normalize host hook JSON to and from canonical lifecycle events
 - [Data access layer](/dal/index.md) - persistence boundary: YAML config plus an append-only SQLite event ledger over XDG paths
 - [Installer](/installer/index.md) - source-backed, privacy-preserving host setup that detects, plans, applies, and verifies per provider
@@ -27,6 +29,6 @@ An Open Knowledge Format (OKF) v0.1 bundle. Lifecycle policy:
 
 ## Guides
 
-- [Configuration](/configuration.md) - how the tutor CLI is configured via profile/preferences YAML and env vars
-- [Privacy](/privacy.md) - local-first data handling: no telemetry, everything on the user's machine
-- [Troubleshooting](/troubleshooting.md) - common install-time, runtime, and host-wiring errors with recovery steps
+- [Configuration](/configuration.md) - the learner folder, the settings in the chat, and the old YAML files
+- [Privacy](/privacy.md) - what is stored, who gets it, and how to delete it
+- [Troubleshooting](/troubleshooting.md) - faults of the teacher and of the old product, with recovery steps

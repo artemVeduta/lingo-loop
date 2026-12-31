@@ -2,6 +2,23 @@
 
 ## 2026-12-31
 
+- **Creation**: Added the decisions [One teacher with a quiet memory](/decisions/one-teacher-with-quiet-memory.md)
+  and [A new memory file](/decisions/new-memory-file.md), the specification
+  [The one teacher](/specifications/one-teacher.md), and the subsystem pages
+  [Memory](/memory/index.md) and [Hosts](/hosts/index.md).
+- **Creation**: Added the glossary terms [message](/glossary/message.md), [item](/glossary/item.md),
+  [pattern](/glossary/pattern.md), [saved word](/glossary/saved-word.md), [use](/glossary/use.md),
+  [mistake](/glossary/mistake.md), [unaided](/glossary/unaided.md),
+  [learner day](/glossary/learner-day.md), [fact](/glossary/fact.md) and
+  [state text](/glossary/state-text.md).
+- **Update**: Amended [Technology stack](/decisions/technology-stack.md) and
+  [English error tags](/decisions/english-error-tags.md) for the new teacher.
+- **Update**: [Claude Code install](/install/claude.md), [privacy](/privacy.md),
+  [configuration](/configuration.md), [troubleshooting](/troubleshooting.md) and the
+  [CLI index](/cli/index.md) describe the new teacher. The Codex, Hermes and OpenClaw pages say
+  that they are for version 0.1.3.
+- **Update**: [Evals index](/evals/index.md) describes the new product, the flows and the model
+  learner.
 - **Update**: [Evals index](/evals/index.md) gives the estimate after the baseline of the old
   product with the final judge.
 - **Update**: [Evals index](/evals/index.md) says that a false statement can also be about another

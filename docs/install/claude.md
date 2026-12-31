@@ -1,96 +1,115 @@
 ---
 type: Reference
 title: Install lingo-loop for Claude Code
-description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its skills into Claude Code.
-timestamp: 2026-12-30
+description: How to set up the teacher in Claude Code, what you see in a lesson, its limits, and how to remove it.
+timestamp: 2026-12-31
 ---
 
 # Install lingo-loop for Claude Code
 
-> Verification pending — not yet confirmed against a specific Claude Code CLI release. <!-- TODO: verify against current Claude Code release, then set "Last verified: YYYY-MM-DD against Claude Code vX.Y" -->
+Last checked against Claude Code 2.1.358.
 
-## Prerequisites
-- Python 3.12+
-- [Claude Code](https://docs.claude.com/claude-code) CLI installed and signed in
-- An Anthropic API key configured for Claude Code (the tutor reuses the host's LLM access — it does not call Anthropic directly)
+## Before you start
 
-## Step 0 — Install the tutor CLI
+- Python 3.12 or newer and [`uv`](https://docs.astral.sh/uv/).
+- [Claude Code](https://docs.claude.com/claude-code), installed and signed in.
 
-```bash
-uv tool install lingo-loop
-tutor doctor --json
+## Install
 
-# Install from source instead (fallback):
-# uv tool install git+https://github.com/artemVeduta/lingo-loop
-```
-
-`tutor doctor` should report `status: ok` and print the resolved profile/preferences/database paths.
-
-> The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).
-
-## Step 1 — Guided wiring via `tutor init`
+The new teacher is not in a release yet. Install it from source:
 
 ```bash
+uv tool install "git+https://github.com/artemVeduta/lingo-loop"
 tutor init
 ```
 
-Select **Claude Code** in the keyboard menu. Arrow keys move, Space toggles, and
-Enter continues/applies; no provider id typing is required.
-
-`tutor init --provider claude --yes` writes the shared tutor skills into the
-personal Claude Code skills hub at `<CLAUDE_CONFIG_DIR|~/.claude>/skills`.
-No Claude plugin manifest is installed. If the top-level `skills` directory is
-created while Claude Code is already running, restart Claude Code before using
-the tutor skills. Rerun any time to repair drift; learner profile, history, and
-secrets are never touched. Pass `--dry-run --json` to preview without writing.
-
-## Screenshot
-
-<!-- TODO(oss-baseline-assets): capture screenshot of Claude skill invocation from lingo-loop -->
-*(Screenshot pending.)*
-
-## First session
-
-<!-- TODO(oss-baseline-assets): record asciinema cast of first Claude session (greeting -> tutor reading) -->
-*(Cast pending.)*
-
-## Verify
-
-1. In Claude Code, send: `start a tutor reading session`.
-2. The skill `tutor-reading` should activate and call `tutor session-start --json`.
-3. You should see a boot context block with **Profile**, **Session**, **Due Review**, **Weak Patterns**, **Latest Recap**, **Local Status** sections.
-
-Confirm from the shell:
+`tutor init` shows the apps that it can set up. Up and Down move, Space selects, Enter
+continues, and Esc or Ctrl-C stops with no change. Then it shows the files that it will write,
+and it asks before it writes them. Without a menu, for scripts and screen readers:
 
 ```bash
-tutor session-start --json | jq '.sections[].title'
+tutor init --provider claude_code --yes
 ```
 
-Expected: the six section titles above.
+The learner folder is `~/lingo-loop`. To use another folder, set `LINGO_LOOP_HOME` when you run
+`tutor init`, `tutor doctor` and `tutor move`.
 
-## Troubleshooting
-
-### Error: `tutor: command not found`
-**Cause:** `uv tool install` placed the CLI in a directory not on `PATH`.
-**Fix:** Add `~/.local/bin` (Linux/macOS) to your shell `PATH`, or run `uv tool update-shell`.
-
-### Error: Claude Code does not see the tutor skills
-**Cause:** Claude Code was started before `~/.claude/skills` was created, or `CLAUDE_CONFIG_DIR` points elsewhere.
-**Fix:** Confirm `~/.claude/skills/tutor-setup/SKILL.md` exists, or check `<CLAUDE_CONFIG_DIR>/skills/tutor-setup/SKILL.md`, then restart Claude Code.
-
-### Error: `Invalid YAML at ~/.config/language-tutor/profile.yaml` (lingo-loop's on-disk module directory is still `language-tutor`)
-**Cause:** The profile YAML was hand-edited into an invalid state.
-**Fix:** Move the broken file aside (`mv profile.yaml profile.yaml.bak`) and re-run `tutor setup write` to regenerate defaults, then re-apply your edits.
-
-## Uninstall
+## Start a lesson
 
 ```bash
-rm -rf ~/.claude/skills/tutor-setup ~/.claude/skills/tutor-vocab ~/.claude/skills/tutor-writing ~/.claude/skills/tutor-reading ~/.claude/skills/tutor-lesson ~/.claude/skills/tutor-progress ~/.claude/skills/tutor-judge
+cd ~/lingo-loop && claude
+```
+
+Then write anything, for example: hi
+
+## What Claude Code asks
+
+- At the first start in this folder it asks if you trust the folder. The selection starts on
+  "No, exit". Select "Yes, I trust this folder". The hooks and the tools of the teacher run
+  only in a trusted folder.
+- A Claude Code that never ran before also asks its own first questions, such as the text
+  style and the sign-in.
+- It asks no permission for a memory call, because `tutor init` permits the four tools.
+- It can show a notice about its permission mode. The teacher has only its four tools.
+
+## What you see of the memory
+
+- A memory call shows as one short closed row: `Called tutor`. It has no mistake list.
+- When you open the details (Ctrl-O), you see the complete call with the label
+  `Remembering this`, with your mistakes and the answer of the memory. Claude Code cannot hide
+  this.
+- `/mcp` shows the tool server `tutor` and its four tools.
+- The hooks print nothing that you see.
+
+## Limits
+
+- A plugin that you install after `tutor init` is on in the learner folder, and it can change
+  the teacher. `tutor doctor` names it, and `tutor init` turns it off there.
+- Hooks in your user settings run in the learner folder too. `tutor` cannot turn them off.
+- `tutor init` turns off your global rules, the automatic memory and the suggested answers in
+  the learner folder only.
+- Claude Code keeps its own transcript of each chat. See [privacy](../privacy.md).
+- Do not use one learner folder from your computer and from a container of Docker Desktop on
+  macOS or Windows. The memory file is safe only when all programs run on one system kernel. A
+  container on Linux with a local mount is safe.
+- After you move the learner folder or install `lingo-loop` again in another place, run
+  `tutor init` again.
+
+## Your old history
+
+When you used the old product, `tutor init` names the command that copies your history:
+
+```bash
+tutor move ~/old-tutor-folder
+```
+
+The old skills of version 0.1 in `~/.claude/skills` are not part of the teacher. Their setup
+and progress steps no longer work with the new `tutor` command.
+
+## Check
+
+```bash
+tutor doctor
+```
+
+For a fault, see [troubleshooting](../troubleshooting.md).
+
+## Remove the teacher
+
+Close your lessons first.
+
+To remove the teacher and keep what it remembers:
+
+```bash
+rm -r ~/lingo-loop/.claude ~/lingo-loop/.mcp.json
 uv tool uninstall lingo-loop
 ```
 
-Profile, preferences, and learning history remain on disk (see [privacy](../privacy.md)). Delete them manually if desired (paths use the on-disk `language-tutor` module name from `lingo-loop`):
+To remove also all that it remembers, delete the folder. You cannot get it back:
 
 ```bash
-rm -rf ~/.config/language-tutor ~/.local/share/language-tutor ~/.local/state/language-tutor  # lingo-loop user data
+rm -r ~/lingo-loop
 ```
+
+Claude Code keeps its transcripts and its trust entry for the folder. Remove them with the
+tools of Claude Code.

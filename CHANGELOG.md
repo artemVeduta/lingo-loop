@@ -12,6 +12,7 @@ release section.
 ## [Unreleased]
 
 ### Added
+- **One teacher in Claude Code:** `tutor init` makes the learner folder `~/lingo-loop` with one teacher, three hooks and four tools. `tutor doctor` names each fault with one action. `tutor move` copies the history of version 0.1 one time.
 - **Lesson evals:** `python -m evals run|judge-check|report` measures the quality of a lesson of the old product inside a limit of 25 USD. `evals/` is not part of the wheel.
 - **Save before grade:** `tutor attempt save|pending|grade|discard` save a learner answer before grading and attach feedback to the same attempt.
 - **Assessment skills:** `attempt save` accepts `grammar` and `vocabulary` (a judge-graded vocabulary item). `vocab` stays for one-step SRS cards and is still rejected, with a hint to use `vocabulary`.
@@ -20,6 +21,7 @@ release section.
 - **Schemas:** `attempt_save.schema.json` and `attempt_grade.schema.json`.
 
 ### Changed
+- **Breaking:** `tutor init` and `tutor doctor` are new commands. `tutor init` sets up Claude Code only. Codex, Hermes and OpenClaw stay on version 0.1.3 until a later part.
 - **Breaking:** `attempt save` fails validation without `support`.
 - **Breaking:** `ErrorTag` now names English error categories for Ukrainian, Russian, and Polish learners: `articles`, `prepositions`, `tense`, `verb_form`, `agreement`, `countability`, `pronouns`, `word_order`, `vocabulary`, `collocation`, `spelling`, `punctuation`, `uncategorized`. `case`, `aspect`, `animacy`, `verbs_of_motion`, and `interference` are removed.
 - **tutor-judge:** The skill carries the tag table and a root-cause rule. It no longer expects `allowed_error_tags` in input.

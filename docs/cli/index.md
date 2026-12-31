@@ -1,15 +1,37 @@
 # CLI
 
-This subsystem is the single `tutor` command-line entrypoint. It is the one process that
-user-facing skills and hosts shell out to: it parses arguments, resolves paths and opens
-the repository, dispatches into the engine, and serializes results (typically JSON) back to
-the caller. The CLI is intentionally a thin shell — it wires the data access layer to the
-engine and handles I/O and error formatting, but holds no decision logic of its own.
+The `tutor` command. Its root is `src/lingo_loop/cli.py`, which loads a command only when it
+runs.
 
-## Entrypoint
+## Commands for a person
 
-- `src/language_tutor/cli.py` — the Click application defining the `tutor` command group
-  and its subcommands (boot context, session start/end, feedback, progress, lessons,
-  reading, health/doctor, and more). It resolves XDG paths via the data access layer,
-  constructs the `TutorRepository`, calls the matching engine module, and renders the
-  result, converting `TutorError`s into structured JSON failures.
+```bash
+tutor init
+tutor init --provider claude_code --yes
+tutor doctor
+tutor move ~/old-tutor-folder
+```
+
+- `tutor init` makes or repairs the learner folder, the memory and the files of the host. It
+  shows the plan and asks before a change. In the menu, Up and Down move, Space selects, Enter
+  continues, and Esc or Ctrl-C stops with no change. With `--provider` and `--yes` it shows no
+  menu and asks nothing.
+- `tutor doctor` checks the folder, the memory and the files of the host. It gives one line
+  for each check and one action for each fault, and ends with an error when a check fails. It
+  changes nothing.
+- `tutor move` copies the history of the old product into the memory one time, and does not
+  change the old folder.
+
+Each of the three commands accepts `--json`, which prints one object with `ok`, `summary`,
+`details` and `action`.
+
+## Commands for a host
+
+The made files of the learner folder start the commands `hook` and `mcp`. A person does not
+run them. See [the one teacher](/specifications/one-teacher.md).
+
+## Commands of the old product
+
+The root gives each other command name to `src/language_tutor/cli.py`. These commands work
+until the old product is removed, and they read and write only the old folders. The old forms
+of `init` and `doctor` are gone.

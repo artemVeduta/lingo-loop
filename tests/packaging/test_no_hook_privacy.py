@@ -1,15 +1,4 @@
-"""Packaging-privacy regression for the hook-free lifecycle.
-
-Covers:
-- No package requires a hook for correctness — the ``hooks/`` directory must
-  not exist.
-- Zero user-owned ``sessions``/``checkpoints`` data may ship in any package
-  root.
-- ``SetupPackage.excluded_paths`` rejects manifests that omit either
-  ``sessions`` or ``checkpoints``.
-- ``PRIVACY_EXCLUDED_PATTERNS`` enumerates both ``sessions`` and
-  ``checkpoints``.
-"""
+"""Privacy checks of the old shipped packages, which use no hook, because only the learner folder of the new teacher has hooks."""
 
 from __future__ import annotations
 
@@ -39,9 +28,9 @@ def _iter_files(root: Path) -> list[Path]:
 
 
 def test_no_hook_directory_shipped() -> None:
-    """hooks/ removed — no package may require a hook for correctness."""
+    """No shipped package of the old product can need a hook."""
     assert not (REPO_ROOT / "hooks").exists(), (
-        "hooks/ must not exist: the no-hook lifecycle is the only target"
+        "hooks/ must not exist: the old packages use no hook"
     )
 
 

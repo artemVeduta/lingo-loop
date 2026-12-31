@@ -1,13 +1,30 @@
 ---
 type: Reference
 title: Configuration
-description: How lingo-loop's tutor CLI is configured via profile.yaml, preferences.yaml, and environment variables, with file locations and validation.
-timestamp: 2026-06-22
+description: The settings of the teacher, and the files and variables of the old product.
+timestamp: 2026-12-31
 ---
 
 # Configuration
 
-`lingo-loop` (CLI: `tutor`) is configured through two YAML files and a small set of environment variables. All state is local; see [privacy](privacy.md).
+## The teacher
+
+You change the teacher in the chat, with a sentence: your native language, your target level,
+your time zone, and if you want fewer or more corrections. It has no configuration file.
+
+| Variable | Effect |
+|---|---|
+| `LINGO_LOOP_HOME` | The learner folder. The default is `~/lingo-loop`. |
+| `CLAUDE_CONFIG_DIR` | The settings folder of Claude Code. `tutor init` excludes its global rules from the learner folder. |
+
+`tutor init` writes the files of the host in the learner folder, such as
+`.claude/settings.json` with the model and the effort. Do not edit them: `tutor init` makes
+them again, and keeps your changed file with the ending `.old`. The limits and word counts are
+in `src/lingo_loop/memory/numbers.py`.
+
+## The old product
+
+The rest of this page is for the commands and skills of version 0.1.
 
 ## File locations
 
@@ -19,11 +36,11 @@ Resolved by [`platformdirs`](https://pypi.org/project/platformdirs/) under the a
 | `preferences.yaml` | `~/.config/language-tutor/preferences.yaml` | How sessions run: length, intensity, verbosity |
 | `history.sqlite3` | `~/.local/state/language-tutor/history.sqlite3` | Learning history, SRS schedule, vocab |
 
-On Windows the paths follow `%APPDATA%\language-tutor\` and `%LOCALAPPDATA%\language-tutor\`. Run `tutor doctor --json` to see the actual resolved paths on your machine.
+On Windows the paths follow `%APPDATA%\language-tutor\` and `%LOCALAPPDATA%\language-tutor\`.
 
 > The on-disk app folder name is `language-tutor` (matching the Python module path). The distribution name on PyPI will be `lingo-loop`. Both refer to the same project.
 
-## Environment variables
+## Environment variables of the old product
 
 | Variable | Effect |
 |---|---|
@@ -69,21 +86,6 @@ updated_at: 2026-05-24T00:00:00+00:00
 
 There are three ways to change config, in order of preference:
 
-1. **Edit the YAML files directly.** Re-run `tutor doctor --json` to confirm they parse.
+1. **Edit the YAML files directly.** The next old command reports a file that does not parse.
 2. **`tutor setup write`** — regenerates files from defaults; existing fields you have set are preserved where possible.
 3. **`LANGUAGE_TUTOR_HOME=/tmp/sandbox tutor ...`** — point the entire config/data/state tree at a different root for a one-off run.
-
-## Validating
-
-```bash
-tutor doctor --json
-```
-
-Reports:
-
-- resolved paths
-- whether each file exists and parses
-- database migrations status
-- overall `status: ok | error`
-
-If YAML fails to parse you will see `error_code: invalid_yaml` with the offending path. Move the file aside and re-run `tutor setup write` to regenerate defaults.

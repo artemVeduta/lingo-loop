@@ -1,0 +1,48 @@
+---
+type: Decision
+title: A new memory file
+description: One new SQLite file stores events only, code computes the schedule, and the old database is only a source.
+timestamp: 2026-12-31
+tags: [memory, sqlite, migration]
+---
+
+# A new memory file
+
+## Context
+
+The old product had a profile file, a preferences file and a database with tables for
+sessions, cards and schedules. Its stored schedule state could differ from the history that
+made it. The new teacher has no session and no card drill.
+
+## Decision
+
+- One file, `memory.sqlite3` in the learner folder, has all learner data. There is no profile
+  file and no preferences file.
+- The file stores what occurred: messages, uses of forms, words, facts, level results,
+  settings and the last texts of the teacher.
+- Code computes what follows from these rows, such as the learner state. A change of a number
+  then applies to all old rows with no migration.
+- Only `tutor init` makes the file or changes its structure, and it makes a copy before a
+  change. A hook and a tool never make a file or a folder.
+- The structure has one version number in the file. A program with another number writes
+  nothing.
+- The database of the old product is only a source. `tutor move` copies it one time and never
+  changes it.
+
+## Alternatives
+
+- **Migrate the old database.** Rejected: its tables describe sessions and cards, and the new
+  teacher has neither. No compatibility with the old product is necessary.
+- **Store each next return date and state.** Rejected: a second source of truth that can
+  differ from the history.
+
+## Consequences
+
+- An old program does not read or write the new file.
+- The old commands still write to the old folder, and those later writes do not move.
+- SQLite in its write-ahead log mode is safe only when all programs that use the file run on
+  one system kernel.
+
+# Amendments
+
+<!-- Append dated entries; never rewrite the decision above. -->

@@ -1,0 +1,71 @@
+---
+type: Specification
+title: The one teacher
+description: The parts of the new package, its three seams, and the owner of each seam.
+timestamp: 2026-12-31
+tags: [teacher, architecture, seams]
+---
+
+# The one teacher
+
+The new product is the package `src/lingo_loop/`. The decisions
+[One teacher with a quiet memory](/decisions/one-teacher-with-quiet-memory.md) and
+[A new memory file](/decisions/new-memory-file.md) govern it. The old package
+`src/language_tutor/` still serves the old commands.
+
+## Parts
+
+| Part | What it owns |
+|---|---|
+| `memory/` | The memory file: filter, patterns, names, the calls, the state text and the numbers |
+| `hook.py`, `commands/hook.py` | One hook event: its time limit and its status line |
+| `tool_server.py` | The four tools over MCP |
+| `teaching/` | The teaching text and the fixed sentences |
+| `hosts/` | For each host: the reader of its hook input and the files that it needs |
+| `installation.py` | The plan and the write of all made files |
+| `old_history.py` | The reader of the history of the old product |
+| `doctor.py` | The list of checks |
+| `terminal/`, `commands/`, `cli.py` | The commands for a person |
+
+A part uses only the parts before it in the order of `tests/lingo_loop/test_layers.py`, which
+fails on a wrong direction. The new package imports the old one in one place only:
+`cli.py` gives a command that it does not know to the old command group.
+
+## Seam 1: hosts and the hook command
+
+Owner: `hook.py` with the memory core. There are three events.
+
+| Event | When | Effect |
+|---|---|---|
+| `start` | A chat starts, continues, is cleared or was compacted | Prints the learner state |
+| `message` | Before the model reads a message | Saves the message; prints a new state only when the state in this chat is old |
+| `reply` | After the last text of the teacher | Saves that text; prints nothing |
+
+The reader of a host (`hosts/claude_code/events.py`) changes the JSON of the host into one
+event form. A failed hook prints one status line and ends with no error, so that the message
+of the learner goes to the model.
+
+## Seam 2: the model and the tool server
+
+Owner: `tool_server.py`, which the host starts as `tutor mcp`. The tools are `remember`,
+`recall`, `forget` and `import_messages`. `memory/calls.py` has their input. No answer has an
+id, a path or a traceback. `recall` gives the learner state. `import_messages` has no message
+source yet.
+
+## Seam 3: the memory of all hosts
+
+Owner: the memory core. Callers use only what `memory/__init__.py` gives. All hosts that use
+one learner folder see the same messages and mistakes.
+
+## Teaching text
+
+`teaching/teacher.md` is the one source. `teaching/__init__.py` fills in the numbers of
+`memory/numbers.py` and the sentences of `teaching/fixed_copy.toml`. `tutor init` writes the
+result into the agent file of each host.
+
+## Made files
+
+`tutor init` records each file that it makes in `made-files.json`. It does not replace a file
+that is not in the list. A made file that a person changed is made again, and the changed file
+stays beside it with the ending `.old`. `tutor doctor` uses the same plan to find a
+difference.

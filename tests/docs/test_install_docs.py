@@ -24,7 +24,6 @@ from click.testing import CliRunner
 
 from language_tutor.cli import main as cli_main
 from language_tutor.installer.protocol import InstallerContext
-from language_tutor.installer.providers.claude import ClaudeInstaller
 from language_tutor.installer.providers.codex import CodexInstaller
 from language_tutor.installer.providers.hermes import HermesInstaller
 from language_tutor.installer.providers.openclaw import OpenClawInstaller
@@ -36,6 +35,8 @@ DOCS_INSTALL = DOCS_ROOT / "install"
 README = REPO_ROOT / "README.md"
 
 DOC_FILES: list[Path] = sorted(DOCS_INSTALL.glob("*.md")) + [README]
+# The pages of the new teacher are checked against its commands in tests/lingo_loop/test_docs.py.
+OLD_PAGES = [p for p in DOC_FILES if p not in (DOCS_INSTALL / "claude.md", README)]
 
 # --------------------------------------------------------------------------
 # Shared parsing helpers
@@ -113,7 +114,7 @@ def _documented_flags(invocation: str, leaf: list[str]) -> set[str]:
 # --------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("doc", DOC_FILES, ids=lambda p: p.name)
+@pytest.mark.parametrize("doc", OLD_PAGES, ids=lambda p: p.name)
 def test_tutor_examples_parse(doc: Path) -> None:
     runner = CliRunner()
     text = doc.read_text(encoding="utf-8")
@@ -199,7 +200,6 @@ def _installer_config_root(installer_cls: type) -> Path:
 
 
 HOST_TO_INSTALLER = {
-    "claude": ClaudeInstaller,
     "codex": CodexInstaller,
     "hermes": HermesInstaller,
     "openclaw": OpenClawInstaller,
@@ -248,14 +248,11 @@ def test_language_tutor_only_in_contrast_with_lingo_loop(doc: Path) -> None:
     )
 
 
-def test_claude_and_codex_docs_describe_personal_skill_hub() -> None:
-    claude = (DOCS_INSTALL / "claude.md").read_text(encoding="utf-8")
+def test_codex_docs_describe_personal_skill_hub() -> None:
     codex = (DOCS_INSTALL / "codex.md").read_text(encoding="utf-8")
 
-    assert "~/.claude/skills" in claude
     assert "~/.codex/skills" in codex
     assert "marketplace" not in codex.lower()
-    assert "plugin uninstall language-tutor" not in claude
     assert "plugin uninstall language-tutor" not in codex
 
 

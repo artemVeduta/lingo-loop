@@ -2,7 +2,7 @@
 type: Decision
 title: English error tags
 description: Error tags are one frozen, coarse list of English error categories for learners whose native language is Ukrainian, Russian, or Polish.
-timestamp: 2026-12-30
+timestamp: 2026-12-31
 tags: [error-tags, judge, contracts]
 ---
 
@@ -70,3 +70,10 @@ Problems with the old list:
 ## YYYY-MM-DD — <short title>
 <what changed and why; link the driving work>
 -->
+
+## 2026-12-31 - A pattern is finer than a tag
+
+The new teacher follows [patterns](/glossary/pattern.md). A pattern is finer than a tag and
+belongs to exactly one tag. The tag list does not grow, so the rejected alternative
+"fine-grained tags" stays rejected. For the new package, the source of truth for the values is
+`ErrorTag` in `src/lingo_loop/memory/patterns.py`, and the old enum takes them from there.

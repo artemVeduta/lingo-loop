@@ -2,12 +2,15 @@
 type: Reference
 title: Install lingo-loop for Hermes
 description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its profile and skills into Hermes.
-timestamp: 2026-12-30
+timestamp: 2026-12-31
 ---
 
 # Install lingo-loop for Hermes
 
 > Verification pending — not yet confirmed against a specific Hermes release. <!-- TODO: verify against current Hermes release, then set "Last verified: YYYY-MM-DD against Hermes vX.Y" -->
+
+> This page is for version 0.1.3, the old product. The new teacher supports Claude Code only,
+> and its `tutor init` does not set up Hermes. Support for Hermes comes in a later version.
 
 ## Prerequisites
 - Python 3.12+
@@ -27,21 +30,15 @@ tutor init --provider hermes --yes
 
 > The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).
 
-## Step 1 — Guided wiring via `tutor init`
+## Step 1 — Wire the profile and the skills
 
 ```bash
-tutor init
+tutor init --provider hermes --yes
 ```
 
-Select **Hermes** in the keyboard menu. Arrow keys move, Space toggles, and Enter
-continues/applies; no provider id typing is required. Hermes resolves its root
-from `HERMES_HOME` when set, otherwise `~/.hermes/`. `tutor init --provider
-hermes --yes` writes the existing lingo-loop profile files under
-`<root>/profiles/lingo-loop/` and writes the shared flat tutor skills under
-`<root>/skills/`. Rerun any time to repair drift. Use `--dry-run --json` to
-preview.
-`ANTHROPIC_API_KEY` stays a user-owned environment variable — `tutor init`
-never reads or writes it.
+This writes the profile files under `<root>/profiles/lingo-loop/` and the shared tutor skills
+under `<root>/skills/`. The root is `HERMES_HOME`, else `~/.hermes/`. Run the command again to
+repair a changed file. `ANTHROPIC_API_KEY` stays your own environment variable.
 
 `LANGUAGE_TUTOR_HOME` overrides tutor config, data, and state roots; the
 Hermes container and service account set `/home/hermes/.tutor`, while the

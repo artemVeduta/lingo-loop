@@ -18,13 +18,24 @@ of a sentence. A labelled reply is good, or it is a near miss with one planned f
 near miss names the question that must fail, and it counts as right only when the judge says no
 to that question.
 
+## Flows and the model learner
+
+A flow is a sheet for a model learner (`evals/flows/`, `evals/flow_file.py`) with the same
+kinds of checks and questions as a case. The model learner (`evals/learner.py`) has no tools,
+writes only from its sheet and the chat, and never sees the checks. A flow has many chats of
+many turns, and only the new teacher has these. A flow with a step that the product cannot do
+yet is not started, and it is named as not proved.
+
 ## Commands
 
 Start each one with `uv run python -m evals`.
 
 - `run --product old NAME...` - run the named cases (paid).
+- `run --product new NAME...` - run the named cases and flows with the new teacher (paid).
 - `run --product old --baseline` - run each case, and each flow that costs nothing, with no
   current `green` or `red` result (paid). This is the only way to run an unseen case.
+  `--baseline` with `--product new` is refused, because it would start the unseen cases before
+  the final check.
 - `judge-check` - let the judge decide each labelled reply (paid). `run` starts no job until
   the newest check is `green` for the current judge and labels.
 - `report` - show each state, the trust of the judge, the money and the price estimate
@@ -37,6 +48,7 @@ Start each one with `uv run python -m evals`.
 - `evals/settings.py` - models, limits and paths.
 - `evals/case_file.py`, `evals/checks.py`, `evals/judge.py` - the case form with the shared
   questions, the free checks and the judge.
+- `evals/flow_file.py`, `evals/learner.py`, `evals/flows/` - the flows and the model learner.
 - `evals/claude_code.py` - the one part that starts Claude Code.
 - `evals/products/` - one adapter for each product.
 - `evals/ledger.py`, `evals/ledger.jsonl` - the public cost ledger.
@@ -55,6 +67,11 @@ The evals see a teacher through three operations (`evals/products/contract.py`):
 - prepare a learner folder from an invented history;
 - send one message of the learner;
 - read the stored facts.
+
+The harness has one adapter for the old product and one for the new teacher
+(`evals/products/`). The adapter of the new teacher makes the folder with the real
+`tutor init`, and it gives the invented history to the memory with the same calls that the
+hook and the tools use.
 
 The old product gets one more host line, which keeps each Bash call to plain `tutor`
 commands, because Claude Code refuses all others and the run is then invalid.

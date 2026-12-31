@@ -1,26 +1,64 @@
 ---
 type: Reference
 title: Troubleshooting
-description: Cross-host index of common install-time, runtime, and host-wiring errors for lingo-loop, with recovery steps.
-timestamp: 2026-06-22
+description: Faults of the teacher and of the old product, with recovery steps.
+timestamp: 2026-12-31
 ---
 
 # Troubleshooting
 
-Cross-host index of common errors. For host-specific issues, jump to that host's install doc:
+## The teacher
 
-- [Claude Code](install/claude.md#troubleshooting)
-- [Codex](install/codex.md#troubleshooting)
-- [Hermes](install/hermes.md#troubleshooting)
-- [OpenClaw](install/openclaw.md#troubleshooting)
-
-When in doubt, start with:
+Start with:
 
 ```bash
-tutor doctor --json
+tutor doctor
 ```
 
-It prints the resolved config/data/state paths, whether the YAML files parse, and whether the SQLite database is reachable and migrated.
+It gives one line for each check and one action for each fault.
+
+### The teacher says that it cannot remember this chat, or cannot reach its notes
+
+Run `tutor doctor` and do the action that it names. The lesson continues without the memory.
+
+### A new plugin of Claude Code
+
+Run `tutor init`. It turns the plugin off in the learner folder only.
+
+### The memory is damaged
+
+Do not delete or move the memory. `tutor doctor` names a copy when there is one. Messages
+after that copy are not in it. To restore the copy:
+
+1. Close all lessons.
+2. Copy the complete learner folder, so that the damaged file is kept:
+
+   ```bash
+   cp -a ~/lingo-loop ~/lingo-loop-damaged
+   ```
+
+3. Remove the two log files of the damaged file. They must not stay beside the restored file.
+
+   ```bash
+   rm -f ~/lingo-loop/memory.sqlite3-wal ~/lingo-loop/memory.sqlite3-shm
+   ```
+
+4. Copy the copy that `tutor doctor` named over the memory:
+
+   ```bash
+   cp ~/lingo-loop/backups/NAME-OF-THE-COPY ~/lingo-loop/memory.sqlite3
+   ```
+
+5. Run `tutor init`, then `tutor doctor`.
+
+When there is no copy, ask for help in a
+[GitHub Discussion](https://github.com/artemVeduta/lingo-loop/discussions). Keep the file.
+
+## The old product
+
+The rest of this page is for the commands and skills of version 0.1. For the host guides, see
+[Codex](install/codex.md#troubleshooting), [Hermes](install/hermes.md#troubleshooting) and
+[OpenClaw](install/openclaw.md#troubleshooting).
 
 ## Migrating from `language-tutor`
 
@@ -56,18 +94,14 @@ mv ~/.config/language-tutor/profile.yaml ~/.config/language-tutor/profile.yaml.b
 tutor setup write
 ```
 
-Then re-apply your edits one field at a time, running `tutor doctor --json` after each.
+Then add your edits again one field at a time.
 
 ### The boot context is missing sections
 The boot context renders up to six sections (Profile, Session, Due Review, Weak Patterns, Latest Recap, Local Status). If any are absent, the underlying repository is empty (no prior sessions) — this is normal on first run.
 
 ### SQLite migration errors
-The CLI applies migrations on connect. If you see a migration error, the database is older than the installed CLI expects. Easiest recovery: move `history.sqlite3` aside and let the CLI create a fresh database. You will lose history; copy back manually if you can resolve the schema by hand.
-
-```bash
-mv ~/.local/state/language-tutor/history.sqlite3{,.bak}
-tutor doctor --json
-```
+The old database is older than the installed version expects. Close your lessons, copy
+`~/.local/state/language-tutor/` (lingo-loop 0.1 history) to another place, then ask for help.
 
 ### `LANGUAGE_TUTOR_HOME` not honored
 The env var must be set in the shell that launches the host (Claude/Codex/Hermes/OpenClaw), not just the one where you run `tutor` directly. Add it to your shell profile (`~/.zshrc`, `~/.bashrc`) and relaunch the host.
@@ -89,4 +123,4 @@ The host runs the plugin's skill markdown, which invokes `tutor` as an external 
 
 ## Still stuck
 
-Open a [GitHub Discussion](https://github.com/artemVeduta/lingo-loop/discussions) and include the output of `tutor doctor --json`, your host + version, and the OS.
+Open a [GitHub Discussion](https://github.com/artemVeduta/lingo-loop/discussions) and include the output of `tutor doctor`, your host and its version, and the OS. Remove private paths first.

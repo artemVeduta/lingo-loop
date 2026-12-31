@@ -2,12 +2,15 @@
 type: Reference
 title: Install lingo-loop for Codex
 description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its skills into Codex.
-timestamp: 2026-12-30
+timestamp: 2026-12-31
 ---
 
 # Install lingo-loop for Codex
 
 > Verification pending — not yet confirmed against a specific Codex CLI release. <!-- TODO: verify against current Codex CLI release, then set "Last verified: YYYY-MM-DD against Codex CLI vX.Y" -->
+
+> This page is for version 0.1.3, the old product. The new teacher supports Claude Code only,
+> and its `tutor init` does not set up Codex. Support for Codex comes in a later version.
 
 ## Prerequisites
 - Python 3.12+
@@ -17,29 +20,24 @@ timestamp: 2026-12-30
 ## Step 0 — Install the tutor CLI
 
 ```bash
-uv tool install lingo-loop
+uv tool install lingo-loop==0.1.3
 tutor doctor --json
 
 # Install from source instead (fallback):
-# uv tool install git+https://github.com/artemVeduta/lingo-loop
+# uv tool install "git+https://github.com/artemVeduta/lingo-loop@v0.1.2"
 ```
 
 > The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).
 
-## Step 1 — Guided wiring via `tutor init`
+## Step 1 — Wire the skills
 
 ```bash
-tutor init
+tutor init --provider codex --yes
 ```
 
-Select **Codex** in the keyboard menu. Arrow keys move, Space toggles, and Enter
-continues/applies; no provider id typing is required.
-
-`tutor init --provider codex --yes` writes the shared tutor skills into the
-personal Codex skills hub at `<CODEX_HOME|~/.codex>/skills`. No Codex plugin
-manifest and no local entry are installed. Restart Codex after initial install
-so the skills are loaded. Rerun any time to repair drift. Use `--dry-run --json`
-to preview.
+This writes the shared tutor skills into the personal Codex skills hub at
+`<CODEX_HOME|~/.codex>/skills`. Restart Codex after the first install. Run the command again
+to repair a changed file.
 
 ## Screenshot
 

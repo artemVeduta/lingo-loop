@@ -1,0 +1,27 @@
+# Hosts
+
+A host is the program in which the learner talks with the teacher. The new teacher supports
+Claude Code only. The other hosts of the old product come in a later part.
+
+## What a host has
+
+Each host has one folder in `src/lingo_loop/hosts/` with two files: the reader of its hook
+input (`events.py`) and the files that it needs (`setup.py`, with the interface in
+`hosts/base.py`). A host file has no teaching rule, no number and no database access.
+
+In Claude Code the learner folder has the agent file, the settings with the hooks and the
+exclusions, and the entry of the tool server. The start command is `claude` in that folder.
+
+## Proved in Claude Code 2.1.358
+
+- `claudeMdExcludes` with `<config>/CLAUDE.md` and `<config>/rules/**` keeps the global rules
+  of the person out of the learner folder.
+- The hooks of the user settings still run in the learner folder.
+- The label of a tool call comes from the `title` in the annotations of the tool. The closed
+  row of a call shows `Called tutor`.
+- A large paste arrives in the hook input between `pasted_content` tags.
+
+## Concepts
+
+- [Install lingo-loop for Claude Code](/install/claude.md) - what the learner sees
+- [The one teacher](/specifications/one-teacher.md) - the hook and tool seams

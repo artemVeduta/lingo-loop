@@ -2,12 +2,15 @@
 type: Reference
 title: Install lingo-loop for OpenClaw
 description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its plugin and skills into OpenClaw.
-timestamp: 2026-12-30
+timestamp: 2026-12-31
 ---
 
 # Install lingo-loop for OpenClaw
 
 > Verification pending — not yet confirmed against a specific OpenClaw release. <!-- TODO: verify against current OpenClaw release, then set "Last verified: YYYY-MM-DD against OpenClaw vX.Y" -->
+
+> This page is for version 0.1.3, the old product. The new teacher supports Claude Code only,
+> and its `tutor init` does not set up OpenClaw. Support for OpenClaw comes in a later version.
 
 ## Prerequisites
 - Python 3.12+
@@ -30,20 +33,15 @@ openclaw plugins inspect language-tutor --runtime --json  # language-tutor is th
 
 > The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).
 
-## Step 1 — Guided wiring via `tutor init`
+## Step 1 — Wire the plugin and the skills
 
 ```bash
-tutor init
+tutor init --provider openclaw --yes
 ```
 
-Select **OpenClaw** in the keyboard menu. Arrow keys move, Space toggles, and
-Enter continues/applies; no provider id typing is required. OpenClaw keeps the
-`openclaw-plugin/` registration files under
-`~/.openclaw/plugins/lingo-loop/` and also receives the shared flat tutor skills
-under `~/.openclaw/skills/`. After it succeeds, run `openclaw plugins install
-lingo-loop` so OpenClaw picks up the plugin. Rerun `tutor init` any time to
-repair drift. Automation form: `tutor init --provider openclaw --yes`. Use
-`--dry-run --json` to preview.
+This writes the plugin files under `~/.openclaw/plugins/lingo-loop/` and the shared tutor
+skills under `~/.openclaw/skills/`. Then run the `openclaw plugins` commands of step 0. Run the
+command again to repair a changed file.
 
 `LANGUAGE_TUTOR_HOME` overrides config, data, and state roots; the OpenClaw
 container and service account set `/home/node/.tutor`, while the normal CLI

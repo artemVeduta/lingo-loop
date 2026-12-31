@@ -1,62 +1,76 @@
 ---
 type: Reference
 title: Privacy
-description: How lingo-loop handles learner data as a local-first tool that collects no telemetry and stores everything on the user's own machine.
-timestamp: 2026-09-27
+description: What lingo-loop stores about a learner, who gets it, and how to delete it.
+timestamp: 2026-12-31
 ---
 
 # Privacy
 
-`lingo-loop` is **local-first**. The tutor CLI stores all learner data on the same machine that runs it and makes no network calls of its own.
+`lingo-loop` keeps its data on your computer. It has no telemetry and no account, it opens no
+network connection, and no server of the maintainer gets your data.
 
-## What we collect
+## Who gets your data
 
-**Nothing.** There is no telemetry, no analytics, no crash reporting, no usage pings, no account, no signup. The project ships no code that contacts a server controlled by the maintainer.
+Your data goes only to the AI model that teaches you, and to Telegram when you connect it to
+the bot. The model is that of your app, such as Claude Code, and its provider gets what you
+write and what the teacher remembers. Read the privacy policy of that provider. This version
+has no bot.
 
-## What touches the network
+## What the teacher stores
 
-Only the AI host you choose (Claude Code, Codex, Hermes, OpenClaw). The host sends your prompts to its configured LLM provider using credentials *you* supply to the host. Read your host's privacy policy for the details of that traffic.
+- each message that you type in the learner folder, after the filter;
+- the last replies of the teacher;
+- your mistakes, your right uses and the words that it keeps;
+- short facts about you, such as interests, goals and stories;
+- level results, and settings such as your native language and time zone;
+- after `tutor move`, your old answers and mistakes.
 
-The `tutor` CLI itself opens no sockets.
+The filter puts `[removed]` in the place of secrets that it knows and of large pastes, before
+a message is saved. It does not find each secret. The model still gets your message as you
+typed it. `tutor move` copies the old history with no filter.
 
-## Where your data lives
+`tutor init` tells you one time that your messages are saved on this computer.
 
-All paths default to OS-standard locations (resolved by [`platformdirs`](https://pypi.org/project/platformdirs/) under the app name `language-tutor`). Run `tutor doctor --json` to see your actual resolved paths.
+## Where it is
 
-| Data | Default location (Linux / macOS) | Contents |
-|---|---|---|
-| Profile | `~/.config/language-tutor/profile.yaml` | Languages, CEFR level, interests, constraints |
-| Preferences | `~/.config/language-tutor/preferences.yaml` | Session length, verbosity, intensity |
-| Learning history | `~/.local/state/language-tutor/history.sqlite3` | Sessions (with the host conversation id, e.g. the Claude Code session id), vocab, SRS schedule, mistakes, feedback |
+All of it is in one file, `~/lingo-loop/memory.sqlite3` (with its `-wal` and `-shm` files).
+Copies of it can be in `~/lingo-loop/backups/`. `LINGO_LOOP_HOME` changes the folder. Only
+your user can read the folder and these files. They are not encrypted.
 
-On Windows: `%APPDATA%\language-tutor\` and `%LOCALAPPDATA%\language-tutor\`.
+Your app keeps its own transcript of each chat, and `lingo-loop` does not change or delete it.
+Claude Code keeps its transcripts in its settings folder, usually `~/.claude`.
 
-Override the entire tree with `LANGUAGE_TUTOR_HOME=/path/to/dir`. See [configuration](configuration.md).
+## Delete your data
 
-## Deleting your data
-
-Local only — no upstream copy exists to revoke. To remove everything:
+- In the chat, say "forget that". The teacher names what it will remove. After your yes, it
+  removes it from the memory and deletes the copies in `backups/`. The transcript of your app
+  still has the text.
+- To delete all, close your lessons and delete the learner folder:
 
 ```bash
-rm -rf ~/.config/language-tutor ~/.local/share/language-tutor ~/.local/state/language-tutor
+rm -r ~/lingo-loop
 ```
 
-(Adjust paths for your platform; `tutor doctor --json` prints them exactly.)
+Delete the transcripts of your app with the tools of that app.
 
-To uninstall the CLI:
+## The old product
 
-```bash
-uv tool uninstall lingo-loop
-```
+The commands and skills of version 0.1 use other folders, and `tutor move` leaves them
+unchanged:
 
-## Distribution artifacts and exclusions
+| Data | Default location (Linux / macOS) |
+|---|---|
+| Profile and preferences | `~/.config/language-tutor/` (lingo-loop 0.1) |
+| Learning history | `~/.local/state/language-tutor/` (lingo-loop 0.1) |
 
-The Hermes profile manifest (`hermes-profile/distribution.yaml`) explicitly excludes the following from any packaged distribution: `.env`, `*.env`, `secrets/`, `memories/`, `sessions/`, `*.sqlite*`, `*.db*`, `logs/`, `*.log`, `caches/`, `*.cache`, `local/`, `local_overrides/`. The Codex and Claude host integrations ship only skill markdown — no learner data.
+On Windows they are below `%APPDATA%` and `%LOCALAPPDATA%`. `LANGUAGE_TUTOR_HOME` changes
+them. Delete these folders to delete that data.
 
-## What we are *not* protecting against
+The Hermes profile of the old product excludes secrets, sessions, memories, databases, logs and
+caches from its package (`hermes-profile/distribution.yaml`).
 
-Local-first is not encryption. Anything in `~/.config/language-tutor/` and `~/.local/state/language-tutor/` is readable by any process or user with access to your home directory. If you need at-rest encryption, use full-disk encryption (FileVault, LUKS, BitLocker) or move `LANGUAGE_TUTOR_HOME` onto an encrypted volume.
+## Questions
 
-## Questions or concerns
-
-Open a [GitHub Discussion](https://github.com/artemVeduta/lingo-loop/discussions) or — for security-sensitive reports — file a private advisory via the repository's Security tab (see `SECURITY.md`).
+Open a [GitHub Discussion](https://github.com/artemVeduta/lingo-loop/discussions) or, for a
+security report, a private advisory in the Security tab of the repository (see `SECURITY.md`).
