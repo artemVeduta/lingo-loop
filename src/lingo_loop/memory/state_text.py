@@ -149,27 +149,38 @@ def _permitted(
         if earlier and "test_offer" not in settings:
             lines.append("Test offer, one time.")
     else:
-        day, shown = newest
-        offered = settings.get("new_test_offer")
-        if (today - day).days >= NEW_TEST_DAYS and (
-            offered is None or learner_day(db, datetime.fromisoformat(offered)) < day
+        day, shown, told = newest
+        if (today - day).days >= NEW_TEST_DAYS and _is_after_offer(
+            db, settings.get("new_test_offer"), day, shown, told
         ):
             lines.append(f"New test offer, one time. The newest test: {shown}.")
     return tuple(lines)
 
 
-def _newest_test(db: sqlite3.Connection) -> tuple[date, str] | None:
-    """Give the day of the newest test result and the date that names it."""
-    found: list[tuple[date, str]] = []
+def _is_after_offer(
+    db: sqlite3.Connection, offered: str | None, day: date, shown: str, told: str
+) -> bool:
+    """Tell if the learner took the newest test after the last offer of a new test."""
+    if offered is None:
+        return True
+    offer_day = learner_day(db, datetime.fromisoformat(offered))
+    # The date of a test can name the day, the month or the year of the offer.
+    return offer_day < day or (told > offered and offer_day.isoformat().startswith(shown))
+
+
+def _newest_test(db: sqlite3.Connection) -> tuple[date, str, str] | None:
+    """Give the day of the newest test, the date that names it and the time of its result."""
+    found: list[tuple[date, str, str]] = []
     for taken_on, created_at in db.execute(
         "SELECT taken_on, created_at FROM levels WHERE source = 'test'"
     ):
         if taken_on is None:
             day = learner_day(db, datetime.fromisoformat(created_at))
-            found.append((day, day.isoformat()))
+            found.append((day, day.isoformat(), created_at))
         else:
             # The added text makes the first day of a month or of a year.
-            found.append((date.fromisoformat(f"{taken_on}-01-01"[:10]), taken_on))
+            day = date.fromisoformat(f"{taken_on}-01-01"[:10])
+            found.append((day, taken_on, created_at))
     return max(found, default=None)
 
 

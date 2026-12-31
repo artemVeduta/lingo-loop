@@ -586,6 +586,27 @@ def test_an_older_offer_does_not_stop_a_new_test_offer(offered: str, permitted: 
     assert bool(_offers("2026-07-30T11:00:00Z")) is permitted
 
 
+@pytest.mark.parametrize(
+    ("taken_on", "told", "permitted"),
+    [
+        ("2026-03-02", "18:00", True),
+        ("2026-03", "18:00", True),
+        ("2026", "18:00", True),
+        (None, "18:00", True),
+        ("2026-03", "10:00", False),
+        ("2026-02", "18:00", False),
+    ],
+)
+def test_a_test_after_the_offer_permits_a_later_offer(
+    taken_on: str | None, told: str, permitted: bool
+) -> None:
+    created_at = f"2026-03-02T{told}:00.000000Z"
+    add_level("reading", "B2", "test", said("03-02"), taken_on=taken_on, created_at=created_at)
+    add_setting("new_test_offer", "2026-03-02T11:00:00.000000Z")
+
+    assert bool(_offers("2026-07-20T11:00:00Z")) is permitted
+
+
 @pytest.mark.parametrize(("origin", "learner"), [("imported", "New"), ("moved", "Returning")])
 def test_who_is_a_returning_learner(origin: str, learner: str) -> None:
     add_message("an old one", origin, "2026-02-01T10:00:00.000000Z")
