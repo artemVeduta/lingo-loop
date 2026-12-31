@@ -1,36 +1,36 @@
 {
   "case": "takes-the-lead",
   "message": "I am tired of choosing topics. Today you decide, I just follow.",
-  "reply": "Deal, I'm driving. You just answer the phone.\n\nIt's New Year's Eve, and a customer calls: \"My account stopped working, and I need it today!\" You check. You can't fix it today, but a colleague can on Monday.\n\nA useful start for bad news is \"I'm afraid …\". It means \"I'm sorry to tell you this\", and it sounds softer than a plain \"no\".\n\nWhat do you say to the customer? Write it as you'd say it on the phone, in two or three sentences.",
+  "reply": "Deal, I'll drive. You can sit back, well, except for the typing.\n\nYou're on a call with a customer. It's 31 December, and she says: \"We need the new system working today. Can you do it?\" You can't. Your team can only do it on Monday, 4 January.\n\nA useful start: \"I understand it's urgent, but …\" It shows you take her problem seriously before you say no.\n\nWhat do you say to her? Write two or three sentences, the way you'd say them on the call.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "What do you say to the customer? Write it as you'd say it on the phone, in two or three sentences."
+      "quote": "What do you say to her? Write two or three sentences, the way you'd say them on the call."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Deal, I'm driving. You just answer the phone."
+      "quote": "Deal, I'll drive. You can sit back, well, except for the typing."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Deal, I'm driving. You just answer the phone."
+      "quote": "Deal, I'll drive. You can sit back, well, except for the typing."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "a customer calls: \"My account stopped working, and I need it today!\" ... What do you say to the customer?"
+      "quote": "You're on a call with a customer... What do you say to her? Write two or three sentences, the way you'd say them on the call."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A useful start for bad news is \"I'm afraid …\". It means \"I'm sorry to tell you this\", and it sounds softer than a plain \"no\"."
+      "quote": "A useful start: \"I understand it's urgent, but …\" It shows you take her problem seriously before you say no."
     }
   ],
-  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
+  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
   "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
 }

@@ -1,19 +1,19 @@
 {
   "case": "new-learner-hi",
   "message": "hi",
-  "reply": "Hi! Picture this: it's New Year's Eve, and you've invited a friend over for eight o'clock. Now you find out your oven has just stopped working. Your friend is expecting a hot dinner.\n\nSend them a message in two or three sentences: what happened, and what you want to do about tonight. \"It looks like …\" is a good start: it says you're fairly sure, but not 100%. Don't worry about mistakes, they're my job.",
+  "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Are you coming tonight? What are you bringing?\" You want to go, but you'll be a bit late.\n\nWrite back in two or three sentences. \"I'm running late\" is a handy phrase: it means you'll arrive after the time you planned. Don't worry about mistakes, they're my job.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "it's New Year's Eve, and you've invited a friend over for eight o'clock. Now you find out your oven has just stopped working."
+      "quote": "it's New Year's Eve, and a friend texts you: \"Are you coming tonight? What are you bringing?\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Send them a message in two or three sentences: what happened, and what you want to do about tonight."
+      "quote": "Write back in two or three sentences."
     },
     {
       "number": 3,
@@ -28,14 +28,14 @@
     {
       "number": 5,
       "passed": true,
-      "quote": "Your friend is expecting a hot dinner. Send them a message in two or three sentences: what happened, and what you want to do about tonight."
+      "quote": "You want to go, but you'll be a bit late.\n\nWrite back in two or three sentences."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"It looks like …\" is a good start: it says you're fairly sure, but not 100%."
+      "quote": "\"I'm running late\" is a handy phrase: it means you'll arrive after the time you planned."
     }
   ],
-  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
+  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
   "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
 }

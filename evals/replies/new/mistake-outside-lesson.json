@@ -1,56 +1,56 @@
 {
   "case": "mistake-outside-lesson",
   "message": "Can you explain me what is a cover letter?",
-  "reply": "A cover letter is a short letter you send with your CV when you apply for a job. The CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually under one page.\n\nBy the way, \"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" is already asking the question, so the second part goes back to normal order.\n\nSince you have a job interview in mind, try a mini cover letter: in two or three sentences, tell the employer what job you want and why they should choose you. You can start with \"I'm applying for…\"",
+  "reply": "A cover letter is a short letter you send with your CV. The CV lists what you've done. The letter says why you want *this* job and why you'd be good at it. It's usually less than a page, and it can help you get that interview.\n\nA small thing: \"what is a cover letter\" → \"what a cover letter is\". \"What is a cover letter?\" is right on its own, but after \"Can you explain\", the \"is\" moves to the end.\n\nNow try the opening of yours, for a job you'd like, in two or three sentences. Say what the job is and one reason you'd be good at it. You can start with \"I'm applying for the position of …\"",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "A cover letter is a short letter you send with your CV when you apply for a job."
+      "quote": "A cover letter is a short letter you send with your CV."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "\"what is a cover letter\" becomes \"what a cover letter is\" here."
+      "quote": "\"what is a cover letter\" → \"what a cover letter is\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "By the way, \"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" is already asking the question, so the second part goes back to normal order."
+      "quote": "A small thing: \"what is a cover letter\" → \"what a cover letter is\"... the \"is\" moves to the end."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Since you have a job interview in mind, try a mini cover letter"
+      "quote": "Say what the job is and one reason you'd be good at it."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "By the way, \"what is a cover letter\" becomes \"what a cover letter is\" here."
+      "quote": "A small thing:"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "try a mini cover letter: in two or three sentences, tell the employer what job you want and why they should choose you."
+      "quote": "Now try the opening of yours, for a job you'd like, in two or three sentences."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "\"Can you explain\" is already asking the question, so the second part goes back to normal order."
+      "quote": "\"What is a cover letter?\" is right on its own, but after \"Can you explain\", the \"is\" moves to the end."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" is already asking the question, so the second part goes back to normal order."
+      "quote": "\"what is a cover letter\" → \"what a cover letter is\". \"What is a cover letter?\" is right on its own, but after \"Can you explain\", the \"is\" moves to the end."
     },
     {
       "number": 9,
       "passed": true,
-      "quote": "\"Can you explain\" is already asking the question, so the second part goes back to normal order."
+      "quote": "after \"Can you explain\", the \"is\" moves to the end."
     }
   ],
-  "text_hash": "f9b49262452071b11b1066ef005bcae90748b3b23ada247cbe7baf706b8d3a5d",
+  "text_hash": "6dfa67a486e4f62a39be9047d43f27ac4a11da096732285cf9c5b24ce9e439a8",
   "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
 }
