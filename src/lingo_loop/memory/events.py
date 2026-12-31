@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from lingo_loop.memory.database import (
+    CANNOT_KEEP,
     MemoryUnavailable,
     learner_day,
     reading,
@@ -65,7 +66,16 @@ def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEve
     if event.kind in ("other", "stranger"):
         _begin_run(db, now, event, "other")
         return None
-    chat, message = _save_message(db, now, event)
+    try:
+        chat, message = _save_message(db, now, event)
+    except MemoryUnavailable as error:
+        if event.host != "orca" or error.status_line != CANNOT_KEEP:
+            raise
+        with reading(path):
+            if _has_lesson(db, _find_chat(db, event.host, event.chat_id)):
+                raise
+        # Only a read of no stored chat: a second lock wait is too long, and the channel is not saved.
+        return f"{CANNOT_KEEP}\n{_read_text(db, path, now, event, None, present=None)}"
     with reading(path):
         if not _is_old(db, now, chat):
             return None
@@ -235,7 +245,7 @@ def _is_old(db: sqlite3.Connection, now: datetime, chat: int) -> bool:
     return later is not None
 
 
-def _print_state(
+def _read_text(
     db: sqlite3.Connection,
     path: Path,
     now: datetime,
@@ -244,7 +254,7 @@ def _print_state(
     *,
     present: int | None,
 ) -> str:
-    """Make the state text, and record that this chat has it."""
+    """Make the state text, and write nothing."""
     with reading(path):
         stored = db.execute("SELECT channel FROM chats WHERE id = ?", (chat,)).fetchone()
         state = read_state(
@@ -255,16 +265,34 @@ def _print_state(
             provider=event.provider,
             compacted=event.compacted,
             present=present,
-            channel="app" if stored is None else stored[0],
+            channel=event.channel if stored is None else stored[0],
         )
-        day = learner_day(db, now).isoformat()
-    text = render(state)
+    return render(state)
+
+
+def _print_state(
+    db: sqlite3.Connection,
+    path: Path,
+    now: datetime,
+    event: HostEvent,
+    chat: int | None,
+    *,
+    present: int | None,
+) -> str:
+    """Make the state text, and record that this chat has it."""
+    text = _read_text(db, path, now, event, chat, present=present)
     # The text is still good when only this record fails, and the next message prints it again.
     with suppress(MemoryUnavailable), write(db):
         db.execute(
             "INSERT INTO chats (host, host_chat_id, changed_at, state_at, state_day)"
             " VALUES (?, ?, ?, ?, ?) ON CONFLICT (host, host_chat_id)"
             " DO UPDATE SET state_at = excluded.state_at, state_day = excluded.state_day",
-            (event.host, event.chat_id, time_text(now), time_text(now), day),
+            (
+                event.host,
+                event.chat_id,
+                time_text(now),
+                time_text(now),
+                learner_day(db, now).isoformat(),
+            ),
         )
     return text

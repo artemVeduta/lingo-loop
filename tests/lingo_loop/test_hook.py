@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import subprocess
 import sys
 import time
-from contextlib import closing
+from collections.abc import Generator
+from contextlib import closing, contextmanager, nullcontext
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -122,7 +124,7 @@ NOT_OF_THE_LESSON = [("teammate_message", f"{NOT_OWNER}\n"), ("look_around", "")
 
 
 @pytest.mark.parametrize(("name", "out"), NOT_OF_THE_LESSON, ids=["stranger", "other"])
-@pytest.mark.parametrize("broken", ["damaged", "slow"])
+@pytest.mark.parametrize("broken", ["damaged", "slow", "locked"])
 def test_a_failed_memory_gives_no_status_line_for_a_stranger_or_a_foreign_run(
     folder: LearnerFolder, broken: str, name: str, out: str
 ) -> None:
@@ -130,7 +132,7 @@ def test_a_failed_memory_gives_no_status_line_for_a_stranger_or_a_foreign_run(
     code = TUTOR
     if broken == "damaged":
         folder.memory.write_bytes(b"not a database" * 100)
-    else:
+    elif broken == "slow":
         code = (
             "import time\n"
             "from lingo_loop.memory import Memory\n"
@@ -138,19 +140,21 @@ def test_a_failed_memory_gives_no_status_line_for_a_stranger_or_a_foreign_run(
         ) + TUTOR
     raw = (FIXTURES.parent / "orca" / f"{name}.json").read_text(encoding="utf-8")
 
-    result = command(folder, "message", "--host", "orca", raw=raw, code=code)
+    with write_lock(folder) if broken == "locked" else nullcontext():
+        result = command(folder, "message", "--host", "orca", raw=raw, code=code)
 
     assert (result.returncode, result.stdout) == (0, out.encode())
 
 
-def test_locked_memory(folder: LearnerFolder) -> None:
-    make(folder)
+@contextmanager
+def write_lock(folder: LearnerFolder) -> Generator[None]:
+    """Hold the write lock of the memory in another process."""
     holder = (
         "import sqlite3, sys, time\n"
         "db = sqlite3.connect(sys.argv[1], isolation_level=None)\n"
         "db.execute('BEGIN IMMEDIATE')\n"
         "print('locked', flush=True)\n"
-        "time.sleep(10)\n"
+        "time.sleep(30)\n"
     )
     with subprocess.Popen(
         [sys.executable, "-c", holder, str(folder.memory)], stdout=subprocess.PIPE
@@ -158,13 +162,59 @@ def test_locked_memory(folder: LearnerFolder) -> None:
         try:
             assert other.stdout is not None
             assert other.stdout.readline().strip() == b"locked"
-            began = time.monotonic()
-            result = command(folder, "message", "--host", "claude_code", raw=fixture("message"))
-            assert time.monotonic() - began < 2
+            yield
         finally:
             other.kill()
+
+
+def test_locked_memory(folder: LearnerFolder) -> None:
+    make(folder)
+    with write_lock(folder):
+        began = time.monotonic()
+        result = command(folder, "message", "--host", "claude_code", raw=fixture("message"))
+        assert time.monotonic() - began < 2
     assert (result.returncode, result.stdout) == (0, f"{CANNOT_KEEP}\n".encode())
     assert result.stderr == b""
+
+
+OPENER = "How did your demo go?"
+
+
+def bot_message(folder: LearnerFolder, chat: str, text: str) -> str:
+    """Give one message of the learner in a bot chat to the hook in its own process."""
+    raw = json.dumps({"session_id": chat, "prompt_id": text, "prompt": text})
+    began = time.monotonic()
+    result = command(folder, "message", "--host", "orca", raw=raw)
+    assert time.monotonic() - began < 2
+    assert (result.returncode, result.stderr) == (0, b"")
+    return result.stdout.decode()
+
+
+def with_an_opener(folder: LearnerFolder) -> None:
+    make(folder)
+    with open_memory(folder, clock) as memory:
+        memory.take_event(HostEvent("message", "orca", "timer", kind="opener"))
+        memory.take_event(HostEvent("reply", "orca", "timer", text=OPENER))
+
+
+def test_a_new_bot_chat_with_a_locked_memory_gets_the_notes(folder: LearnerFolder) -> None:
+    with_an_opener(folder)
+
+    with write_lock(folder):
+        outputs = [bot_message(folder, "new", text) for text in ("Hi, I'm back.", "Hello?")]
+
+    for output in outputs:
+        assert output.startswith(f"{CANNOT_KEEP}\nLEARNER STATE.")
+        assert OPENER in output.split("LAST OPENER\n")[1].splitlines()[0]
+    assert test_database.query(folder.memory, "SELECT count(*) FROM messages") == [(0,)]
+    assert test_database.query(folder.memory, "SELECT host_chat_id FROM chats") == [("timer",)]
+
+
+def test_a_known_bot_chat_with_a_locked_memory_gets_the_status_line(folder: LearnerFolder) -> None:
+    with_an_opener(folder)
+
+    with write_lock(folder):
+        assert bot_message(folder, "timer", "Hi, I'm back.") == f"{CANNOT_KEEP}\n"
 
 
 @pytest.mark.parametrize(
@@ -178,6 +228,13 @@ def test_damaged_memory_is_not_changed(
     folder.memory.write_bytes(b"not a database" * 100)
     assert hook(folder, event, fixture(name)) == out
     assert folder.memory.read_bytes() == b"not a database" * 100
+
+
+def test_a_new_bot_chat_with_a_damaged_memory_gets_the_status_line(folder: LearnerFolder) -> None:
+    make(folder)
+    folder.memory.write_bytes(b"not a database" * 100)
+
+    assert bot_message(folder, "new", "Hi, I'm back.") == f"{CANNOT_READ}\n"
 
 
 def test_missing_memory_makes_nothing(folder: LearnerFolder) -> None:

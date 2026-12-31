@@ -406,7 +406,8 @@ def test_the_lock_of_the_memory(tmp_path: Path):
     before = product.read_facts(folder)
     with product.locked(folder):
         assert bot_hook(folder, "start", "c") == ""
-        assert bot_hook(folder, "message", "c", prompt="Hi, I'm back.") == CANNOT_KEEP
+        state = bot_hook(folder, "message", "c", prompt="Hi, I'm back.")
+        assert state.startswith(f"{CANNOT_KEEP}\nLEARNER STATE") and STORY in state
         assert product.read_facts(folder) == before
     assert bot_hook(folder, "message", "c", prompt="Hi again.").startswith("LEARNER STATE")
     assert product.read_facts(folder).messages[-1] == StoredMessage("Hi again.", "unchecked")

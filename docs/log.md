@@ -4,7 +4,7 @@
 
 - **Update**: [The one teacher](/specifications/one-teacher.md) and
   [Set up the teacher in an Orca bot](/install/bot.md) say which texts of a bot chat store no
-  reply, and when a new bot chat gets the learner state.
+  reply, and when a new bot chat gets the learner state, also when the memory is locked.
 - **Creation**: [Set up the teacher in an Orca bot](/install/bot.md) and
   [opener](/glossary/opener.md).
 - **Update**: [Privacy](/privacy.md), [CLI](/cli/index.md),

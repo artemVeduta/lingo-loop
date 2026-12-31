@@ -11,7 +11,7 @@ import pytest
 
 from lingo_loop.hosts.claude_code.events import read_event
 from lingo_loop.learner_folder import LearnerFolder, current_folder
-from lingo_loop.memory import HostEvent, open_memory
+from lingo_loop.memory import CANNOT_READ, HostEvent, MemoryUnavailable, events, open_memory
 
 from .conftest import entries, memory_at, rows, take
 from .test_remember import PHONE, mistake, remember
@@ -430,6 +430,34 @@ def test_a_bot_chat_with_an_opener_run_gets_the_state(text: str) -> None:
     _opener(MORNING, text)
 
     assert _bot(LATER, "start") is not None
+
+
+def test_a_locked_memory_that_cannot_be_read_gives_only_that_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    memory_at(MORNING).db.close()
+
+    def broken(*args: object, **fields: object) -> None:
+        raise sqlite3.OperationalError("disk I/O error")
+
+    monkeypatch.setattr(events, "read_state", broken)
+    with closing(sqlite3.connect(current_folder().memory, isolation_level=None)) as other:
+        other.execute("BEGIN IMMEDIATE")
+        with pytest.raises(MemoryUnavailable) as error:
+            _bot(MORNING, "message", "Hello")
+
+    assert error.value.status_line == CANNOT_READ
+
+
+def test_the_notes_with_a_locked_memory_name_the_channel_of_the_message() -> None:
+    _foreign(MORNING)
+    with closing(sqlite3.connect(current_folder().memory, isolation_level=None)) as other:
+        other.execute("BEGIN IMMEDIATE")
+        state = take(LATER, "message", "Hello", chat="bot", host="orca", channel="telegram")
+
+    assert state is not None
+    assert state.startswith("MEMORY STATUS: cannot keep\nLEARNER STATE.")
+    assert "Channel: telegram." in state
 
 
 def test_two_hosts_use_one_pattern() -> None:

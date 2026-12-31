@@ -46,6 +46,8 @@ Owner: `hook.py` with the memory core. There are three events.
 The reader of a host (`hosts/claude_code/events.py`) changes the JSON of the host into one
 event form, which also names the AI provider when the host knows it. A failed hook prints one status line and ends with no error, so that the message
 of the learner goes to the model.
+In a bot chat that got no learner state yet, the learner state comes after the status line when
+the message cannot be saved but the memory can be read.
 The kinds `other` and `stranger` get no status line.
 
 The reader of a bot (`hosts/orca/events.py`) gives each message event one kind:
