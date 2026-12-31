@@ -775,7 +775,13 @@ def test_hermes_knows_a_learner_of_claude_code() -> None:
 @pytest.mark.parametrize("host", ["codex", *PLUGIN_HOSTS])
 @pytest.mark.parametrize(
     ("provider", "company"),
-    [("anthropic", "Anthropic"), ("openai", "OpenAI"), ("openai-codex", "OpenAI"), ("my-proxy", None)],
+    [
+        ("anthropic", "Anthropic"),
+        ("openai", "OpenAI"),
+        ("openai-codex", "OpenAI"),
+        ("openai-api", "OpenAI"),
+        ("my-proxy", None),
+    ],
 )
 def test_the_company_of_a_host(host: str, provider: str, company: str | None) -> None:
     labels = {"codex": "Codex", "hermes": "Hermes", "openclaw": "OpenClaw"}

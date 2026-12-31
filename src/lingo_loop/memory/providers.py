@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from lingo_loop.memory.names import HOST_LABELS
 
-_COMPANIES = {"anthropic": "Anthropic", "openai": "OpenAI", "openai-codex": "OpenAI"}
+_COMPANIES = {
+    "anthropic": "Anthropic",
+    "openai": "OpenAI",
+    "openai-api": "OpenAI",
+    "openai-codex": "OpenAI",
+}
 
 
 def provider_name(provider: str | None, host: str) -> str:

@@ -15,7 +15,7 @@ from lingo_loop.hook import run_hook
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import Fact, RememberCall, open_memory
 from tests.lingo_loop.fakes import calls_of, fake_program
-from tests.lingo_loop.hosts.test_plugin_events import MESSAGE, PHONE
+from tests.lingo_loop.hosts.test_plugin_events import ADDRESSES, MESSAGE, PHONE
 from tests.lingo_loop.memory import test_database
 from tests.lingo_loop.test_hook import make
 
@@ -266,6 +266,16 @@ def test_the_provider(home: Path, providers: dict[str, object], provider: str | 
     chat(program, home, message(), config={"models": {"providers": providers}})
 
     assert sent(program)[0]["provider"] == provider
+
+
+@pytest.mark.parametrize(("address", "company"), ADDRESSES)
+def test_the_address_rule(home: Path, address: object, company: str | None) -> None:
+    program = fake_program(home / "tutor")
+    providers = {"anthropic": {"baseUrl": address}}
+
+    chat(program, home, message(), config={"models": {"providers": providers}})
+
+    assert sent(program)[0]["provider"] == company
 
 
 @pytest.mark.parametrize(

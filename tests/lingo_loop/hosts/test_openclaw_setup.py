@@ -79,6 +79,23 @@ def test_the_made_files(computer: FakeHostCommands, home: Path, profile: Path) -
     }
 
 
+def test_the_profile_is_private(computer: FakeHostCommands, profile: Path) -> None:
+    _init()
+
+    assert profile.stat().st_mode & 0o777 == 0o700
+
+
+def test_a_profile_that_is_there_keeps_its_mode(
+    computer: FakeHostCommands, profile: Path
+) -> None:
+    profile.mkdir()
+    profile.chmod(0o755)
+
+    _init()
+
+    assert profile.stat().st_mode & 0o777 == 0o755
+
+
 def test_our_keys(computer: FakeHostCommands, profile: Path) -> None:
     folder = current_folder()
     program = Path("/opt/bin/tutor")

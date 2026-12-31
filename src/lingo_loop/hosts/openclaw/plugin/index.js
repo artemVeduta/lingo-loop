@@ -7,6 +7,23 @@ const newest = new Map();
 const chats = new Map();
 // The `api` objects that have our hooks, so that one event goes to `tutor` one time.
 const registered = new WeakSet();
+// The plugin cannot import `lingo_loop`, so this is a copy of the address rule of `plugin_events`.
+const companyDomains = ["anthropic.com", "openai.com", "chatgpt.com"];
+
+/** Give the provider, or null when the address sends the text to another place. */
+function companyOf(provider, address) {
+  const own = provider ?? null;
+  if (address === undefined || address === null || address === "") return own;
+  if (typeof address !== "string") return null;
+  let host;
+  try {
+    host = new URL(address).hostname;
+  } catch {
+    return null;
+  }
+  const known = companyDomains.some((domain) => host === domain || host.endsWith(`.${domain}`));
+  return known ? own : null;
+}
 
 /** Tell whether a person wrote the message of this run. */
 function byPerson(ctx) {
@@ -55,7 +72,7 @@ function register(api) {
 
   function send(event, ctx, chat, message = null, text = "") {
     const provider = ctx.modelProviderId;
-    const elsewhere = api.config?.models?.providers?.[provider]?.baseUrl;
+    const address = api.config?.models?.providers?.[provider]?.baseUrl;
     const { program, folder } = api.pluginConfig ?? {};
     return run(
       program,
@@ -65,7 +82,7 @@ function register(api) {
         chat_id: chat,
         message_id: message,
         text,
-        provider: elsewhere ? null : (provider ?? null),
+        provider: companyOf(provider, address),
         channel: ctx.channel === "telegram" ? "telegram" : "app",
       }),
     );

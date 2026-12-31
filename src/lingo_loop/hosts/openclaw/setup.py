@@ -77,7 +77,8 @@ class OpenClawSetup:
         return [HostConfig(config_path(), "json", values, members)]
 
     def prepare(self, folder: LearnerFolder, commands: HostCommands) -> None:
-        """Do nothing, because our own files make the profile."""
+        """Make the profile folder private before our files go into it."""
+        profile_folder().mkdir(mode=0o700, parents=True, exist_ok=True)
 
     def finish(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[str]:
         return []
