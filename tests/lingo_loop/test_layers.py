@@ -17,6 +17,7 @@ ORDER = (
     "hook",
     "tool_server",
     "teaching",
+    "host_config",
     "hosts/base",
     "hosts/setup",
     "installation",

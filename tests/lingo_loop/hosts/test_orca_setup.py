@@ -114,7 +114,8 @@ def test_the_first_install_keeps_the_old_text(
     bot_folder: Path, computer: FakeHostCommands
 ) -> None:
     (blocked,) = _plan(computer, take_over=False).hosts
-    assert (blocked.blocked, blocked.files) == (bot_folder / "SOUL.md", [])
+    assert blocked.blocked is not None and str(bot_folder / "SOUL.md") in blocked.blocked.summary
+    assert blocked.files == []
     _install(computer)
     assert _read(bot_folder / "SOUL.md.old") == "Old purpose"
 

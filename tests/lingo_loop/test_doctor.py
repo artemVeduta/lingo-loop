@@ -17,7 +17,7 @@ from lingo_loop.installation import apply, make_plan
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import system_clock
 from tests.lingo_loop.commands.test_bot import install_bot, make_folder
-from tests.lingo_loop.fakes import FakeHostCommands, FakeOrca
+from tests.lingo_loop.fakes import FakeHostCommands, FakeHostSetup, FakeOrca
 
 
 @pytest.fixture
@@ -225,6 +225,23 @@ def test_a_plugin_that_is_gone_is_no_fault(
     assert _failures(folder, computer, program) == []
     _init(folder, computer, program)
     assert settings.read_bytes() == before
+
+
+def test_each_different_key_is_one_line(
+    computer: FakeHostCommands, program: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake = FakeHostSetup()
+    monkeypatch.setitem(HOSTS, fake.name, fake)
+    folder = current_folder()
+    folder.root.mkdir(mode=0o700)
+    assert not [line for line in _failures(folder, computer, program) if "The key" in line]
+    apply(make_plan(folder, [fake], computer, program), system_clock, "UTC")
+    assert _failures(folder, computer, program) == []
+    fake.config.write_text("tool: {}\n", encoding="utf-8")
+    assert _failures(folder, computer, program) == [
+        f"The key {key} in {fake.config} is not as I set it. | Run `tutor init`."
+        for key in ("tool.command", "tool.enabled")
+    ]
 
 
 INSTALL = "Run `tutor bot install`."

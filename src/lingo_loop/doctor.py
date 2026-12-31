@@ -7,6 +7,7 @@ from pathlib import Path
 
 from lingo_loop.errors import RUN_INIT, TutorError
 from lingo_loop.host_commands import HostCommands
+from lingo_loop.host_config import differences
 from lingo_loop.hosts.setup import HOSTS, Check, HostSetup
 from lingo_loop.installation import HostPlan, make_plan
 from lingo_loop.learner_folder import LearnerFolder
@@ -62,10 +63,7 @@ def _memory(folder: LearnerFolder) -> list[Check]:
 
 def _made_files(plan: HostPlan, explained: set[Path]) -> list[Check]:
     if plan.blocked:
-        subject = (
-            f"{plan.label} is not set up, because the file {plan.blocked} is not from lingo-loop."
-        )
-        return [Check(subject, False, "Move that file to another place, then run `tutor init`.")]
+        return [Check(plan.blocked.summary, False, plan.blocked.action)]
     if plan.state == "ready to install":
         return []
     checks: list[Check] = []
@@ -75,6 +73,11 @@ def _made_files(plan: HostPlan, explained: set[Path]) -> list[Check]:
         elif file.path not in explained:
             fault = "is not as I made it" if file.path.exists() else "is not there"
             checks.append(Check(f"The file {file.path} {fault}.", False, RUN_INIT))
+    checks += [
+        Check(f"The key {key} in {config.path} is not as I set it.", False, RUN_INIT)
+        for config in plan.configs
+        for key in differences(config)
+    ]
     return checks
 
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [The one teacher](/specifications/one-teacher.md) says how `tutor init` sets only
+  its keys in a config file of a host.
 - **Update**: [Troubleshooting](/troubleshooting.md) has the line of `tutor doctor` for two bots of
   one name.
 - **Update**: [A new memory file](/decisions/new-memory-file.md) has the amendment about

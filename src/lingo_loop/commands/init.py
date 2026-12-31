@@ -16,6 +16,7 @@ from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import (
     NOT_FOUND,
     Applied,
+    HostPlan,
     Plan,
     apply,
     computer_time_zone,
@@ -42,7 +43,6 @@ STOPPED = Result(False, "Nothing was changed.")
 _NOT_SET_UP = Result(
     False, "Nothing was changed, because the bot is not set up.", action=RUN_BOT_INSTALL
 )
-_MOVE_FILE = "Move that file to another place, then run `tutor init` again."
 
 
 def has_terminal() -> bool:
@@ -59,11 +59,12 @@ def check_can_ask(command_with_yes: str) -> None:
 
 
 def _blocked_lines(plan: Plan) -> list[str]:
-    return [
-        f"{host.label} is not set up, because the file {host.blocked} is not from lingo-loop."
-        for host in plan.hosts
-        if host.blocked
-    ]
+    return [host.blocked.summary for host in plan.hosts if host.blocked]
+
+
+def _blocked_action(plan: Plan) -> str | None:
+    actions = dict.fromkeys(host.blocked.action for host in plan.hosts if host.blocked)
+    return "\n".join(actions) or None
 
 
 def plan_lines(plan: Plan, new_memory: bool) -> list[str]:
@@ -71,11 +72,18 @@ def plan_lines(plan: Plan, new_memory: bool) -> list[str]:
     if new_memory:
         lines.append(f"  {plan.folder.memory}")
     lines += [f"  {file.path}" for host in plan.hosts for file in host.files if file.write]
+    lines += [
+        f"  {config.path} (only the settings of the teacher)"
+        for host in plan.hosts
+        for config in host.configs
+    ]
     return lines + _blocked_lines(plan)
 
 
 def writes(plan: Plan, new_memory: bool) -> bool:
-    return new_memory or any(file.write for host in plan.hosts for file in host.files)
+    return new_memory or any(
+        host.configs or any(file.write for file in host.files) for host in plan.hosts
+    )
 
 
 def memory_notice(folder: LearnerFolder) -> list[str]:
@@ -103,6 +111,24 @@ def moved_lines(applied: Applied) -> list[str]:
         f"The file {path} had another text. I made it again, and the old text is in {path}.old."
         for path in applied.moved_aside
     ]
+
+
+def _prepare(plan: Plan, commands: HostCommands) -> Plan:
+    """Let each host with files make what must be there, and block a host that cannot."""
+    hosts: list[HostPlan] = []
+    for host in plan.hosts:
+        if host.files:
+            try:
+                HOSTS[host.host].prepare(plan.folder, commands)
+            except TutorError as error:
+                host = replace(host, files=[], configs=[], blocked=error)
+        hosts.append(host)
+    return replace(plan, hosts=hosts)
+
+
+def _nothing_to_set_up(plan: Plan) -> Result:
+    first, *others = _blocked_lines(plan)
+    return Result(False, first, others, _blocked_action(plan))
 
 
 def _finish(plan: Plan, commands: HostCommands, program: Path) -> tuple[list[str], list[str]]:
@@ -183,9 +209,8 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         if keys is None:
             return STOPPED
         plan = replace(plan, hosts=[host for host in plan.hosts if host.host in keys])
-    blocked = _blocked_lines(plan)
     if not any(host.files for host in plan.hosts):
-        return Result(False, blocked[0], blocked[1:], _MOVE_FILE)
+        return _nothing_to_set_up(plan)
     new_memory = not folder.memory.exists()
     notice = memory_notice(folder) if new_memory else []
     if not yes and writes(plan, new_memory):
@@ -193,14 +218,17 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
             return STOPPED
         notice = []
     with says_when_slow("I am setting up your teacher."):
+        plan = _prepare(plan, commands)
+        if not any(host.files for host in plan.hosts):
+            return _nothing_to_set_up(plan)
         applied = set_up(plan)
         steps, failures = _finish(plan, commands, program)
+    blocked = _blocked_lines(plan)
     unchanged = "Everything is up to date."
-    if lost:
+    if lost or blocked:
         unchanged = "Your other apps are up to date."
     elif failures:
         unchanged = "Each file is up to date."
     summary, lines = _done_lines(plan, applied, unchanged)
     lines += [*steps, *failures, *lost, *_move_lines(folder)]
-    action = _MOVE_FILE if blocked else None
-    return Result(not blocked, summary, [*lines, *blocked, *notice], action)
+    return Result(not blocked, summary, [*lines, *blocked, *notice], _blocked_action(plan))

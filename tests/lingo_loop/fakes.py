@@ -7,6 +7,10 @@ from pathlib import Path
 from typing import cast
 
 from lingo_loop.errors import TutorError
+from lingo_loop.host_commands import HostCommands
+from lingo_loop.host_config import HostConfig
+from lingo_loop.hosts.base import Check, MadeFile
+from lingo_loop.learner_folder import LearnerFolder
 
 _ORCA = ("orca-ide", "orca")
 
@@ -118,3 +122,55 @@ class FakeHostCommands:
         if self.fails:
             raise TutorError("The command `claude` failed.", "Run it in a terminal.")
         return json.dumps([{"id": plugin} for plugin in self.plugins])
+
+
+class FakeHostSetup:
+    """A small host with one made file and one config, both in `~/.fake`."""
+
+    name = "fake"
+    label = "Fake App"
+
+    def __init__(self) -> None:
+        self.prepared = 0
+        self.prepare_fails = False
+        self.files_fail = False
+
+    @property
+    def made(self) -> Path:
+        return Path.home() / ".fake" / "rules.md"
+
+    @property
+    def config(self) -> Path:
+        return Path.home() / ".fake" / "config.yaml"
+
+    def find(self, folder: LearnerFolder, commands: HostCommands) -> bool:
+        return True
+
+    def included(self, folder: LearnerFolder) -> bool:
+        return True
+
+    def files(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[MadeFile]:
+        if self.files_fail:
+            raise TutorError("The fake app has no answer.", "Start the fake app.")
+        return [MadeFile(self.made, "rules\n")]
+
+    def configs(
+        self, folder: LearnerFolder, program: Path, commands: HostCommands
+    ) -> list[HostConfig]:
+        values = {"tool.command": str(program), "tool.enabled": True}
+        return [HostConfig(self.config, "yaml", values, {})]
+
+    def prepare(self, folder: LearnerFolder, commands: HostCommands) -> None:
+        assert not self.made.exists()
+        if self.prepare_fails:
+            raise TutorError("The fake app was not prepared.", "Start the fake app.")
+        self.prepared += 1
+
+    def finish(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[str]:
+        return []
+
+    def next_steps(self, folder: LearnerFolder) -> list[str]:
+        return ["fake"]
+
+    def checks(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[Check]:
+        return []

@@ -24,7 +24,8 @@ The new product is the package `src/lingo_loop/`. The decisions
 | `teaching/` | The teaching text and the fixed sentences |
 | `hosts/` | For each host: the readers of its hook input and of its history, and the files that it needs. `hosts/orca/` has the reader and the setup of a bot. Codex and OpenCode have only the history reader now |
 | `message_sources.py` | The message sources of an import, and the rules of what they leave out |
-| `installation.py` | The plan and the write of all made files |
+| `installation.py` | The plan and the write of all made files and configs |
+| `host_config.py` | Our keys in a config file that the host and the person also write |
 | `old_history.py` | The reader of the history of the old product |
 | `doctor.py` | The list of checks |
 | `terminal/`, `commands/`, `cli.py` | The commands for a person |
@@ -101,3 +102,10 @@ stays beside it with the ending `.old`. `tutor doctor` uses the same plan to fin
 difference. `tutor bot install` also replaces a file in the folder of the bot that is not in
 the list, after a yes, and keeps the old text in the same way. The automation and the model of
 the bot are no files: the setup of `hosts/orca/setup.py` sets them after the files.
+
+## Configs of a host
+
+A config is a file that the host and the person also write. `tutor init` sets only the keys of
+the teacher in it, so a config is not in `made-files.json` and gets no `.old` copy. The plan
+reads each config, and the write reads it again. The file keeps its mode and its symbolic link.
+A config that cannot be read stops only its host. `tutor doctor` names each different key.

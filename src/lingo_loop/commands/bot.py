@@ -80,6 +80,8 @@ def install(name: str | None, yes: bool) -> Result:
         bot = teacher_bot(folder, bots(commands), name)
         host = OrcaSetup(bot)
         plan = make_plan(folder, [host], commands, program, take_over=True)
+    if blocked := plan.hosts[0].blocked:
+        raise blocked
     new_memory = not folder.memory.exists()
     notice = memory_notice(folder) if new_memory else []
     if not yes and writes(plan, new_memory):

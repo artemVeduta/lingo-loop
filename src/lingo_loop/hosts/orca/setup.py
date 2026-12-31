@@ -10,6 +10,7 @@ from typing import NamedTuple, cast
 
 from lingo_loop.errors import RUN_BOT_INSTALL, TutorError
 from lingo_loop.host_commands import HostCommands
+from lingo_loop.host_config import HostConfig
 from lingo_loop.hosts.base import Check, MadeFile
 from lingo_loop.hosts.claude_code.setup import (
     EFFORT,
@@ -303,6 +304,14 @@ class OrcaSetup:
             folder.bot: json_text({"id": bot.id}),
         }
         return [MadeFile(path, text) for path, text in texts.items()]
+
+    def configs(
+        self, folder: LearnerFolder, program: Path, commands: HostCommands
+    ) -> list[HostConfig]:
+        return []
+
+    def prepare(self, folder: LearnerFolder, commands: HostCommands) -> None:
+        return None
 
     def finish(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[str]:
         """Set the model and the automation, and give the steps that Orca did not do."""

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Protocol
 
 from lingo_loop.host_commands import HostCommands
+from lingo_loop.host_config import HostConfig
 from lingo_loop.learner_folder import LearnerFolder
 
 
@@ -45,6 +46,16 @@ class HostSetup(Protocol):
 
     def files(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[MadeFile]:
         """Give each made file, and change nothing."""
+        ...
+
+    def configs(
+        self, folder: LearnerFolder, program: Path, commands: HostCommands
+    ) -> list[HostConfig]:
+        """Give our keys in each config file of the host, and change nothing."""
+        ...
+
+    def prepare(self, folder: LearnerFolder, commands: HostCommands) -> None:
+        """Make what must be there before our files."""
         ...
 
     def finish(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[str]:

@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 from lingo_loop.errors import TutorError
 from lingo_loop.host_commands import HostCommands
+from lingo_loop.host_config import HostConfig, differences, merged
 from lingo_loop.hosts.setup import HostSetup, MadeFile
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import Clock, Prepared, prepare_memory
@@ -40,7 +41,10 @@ class HostPlan:
     label: str
     state: State
     files: list[FileChange]
-    blocked: Path | None
+    configs: list[HostConfig]
+    """Only the configs with a difference."""
+    blocked: TutorError | None
+    """Why nothing of this host is written."""
 
 
 @dataclass(frozen=True)
@@ -108,21 +112,32 @@ def _host_plan(
     take_over: bool,
 ) -> HostPlan:
     if not host.find(folder, commands):
-        return HostPlan(host.name, host.label, NOT_FOUND, [], None)
-    made = host.files(folder, program, commands)
-    ours = [file for file in made if _key(folder, file.path) in recorded]
-    foreign = (file.path for file in made if file not in ours and file.path.exists())
-    blocked = None if take_over else next(foreign, None)
+        return HostPlan(host.name, host.label, NOT_FOUND, [], [], None)
+    ours: list[MadeFile] = []
     files: list[FileChange] = []
-    if blocked is None:
+    configs: list[HostConfig] = []
+    blocked: TutorError | None = None
+    try:
+        made = host.files(folder, program, commands)
+        ours = [file for file in made if _key(folder, file.path) in recorded]
+        foreign = next((f.path for f in made if f not in ours and f.path.exists()), None)
+        if foreign and not take_over:
+            raise TutorError(
+                f"{host.label} is not set up, because the file {foreign} is not from lingo-loop.",
+                "Move that file to another place, then run `tutor init` again.",
+            )
+        found = host.configs(folder, program, commands)
+        configs = [config for config in found if differences(config)]
         files = [_change(file, recorded.get(_key(folder, file.path), "")) for file in made]
+    except TutorError as error:
+        configs, blocked = [], error
     if not ours:
         state: State = "ready to install"
-    elif blocked is None and not any(file.write for file in files):
+    elif blocked is None and not configs and not any(file.write for file in files):
         state = "installed"
     else:
         state = "needs repair"
-    return HostPlan(host.name, host.label, state, files, blocked)
+    return HostPlan(host.name, host.label, state, files, configs, blocked)
 
 
 def make_plan(
@@ -145,23 +160,35 @@ def make_plan(
     return Plan(folder, plans)
 
 
-def _write(path: Path, text: str) -> None:
+def _write(path: Path, text: str, mode: int | None = None) -> None:
     """Replace the file in one step, so that a stopped run leaves no half file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
     try:
         with os.fdopen(handle, "wb") as file:
             file.write(text.encode())
+        if mode is not None:
+            os.chmod(temporary, mode)
         os.replace(temporary, path)
     finally:
         Path(temporary).unlink(missing_ok=True)
 
 
+def _write_config(config: HostConfig) -> None:
+    """Read the config again, so that a key that the host added after the plan stays."""
+    text = merged(config)
+    if text is None:
+        return
+    target = config.path.resolve()
+    _write(target, text, target.stat().st_mode & 0o7777 if target.exists() else None)
+
+
 def apply(plan: Plan, clock: Clock, time_zone: str) -> Applied:
-    """Write exactly this plan: the memory, then the list, then the files."""
+    """Write exactly this plan: the memory, then the list, the files and the configs."""
     folder = plan.folder
     prepared = prepare_memory(folder, clock, time_zone)
     files = [file for host in plan.hosts for file in host.files]
+    configs = [config for host in plan.hosts for config in host.configs]
     recorded = _read_made(folder)
     made = recorded | {_key(folder, file.path): _hash(file.text.encode()) for file in files}
     moved: list[Path] = []
@@ -176,10 +203,13 @@ def apply(plan: Plan, clock: Clock, time_zone: str) -> Applied:
                 os.replace(file.path, file.path.with_name(f"{file.path.name}.old"))
                 moved.append(file.path)
             _write(file.path, file.text)
+        for config in configs:
+            _write_config(config)
     except OSError as error:
         raise TutorError(
             f"A file could not be written: {error}.",
             "Examine the disk space and the permissions, then run `tutor init` again.",
         ) from error
-    changed = prepared.state != "ready" or made != recorded or any(f.write for f in files)
+    written = bool(configs) or any(file.write for file in files)
+    changed = prepared.state != "ready" or made != recorded or written
     return Applied(prepared, moved, changed)

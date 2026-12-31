@@ -11,11 +11,12 @@ from click.testing import CliRunner, Result
 
 from lingo_loop.cli import main
 from lingo_loop.commands import doctor, init
+from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import tutor_program
 from lingo_loop.learner_folder import current_folder
 from lingo_loop.memory import database
 from tests.lingo_loop.commands.test_bot import install_bot, make_folder
-from tests.lingo_loop.fakes import FakeHostCommands, FakeOrca
+from tests.lingo_loop.fakes import FakeHostCommands, FakeHostSetup, FakeOrca
 from tests.lingo_loop.histories import claude_history, codex_session
 from tests.lingo_loop.memory import test_database
 from tests.lingo_loop.test_hook import fixture, hook
@@ -413,3 +414,56 @@ def test_only_the_bot_is_not_up_to_date(
     lines = result.stdout.splitlines()
     assert lines[0] == "Your other apps are up to date."
     assert NOT_CHANGED in lines
+
+
+@pytest.fixture
+def fake(monkeypatch: pytest.MonkeyPatch) -> FakeHostSetup:
+    host = FakeHostSetup()
+    monkeypatch.setitem(HOSTS, host.name, host)
+    return host
+
+
+def test_the_host_is_prepared_after_the_question(
+    fake: FakeHostSetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    result = _run(monkeypatch, ENTER, ENTER)
+    assert result.exit_code == 1 and fake.prepared == 0
+    result = _run(monkeypatch, ENTER, DOWN, ENTER)
+    assert result.exit_code == 0, result.output
+    assert fake.prepared == 1 and fake.made.exists()
+    assert f"  {fake.config} (only the settings of the teacher)\n" in result.stdout
+
+
+def test_a_host_with_no_files_is_not_prepared(
+    fake: FakeHostSetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake.files_fail = True
+    result = _run(monkeypatch, ENTER, DOWN, ENTER)
+    assert result.exit_code == 1, result.output
+    assert fake.prepared == 0
+    assert "The fake app has no answer." in result.stdout
+    assert "Start the fake app." in result.stdout
+    assert (current_folder().root / ".mcp.json").exists()
+
+
+def test_a_prepare_that_fails_drops_only_its_host(
+    fake: FakeHostSetup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake.prepare_fails = True
+    result = _run(monkeypatch, ENTER, DOWN, ENTER)
+    assert result.exit_code == 1, result.output
+    assert "The fake app was not prepared." in result.stdout
+    assert "Start the fake app." in result.stdout
+    assert not fake.made.exists() and not fake.config.exists()
+    assert (current_folder().root / ".mcp.json").exists()
+
+
+def test_no_host_left_writes_no_memory(
+    home: Path, fake: FakeHostSetup, computer: Computer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    computer(programs=())
+    fake.prepare_fails = True
+    result = _run(monkeypatch, ENTER, DOWN, ENTER)
+    assert result.exit_code == 1
+    assert "The fake app was not prepared." in result.stdout
+    assert list(home.iterdir()) == []

@@ -11,6 +11,7 @@ from typing import cast
 
 from lingo_loop.errors import RUN_INIT, TutorError
 from lingo_loop.host_commands import HostCommands
+from lingo_loop.host_config import HostConfig
 from lingo_loop.hosts.base import Check, MadeFile
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import HOST_HOOK_SECONDS
@@ -177,6 +178,14 @@ class ClaudeCodeSetup:
             _SERVER: json_text(server),
         }
         return [MadeFile(folder.root / path, text) for path, text in texts.items()]
+
+    def configs(
+        self, folder: LearnerFolder, program: Path, commands: HostCommands
+    ) -> list[HostConfig]:
+        return []
+
+    def prepare(self, folder: LearnerFolder, commands: HostCommands) -> None:
+        return None
 
     def finish(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[str]:
         return []
