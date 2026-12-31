@@ -51,9 +51,7 @@ def computer(monkeypatch: pytest.MonkeyPatch) -> Computer:
     return has
 
 
-def _run(
-    monkeypatch: pytest.MonkeyPatch, *keys: str, args: list[str] | None = None
-) -> Result:
+def _run(monkeypatch: pytest.MonkeyPatch, *keys: str, args: list[str] | None = None) -> Result:
     pressed = iter(keys)
     monkeypatch.setattr(click, "getchar", lambda: next(pressed))
     return CliRunner().invoke(main, args or ["init"])
@@ -741,9 +739,7 @@ def test_a_soul_of_the_person(
     assert _start("codex") in result.stdout
 
 
-def test_a_named_app_that_is_absent(
-    monkeypatch: pytest.MonkeyPatch, computer: Computer
-) -> None:
+def test_a_named_app_that_is_absent(monkeypatch: pytest.MonkeyPatch, computer: Computer) -> None:
     computer(programs=("codex",))
     result = _run(monkeypatch, args=_of("codex", "hermes"))
     assert result.exit_code == 1, result.output
@@ -757,9 +753,7 @@ def test_a_named_app_that_is_absent(
     assert result.stdout.startswith("Your other apps are up to date.\n")
 
 
-def test_an_absent_and_a_blocked_app(
-    monkeypatch: pytest.MonkeyPatch, computer: Computer
-) -> None:
+def test_an_absent_and_a_blocked_app(monkeypatch: pytest.MonkeyPatch, computer: Computer) -> None:
     computer(programs=("codex", "openclaw"))
     soul = _write(_soul("openclaw"), "My own soul.")
     result = _run(monkeypatch, args=_of(*NEW_HOSTS))
@@ -768,6 +762,40 @@ def test_an_absent_and_a_blocked_app(
     assert len([line for line in lines if "Hermes is not found" in line]) == 1
     assert len([line for line in lines if f"the file {soul} is not from" in line]) == 1
     assert _rules("codex").is_file()
+
+
+@pytest.mark.parametrize("hosts", [("hermes",), PROFILE_HOSTS], ids=["one", "two"])
+def test_each_named_app_is_absent(
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    computer: Computer,
+    hosts: tuple[str, ...],
+) -> None:
+    computer(programs=("codex",))
+    monkeypatch.setattr(init, "has_terminal", lambda: False)
+    result = _run(monkeypatch, args=_of(*hosts)[:-1])
+    assert result.exit_code == 1, result.output
+    labels = [HOSTS[host].label for host in hosts]
+    assert result.stdout.splitlines() == [
+        *(f"{label} is not found on this computer." for label in labels),
+        *(f"Install {label}, then run `tutor init` again." for label in labels),
+    ]
+    assert list(home.iterdir()) == []
+
+
+def test_a_silent_orca_and_an_absent_app(
+    home: Path, installed: Path, orca: FakeOrca, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    orca.answers = False
+    before = _files(home)
+    result = _run(monkeypatch, args=_of("orca", "hermes"))
+    assert result.exit_code == 1, result.output
+    assert result.stdout.splitlines() == [
+        "Hermes is not found on this computer.",
+        NOT_CHANGED,
+        "Install Hermes, then run `tutor init` again.",
+    ]
+    assert _files(home) == before
 
 
 def test_nothing_to_change(monkeypatch: pytest.MonkeyPatch, computer: Computer) -> None:

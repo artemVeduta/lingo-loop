@@ -12,7 +12,7 @@ import click
 from lingo_loop.errors import RUN_BOT_INSTALL, TutorError
 from lingo_loop.host_commands import HostCommands, RealHostCommands
 from lingo_loop.hosts.orca.setup import OrcaSetup
-from lingo_loop.hosts.setup import HOSTS
+from lingo_loop.hosts.setup import HOSTS, HostSetup
 from lingo_loop.installation import (
     NOT_FOUND,
     Applied,
@@ -39,6 +39,7 @@ _NO_HOST = Result(
 )
 _SEE_WHY = "Run `tutor doctor` to see why."
 _BOT_NOT_CHANGED = Result(False, f"{OrcaSetup.label} was not changed.", action=_SEE_WHY)
+_BOT_LINE = f"{_BOT_NOT_CHANGED.summary} {_SEE_WHY}"
 STOPPED = Result(False, "Nothing was changed.")
 _NOT_SET_UP = Result(
     False, "Nothing was changed, because the bot is not set up.", action=RUN_BOT_INSTALL
@@ -113,12 +114,29 @@ def moved_lines(applied: Applied) -> list[str]:
     ]
 
 
+def _absent(label: str) -> TutorError:
+    return TutorError(
+        f"{label} is not found on this computer.",
+        f"Install {label}, then run `tutor init` again.",
+    )
+
+
 def _block_if_absent(host: HostPlan) -> HostPlan:
     """Block a named app that is absent, but not the bot, which has its own line."""
     if host.state != NOT_FOUND or host.host == OrcaSetup.name:
         return host
-    action = f"Install {host.label}, then run `tutor init` again."
-    return replace(host, blocked=TutorError(f"{host.label} is not found on this computer.", action))
+    return replace(host, blocked=_absent(host.label))
+
+
+def _no_app(hosts: list[HostSetup], named: bool) -> Result:
+    """Give the result when no host is there, with a line for each named one."""
+    bot = any(host.name == OrcaSetup.name for host in hosts)
+    absent = [_absent(host.label) for host in hosts if host.name != OrcaSetup.name]
+    if not named or not absent:
+        # An installed bot is included also when Orca does not answer.
+        return _BOT_NOT_CHANGED if bot else _NO_HOST
+    first, *others = [error.summary for error in absent] + ([_BOT_LINE] if bot else [])
+    return Result(False, first, others, "\n".join(error.action for error in absent))
 
 
 def _prepare(plan: Plan, commands: HostCommands) -> Plan:
@@ -193,8 +211,7 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         return _NOT_SET_UP
     hosts = [HOSTS[name] for name in providers or HOSTS if HOSTS[name].included(folder)]
     if not any(host.find(folder, commands) for host in hosts):
-        # An installed bot is included also when Orca does not answer.
-        return _BOT_NOT_CHANGED if any(h.name == OrcaSetup.name for h in hosts) else _NO_HOST
+        return _no_app(hosts, bool(providers))
     asks = not (providers and yes)
     if asks:
         named = " ".join(f"--provider {name}" for name in providers or ("claude_code",))
@@ -206,9 +223,7 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         plan = replace(plan, hosts=[_block_if_absent(host) for host in plan.hosts])
     # An absent bot does not make the result a failure, and the menu drops it from the plan.
     lost = [
-        f"{_BOT_NOT_CHANGED.summary} {_SEE_WHY}"
-        for host in plan.hosts
-        if host.host == OrcaSetup.name and host.state == NOT_FOUND
+        _BOT_LINE for host in plan.hosts if host.host == OrcaSetup.name and host.state == NOT_FOUND
     ]
     if not providers:
         keys = choose(
