@@ -16,7 +16,8 @@ _QUERY = (
     " FROM session_transcript_fts f"
     " JOIN session_windows w ON w.session_id = f.session_id"
     " JOIN session_nodes n ON n.session_key = w.session_key"
-    " WHERE f.role = 'user' AND n.created_via IS NULL AND n.spawned_by IS NULL"
+    " WHERE f.role = 'user' AND n.spawned_by IS NULL"
+    " AND IFNULL(n.created_via, 'operator') IN ('operator', 'channel')"
     " AND w.spawned_by IS NULL AND w.hook_external_content_source IS NULL"
     " AND IFNULL(w.chat_type, 'direct') = 'direct' ORDER BY f.timestamp"
 )

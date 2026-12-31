@@ -48,6 +48,10 @@ def test_the_time_the_folder_and_a_long_text(root: Path) -> None:
 def test_only_typed_messages_of_direct_chats(root: Path) -> None:
     others: list[Record] = [
         {"id": "cron", "created_via": "cron"},
+        {"id": "spawn", "created_via": "spawn"},
+        {"id": "talk", "created_via": "talk"},
+        {"id": "plugin", "created_via": "plugin"},
+        {"id": "internal", "created_via": "internal"},
         {"id": "cron-key", "key": "agent:main:cron:one"},
         {"id": "webhook", "hook": "webhook"},
         {"id": "push", "hook": "gmail"},
@@ -60,16 +64,24 @@ def test_only_typed_messages_of_direct_chats(root: Path) -> None:
     ]
     openclaw_database(
         root,
-        [{"id": "s1"}, {"id": "old", "chat_type": None}, *others],
+        [
+            {"id": "s1"},
+            {"id": "old", "chat_type": None},
+            {"id": "control", "created_via": "operator"},
+            {"id": "telegram", "created_via": "channel"},
+            *others,
+        ],
         [
             said("typed"),
             said("typed before", "old"),
+            said("typed in the control page", "control"),
+            said("typed in Telegram", "telegram"),
             said("no", role="assistant"),
             *(said("no", str(session["id"])) for session in others),
         ],
     )
 
-    assert texts() == ["typed", "typed before"]
+    assert texts() == ["typed", "typed before", "typed in the control page", "typed in Telegram"]
 
 
 def test_the_folder_of_a_chat(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
