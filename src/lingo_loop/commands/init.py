@@ -5,15 +5,18 @@ from __future__ import annotations
 import shlex
 import sys
 from dataclasses import replace
+from pathlib import Path
 
 import click
 
-from lingo_loop.errors import TutorError
-from lingo_loop.host_commands import RealHostCommands
+from lingo_loop.errors import RUN_BOT_INSTALL, TutorError
+from lingo_loop.host_commands import HostCommands, RealHostCommands
+from lingo_loop.hosts.orca.setup import OrcaSetup
 from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import (
     NOT_FOUND,
     Applied,
+    HostPlan,
     Plan,
     apply,
     computer_time_zone,
@@ -35,6 +38,9 @@ _NO_HOST = Result(
     action="Install Claude Code, Codex, Hermes or OpenClaw, then run `tutor init` again.",
 )
 STOPPED = Result(False, "Nothing was changed.")
+_NOT_SET_UP = Result(
+    False, "Nothing was changed, because the bot is not set up.", action=RUN_BOT_INSTALL
+)
 _MOVE_FILE = "Move that file to another place, then run `tutor init` again."
 
 
@@ -93,9 +99,28 @@ def set_up(plan: Plan) -> Applied:
 
 def moved_lines(applied: Applied) -> list[str]:
     return [
-        f"You changed the file {path}. I made it again, and your text is in {path}.old."
+        f"The file {path} had another text. I made it again, and the old text is in {path}.old."
         for path in applied.moved_aside
     ]
+
+
+def _not_changed(host: HostPlan) -> str:
+    return f"{host.label} was not changed. Run `tutor doctor` to see why."
+
+
+def _finish(plan: Plan, commands: HostCommands, program: Path) -> tuple[Plan, list[str]]:
+    """Let each set up host change what is no file, and give the plan of the hosts that did it."""
+    lines: list[str] = []
+    done: list[HostPlan] = []
+    for host in plan.hosts:
+        if host.files:
+            try:
+                lines += HOSTS[host.host].finish(plan.folder, program, commands)
+            except TutorError:
+                lines.append(_not_changed(host))
+                continue
+        done.append(host)
+    return replace(plan, hosts=done), lines
 
 
 def _done_lines(plan: Plan, applied: Applied) -> tuple[str, list[str]]:
@@ -135,14 +160,23 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
     """Set up your teacher, and with --provider and --yes ask nothing, for scripts and screen readers."""
     commands = RealHostCommands()
     folder = current_folder()
+    if not all(HOSTS[name].included(folder) for name in providers):
+        return _NOT_SET_UP
     hosts = [HOSTS[name] for name in providers or HOSTS if HOSTS[name].included(folder)]
     if not any(host.find(folder, commands) for host in hosts):
         return _NO_HOST
     asks = not (providers and yes)
     if asks:
         check_can_ask("tutor init --provider claude_code --yes")
+    program = tutor_program()
     with says_when_slow("I am looking at your computer."):
-        plan = make_plan(folder, hosts, commands, tutor_program())
+        plan = make_plan(folder, hosts, commands, program)
+    # Only an installed bot is a host that can be absent here, and the menu drops it.
+    lost = [
+        _not_changed(host)
+        for host in plan.hosts
+        if host.host == OrcaSetup.name and host.state == NOT_FOUND
+    ]
     if not providers:
         keys = choose(
             [
@@ -164,7 +198,8 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         notice = []
     with says_when_slow("I am setting up your teacher."):
         applied = set_up(plan)
-    summary, lines = _done_lines(plan, applied)
-    lines += _move_lines(folder)
+        done, finished = _finish(plan, commands, program)
+    summary, lines = _done_lines(done, applied)
+    lines += [*finished, *lost, *_move_lines(folder)]
     action = _MOVE_FILE if blocked else None
     return Result(not blocked, summary, [*lines, *blocked, *notice], action)

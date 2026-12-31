@@ -12,8 +12,10 @@ from click.testing import CliRunner, Result
 
 from lingo_loop.cli import main
 from lingo_loop.commands import bot, init
-from lingo_loop.hosts.orca.setup import automation_faults, bots
+from lingo_loop.hosts.orca.setup import OrcaSetup, automation_faults, bots
+from lingo_loop.installation import apply, make_plan
 from lingo_loop.learner_folder import current_folder
+from lingo_loop.memory import system_clock
 from lingo_loop.teaching import fixed_copy
 from tests.lingo_loop.fakes import FakeHostCommands, FakeOrca
 from tests.lingo_loop.histories import claude_history
@@ -47,6 +49,15 @@ def make_folder(home: Path, id: str, name: str) -> Path:
     (path / "bot.json").write_text(json.dumps({"id": id, "name": name}), encoding="utf-8")
     (path / "SOUL.md").write_text("Old purpose", encoding="utf-8")
     return path
+
+
+def install_bot(computer: FakeHostCommands, program: Path) -> None:
+    """Do the work of `tutor bot install` with no command."""
+    (teacher,) = bots(computer)
+    host, folder = OrcaSetup(teacher), current_folder()
+    plan = make_plan(folder, [host], computer, program, take_over=True)
+    apply(plan, system_clock, "UTC")
+    host.finish(folder, program, computer)
 
 
 @pytest.fixture
@@ -304,7 +315,7 @@ def test_the_faults_of_the_automation(
     (teacher,) = bots(computer)
 
     def faults() -> list[str]:
-        return automation_faults(current_folder(), PROGRAM, computer, teacher)
+        return list(automation_faults(current_folder(), PROGRAM, computer, teacher))
 
     assert faults() == []
     orca.automations[0] |= {"precheck": None, "rrule": "0 0 * * *"}

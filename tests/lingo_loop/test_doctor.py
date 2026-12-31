@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
+from typing import cast
 
 import pytest
 from click.testing import CliRunner, Result
@@ -14,6 +16,7 @@ from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import apply, make_plan
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import system_clock
+from tests.lingo_loop.commands.test_bot import install_bot, make_folder
 from tests.lingo_loop.fakes import FakeHostCommands, FakeOrca
 
 
@@ -184,7 +187,7 @@ def test_a_plugin_list_that_fails_is_one_line(
     ]
 
 
-def test_messages_of_an_unknown_form_are_counted(folder: LearnerFolder) -> None:
+def test_unknown_forms_are_counted(folder: LearnerFolder) -> None:
     with sqlite3.connect(folder.memory) as db:
         db.execute(
             "INSERT INTO chats (id, host, host_chat_id, changed_at) VALUES (1, 'claude_code', 'c', 'x')"
@@ -222,3 +225,152 @@ def test_a_plugin_that_is_gone_is_no_fault(
     assert _failures(folder, computer, program) == []
     _init(folder, computer, program)
     assert settings.read_bytes() == before
+
+
+INSTALL = "Run `tutor bot install`."
+
+
+@pytest.fixture
+def orca(
+    home: Path, folder: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> FakeOrca:
+    """Give the Orca of an installed bot."""
+    make_folder(home, "bot-1", "English Teacher")
+    computer.orca = FakeOrca(("bot-1", "English Teacher"))
+    install_bot(computer, program)
+    return computer.orca
+
+
+def test_a_good_bot(orca: FakeOrca) -> None:
+    result = _doctor()
+    assert result.exit_code == 0, result.output
+    *lines, last = result.stdout.splitlines()
+    assert all(line.startswith("OK  ") for line in lines)
+    assert any("automation" in line for line in lines)
+    assert len(set(lines)) == len(lines)
+    assert last == "Everything works."
+
+
+def _gone(orca: FakeOrca, folder: LearnerFolder) -> None:
+    orca.bots = []
+
+
+def _damaged(orca: FakeOrca, folder: LearnerFolder) -> None:
+    folder.bot.write_text("{", encoding="utf-8")
+
+
+def _silent(orca: FakeOrca, folder: LearnerFolder) -> None:
+    orca.answers = False
+
+
+@pytest.mark.parametrize(
+    "change, action",
+    [(_gone, INSTALL), (_damaged, INSTALL), (_silent, "Run it in a terminal.")],
+)
+def test_the_bot_is_gone(
+    orca: FakeOrca,
+    folder: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    change: Callable[[FakeOrca, LearnerFolder], None],
+    action: str,
+) -> None:
+    change(orca, folder)
+    (failure,) = _failures(folder, computer, program)
+    assert failure.endswith(f"| {action}")
+
+
+def _link(value: str) -> Callable[[FakeOrca], None]:
+    def change(orca: FakeOrca) -> None:
+        cast("dict[str, object]", orca.automations[0]["bot"])["resultsTo"] = value
+
+    return change
+
+
+def _telegram(orca: FakeOrca) -> None:
+    orca.bots[0]["linked"] = ["Telegram @invented"]
+
+
+def _values(**values: object) -> Callable[[FakeOrca], None]:
+    return lambda orca: orca.automations[0].update(values)
+
+
+@pytest.mark.parametrize(
+    "change, named, action",
+    [
+        (_link("owner"), "results-to is owner.", INSTALL),
+        (_telegram, "results-to is chat.", INSTALL),
+        (_values(prompt="Say hello."), "prompt is Say hello.", INSTALL),
+        (_values(rrule="0 0 * * *"), "trigger is 0 0 * * *.", INSTALL),
+        (_values(precheck={"command": "true", "timeoutSeconds": 10}), "precheck is true.", INSTALL),
+        (lambda orca: orca.automations.clear(), "no automation", INSTALL),
+        (_values(enabled=False), "turned off", "Turn it on in Orca."),
+    ],
+    ids=["owner", "chat", "prompt", "trigger", "check", "none", "off"],
+)
+def test_the_wrong_place_of_the_result(
+    orca: FakeOrca,
+    folder: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    change: Callable[[FakeOrca], None],
+    named: str,
+    action: str,
+) -> None:
+    change(orca)
+    (failure,) = _failures(folder, computer, program)
+    assert named in failure and failure.endswith(f"| {action}")
+    assert _doctor().exit_code == 1
+
+
+def _runs(*statuses: str) -> list[dict[str, object]]:
+    """Give the runs with the newest first."""
+    errors = {"dispatch_failed": "usage limit"}
+    return [{"status": status, "error": errors.get(status)} for status in statuses]
+
+
+@pytest.mark.parametrize("newer", [(), ("skipped_precheck",), ("dispatched", "pending")])
+def test_a_failed_run(
+    orca: FakeOrca,
+    folder: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    newer: tuple[str, ...],
+) -> None:
+    orca.runs = _runs(*newer, "dispatch_failed", "completed")
+    (failure,) = _failures(folder, computer, program)
+    assert "usage limit" in failure
+    assert ["automations", "runs", "--id", "automation-1", "--limit", "100", "--json"] in orca.calls
+    orca.runs = _runs("completed", "dispatch_failed")
+    assert _failures(folder, computer, program) == []
+
+
+def test_a_moved_program_is_one_line_for_the_bot(
+    orca: FakeOrca, folder: LearnerFolder, computer: FakeHostCommands, program: Path, home: Path
+) -> None:
+    program.unlink()
+    (failure,) = _failures(folder, computer, home / "new" / "tutor")
+    assert str(program) in failure and failure.endswith("| Run `tutor init`.")
+
+
+def test_a_new_plugin_is_one_line_with_a_bot(
+    orca: FakeOrca, folder: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    computer.plugins = ("coding@market", "later@market")
+    (failure,) = _failures(folder, computer, program)
+    assert "later@market" in failure
+
+
+@pytest.mark.parametrize("output", ["not JSON", '{"result": {}}', '{"result": {"runs": [1]}}'])
+def test_runs_that_cannot_be_read(
+    orca: FakeOrca,
+    folder: LearnerFolder,
+    computer: FakeHostCommands,
+    program: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    output: str,
+) -> None:
+    real = orca.run
+    monkeypatch.setattr(orca, "run", lambda args: output if "runs" in args else real(args))
+    (failure,) = _failures(folder, computer, program)
+    assert "runs of Orca" in failure

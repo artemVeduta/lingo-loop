@@ -6,9 +6,9 @@ import json
 import shlex
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import NamedTuple, cast
 
-from lingo_loop.errors import TutorError
+from lingo_loop.errors import RUN_BOT_INSTALL, TutorError
 from lingo_loop.host_commands import HostCommands
 from lingo_loop.hosts.base import Check, MadeFile
 from lingo_loop.hosts.claude_code.setup import (
@@ -18,6 +18,8 @@ from lingo_loop.hosts.claude_code.setup import (
     claude_files,
     fill_marks,
     json_text,
+    plugin_checks,
+    program_checks,
     read_object,
 )
 from lingo_loop.learner_folder import LearnerFolder
@@ -28,6 +30,10 @@ TEACHER_BOT = "English Teacher"
 AUTOMATION = "lingo-loop opener"
 _DEVELOPER_BOT = "lingo-loop"
 _AGENT_BODY = "Your rules are the complete text of `SOUL.md`, so follow them.\n"
+_SETTINGS = ".claude/settings.local.json"
+_SERVER = ".mcp.json"
+_AT_WORK = ("pending", "dispatching", "dispatched")
+_NO_FAILURE = ("skipped_precheck", *_AT_WORK)
 
 
 @dataclass(frozen=True)
@@ -142,8 +148,14 @@ def _wanted(folder: LearnerFolder, program: Path, bot: Bot) -> dict[str, str]:
     }
 
 
-def _present(commands: HostCommands, bot: Bot) -> tuple[str, dict[str, object]] | None:
-    """Give the id and the values of the automation of this bot."""
+class _Automation(NamedTuple):
+    id: str
+    enabled: bool
+    values: dict[str, object]
+
+
+def _present(commands: HostCommands, bot: Bot) -> _Automation | None:
+    """Give the automation of this bot."""
     raw = _orca(commands, "automations", "list", "--json")
     try:
         listed = cast("list[dict[str, object]]", json.loads(raw)["result"]["automations"])
@@ -152,7 +164,7 @@ def _present(commands: HostCommands, bot: Bot) -> tuple[str, dict[str, object]] 
             if entry.get("name") != AUTOMATION or link.get("botId") != bot.id:
                 continue
             precheck = cast("dict[str, object]", entry.get("precheck") or {})
-            return str(entry["id"]), {
+            values = {
                 "--name": AUTOMATION,
                 "--bot": bot.name,
                 "--runs-in": link.get("runsIn"),
@@ -162,6 +174,7 @@ def _present(commands: HostCommands, bot: Bot) -> tuple[str, dict[str, object]] 
                 "--precheck-timeout": str(precheck.get("timeoutSeconds")),
                 "--prompt": entry.get("prompt"),
             }
+            return _Automation(str(entry["id"]), entry.get("enabled") is not False, values)
     except (ValueError, LookupError, TypeError, AttributeError) as error:
         raise TutorError(
             "I cannot read the list of automations of Orca.",
@@ -176,11 +189,12 @@ def _different(wanted: dict[str, str], present: dict[str, object]) -> dict[str, 
 
 def automation_faults(
     folder: LearnerFolder, program: Path, commands: HostCommands, bot: Bot
-) -> list[str]:
-    """Give the name of each value that is different, which is each name with no automation."""
+) -> dict[str, object]:
+    """Give the present value of each different value by its name, and each name with no automation."""
     found = _present(commands, bot)
-    different = _different(_wanted(folder, program, bot), found[1] if found else {})
-    return [flag.removeprefix("--") for flag in different]
+    values = found.values if found else {}
+    different = _different(_wanted(folder, program, bot), values)
+    return {flag.removeprefix("--"): values.get(flag) for flag in different}
 
 
 def _set_automation(
@@ -192,10 +206,52 @@ def _set_automation(
     if found is None:
         verb, values = ["create"], wanted
     else:
-        verb, values = ["edit", found[0]], _different(wanted, found[1])
+        verb, values = ["edit", found.id], _different(wanted, found.values)
     if values:
         flags = [word for pair in values.items() for word in pair]
         _orca(commands, "automations", *verb, *flags, "--json")
+
+
+def _run_check(commands: HostCommands, automation: str) -> Check:
+    """Tell if the newest run that has a result failed."""
+    args = ("automations", "runs", "--id", automation, "--limit", "100", "--json")
+    raw = _orca(commands, *args)
+    try:
+        runs = cast("list[dict[str, object]]", json.loads(raw)["result"]["runs"])
+        last = next((run for run in runs if run["status"] not in _NO_FAILURE), None)
+        if last is None or last["status"] == "completed":
+            return Check("The newest opener run of the bot has no failure.", True)
+        reason = last.get("error") or last["status"]
+    except (ValueError, LookupError, TypeError, AttributeError) as error:
+        raise TutorError(
+            "I cannot read the list of runs of Orca.",
+            "Update Orca and lingo-loop, then try again.",
+        ) from error
+    subject = f"The last opener run of the bot failed: {reason}."
+    return Check(subject, False, "Open the automation in the Orca app and correct the cause.")
+
+
+def _automation_checks(
+    folder: LearnerFolder, program: Path, commands: HostCommands, bot: Bot, program_is_there: bool
+) -> list[Check]:
+    found = _present(commands, bot)
+    if found is None:
+        subject = "The bot has no automation, so it cannot write first."
+        return [Check(subject, False, RUN_BOT_INSTALL)]
+    faults = automation_faults(folder, program, commands, bot)
+    if not program_is_there:
+        faults.pop("precheck", None)  # A program that moved has its own line.
+    checks: list[Check] = []
+    if faults:
+        named = ", ".join(f"{name} is {value}" for name, value in faults.items())
+        subject = f"The automation of the bot is not as I made it: {named}."
+        checks.append(Check(subject, False, RUN_BOT_INSTALL))
+    elif program_is_there:
+        checks.append(Check("The automation of the bot is correct.", True))
+    if not found.enabled:
+        subject = "The automation of the bot is turned off."
+        checks.append(Check(subject, False, "Turn it on in Orca."))
+    return [*checks, _run_check(commands, found.id)]
 
 
 class OrcaSetup:
@@ -219,7 +275,7 @@ class OrcaSetup:
     def _required_bot(self, folder: LearnerFolder, commands: HostCommands) -> Bot:
         bot = self._find_bot(folder, commands)
         if bot is None:
-            raise TutorError("The bot of the teacher is not in Orca.", "Run `tutor bot install`.")
+            raise TutorError("The bot of the teacher is not in Orca.", RUN_BOT_INSTALL)
         return bot
 
     def find(self, folder: LearnerFolder, commands: HostCommands) -> bool:
@@ -239,8 +295,8 @@ class OrcaSetup:
         texts = {
             bot.folder / "SOUL.md": fill_marks(teaching_text(), folder, "Orca"),
             bot.folder / ".claude/agents/teacher.md": agent_file(_AGENT_BODY),
-            bot.folder / ".claude/settings.local.json": json_text(settings),
-            bot.folder / ".mcp.json": json_text(server),
+            bot.folder / _SETTINGS: json_text(settings),
+            bot.folder / _SERVER: json_text(server),
             folder.bot: json_text({"id": bot.id}),
         }
         return [MadeFile(path, text) for path, text in texts.items()]
@@ -269,4 +325,14 @@ class OrcaSetup:
         return ["Start a new chat with your bot in Orca."]
 
     def checks(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[Check]:
-        return []
+        """Check the bot, its program and plugins, its automation and the last opener run."""
+        bot = self._required_bot(folder, commands)
+        settings = bot.folder / _SETTINGS
+        started = program_checks(settings, bot.folder / _SERVER)
+        there = all(check.ok for check in started)
+        return [
+            Check(f"The bot {bot.name} is in Orca.", True),
+            *started,
+            *plugin_checks(settings, commands),
+            *_automation_checks(folder, program, commands, bot, there),
+        ]

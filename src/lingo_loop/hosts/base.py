@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
@@ -25,7 +25,7 @@ class Check:
     subject: str
     ok: bool
     action: str | None = None
-    explains: tuple[Path, ...] = ()
+    explains: tuple[Path, ...] = field(default=(), compare=False)
     """The made files that differ because of this fault, so that they get no line of their own."""
 
 

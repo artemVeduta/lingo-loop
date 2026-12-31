@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 RUN_INIT = "Run `tutor init`."
+RUN_BOT_INSTALL = "Run `tutor bot install`."
 
 
 class TutorError(Exception):
