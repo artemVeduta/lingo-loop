@@ -102,11 +102,18 @@ def _program_checks(settings: Path, server: Path) -> list[Check]:
     return [Check("The program that the teacher starts is there.", True)] if programs else []
 
 
-def _plugin_checks(settings: Path, commands: HostCommands) -> list[Check]:
+def _turned_off(settings: Path) -> set[str] | None:
+    """Give the plugins that the file turns off, and nothing for a file with no list of plugins."""
     enabled = _read(settings).get("enabledPlugins")
     if not isinstance(enabled, dict):
+        return None
+    return {name for name, on in cast("dict[str, object]", enabled).items() if on is False}
+
+
+def _plugin_checks(settings: Path, commands: HostCommands) -> list[Check]:
+    off = _turned_off(settings)
+    if off is None:
         return []
-    off = {name for name, on in cast("dict[str, object]", enabled).items() if on is False}
     try:
         new = [plugin for plugin in _plugins(commands) if plugin not in off]
     except TutorError as error:
@@ -127,13 +134,15 @@ class ClaudeCodeSetup:
         return commands.which("claude") is not None
 
     def files(self, folder: LearnerFolder, program: Path, commands: HostCommands) -> list[MadeFile]:
+        # A plugin that is gone stays turned off, so that its removal is no difference.
+        gone = _turned_off(folder.root / _SETTINGS) or set()
         settings = {
             "agent": "teacher",
             "model": MODEL,
             "effortLevel": EFFORT,
             "autoMemoryEnabled": False,
             "promptSuggestionEnabled": False,
-            "enabledPlugins": dict.fromkeys(_plugins(commands), False),
+            "enabledPlugins": dict.fromkeys(sorted({*_plugins(commands), *gone}), False),
             "enabledMcpjsonServers": ["tutor"],
             "permissions": {"defaultMode": "default", "allow": _TOOLS},
             "claudeMdExcludes": _excluded(folder),

@@ -53,6 +53,9 @@ def test_new_install(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "Claude Code asks if you trust this folder. Answer yes.\n" in out
     assert f"\ncd {current_folder().root} && claude\n" in out
     assert "Then write anything, for example: hi" in out
+    assert "What you type in ~/lingo-loop and your teacher's latest replies" in " ".join(
+        out.split()
+    )
     assert current_folder().memory.exists()
 
 

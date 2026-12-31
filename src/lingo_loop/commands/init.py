@@ -124,7 +124,7 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         return Result(False, blocked[0], blocked[1:], _MOVE_FILE)
     new_memory = not folder.memory.exists()
     notice = (
-        [fixed_copy("init_notice", folder=str(folder.root)), f"Privacy: {PRIVACY_PAGE}"]
+        [fixed_copy("init_notice", folder=folder.shown), f"Privacy: {PRIVACY_PAGE}"]
         if new_memory
         else []
     )

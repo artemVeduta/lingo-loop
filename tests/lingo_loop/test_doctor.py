@@ -199,3 +199,16 @@ def test_an_open_cleanup_is_named(
         " | Answer the teacher one time in your next lesson."
     ]
     assert "OK  The memory is good" in _doctor().stdout
+
+
+def test_a_plugin_that_is_gone_is_no_fault(
+    folder: LearnerFolder, computer: FakeHostCommands, program: Path
+) -> None:
+    computer.plugins = ("a@m", "b@m")
+    _init(folder, computer, program)
+    settings = folder.root / ".claude" / "settings.json"
+    before = settings.read_bytes()
+    computer.plugins = ("a@m",)
+    assert _failures(folder, computer, program) == []
+    _init(folder, computer, program)
+    assert settings.read_bytes() == before

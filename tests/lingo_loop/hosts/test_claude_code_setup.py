@@ -98,3 +98,14 @@ def test_a_plugin_list_of_another_form_stops(home: Path, output: str) -> None:
 
     with pytest.raises(TutorError):
         _files(home / "lingo-loop", Strange())
+
+
+@pytest.mark.parametrize(
+    "text", ["{", "[]", '{"enabledPlugins": []}', '{"enabledPlugins": {"z@m": true}}']
+)
+def test_settings_of_another_form_are_made_again(home: Path, text: str) -> None:
+    settings = home / "lingo-loop" / ".claude" / "settings.json"
+    settings.parent.mkdir(parents=True)
+    settings.write_text(text, encoding="utf-8")
+    made = json.loads(_files(home / "lingo-loop")[".claude/settings.json"])
+    assert made["enabledPlugins"] == {"coding@market": False}
