@@ -166,6 +166,72 @@ def test_taken_back_removes_the_use_and_the_pattern() -> None:
     assert remember(taken_back=["a key"]).startswith(NOT_STORED)
 
 
+def test_taken_back_removes_the_rows_of_the_pattern_and_of_the_word() -> None:
+    old, new = "We postponed to do it.", "They postponed to do it."
+    wrong = mistake("postponed to do", word="postpone")
+    take(MORNING, "message", old)
+    remember(messages=[old], words=[{"word": "postpone"}], mistakes=[wrong])
+    take(NEXT_DAY, "message", new)
+    remember(NEXT_DAY, messages=[new], mistakes=[wrong])
+
+    assert remember(NEXT_DAY, taken_back=["postponed to do"]) == "ok"
+
+    assert rows(
+        "SELECT kind, uses.message_id FROM uses JOIN items ON items.id = item_id ORDER BY kind"
+    ) == [
+        ("pattern", 1),
+        ("word", 1),
+    ]
+    assert remember(NEXT_DAY, taken_back=["postponed to do"]) == "ok"
+    assert rows("SELECT * FROM uses") == []
+    assert rows("SELECT kind FROM items") == [("word",)]
+
+
+def test_a_message_in_another_script_tells_a_fact() -> None:
+    story = "Искам нова работа в Лондон"
+    take(MORNING, "message", story)
+
+    answer = remember(
+        messages=[story],
+        facts=[{"kind": "goal", "text": "wants a new job in London", "message": story}],
+        words=[{"word": "job"}],
+        levels=[{"skill": "writing", "band": "B1", "source": "texts"}],
+    )
+
+    assert answer == "ok"
+    assert rows("SELECT message_id FROM facts") == [(1,)]
+    assert rows("SELECT message_id FROM items") == [(1,)]
+    assert rows("SELECT message_id FROM levels") == [(1,)]
+    assert rows("SELECT state FROM messages") == [("not_evidence",)]
+
+
+def test_a_pasted_log_gives_no_mistake_and_no_right_use() -> None:
+    log = "\n".join(f"2026-03-02 10:00:{n:02} ERROR the disk are full" for n in range(40))
+    take(MORNING, "message", log)
+    assert rows("SELECT state FROM messages") == [("not_evidence",)]
+
+    answer = remember(
+        messages=["removed"],
+        words=[{"word": "disk"}],
+        mistakes=[mistake("removed")],
+        right_uses=[{"item": "disk", "quote": "removed"}],
+    )
+
+    assert answer.startswith(NOT_STORED)
+    assert answer.count("the quote is in no message that this call names") == 2
+    assert rows("SELECT * FROM uses") == []
+    assert rows("SELECT state FROM messages") == [("not_evidence",)]
+
+
+def test_an_unchecked_message_wins_over_one_that_is_not_evidence() -> None:
+    take(MORNING, "message", "Лондон")
+    take(LATER, "message", "Лондон is big.")
+
+    remember(messages=["Лондон"])
+
+    assert rows("SELECT state FROM messages ORDER BY id") == [("not_evidence",), ("checked",)]
+
+
 def test_an_old_day_does_not_change() -> None:
     take("2026-03-02T23:30:00Z", "message", "I can not sleep")
 
@@ -216,7 +282,7 @@ def test_a_corrected_fact_changes_its_row() -> None:
     assert remember(NOON, **call) == "ok"
 
     assert rows("SELECT text, on_day, message_id FROM facts") == [
-        ("the exam is in June", "2026-06-10", 2)
+        ("the exam is in June", "2026-06-10", 1)
     ]
 
 

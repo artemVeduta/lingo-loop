@@ -141,7 +141,9 @@ class _Save:
             self.refuse(first_words, "there are no words to find a message")
             return
         free = [
-            m for m in self.messages if m.state in ("unchecked", "checked") and m not in self.named
+            m
+            for m in self.messages
+            if m.state in ("unchecked", "checked", "not_evidence") and m not in self.named
         ]
         found = by_first_words(words, ((m, m.form) for m in free))
         if not found:
@@ -154,7 +156,8 @@ class _Save:
             "UPDATE messages SET state = 'checked' WHERE id = ? AND state = 'unchecked'",
             (message.id,),
         )
-        message.state = "checked"
+        if message.state == "unchecked":
+            message.state = "checked"
         self.named.append(message)
 
     def set_value(self, setting: Setting) -> None:
@@ -186,18 +189,26 @@ class _Save:
 
     def take_back(self, quote: str) -> None:
         form = same_text(quote)
-        found = self.db.execute(
-            "SELECT id, item_id, quote FROM uses WHERE result = 'wrong' ORDER BY id DESC"
-        )
-        use = next(((use, item) for use, item, text in found if same_text(text) == form), None)
-        if use is None:
+        found = [
+            (use, item, kind, message)
+            for use, item, kind, message, text in self.db.execute(
+                "SELECT uses.id, item_id, kind, uses.message_id, quote FROM uses"
+                " LEFT JOIN items ON items.id = item_id WHERE result = 'wrong' ORDER BY uses.id DESC"
+            )
+            if same_text(text) == form
+        ]
+        if not found:
             self.refuse(quote, "no stored mistake has these words")
             return
-        self.db.execute("DELETE FROM uses WHERE id = ?", (use[0],))
-        self.db.execute(
+        newest = [row for row in found if row[3] == found[0][3]]
+        # One mistake with a saved word has the row of the pattern and the row of the word.
+        pattern = next((row for row in newest if row[2] != "word"), None)
+        gone = [row for row in newest if row is pattern or row[2] == "word"]
+        self.db.executemany("DELETE FROM uses WHERE id = ?", [(row[0],) for row in gone])
+        self.db.executemany(
             "DELETE FROM items WHERE id = ? AND kind = 'pattern'"
             " AND NOT EXISTS (SELECT 1 FROM uses WHERE item_id = items.id)",
-            (use[1],),
+            [(row[1],) for row in gone],
         )
 
     def _item(self, kind: str, key: str) -> int | None:
@@ -254,7 +265,11 @@ class _Save:
     def _quoted(self, quote: str) -> list[_Message]:
         """Give the messages that can own a quote, the newest one last."""
         form = same_text(quote)
-        named = sorted((m for m in self.named if holds(m.form, form)), key=lambda m: m.age)
+        # A message that is not evidence can be a pasted log, so no use comes from it.
+        named = sorted(
+            (m for m in self.named if m.state != "not_evidence" and holds(m.form, form)),
+            key=lambda m: m.age,
+        )
         if named:
             return named[-1:]
         today = self.today.isoformat()
@@ -475,9 +490,9 @@ class _Save:
                 self._close(equal[0])
             return
         if same is not None:
-            # A new date is a correction, so the fact also gets the new message.
+            # A corrected fact keeps its first message, so that "forget that" removes it.
             self.db.execute(
-                "UPDATE facts SET on_day = ?1, message_id = ?2"
+                "UPDATE facts SET on_day = ?1, message_id = coalesce(message_id, ?2)"
                 " WHERE id = ?3 AND ?1 IS NOT NULL AND on_day IS NOT ?1",
                 (entry.on_day, message.id, same),
             )
@@ -491,7 +506,8 @@ class _Save:
             self.refuse(text, "no one fact fits the old text")
         else:
             self.db.execute(
-                "UPDATE facts SET kind = ?, text = ?, on_day = ?, message_id = ? WHERE id = ?",
+                "UPDATE facts SET kind = ?, text = ?, on_day = ?,"
+                " message_id = coalesce(message_id, ?) WHERE id = ?",
                 (entry.kind, text, entry.on_day, message.id, old),
             )
 

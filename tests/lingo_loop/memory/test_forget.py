@@ -286,3 +286,23 @@ def test_a_word_with_a_use_elsewhere_loses_its_sentence() -> None:
 def test_a_call_needs_a_name() -> None:
     with pytest.raises(ValidationError):
         ForgetCall.model_validate({"yes": "yes"})
+
+
+@pytest.mark.parametrize(
+    "correction", [{"replaces": FACT}, {"replaces": FACT, "text": FACT, "on_day": "2026-05-10"}]
+)
+def test_forget_a_corrected_fact_removes_the_message_that_told_it(
+    correction: dict[str, object],
+) -> None:
+    take(MORNING, "message", STORY, message_id="story")
+    told: dict[str, object] = {"kind": "story", "text": FACT, "message": STORY}
+    remember(messages=[STORY], facts=[told])
+    take(MORNING, "message", "No, it is a drum.", message_id="correction")
+    fact = told | {"text": "the neighbour plays the drum", "message": "No, it is a drum"}
+    fact |= correction
+    remember(messages=["No, it is a drum"], facts=[fact])
+    take(NOON, "message", YES, chat="2")
+
+    forget(facts=[fact["text"]], yes="forget it")
+
+    assert not holds(b"trumpet in night")
