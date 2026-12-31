@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals](/evals/index.md) has the results of the final check with their rates, the
+  causes of the three red results, the real prices, and what is not proved.
 - **Update**: [Set up the teacher in an Orca bot](/install/bot.md) says that the bot writes first
   only when a story, a pattern or a word is open.
 - **Update**: [Troubleshooting](/troubleshooting.md) says what to do when the program `tutor` is
