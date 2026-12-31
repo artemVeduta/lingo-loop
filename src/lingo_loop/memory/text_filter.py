@@ -94,8 +94,9 @@ def clean_text(text: str) -> str:
 
 
 def word_count(text: str) -> int:
-    """Count the words of a filtered text, where the mark `[removed]` is no word."""
-    return len(same_text(text.replace(REMOVED, " ")).split())
+    """Count the parts between spaces that have a letter or a digit, without the marks."""
+    parts = text.replace(REMOVED, " ").split()
+    return sum(any(map(str.isalnum, part)) for part in parts)
 
 
 def fingerprint(text: str) -> str | None:

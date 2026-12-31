@@ -121,8 +121,18 @@ def test_a_long_text_is_fast(unit: str) -> None:
         assert time.perf_counter() - began < 0.5
 
 
-def test_word_count() -> None:
-    assert word_count("I has [removed] a - trumpet!") == 4
+@pytest.mark.parametrize(
+    ("text", "words"),
+    [
+        ("I has [removed] a - trumpet!", 4),
+        ("Fix src/app/user_views/list_page.py please", 3),
+        ("fix https://example.com/acme/app/pull/12 please", 3),
+        ("I has a well-known trumpet", 5),
+        ("Please read https://example.com/a/b before our stand-up", 6),
+    ],
+)
+def test_word_count(text: str, words: int) -> None:
+    assert word_count(text) == words
 
 
 def test_fingerprint() -> None:

@@ -32,6 +32,7 @@ def test_usable_messages() -> None:
     found = source(
         "claude_code",
         "I am agree with it.",
+        "Fix src/app/user_views/list_page.py please",
         "Please check the token sk-abcdefgh12345678 today",
         six,
         long_text("I am here now too", 2000),
