@@ -47,11 +47,12 @@ of the learner goes to the model.
 
 ## Seam 2: the model and the tool server
 
-Owner: `tool_server.py`, which the host starts as `tutor mcp`. The tools are `remember`,
-`recall`, `forget` and `import_messages`. `memory/calls.py` has their input. No answer has an
+Owner: `tool_server.py`, which the host starts as `tutor mcp --host <host>`. The tools are
+`remember`, `recall`, `forget` and `import_messages`. `memory/calls.py` has their input. No answer has an
 id, a path or a traceback. `recall` gives the learner state, the progress of the learner, the level
 of each skill, what the memory knows about the learner, or the next batch of imported messages.
-`import_messages` has no message source yet. The learner state names the AI provider and permits
+`import_messages` counts or imports the typed messages that `message_sources.py` finds, and
+`tutor init` stores the count of each source. The learner state names the AI provider and permits
 each offer only when `memory/state_text.py` finds its facts.
 
 ## Seam 3: the memory of all hosts

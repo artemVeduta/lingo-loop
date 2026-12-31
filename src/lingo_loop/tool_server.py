@@ -27,8 +27,10 @@ from lingo_loop.memory import (
     RememberCall,
     open_memory,
 )
+from lingo_loop.message_sources import find_messages
 
-_NO_SOURCE = "No message source is connected yet."
+# Each host that can start the server, and the function that gives its AI provider.
+PROVIDERS: dict[str, Callable[[], str | None]] = {"claude_code": claude_code.ai_provider}
 _FAILED = "The tool failed."
 
 
@@ -37,7 +39,16 @@ class _Tool:
     title: str
     description: str
     model: type[BaseModel]
-    run: Callable[[Memory, Any], str]
+    run: Callable[[Memory, Any, str], str]
+
+
+def _recall(memory: Memory, call: RecallCall, host: str) -> str:
+    return memory.recall(call, host, PROVIDERS[host]())
+
+
+def _import_messages(memory: Memory, call: ImportCall, host: str) -> str:
+    found = find_messages(memory.folder, call.sources)
+    return memory.import_messages(call, found, host, PROVIDERS[host]())
 
 
 def _patterns() -> str:
@@ -51,26 +62,29 @@ _TOOLS = {
         " The answer is ok, or names each entry that is not stored."
         f"\nCommon patterns, as key: label.\n{_patterns()}",
         RememberCall,
-        Memory.remember,
+        lambda memory, call, host: memory.remember(call),
     ),
     "recall": _Tool(
         "Reading the memory",
-        "Reads the memory: the state, the progress, the levels, a batch of imported messages,"
+        "Reads the memory: the state, the progress, the level of each of the four skills,"
+        " the next batch of imported messages as its number and its lines,"
         " or what it knows about the learner.",
         RecallCall,
-        lambda memory, call: memory.recall(call, "claude_code", claude_code.ai_provider()),
+        _recall,
     ),
     "forget": _Tool(
         "Forgetting",
         "Without yes, changes nothing and says what will go. With yes, removes it.",
         ForgetCall,
-        Memory.forget,
+        lambda memory, call, host: memory.forget(call),
     ),
     "import_messages": _Tool(
         "Importing messages",
-        "Counts or imports old messages of the learner from other programs.",
+        "Counts or imports old messages of the learner from Claude Code, Codex and OpenCode."
+        " count answers with the number of each source, the limit and the AI provider."
+        " import needs the yes of the learner, and answers with the numbers and the newest batch.",
         ImportCall,
-        lambda memory, call: _NO_SOURCE,
+        _import_messages,
     ),
 }
 TOOL_NAMES = tuple(_TOOLS)
@@ -86,13 +100,15 @@ def _wrong_input(error: ValidationError) -> str:
     return "\n".join(lines)
 
 
-def _answer(folder: LearnerFolder, name: str, arguments: dict[str, Any]) -> tuple[str, bool]:
+def _answer(
+    folder: LearnerFolder, host: str, name: str, arguments: dict[str, Any]
+) -> tuple[str, bool]:
     """Give the text of one call and tell if it is an error, and never raise."""
     try:
         tool = _TOOLS[name]
         call = tool.model.model_validate(arguments)
         with open_memory(folder) as memory:
-            return tool.run(memory, call), False
+            return tool.run(memory, call, host), False
     except ValidationError as error:
         return _wrong_input(error), True
     except MemoryUnavailable as error:
@@ -118,11 +134,11 @@ async def _list_tools(
     )
 
 
-async def _serve(folder: LearnerFolder) -> None:
+async def _serve(folder: LearnerFolder, host: str) -> None:
     async def call_tool(
         context: ServerRequestContext[Any], params: types.CallToolRequestParams
     ) -> types.CallToolResult:
-        text, is_error = _answer(folder, params.name, params.arguments or {})
+        text, is_error = _answer(folder, host, params.name, params.arguments or {})
         return types.CallToolResult(
             content=[types.TextContent(type="text", text=text)], is_error=is_error
         )
@@ -134,6 +150,6 @@ async def _serve(folder: LearnerFolder) -> None:
             await server.run(read, write, server.create_initialization_options())
 
 
-def serve(folder: LearnerFolder) -> None:
+def serve(folder: LearnerFolder, host: str) -> None:
     """Serve the tools until the host closes the input."""
-    asyncio.run(_serve(folder))
+    asyncio.run(_serve(folder, host))

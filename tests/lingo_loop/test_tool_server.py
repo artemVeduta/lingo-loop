@@ -8,6 +8,7 @@ import subprocess
 import sys
 from collections.abc import Awaitable, Callable
 from contextlib import closing
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -15,27 +16,24 @@ from mcp import types
 from mcp.client import Client
 from mcp.client.stdio import StdioServerParameters
 
+from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import CANNOT_KEEP, CANNOT_READ
+from tests.lingo_loop.fakes import FakeHostCommands
+from tests.lingo_loop.histories import claude_history
 from tests.lingo_loop.memory import test_database
-from tests.lingo_loop.test_hook import TUTOR, make
+from tests.lingo_loop.test_hook import TUTOR, hook, make
 
 folder = test_database.folder
 
-NO_SOURCE = "No message source is connected yet."
-
 
 def _args(folder: LearnerFolder, code: str = TUTOR) -> list[str]:
-    return ["-c", code, "mcp", "--folder", str(folder.root)]
+    return ["-c", code, "mcp", "--host", "claude_code", "--folder", str(folder.root)]
 
 
-def session[T](
-    folder: LearnerFolder, use: Callable[[Client], Awaitable[T]], code: str = TUTOR
-) -> T:
+def session[T](args: list[str], use: Callable[[Client], Awaitable[T]]) -> T:
     """Start the real command, and give its client to `use`."""
-    server = StdioServerParameters(
-        command=sys.executable, args=_args(folder, code), env=dict(os.environ)
-    )
+    server = StdioServerParameters(command=sys.executable, args=args, env=dict(os.environ))
 
     async def run() -> T:
         async with Client(server, mode="legacy") as client:
@@ -45,7 +43,10 @@ def session[T](
 
 
 def answers(
-    folder: LearnerFolder, *calls: tuple[str, dict[str, Any]], code: str = TUTOR
+    folder: LearnerFolder,
+    *calls: tuple[str, dict[str, Any]],
+    code: str = TUTOR,
+    args: list[str] | None = None,
 ) -> list[tuple[bool, str]]:
     async def use(client: Client) -> list[tuple[bool, str]]:
         found: list[tuple[bool, str]] = []
@@ -56,7 +57,7 @@ def answers(
             found.append((bool(result.is_error), content.text))
         return found
 
-    return session(folder, use, code)
+    return session(args or _args(folder, code), use)
 
 
 def dump(folder: LearnerFolder) -> list[str]:
@@ -68,7 +69,7 @@ def test_four_tools(folder: LearnerFolder) -> None:
     async def use(client: Client) -> list[types.Tool]:
         return (await client.list_tools()).tools
 
-    tools = {tool.name: tool for tool in session(folder, use)}
+    tools = {tool.name: tool for tool in session(_args(folder, TUTOR), use)}
     assert list(tools) == ["remember", "recall", "forget", "import_messages"]
     remember = tools["remember"]
     assert remember.title == "Remembering this"
@@ -102,7 +103,7 @@ def test_remember_and_recall_use_the_memory(folder: LearnerFolder) -> None:
     assert "Polish" in state[1]
 
 
-@pytest.mark.parametrize("what", ["progress", "about_me"])
+@pytest.mark.parametrize("what", ["progress", "about_me", "level", "imported"])
 def test_recall_gives_progress_and_about_me(folder: LearnerFolder, what: str) -> None:
     make(folder)
     ((is_error, _),) = answers(folder, ("recall", {"what": what}))
@@ -139,14 +140,54 @@ def test_wrong_type_names_the_field(folder: LearnerFolder) -> None:
     assert not any("zebra" in text or "7471" in text for text in texts)
 
 
-def test_import_has_no_source_yet(folder: LearnerFolder) -> None:
+OLD_TEXT = "I am agree with this plan."
+
+
+def test_count_and_import(folder: LearnerFolder) -> None:
     make(folder)
-    found = answers(
-        folder,
-        ("import_messages", {"action": "count"}),
-        ("import_messages", {"action": "import", "sources": ["codex"], "yes": "yes"}),
+    claude_history(folder.root.parent / ".claude", OLD_TEXT, "She have two cats at home.")
+    ((is_error, counted),) = answers(folder, ("import_messages", {"action": "count"}))
+    assert not is_error
+    assert counted.splitlines() == [
+        "Claude Code: 2",
+        "Codex: not found",
+        "OpenCode: not found",
+        "limit: 300",
+        "AI provider: Anthropic",
+    ]
+    typed = {"session_id": "s", "prompt_id": "p", "prompt": "yes please"}
+    hook(folder, "message", json.dumps(typed))
+    call = {"action": "import", "sources": ["claude_code"], "yes": "yes please"}
+    ((is_error, imported),) = answers(folder, ("import_messages", call))
+    assert not is_error
+    assert "stored: 2" in imported.splitlines()
+    assert f"- 2026-03-01: {OLD_TEXT}" in imported
+    assert "- 2026-03-01: She have two cats at home." in imported
+    assert "Codex" not in imported
+
+
+def test_the_made_files_start_the_server(folder: LearnerFolder) -> None:
+    make(folder)
+    made = HOSTS["claude_code"].files(folder, Path("/invented/tutor"), FakeHostCommands())
+    (server,) = [file.text for file in made if file.path.name == ".mcp.json"]
+    args = ["-c", TUTOR, *json.loads(server)["mcpServers"]["tutor"]["args"]]
+    ((_, text),) = answers(folder, ("import_messages", {"action": "count"}), args=args)
+    assert "AI provider: Anthropic" in text.splitlines()
+
+
+def test_import_needs_a_yes(folder: LearnerFolder) -> None:
+    make(folder)
+    claude_history(folder.root.parent / ".claude", OLD_TEXT)
+    # A read of a history would change the error of the input into the plain failure line.
+    unread = (
+        "import lingo_loop.tool_server as server\n"
+        "def fail(*args): raise RuntimeError\n"
+        "server.find_messages = fail\n"
     )
-    assert found == [(False, NO_SOURCE)] * 2
+    call = {"action": "import", "sources": ["claude_code"]}
+    ((is_error, text),) = answers(folder, ("import_messages", call), code=unread + TUTOR)
+    assert is_error
+    assert text == "yes: give the words of yes of the learner"
 
 
 def test_locked_memory_gives_the_status_line(folder: LearnerFolder) -> None:
@@ -213,4 +254,4 @@ def test_text_with_a_lone_surrogate_does_not_stop_the_server(folder: LearnerFold
                 replies[reply.get("id")] = reply
         finally:
             server.kill()
-    assert replies[3]["result"]["content"][0]["text"] == NO_SOURCE
+    assert replies[3]["result"]["content"][0]["text"].startswith("Claude Code: not found")

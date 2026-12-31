@@ -23,6 +23,8 @@ from lingo_loop.memory import REMOVED, FoundMessage
 _MARK = re.compile(
     r"\[(?:Pasted text|Image|\.\.\.Truncated text) #\d+(?: \+\d+ lines)?(?:\.\.\.)?\]"
 )
+# Each transcript record that `_transcript` accepts has one of these.
+_MARKS = (b'"user"', b'"queued_command"')
 _NOT_TYPED = ("isSidechain", "isMeta", "isCompactSummary", "isVisibleInTranscriptOnly")
 
 
@@ -79,7 +81,11 @@ def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
         raise FileNotFoundError(root)
     history = root / "history.jsonl"
     files = chain([history] if history.exists() else [], root.glob("projects/*/*.jsonl"))
-    for path, record in json_lines(files):
+
+    def skips(path: Path, line: bytes) -> bool:
+        return path != history and not any(mark in line for mark in _MARKS)
+
+    for path, record in json_lines(files, skips):
         if path == history:
             text, folder = record.get("display"), record.get("project")
             sent_at = millisecond_time(record.get("timestamp"))

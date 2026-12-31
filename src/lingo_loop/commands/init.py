@@ -22,6 +22,7 @@ from lingo_loop.installation import (
 )
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import open_memory, system_clock
+from lingo_loop.message_sources import find_messages
 from lingo_loop.old_history import find_old_history
 from lingo_loop.teaching import fixed_copy
 from lingo_loop.terminal.menu import MenuItem, choose, confirm
@@ -136,6 +137,8 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
             return _STOPPED
     with says_when_slow("I am setting up your teacher."):
         applied = apply(plan, system_clock, computer_time_zone())
+        with open_memory(folder) as memory:
+            memory.store_counts(find_messages(folder))
     summary, lines = _done_lines(plan, applied)
     lines += _move_lines(folder)
     action = _MOVE_FILE if blocked else None

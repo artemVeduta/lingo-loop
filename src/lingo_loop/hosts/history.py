@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
@@ -22,7 +22,9 @@ def json_object(raw: str | bytes) -> dict[str, object] | None:
     return cast("dict[str, object]", value) if isinstance(value, dict) else None
 
 
-def json_lines(files: Iterable[Path]) -> Iterator[tuple[Path, dict[str, object]]]:
+def json_lines(
+    files: Iterable[Path], skips: Callable[[Path, bytes], bool] = lambda path, line: False
+) -> Iterator[tuple[Path, dict[str, object]]]:
     """Give each good record of the files, and raise `CannotRead` when no content was good."""
     content = good = False
     for path in files:
@@ -32,6 +34,10 @@ def json_lines(files: Iterable[Path]) -> Iterator[tuple[Path, dict[str, object]]
                     if not line.strip():
                         continue
                     content = True
+                    # A skipped object counts as good, because a parse costs most of the time.
+                    if line.startswith(b"{") and skips(path, line):
+                        good = True
+                        continue
                     record = json_object(line)
                     if record is not None:
                         good = True

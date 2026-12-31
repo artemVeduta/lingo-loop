@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [The one teacher](/specifications/one-teacher.md) says that the tool server gets the
+  host and that `import_messages` and `tutor init` use the message sources.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says what `recall` gives.
 - **Update**: [The one teacher](/specifications/one-teacher.md) says that `recall` gives the level
   and imported batches, and that the learner state permits the offers.

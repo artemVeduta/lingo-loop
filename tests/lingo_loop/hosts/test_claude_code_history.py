@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from lingo_loop.hosts import history
 from lingo_loop.hosts.claude_code.history import read_history
 from lingo_loop.hosts.history import CannotRead
 from lingo_loop.learner_folder import current_folder
@@ -132,3 +133,17 @@ def test_the_folder_is_the_working_folder(root: Path) -> None:
     claude_history(root, "one")
 
     assert [folder for folder, _ in read_history()] == [WORK]
+
+
+def test_a_line_with_no_mark_is_not_parsed(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    claude_transcript(root, {"type": "assistant"}, typed("I has a dog."))
+    parsed: list[bytes] = []
+    parse = history.json_object
+
+    def spy(raw: bytes) -> dict[str, object] | None:
+        parsed.append(raw)
+        return parse(raw)
+
+    monkeypatch.setattr(history, "json_object", spy)
+    assert [message.text for _, message in read_history()] == ["I has a dog."]
+    assert len(parsed) == 1

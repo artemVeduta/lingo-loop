@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 
@@ -11,7 +12,11 @@ from click.testing import CliRunner, Result
 from lingo_loop.cli import main
 from lingo_loop.commands import init
 from lingo_loop.learner_folder import current_folder
+from lingo_loop.memory import database
 from tests.lingo_loop.fakes import FakeHostCommands
+from tests.lingo_loop.histories import claude_history, codex_session
+from tests.lingo_loop.memory import test_database
+from tests.lingo_loop.test_hook import fixture, hook
 
 DOWN, ESC, ENTER, CTRL_C = "\x1b[B", "\x1b", "\r", "\x03"
 YES = ["init", "--provider", "claude_code", "--yes"]
@@ -153,3 +158,67 @@ def test_a_changed_file_is_named(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_help_names_the_path_without_a_menu() -> None:
     result = CliRunner().invoke(main, ["init", "--help"])
     assert "screen readers" in result.output
+
+
+def _history(home: Path, number: int) -> None:
+    texts = (f"I am here since {n} days." for n in range(number))
+    claude_history(home / ".claude", *texts)
+
+
+def _counts() -> object:
+    sql = "SELECT value FROM settings WHERE name = 'import_counts'"
+    ((value,),) = test_database.query(current_folder().memory, sql)
+    return json.loads(str(value))["sources"]
+
+
+def test_the_confirmed_init_counts(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _history(home, 640)
+    result = _run(monkeypatch, ENTER, DOWN, ENTER)
+    assert result.exit_code == 0, result.output
+    assert "640" not in result.output
+    assert _counts() == {"claude_code": 640}
+    assert test_database.query(current_folder().memory, "SELECT count(*) FROM messages") == [(0,)]
+
+
+def test_a_second_run_counts_again(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _history(home, 10)
+    assert _run(monkeypatch, args=YES).exit_code == 0
+    assert _counts() == {"claude_code": 10}
+    _history(home, 25)
+    codex_session(home / ".codex", "not JSON")
+    result = _run(monkeypatch, args=YES)
+    assert result.exit_code == 0, result.output
+    assert _counts() == {"claude_code": 25}
+
+
+def test_a_stop_counts_nothing(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _history(home, 25)
+    assert _run(monkeypatch, ENTER, ESC).exit_code == 1
+    assert not current_folder().memory.exists()
+
+
+def test_an_older_memory_gets_the_offer(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    folder = current_folder()
+    steps = home / "steps"
+    steps.mkdir()
+    for name in ("001.sql", "002.sql"):
+        shutil.copy(database.STEPS / name, steps)
+    with monkeypatch.context() as old:
+        old.setattr(database, "STEPS", steps)
+        test_database.prepare(folder)
+    at = "2026-03-01T09:00:00+00:00"
+    test_database.query(
+        folder.memory,
+        "INSERT INTO chats (id, host, host_chat_id, changed_at)"
+        f" VALUES (1, 'claude_code', 'old', '{at}')",
+    )
+    for lesson in range(3):
+        test_database.query(
+            folder.memory,
+            "INSERT INTO messages (chat_id, host_message_id, origin, text, sent_at, day)"
+            f" VALUES (1, '{lesson}', 'live', 'I has a dog.', '{at}', '2026-03-01')",
+        )
+    _history(home, 640)
+    assert _run(monkeypatch, args=YES).exit_code == 0
+    state = hook(folder, "start", fixture("start"))
+    assert "Import offer, one time. Found: Claude Code 640." in state

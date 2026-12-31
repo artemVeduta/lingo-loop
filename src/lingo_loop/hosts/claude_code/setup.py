@@ -150,7 +150,8 @@ class ClaudeCodeSetup:
                 name: _hook(folder, program, self.name, event) for name, event in _EVENTS.items()
             },
         }
-        server = {"command": str(program), "args": ["mcp", "--folder", str(folder.root)]}
+        args = ["mcp", "--host", self.name, "--folder", str(folder.root)]
+        server = {"command": str(program), "args": args}
         texts = {
             _AGENT: _agent(folder, self.label),
             _SETTINGS: _json(settings),

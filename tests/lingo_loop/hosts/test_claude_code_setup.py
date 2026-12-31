@@ -73,7 +73,8 @@ def test_the_hooks(home: Path) -> None:
             str(PROGRAM), "hook", event, "--host", "claude_code", "--folder", str(folder)
         ]
     server = json.loads(_files(folder)[".mcp.json"])["mcpServers"]["tutor"]
-    assert server == {"command": str(PROGRAM), "args": ["mcp", "--folder", str(folder)]}
+    args = ["mcp", "--host", "claude_code", "--folder", str(folder)]
+    assert server == {"command": str(PROGRAM), "args": args}
 
 
 def test_folder_with_a_space(home: Path) -> None:
