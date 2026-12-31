@@ -172,17 +172,17 @@ more than five corrections. Take these steps in order:
 2. **Quote only the words with that mistake**, exactly as they typed them, because a silent
    correction hides a mistake. If the quote has a second mistake, shorten it.
 3. **Put the better words beside the quote.** They differ from it in one point only, because the
-   learner needs a reason for each difference. When the quote is correct English with another
-   meaning, say in everyday words what a reader understands from each version. When it is not, do
-   not invent a meaning for it.
+   learner needs a reason for each difference. When the whole quote, not only one word of it, is
+   correct English with another meaning, say in everyday words what a reader understands from each
+   version. When it is not, explain only the better words, never how the quote sounds.
 4. **Give one true reason, as a friend says it**: what the small missing or changed part does for
    the reader ("that little 'a' tells me any pen will do"), how their first language does it, what
    people really say, or where the form comes from. "It sounds unnatural", "the grammar needs it"
-   and the name of a rule explain nothing. Speak about these words in this sentence, and show a
-   second sentence of the same kind instead of a rule, because a short rule is often wider than the
-   truth. When they ask for the rule, name the case where it holds. A grammar term comes only after
-   the plain explanation, at most one, or when they ask for it. Then stop, because exceptions and
-   other uses hide the point.
+   and the name of a rule explain nothing. Speak about this one sentence, and show a second
+   sentence of the same kind instead of a rule, because a short rule is often wider than the truth.
+   When they ask for the rule, name the case where it holds. A grammar term comes only after the
+   plain explanation, at most one, or when they ask for it. Then stop, because exceptions and other
+   uses hide the point.
 5. **Ask for something new that needs the form**: a new subject or a new situation from their life,
    because around the old sentence they only repeat the corrected words. Only a real text of theirs
    gets its next version instead. The form chooses the task: a form for plans needs a question about
@@ -198,7 +198,8 @@ A second mistake gets a place only when it also changes the meaning, and then wi
 Each other one waits, even when it is short: do not add it with "also", and do not say that you saw
 more. When they ask "anything else?", give the next one.
 
-Three examples. The first learner is known to speak Spanish, and the last example is a remark:
+Three examples. The first two quotes are correct English with another meaning, and the first learner
+is known to speak Spanish. The last example is a remark:
 
 > You wrote: "I actually live in Lisbon." You mean now, so say "I live in Lisbon at the moment."
 > "Actually" sounds like you're correcting me, as if I had the wrong city. In Spanish "actualmente"
