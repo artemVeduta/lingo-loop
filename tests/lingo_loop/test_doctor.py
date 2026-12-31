@@ -291,6 +291,22 @@ def test_a_good_bot(orca: FakeOrca) -> None:
     assert [call[:2] for call in orca.calls].count(["automations", "list"]) == 1
 
 
+def test_a_teacher_only_in_the_bot_gives_no_check_of_claude_code(
+    computer: FakeHostCommands, program: Path, home: Path
+) -> None:
+    make_folder(home, "bot-1", "English Teacher")
+    computer.orca = FakeOrca(("bot-1", "English Teacher"))
+    install_bot(computer, program)
+    folder = current_folder()
+
+    checks = run_checks(folder, computer, program)
+
+    assert [check.subject for check in checks if not check.ok] == []
+    assert any("automation" in check.subject for check in checks)
+    made = HOSTS["claude_code"].files(folder, program, computer)
+    assert made and not [c for c in checks if any(str(file.path) in c.subject for file in made)]
+
+
 def _gone(orca: FakeOrca, folder: LearnerFolder) -> None:
     orca.bots = []
 

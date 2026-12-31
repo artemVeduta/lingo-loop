@@ -105,9 +105,13 @@ def is_installed(
         made = host.files(folder, program, commands)
     except TutorError:
         return True  # The plan of the host then names the fault.
-    # Three parts keep the name of our profile and drop the home folder, which can move.
+    # The last three parts drop the home folder, which can move, but keep the profile or the plugin.
     ends = {Path(name).parts[-3:] for name in recorded if Path(name).is_absolute()}
-    return any(_key(folder, file.path) in recorded or file.path.parts[-3:] in ends for file in made)
+    names = [Path(_key(folder, file.path)) for file in made]
+    return any(
+        name.as_posix() in recorded or (name.is_absolute() and name.parts[-3:] in ends)
+        for name in names
+    )
 
 
 def _change(made: MadeFile, recorded: str) -> FileChange:
