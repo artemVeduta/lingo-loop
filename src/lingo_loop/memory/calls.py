@@ -39,6 +39,11 @@ class Mistake(_Input):
     word: str | None = Field(None, description="a saved word that was used wrong")
     label: str | None = Field(None, description="plain label, only for a new pattern")
     tag: Tag | None = Field(None, description="error tag, only for a new pattern")
+    explained: bool = Field(
+        False,
+        description="true when you explain this form in this reply, or explained it earlier "
+        "in this chat",
+    )
 
 
 class RightUse(_Input):

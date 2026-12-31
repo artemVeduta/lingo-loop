@@ -362,6 +362,10 @@ class _Save:
             better=entry.better,
             changes_meaning=entry.changes_meaning,
         )
+        if entry.explained:
+            self.db.execute(
+                "UPDATE items SET explained = 1 WHERE id = ? AND explained = 0", (item,)
+            )
         return messages, entry
 
     def word_mistake(self, messages: list[_Message], entry: Mistake) -> None:

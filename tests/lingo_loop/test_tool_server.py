@@ -81,6 +81,14 @@ def test_four_tools(folder: LearnerFolder) -> None:
             assert all(field.get("description") for field in part["properties"].values())
 
 
+def test_an_old_memory_is_not_read(folder: LearnerFolder) -> None:
+    make(folder)
+    test_database.query(folder.memory, "PRAGMA user_version = 1")
+    ((_, text),) = answers(folder, ("recall", {"what": "state"}))
+    assert text.startswith(CANNOT_READ)
+    assert test_database.query(folder.memory, "PRAGMA user_version") == [(1,)]
+
+
 def test_remember_and_recall_use_the_memory(folder: LearnerFolder) -> None:
     make(folder)
     setting = {"name": "native_language", "value": "pl"}

@@ -48,6 +48,41 @@ def test_a_mistake_is_stored() -> None:
     ) == [("wrong", "new phone", "a new phone", 1, "article-first-mention", "pattern", "articles")]
 
 
+def _signs() -> list[tuple[object, ...]]:
+    return rows("SELECT kind, explained FROM items ORDER BY id")
+
+
+@pytest.mark.parametrize(("more", "sign"), [({"explained": True}, 1), ({}, 0)])
+def test_explained_is_stored(more: dict[str, object], sign: int) -> None:
+    take(MORNING, "message", PHONE)
+    remember(messages=[PHONE], words=[{"word": "phone"}])
+
+    remember(messages=[PHONE], mistakes=[mistake(word="phone", **more)])
+
+    assert _signs() == [("word", 0), ("pattern", sign)]
+
+
+def test_the_same_mistake_can_get_the_sign() -> None:
+    take(MORNING, "message", PHONE)
+    remember(messages=[PHONE], mistakes=[mistake()])
+
+    assert remember(NOON, messages=[PHONE], mistakes=[mistake(explained=True)]) == "ok"
+
+    assert _signs() == [("pattern", 1)]
+    assert rows("SELECT count(*) FROM uses") == [(1,)]
+
+
+def test_the_sign_stays() -> None:
+    take(MORNING, "message", PHONE)
+    remember(messages=[PHONE], mistakes=[mistake(explained=True)])
+    take(LATER, "message", "I saw cat.")
+
+    remember(NOON, messages=["I saw cat."], mistakes=[mistake("saw cat", explained=False)])
+
+    assert _signs() == [("pattern", 1)]
+    assert rows("SELECT count(*) FROM uses") == [(2,)]
+
+
 def test_the_same_call_twice() -> None:
     take(MORNING, "message", PHONE)
     call: dict[str, object] = {
@@ -653,7 +688,7 @@ def test_two_calls_at_once() -> None:
     assert rows("SELECT count(*) FROM items") == [(1,)]
 
 
-def _old_mistakes(*quotes: str) -> None:
+def _old_mistakes(*quotes: str, note: str | None = None) -> None:
     """Store moved mistakes with the tag "article", each in its own message."""
     chat = insert("chats", host="old_lingo_loop", host_chat_id="old", changed_at=MORNING)
     for number, quote in enumerate(quotes):
@@ -668,7 +703,13 @@ def _old_mistakes(*quotes: str) -> None:
             day="2026-03-01",
         )
         insert(
-            "uses", message_id=message, result="wrong", quote=quote, unaided=0, old_tag="article"
+            "uses",
+            message_id=message,
+            result="wrong",
+            quote=quote,
+            unaided=0,
+            old_tag="article",
+            note=note,
         )
 
 
@@ -689,6 +730,14 @@ def test_an_old_mistake_with_a_cut_quote_gets_a_pattern() -> None:
     assert _sort(shown) == "ok"
 
     assert rows("SELECT count(*) FROM uses WHERE item_id IS NOT NULL") == [(1,)]
+
+
+def test_an_old_explanation_gives_no_sign() -> None:
+    _old_mistakes("new phone", note="Use an article before the first mention.")
+
+    assert _sort("new phone") == "ok"
+
+    assert _signs() == [("pattern", 0)]
 
 
 @pytest.mark.parametrize("quote", ["new phone", "..."])

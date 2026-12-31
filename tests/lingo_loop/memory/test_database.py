@@ -25,7 +25,6 @@ from lingo_loop.memory import (
 )
 
 NOW = datetime(2026, 3, 2, 10, 0, tzinfo=UTC)
-ADD_COLUMN = "ALTER TABLE chats ADD COLUMN extra TEXT;\n"
 
 
 def clock() -> datetime:
@@ -55,31 +54,34 @@ def mode(path: Path) -> int:
     return stat.S_IMODE(path.stat().st_mode)
 
 
-def _steps(home: Path, monkeypatch: pytest.MonkeyPatch, second: str) -> None:
+def _step_two(
+    folder: LearnerFolder, home: Path, monkeypatch: pytest.MonkeyPatch, more: str = ""
+) -> None:
+    """Make a memory of version 1, then give the program the second step."""
+    second = (database.STEPS / "002.sql").read_text(encoding="utf-8")
     steps = home / "steps"
     steps.mkdir()
     shutil.copy(database.STEPS / "001.sql", steps)
-    (steps / "002.sql").write_text(second, encoding="utf-8")
     monkeypatch.setattr(database, "STEPS", steps)
+    prepare(folder)
+    (steps / "002.sql").write_text(second + more, encoding="utf-8")
 
 
 @pytest.fixture
 def step_two(folder: LearnerFolder, home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    prepare(folder)
-    _steps(home, monkeypatch, ADD_COLUMN)
+    _step_two(folder, home, monkeypatch)
 
 
 @pytest.fixture
 def broken_step_two(folder: LearnerFolder, home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    prepare(folder)
-    _steps(home, monkeypatch, ADD_COLUMN + "ALTER TABLE nothing ADD COLUMN extra TEXT;\n")
+    _step_two(folder, home, monkeypatch, "ALTER TABLE nothing ADD COLUMN extra TEXT;\n")
 
 
 def test_new_memory_is_private(folder: LearnerFolder) -> None:
     assert prepare(folder) == Prepared("made", None)
     assert mode(folder.root) == 0o700
     assert mode(folder.memory) == 0o600
-    assert query(folder.memory, "PRAGMA user_version") == [(1,)]
+    assert query(folder.memory, "PRAGMA user_version") == [(2,)]
     assert query(folder.memory, "PRAGMA journal_mode") == [("wal",)]
     assert query(folder.memory, "SELECT name, value FROM settings") == [("time_zone", "Asia/Tokyo")]
     with open_memory(folder, clock) as memory:
@@ -133,6 +135,20 @@ def test_change_makes_a_copy_first(folder: LearnerFolder, step_two: None) -> Non
     assert mode(copy) == 0o600
     assert query(copy, "PRAGMA user_version") == [(1,)]
     assert query(folder.memory, "PRAGMA user_version") == [(2,)]
+
+
+def test_step_two_keeps_the_items(folder: LearnerFolder, step_two: None) -> None:
+    for key in ("one", "two", "three"):
+        query(
+            folder.memory,
+            "INSERT INTO items (kind, key, label, tag, created_day)"
+            f" VALUES ('pattern', '{key}', '{key}', 'articles', '2026-03-01')",
+        )
+    result = prepare(folder)
+    assert result.copy is not None
+    assert query(folder.memory, "PRAGMA user_version") == [(2,)]
+    assert query(folder.memory, "SELECT explained FROM items") == [(0,), (0,), (0,)]
+    assert query(result.copy, "PRAGMA user_version") == [(1,)]
 
 
 def test_only_the_newest_copy_stays(folder: LearnerFolder) -> None:
@@ -261,5 +277,5 @@ database.prepare_memory(LearnerFolder(Path(sys.argv[1])), database.system_clock,
     assert prepare(folder) == Prepared("made", None)
     assert [path.name for path in folder.root.iterdir()] == ["memory.sqlite3"]
     assert mode(folder.memory) == 0o600
-    assert query(folder.memory, "PRAGMA user_version") == [(1,)]
+    assert query(folder.memory, "PRAGMA user_version") == [(2,)]
     assert query(folder.memory, "PRAGMA journal_mode") == [("wal",)]
