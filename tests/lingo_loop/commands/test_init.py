@@ -227,7 +227,9 @@ def test_an_older_memory_gets_the_offer(home: Path, monkeypatch: pytest.MonkeyPa
 
 
 INIT = ["init", "--yes"]
+ORCA = ["init", "--provider", "orca", "--yes"]
 NOT_CHANGED = "Your Orca bot was not changed. Run `tutor doctor` to see why."
+BOT_NOT_CHANGED = "Your Orca bot was not changed.\nRun `tutor doctor` to see why."
 
 
 @pytest.fixture
@@ -258,7 +260,7 @@ def test_no_line_about_a_bot(
     for result in (_run(monkeypatch, ENTER, args=INIT), _run(monkeypatch, args=["doctor"])):
         assert "bot" not in result.stdout.lower().replace(str(home).lower(), "")
     assert sorted(bot_folder.rglob("*")) == before and orca.calls == []
-    result = _run(monkeypatch, args=["init", "--provider", "orca", "--yes"])
+    result = _run(monkeypatch, args=ORCA)
     assert result.exit_code == 1
     assert result.stdout == (
         "Nothing was changed, because the bot is not set up.\nRun `tutor bot install`.\n"
@@ -292,8 +294,9 @@ def test_a_moved_folder(
     monkeypatch.setenv("LINGO_LOOP_HOME", str(new))
     result = _run(monkeypatch, ENTER, args=INIT)
     assert result.exit_code == 0, result.output
-    made = [*installed.rglob("*.*"), *new.rglob("*.json")]
+    made = [*installed.rglob("*.*"), *new.rglob("*.json"), *new.rglob("*.md")]
     assert all(str(old) not in path.read_text(encoding="utf-8") for path in made if path.is_file())
+    assert str(new) in (new / ".claude" / "agents" / "teacher.md").read_text(encoding="utf-8")
     command = str(orca.automations[0]["precheck"])
     assert str(new) in command and str(old) not in command
 
@@ -310,12 +313,7 @@ def _gone(orca: FakeOrca) -> None:
     orca.bots = []
 
 
-def _finish_fails(orca: FakeOrca) -> None:
-    orca.automations.clear()
-    orca.refuses = {"automations create"}
-
-
-@pytest.mark.parametrize("change", [_silent, _damaged, _gone, _finish_fails])
+@pytest.mark.parametrize("change", [_silent, _damaged, _gone])
 def test_orca_does_not_answer(
     installed: Path,
     orca: FakeOrca,
@@ -332,3 +330,47 @@ def test_orca_does_not_answer(
     # An indented line is an item of the menu and not a line about the result.
     about = [line for line in lines if "bot" in line and not line.startswith("  ")]
     assert about == [NOT_CHANGED]
+
+
+NO_AUTOMATION = (
+    "The bot cannot write first yet, because Orca did not set up its automation. "
+    "Run `tutor bot install` again."
+)
+
+
+def _finish_fails(orca: FakeOrca) -> None:
+    orca.automations.clear()
+    orca.refuses = {"automations create"}
+
+
+def test_the_automation_fails(
+    installed: Path, orca: FakeOrca, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _finish_fails(orca)
+    soul = installed / "SOUL.md"
+    soul.write_text("mine", encoding="utf-8")
+    result = _run(monkeypatch, args=ORCA)
+    assert result.exit_code == 0, result.output
+    assert NO_AUTOMATION in result.stdout.splitlines()
+    assert f"The file {soul} had another text. I made it again" in result.stdout
+    assert "Start a new chat with your bot in Orca." in result.stdout
+    assert "was not changed" not in result.stdout
+
+
+def test_the_automation_fails_with_good_files(
+    installed: Path, orca: FakeOrca, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _finish_fails(orca)
+    result = _run(monkeypatch, args=ORCA)
+    assert result.exit_code == 0, result.output
+    assert result.stdout.splitlines()[0] == "Each file is up to date."
+    assert NO_AUTOMATION in result.stdout.splitlines()
+
+
+def test_a_silent_orca_and_only_the_bot(
+    installed: Path, orca: FakeOrca, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    orca.answers = False
+    result = _run(monkeypatch, args=ORCA)
+    assert result.exit_code == 1
+    assert result.stdout == f"{BOT_NOT_CHANGED}\n"

@@ -16,7 +16,6 @@ from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import (
     NOT_FOUND,
     Applied,
-    HostPlan,
     Plan,
     apply,
     computer_time_zone,
@@ -37,6 +36,8 @@ _NO_HOST = Result(
     "I found no supported app on this computer.",
     action="Install Claude Code, Codex, Hermes or OpenClaw, then run `tutor init` again.",
 )
+_SEE_WHY = "Run `tutor doctor` to see why."
+_BOT_NOT_CHANGED = Result(False, f"{OrcaSetup.label} was not changed.", action=_SEE_WHY)
 STOPPED = Result(False, "Nothing was changed.")
 _NOT_SET_UP = Result(
     False, "Nothing was changed, because the bot is not set up.", action=RUN_BOT_INSTALL
@@ -104,30 +105,25 @@ def moved_lines(applied: Applied) -> list[str]:
     ]
 
 
-def _not_changed(host: HostPlan) -> str:
-    return f"{host.label} was not changed. Run `tutor doctor` to see why."
-
-
-def _finish(plan: Plan, commands: HostCommands, program: Path) -> tuple[Plan, list[str]]:
-    """Let each set up host change what is no file, and give the plan of the hosts that did it."""
-    lines: list[str] = []
-    done: list[HostPlan] = []
+def _finish(plan: Plan, commands: HostCommands, program: Path) -> tuple[list[str], list[str]]:
+    """Let each set up host change what is no file, and give the open steps and the failures."""
+    steps: list[str] = []
+    failures: list[str] = []
     for host in plan.hosts:
         if host.files:
             try:
-                lines += HOSTS[host.host].finish(plan.folder, program, commands)
-            except TutorError:
-                lines.append(_not_changed(host))
-                continue
-        done.append(host)
-    return replace(plan, hosts=done), lines
+                steps += HOSTS[host.host].finish(plan.folder, program, commands)
+            except TutorError as error:
+                failures.append(f"{error.summary} {error.action}")
+    return steps, failures
 
 
-def _done_lines(plan: Plan, applied: Applied) -> tuple[str, list[str]]:
+def _done_lines(plan: Plan, applied: Applied, failed: bool) -> tuple[str, list[str]]:
     """Give the summary and the lines of the hosts that are set up."""
     hosts = [HOSTS[host.host] for host in plan.hosts if host.files]
     if not applied.changed:
-        return "Everything is up to date.", [host.next_steps(plan.folder)[-1] for host in hosts]
+        summary = "Each file is up to date." if failed else "Everything is up to date."
+        return summary, [host.next_steps(plan.folder)[-1] for host in hosts]
     lines: list[str] = []
     for host in hosts:
         lines += [*host.next_steps(plan.folder), "Then write anything, for example: hi"]
@@ -164,7 +160,8 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         return _NOT_SET_UP
     hosts = [HOSTS[name] for name in providers or HOSTS if HOSTS[name].included(folder)]
     if not any(host.find(folder, commands) for host in hosts):
-        return _NO_HOST
+        # An installed bot is included also when Orca does not answer.
+        return _BOT_NOT_CHANGED if any(h.name == OrcaSetup.name for h in hosts) else _NO_HOST
     asks = not (providers and yes)
     if asks:
         check_can_ask("tutor init --provider claude_code --yes")
@@ -173,7 +170,7 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         plan = make_plan(folder, hosts, commands, program)
     # Only an installed bot is a host that can be absent here, and the menu drops it.
     lost = [
-        _not_changed(host)
+        f"{_BOT_NOT_CHANGED.summary} {_SEE_WHY}"
         for host in plan.hosts
         if host.host == OrcaSetup.name and host.state == NOT_FOUND
     ]
@@ -198,8 +195,8 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         notice = []
     with says_when_slow("I am setting up your teacher."):
         applied = set_up(plan)
-        done, finished = _finish(plan, commands, program)
-    summary, lines = _done_lines(done, applied)
-    lines += [*finished, *lost, *_move_lines(folder)]
+        steps, failures = _finish(plan, commands, program)
+    summary, lines = _done_lines(plan, applied, bool(failures))
+    lines += [*steps, *failures, *lost, *_move_lines(folder)]
     action = _MOVE_FILE if blocked else None
     return Result(not blocked, summary, [*lines, *blocked, *notice], action)

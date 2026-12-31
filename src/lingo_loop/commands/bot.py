@@ -14,6 +14,7 @@ from lingo_loop.commands.init import (
     set_up,
     writes,
 )
+from lingo_loop.errors import TutorError
 from lingo_loop.host_commands import RealHostCommands
 from lingo_loop.hosts.orca.setup import OrcaSetup, bots, orca_program, teacher_bot
 from lingo_loop.installation import Applied, Plan, make_plan, tutor_program
@@ -90,6 +91,10 @@ def install(name: str | None, yes: bool) -> Result:
         applied = set_up(plan)
         with open_memory(folder) as memory:
             times = memory.opener_times()
-        orca_steps = host.finish(folder, program, commands)
+        try:
+            orca_steps = host.finish(folder, program, commands)
+        except TutorError as error:
+            written = [*_written_lines(plan, applied), *notice]
+            return Result(False, error.summary, written, error.action)
     lines = [*_written_lines(plan, applied), *_person_lines(times, orca_steps, bot.telegram)]
     return Result(True, f"I set up the bot {bot.name}.", [*lines, *notice])

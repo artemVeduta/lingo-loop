@@ -81,3 +81,13 @@ fingerprint to the messages.
 - The same story in other words is not recognised.
 
 Rejected: to keep the text, because the learner asked to remove it.
+
+### 2026-12-31 — The bot install and the turn of a foreign run
+
+A learner can start with a bot and no other app. `tutor bot install` thus also makes the file and
+changes its structure, with the same copy before a change, because it uses the same path as
+`tutor init`. A hook and a tool still never make a file or a folder.
+
+The structure step `memory/steps/004.sql` adds the turn `other` to the chats. A run or a person
+that is not of the lesson can also start a turn in a bot chat. The teacher answers it, but the
+reply is not stored, because it is not a part of the lesson.

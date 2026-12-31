@@ -341,12 +341,15 @@ def test_the_model_is_refused(orca: FakeOrca, run: Run) -> None:
     assert len(orca.automations) == 1
 
 
-def test_a_stop_before_the_automation(orca: FakeOrca, run: Run) -> None:
+def test_a_stop_before_the_automation(home: Path, orca: FakeOrca, run: Run) -> None:
     orca.refuses = {"automations create"}
     result = run()
     assert result.exit_code == 1
     assert "The bot cannot write first yet" in result.stdout
     assert "Run `tutor bot install` again." in result.stdout
+    assert "I wrote these files:" in result.stdout
+    assert str(home / ".orca/bots/bot-1/SOUL.md.old") in result.stdout
+    assert "are kept on this computer" in result.stdout
     orca.refuses = set()
     _ok(run())
     assert len(orca.automations) == 1
