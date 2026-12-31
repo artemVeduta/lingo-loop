@@ -5,7 +5,7 @@ from evals.checks import failed_checks
 from evals.judge import load_labelled, questions_of
 from evals.products.contract import StoredFacts
 from evals.settings import EVALS
-from language_tutor.schemas import ErrorTag
+from lingo_loop.memory import ErrorTag
 
 NAMES = {
     "reacts-to-story",

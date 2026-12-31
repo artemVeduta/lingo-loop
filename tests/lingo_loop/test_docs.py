@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 import click
@@ -173,3 +174,28 @@ def test_the_front_matter_of_a_term_is_yaml(page: Path) -> None:
     _, front, _ = page.read_text(encoding="utf-8").split("---\n", 2)
     found = YAML(typ="safe").load(front)
     assert isinstance(found["description"], str)
+
+
+LINK_RE = re.compile(r"(?<!\!)\[[^\]]+\]\(([^)]+)\)")
+SCHEME_RE = re.compile(r"^[a-z][a-z0-9+\-.]*:", re.IGNORECASE)
+LINKED_PAGES = (*sorted((ROOT / "docs" / "install").glob("*.md")), ROOT / "README.md")
+
+
+def _link_targets(text: str) -> Iterator[str]:
+    for match in LINK_RE.finditer(text):
+        yield match.group(1).strip()
+
+
+@pytest.mark.parametrize("page", LINKED_PAGES, ids=lambda page: page.name)
+def test_relative_links_resolve(page: Path) -> None:
+    broken: list[str] = []
+    for raw in _link_targets(page.read_text(encoding="utf-8")):
+        target = raw.split()[0]  # A title can follow the path.
+        path = target.split("#", 1)[0]
+        if not path or SCHEME_RE.match(target):
+            continue
+        # A link that starts with `/` is relative to the docs bundle, and each other link to its page.
+        found = ROOT / "docs" / path.lstrip("/") if path.startswith("/") else page.parent / path
+        if not found.exists():
+            broken.append(target)
+    assert not broken

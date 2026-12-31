@@ -2,13 +2,11 @@ from __future__ import annotations
 
 from collections import Counter
 
-from language_tutor.schemas import ErrorTag as OldErrorTag
 from lingo_loop.memory import PATTERNS, ErrorTag
 from lingo_loop.memory.names import pattern_key
 
 
-def test_tags_are_the_same_as_in_the_old_package() -> None:
-    assert OldErrorTag is ErrorTag
+def test_tag_list() -> None:
     assert [tag.value for tag in ErrorTag] == [
         "articles",
         "prepositions",

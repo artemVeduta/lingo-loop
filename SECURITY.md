@@ -36,8 +36,8 @@ to triage and fix. You will receive updates as the investigation progresses.
 In scope:
 
 - The `tutor` CLI shipped from this repository.
-- The four host integrations as shipped in this repository:
-  `.claude-plugin/`, `.codex-plugin/`, `hermes-profile/`, `openclaw-plugin/`.
+- The host integrations in `src/lingo_loop/hosts/`, and the files that `tutor init`
+  and `tutor bot install` make from them.
 
 Out of scope:
 

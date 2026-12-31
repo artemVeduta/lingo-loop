@@ -14,8 +14,6 @@ __pycache__/
 build/
 develop-eggs/
 dist/
-!openclaw-plugin/dist/
-!openclaw-plugin/dist/**
 downloads/
 eggs/
 .eggs/

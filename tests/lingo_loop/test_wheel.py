@@ -32,8 +32,10 @@ def _install(wheel: Path, venv: Path) -> Path:
 def test_the_wheel_has_each_file_of_the_package(built_wheel: Path) -> None:
     tracked = _run(["git", "ls-files", "src/lingo_loop"], cwd=REPO_ROOT).splitlines()
     with zipfile.ZipFile(built_wheel) as wheel:
-        shipped = {name for name in wheel.namelist() if name.startswith("lingo_loop/")}
+        names = wheel.namelist()
 
+    assert all(name.startswith("lingo_loop/") for name in names if name.endswith(".py"))
+    shipped = {name for name in names if name.startswith("lingo_loop/")}
     assert shipped == {name.removeprefix("src/") for name in tracked}
 
 

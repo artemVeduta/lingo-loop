@@ -20,16 +20,12 @@ class RootGroup(click.Group):
     }
 
     def list_commands(self, ctx: click.Context) -> list[str]:
-        from language_tutor.cli import main as old
-
-        return sorted({*self.COMMANDS, *old.list_commands(ctx)})
+        return sorted(self.COMMANDS)
 
     def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:
         if cmd_name in self.COMMANDS:
             return import_module(f"lingo_loop.commands.{self.COMMANDS[cmd_name]}").command
-        from language_tutor.cli import main as old
-
-        return old.get_command(ctx, cmd_name)
+        return None
 
 
 @click.group(cls=RootGroup)

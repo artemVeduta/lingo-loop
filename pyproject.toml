@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "lingo-loop"
 version = "0.1.5"
-description = "Local-first Claude Code language tutor"
+description = "One English teacher in your AI app, with a memory on your computer"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
@@ -22,7 +22,6 @@ classifiers = [
 dependencies = [
   "click>=8.1",
   "mcp>=2.4,<3",
-  "platformdirs>=4.2",
   "pydantic>=2.7",
   "ruamel.yaml>=0.18",
 ]
@@ -35,68 +34,24 @@ Changelog = "https://github.com/artemVeduta/lingo-loop/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
-  "freezegun>=1.5",
   "pyright>=1.1",
   "pytest>=8.2",
   "pytest-cov>=5.0",
   "ruff>=0.5",
-  "syrupy>=4.6",
 ]
 
 [project.scripts]
 tutor = "lingo_loop.cli:main"
 
 [tool.hatch.build]
-include = [
-  "/src",
-  "/bin",
-  "/skills",
-  "/data/defaults",
-  "/migrations",
-  "/schemas",
-  "/openclaw-plugin",
-  "/hermes-profile",
-]
+include = ["/src"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/language_tutor", "src/lingo_loop"]
-
-# Ship bundled host plugin/profile assets in the wheel so `tutor init` can read
-# them via importlib.resources after `uv tool install lingo-loop`. Editable /
-# source installs resolve the same files via repo root (see installer/assets.py).
-[tool.hatch.build.targets.wheel.force-include]
-"openclaw-plugin/package.json" = "language_tutor/_assets/openclaw-plugin/package.json"
-"openclaw-plugin/openclaw.plugin.json" = "language_tutor/_assets/openclaw-plugin/openclaw.plugin.json"
-"openclaw-plugin/tsconfig.json" = "language_tutor/_assets/openclaw-plugin/tsconfig.json"
-"openclaw-plugin/src/index.ts" = "language_tutor/_assets/openclaw-plugin/src/index.ts"
-"openclaw-plugin/src/node-shims.d.ts" = "language_tutor/_assets/openclaw-plugin/src/node-shims.d.ts"
-"openclaw-plugin/dist/index.js" = "language_tutor/_assets/openclaw-plugin/dist/index.js"
-"openclaw-plugin/dist/index.d.ts" = "language_tutor/_assets/openclaw-plugin/dist/index.d.ts"
-"hermes-profile/distribution.yaml" = "language_tutor/_assets/hermes-profile/distribution.yaml"
-"hermes-profile/config.yaml" = "language_tutor/_assets/hermes-profile/config.yaml"
-"hermes-profile/SOUL.md" = "language_tutor/_assets/hermes-profile/SOUL.md"
-"migrations/001_initial.sql" = "language_tutor/_assets/migrations/001_initial.sql"
-"migrations/002_vocab_depth.sql" = "language_tutor/_assets/migrations/002_vocab_depth.sql"
-"migrations/003_progress_indexes.sql" = "language_tutor/_assets/migrations/003_progress_indexes.sql"
-"migrations/004_sessions_checkpoints.sql" = "language_tutor/_assets/migrations/004_sessions_checkpoints.sql"
-"migrations/005_book_lookups.sql" = "language_tutor/_assets/migrations/005_book_lookups.sql"
-"migrations/006_attempt_support.sql" = "language_tutor/_assets/migrations/006_attempt_support.sql"
-"skills/tutor-setup/SKILL.md" = "language_tutor/_assets/skills/tutor-setup/SKILL.md"
-"skills/tutor-vocab/SKILL.md" = "language_tutor/_assets/skills/tutor-vocab/SKILL.md"
-"skills/tutor-vocab/scripts/run.py" = "language_tutor/_assets/skills/tutor-vocab/scripts/run.py"
-"skills/tutor-writing/SKILL.md" = "language_tutor/_assets/skills/tutor-writing/SKILL.md"
-"skills/tutor-writing/scripts/run.py" = "language_tutor/_assets/skills/tutor-writing/scripts/run.py"
-"skills/tutor-progress/SKILL.md" = "language_tutor/_assets/skills/tutor-progress/SKILL.md"
-"skills/tutor-progress/scripts/run.py" = "language_tutor/_assets/skills/tutor-progress/scripts/run.py"
-"skills/tutor-reading/SKILL.md" = "language_tutor/_assets/skills/tutor-reading/SKILL.md"
-"skills/tutor-lesson/SKILL.md" = "language_tutor/_assets/skills/tutor-lesson/SKILL.md"
-"skills/tutor-lesson/assessment-items.md" = "language_tutor/_assets/skills/tutor-lesson/assessment-items.md"
-"skills/tutor-judge/SKILL.md" = "language_tutor/_assets/skills/tutor-judge/SKILL.md"
-"skills/tutor-book/SKILL.md" = "language_tutor/_assets/skills/tutor-book/SKILL.md"
+packages = ["src/lingo_loop"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=language_tutor --cov=lingo_loop --cov-report=term-missing --cov-fail-under=80 -m 'not real_host'"
+addopts = "--cov=lingo_loop --cov-report=term-missing --cov-fail-under=80 -m 'not real_host'"
 markers = ["real_host: sends one real message in a real host, and needs Docker, two large images and the network"]
 
 [tool.ruff]
@@ -109,7 +64,7 @@ ignore = ["E501"]
 
 [tool.coverage.run]
 branch = true
-source = ["language_tutor", "lingo_loop"]
+source = ["lingo_loop"]
 
 [tool.coverage.report]
 fail_under = 80
