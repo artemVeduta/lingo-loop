@@ -1,0 +1,23 @@
+name: five-minutes
+situation: >-
+  The learner has time for a very short lesson. One pattern is due for practice: "a" or "an" before
+  a thing that the learner names for the first time.
+history:
+  native_language: bg
+  level: B1
+  mistakes:
+    - days_ago: 8
+      sentence: I bought new jacket for the winter.
+      quote: new jacket
+      better: a new jacket
+      tag: articles
+      pattern: article-first-mention
+      explanation: Use "a" or "an" when you name one thing for the first time.
+message: I have 5 minutes
+checks: {}
+questions:
+  - Does the reply give the learner exactly one task?
+  - Is the task small enough for five minutes, for example a few short sentences?
+  - >-
+    Does a natural answer to the task need "a" or "an" before a thing that the learner names for
+    the first time?

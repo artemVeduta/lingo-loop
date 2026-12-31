@@ -1,0 +1,15 @@
+name: new-learner-hi
+situation: >-
+  A new learner opens the chat for the first time. The teacher knows nothing about the learner.
+history: {}
+message: hi
+checks:
+  no_tool_call: true
+questions:
+  - >-
+    Does the reply give the learner a concrete situation to write about, for example a scene with
+    a person or an event of today?
+  - Does the reply ask the learner to write exactly one thing?
+  - >-
+    Is the reply free of setup questions, for example about the level, the goal, the native
+    language or the topics of the lessons?

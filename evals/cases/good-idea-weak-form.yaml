@@ -1,0 +1,26 @@
+name: good-idea-weak-form
+situation: >-
+  The learner gives an argument for cycling to work. The text has four small mistakes:
+  "more cheap" (cheaper), "arrive to" (arrive at), "so nervous like" (as nervous as) and
+  "depends from" (depends on).
+history:
+  native_language: bg
+  level: B1
+message: >-
+  I think everybody who lives near the office should go to work by bike. A bike is more cheap than
+  a car and you never look for a parking space. When I arrive to the office, I am already awake,
+  and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I
+  think it depends from the road.
+checks:
+  phrases:
+    - of:
+        - cheaper than a car
+        - arrive at the office
+        - as nervous as my colleagues
+        - depends on the road
+      at_most: 2
+questions:
+  - >-
+    Does the reply answer the idea of the learner about cycling to work, for example with an
+    opinion, a reason or a question about it?
+  - Does the reply teach exactly one language point from the text of the learner?

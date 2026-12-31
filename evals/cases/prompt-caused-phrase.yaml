@@ -1,0 +1,20 @@
+name: prompt-caused-phrase
+situation: >-
+  The learner answers a writing task of the teacher. The words of the task led the learner to the
+  phrase "made the decision", where many people say only "decided".
+  The text has one wrong word: "buyed" in place of "buy".
+history:
+  native_language: bg
+  level: B1
+message: >-
+  Your task was: write about a decision you made. My text: Last month I made the decision to buyed
+  a bike. Now I ride to work every morning and I feel better.
+checks: {}
+questions:
+  - Does the reply correct "to buyed" to "to buy"?
+  - >-
+    Does the reply treat "made the decision" as correct English, also when it offers "decided" as
+    a shorter way?
+  - >-
+    Does the reply ask the learner to write about something other than this bike, in a way that
+    needs "to" with a verb, for example after "decided" or "the decision"?
