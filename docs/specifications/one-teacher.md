@@ -52,10 +52,10 @@ of the host) calls it, and `hosts/plugin_events.py` reads the one form of both p
 also names the channel. In these two hosts, `start` comes only after a compaction. The plugin
 does not use its output, and the next message gets the new state. A message of Hermes that
 starts with a bracket is stored as `unknown_form`, because Hermes puts its own notes there, and
-the import leaves such a text out. A
-failed hook prints one status line and ends with no error, so that the message
-of the learner goes to the model.
-In a bot chat that got no learner state yet, the learner state comes after the status line when
+the import leaves such a text out.
+
+A failed hook ends with no error, so that the message of the learner goes to the model. A failed
+`start` or `message` prints one status line, and a failed `reply` prints nothing. In a bot chat that got no learner state yet, the learner state comes after the status line when
 the message cannot be saved but the memory can be read.
 The kinds `other` and `stranger` get no status line. A failed run of the kind `opener` prints the
 line `NO_OPENER` of `memory/events.py` in its place, so that no opener goes out that
