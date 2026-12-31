@@ -141,6 +141,13 @@ def test_limit_drops_complete_entries_from_the_end() -> None:
     assert all(entry.endswith("a" * 180) for entry in kept)
 
 
+def test_the_text_fits_the_byte_limit_of_codex() -> None:
+    for number in range(60):
+        add_fact("interest", f"Interest {number:02} " + "я" * 180)
+
+    assert 8000 < len(_state().encode()) <= 9900
+
+
 def _opener(moment: str, text: str) -> None:
     """Store one opener of the bot."""
     take(moment, "message", chat="bot", host="orca", kind="opener")

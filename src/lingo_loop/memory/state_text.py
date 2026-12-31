@@ -20,6 +20,7 @@ from lingo_loop.memory.numbers import (
     OLD_MISTAKES,
     OPEN_ITEMS,
     SITUATIONS,
+    STATE_BYTES,
     STATE_CHARACTERS,
     STORIES,
     TEXT_CHARACTERS,
@@ -83,7 +84,9 @@ def render(state: StateText) -> str:
                 lines += [heading, *(f"- {entry}" for entry in entries)]
         text = "\n".join(lines)
         last = next((e for _, e in reversed(parts[_KEPT_PARTS:]) if e), None)
-        if len(text) <= STATE_CHARACTERS or last is None:
+        # Codex cuts the output of a hook by its bytes.
+        fits = len(text) <= STATE_CHARACTERS and len(text.encode()) <= STATE_BYTES
+        if fits or last is None:
             return text
         last.pop()
 
