@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import stat
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
@@ -62,7 +63,11 @@ def _is_old(path: Path, depth: int, hashes: list[str]) -> bool | None:
         # Only a regular file is read, because a pipe blocks the reader.
         if not stat.S_ISREG(mode) or any(part.is_symlink() for part in below):
             return False
-        return hashlib.sha256(path.read_bytes()).hexdigest() in hashes
+        data = path.read_bytes()
+        if sys.platform == "win32":
+            # Version 0.1 wrote its files in text mode, which gives CRLF on Windows.
+            data = data.replace(b"\r\n", b"\n")
+        return hashlib.sha256(data).hexdigest() in hashes
     except (FileNotFoundError, NotADirectoryError):
         return None
     except OSError:

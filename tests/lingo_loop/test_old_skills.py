@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -138,6 +139,28 @@ def test_a_changed_file_stays(home: Path, change: object) -> None:
 
     assert found == OldFiles([], [path])
     assert path.read_bytes() == data
+
+
+@pytest.mark.parametrize("ends", [b"\r\n", b"\n"], ids=["CRLF", "LF"])
+def test_an_old_file_goes_on_windows(
+    home: Path, monkeypatch: pytest.MonkeyPatch, ends: bytes
+) -> None:
+    [path] = write_old(home / ".claude", "claude_code", "0.1.5", only=BOOK)
+    path.write_bytes(path.read_bytes().replace(b"\n", ends))
+    monkeypatch.setattr(sys, "platform", "win32")
+
+    done = _remove()
+
+    assert done == Removed(removed=[path])
+    assert not path.parent.exists()
+
+
+def test_a_changed_file_stays_on_windows(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    [path] = write_old(home / ".claude", "claude_code", "0.1.5", only=BOOK)
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n") + b"mine\r\n")
+    monkeypatch.setattr(sys, "platform", "win32")
+
+    assert find_old_files() == OldFiles([], [path])
 
 
 @pytest.mark.parametrize("link", [BOOK, "skills/tutor-book", "skills"])
