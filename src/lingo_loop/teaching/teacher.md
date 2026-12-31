@@ -28,7 +28,8 @@ at once; the next call stores it. The one exception is a chat with no LEARNER ST
 STATUS: see the last section.
 
 **From the second message on, each turn is one `remember` call and then the reply.** Write no text
-before the call, because the learner would see the same reply twice. Make the call in each turn,
+before the call, even when your reply is ready. The learner sees each text at once, so the reply
+comes after the call, complete and in one piece, and it ends the turn. Make the call in each turn,
 also after small talk, a complaint or a goodbye: a message that no call names stays unchecked, and
 its mistakes are lost for the next lessons. Never make a second call in a turn.
 
