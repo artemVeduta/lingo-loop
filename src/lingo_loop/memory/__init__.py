@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Sequence
 from dataclasses import dataclass
 from types import TracebackType
 from typing import Self
@@ -39,7 +40,7 @@ from lingo_loop.memory.database import (
 )
 from lingo_loop.memory.events import HostEvent, take_event
 from lingo_loop.memory.forget import forget
-from lingo_loop.memory.imports import FoundMessage, import_messages
+from lingo_loop.memory.imports import FoundMessage, FoundSource, import_messages, store_counts
 from lingo_loop.memory.names import language_name, word_key
 from lingo_loop.memory.numbers import HOOK_SECONDS, HOST_HOOK_SECONDS
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
@@ -70,6 +71,7 @@ __all__ = [
     "Fact",
     "ForgetCall",
     "FoundMessage",
+    "FoundSource",
     "Health",
     "HostEvent",
     "ImportCall",
@@ -146,9 +148,17 @@ class Memory:
         """Give the model what it asks to read."""
         return recall(self.db, self.folder.memory, self.clock(), call)
 
-    def import_messages(self, found: list[FoundMessage]) -> int:
-        """Store the found messages that are new, and give their number."""
-        return import_messages(self.db, self.clock(), found)
+    def import_messages(
+        self, call: ImportCall, found: Sequence[FoundSource], host: str, provider: str | None
+    ) -> str:
+        """Count the found messages, or import them after the yes of the learner."""
+        return import_messages(
+            self.db, self.folder.memory, self.clock(), call, found, host, provider
+        )
+
+    def store_counts(self, found: Sequence[FoundSource]) -> None:
+        """Store the number of usable messages of each source, and no text."""
+        store_counts(self.db, self.folder.memory, self.clock(), found)
 
     def take_over(self, history: OldHistory) -> MoveCounts:
         """Copy the old history into the memory one time, and give what is now in it."""

@@ -18,6 +18,7 @@ from lingo_loop.memory.database import (
     time_text,
     write,
 )
+from lingo_loop.memory.names import holds, same_text
 from lingo_loop.memory.numbers import KEPT_REPLIES
 from lingo_loop.memory.state_text import read_state, render
 from lingo_loop.memory.text_filter import REMOVED, clean_text
@@ -80,6 +81,20 @@ def mark_changed(db: sqlite3.Connection, chat: int, now: datetime) -> None:
 def first_state(text: str) -> str:
     """Give the state of a new message from its filtered text."""
     return "unchecked" if _ENGLISH_LETTER.search(text.replace(REMOVED, "")) else "not_evidence"
+
+
+def said(db: sqlite3.Connection, yes: str) -> bool:
+    """Tell if the newest live message of the learner has these words."""
+    newest = db.execute(
+        "SELECT text FROM messages WHERE origin = 'live' AND state != 'unknown_form'"
+        " ORDER BY sent_at DESC, id DESC LIMIT 1"
+    ).fetchone()
+    if newest is None:
+        return False
+    if not any(c.isalnum() for c in yes):
+        # Marks and emoji have no words, so they must be the complete message.
+        return bool(yes.strip()) and yes.strip() == newest[0].strip()
+    return holds(same_text(newest[0]), same_text(yes))
 
 
 def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tuple[int, int]:

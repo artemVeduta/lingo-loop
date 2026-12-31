@@ -165,9 +165,16 @@ class RecallCall(_Input):
 
 class ImportCall(_Input):
     action: Literal["count", "import"] = Field(description="count the messages, or import them")
-    sources: list[str] = Field(
-        [],
-        description="sources: claude_code, codex, opencode, hermes, openclaw; "
-        "empty means all for count and is refused for import",
+    sources: list[Literal["claude_code", "codex", "opencode"]] = Field(
+        [], description="sources; empty means all for count and is refused for import"
     )
     yes: str | None = Field(None, description="words of yes of the learner, necessary for import")
+
+    @model_validator(mode="after")
+    def _permitted(self) -> Self:
+        if self.action == "import":
+            if not self.sources:
+                raise ValueError("sources: name at least one source to import")
+            if not self.yes:
+                raise ValueError("yes: give the words of yes of the learner")
+        return self

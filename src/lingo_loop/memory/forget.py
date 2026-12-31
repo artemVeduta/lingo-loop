@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory.calls import ForgetCall
 from lingo_loop.memory.database import clean, delete_copies, open_cleanup, reading, write
-from lingo_loop.memory.names import by_first_words, by_text, holds, same_text, word_key
+from lingo_loop.memory.events import said
+from lingo_loop.memory.names import by_first_words, by_text, same_text, word_key
 from lingo_loop.memory.numbers import NAME_WORDS
 from lingo_loop.memory.text_filter import fingerprint
 
@@ -132,20 +133,6 @@ def _delete(db: sqlite3.Connection, found: _Found) -> None:
     db.execute("UPDATE chats SET state_at = NULL, state_day = NULL")
 
 
-def _said(db: sqlite3.Connection, yes: str) -> bool:
-    """Tell if the newest live message of the learner has these words."""
-    newest = db.execute(
-        "SELECT text FROM messages WHERE origin = 'live' AND state != 'unknown_form'"
-        " ORDER BY sent_at DESC, id DESC LIMIT 1"
-    ).fetchone()
-    if newest is None:
-        return False
-    if not any(c.isalnum() for c in yes):
-        # Marks and emoji have no words, so they must be the complete message.
-        return bool(yes.strip()) and yes.strip() == newest[0].strip()
-    return holds(same_text(newest[0]), same_text(yes))
-
-
 def _preview(found: _Found) -> str:
     lines = [f"{_NOTHING} With the yes of the learner, this goes:"]
     for _, day, text in found.messages:
@@ -156,7 +143,7 @@ def _preview(found: _Found) -> str:
 
 def _forget_now(db: sqlite3.Connection, folder: LearnerFolder, call: ForgetCall, yes: str) -> str:
     """Delete the rows of the call in the open transaction, and give the answer."""
-    if not _said(db, yes):
+    if not said(db, yes):
         return _NO_YES
     found = _find(db, call)
     if found.problems:

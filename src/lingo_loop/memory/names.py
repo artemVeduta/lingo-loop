@@ -48,6 +48,16 @@ _LANGUAGES: dict[str, str] = {
 }
 
 
+HOST_LABELS = {
+    "claude_code": "Claude Code",
+    "codex": "Codex",
+    "hermes": "Hermes",
+    "openclaw": "OpenClaw",
+    "orca": "Orca",
+    "opencode": "OpenCode",
+}
+
+
 def pattern_key(text: str) -> str:
     """Give the key of a pattern: lower case with hyphens."""
     return _NOT_IN_KEY.sub("-", text.lower()).strip("-")

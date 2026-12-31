@@ -8,6 +8,7 @@ from datetime import date, datetime
 
 from lingo_loop.memory.database import learner_time
 from lingo_loop.memory.items import Item, bring_back, read_items
+from lingo_loop.memory.names import HOST_LABELS
 from lingo_loop.memory.numbers import (
     KEPT_REPLIES,
     LAST_MESSAGE_CHARACTERS,
@@ -26,14 +27,6 @@ _FIRST_LINE = "LEARNER STATE. This replaces each older learner state in this cha
 _ASK_LANGUAGE = "Ask one time for the native language."
 # The entries of the first parts never go when the text is too long.
 _KEPT_PARTS = 4
-_HOSTS = {
-    "claude_code": "Claude Code",
-    "codex": "Codex",
-    "hermes": "Hermes",
-    "openclaw": "OpenClaw",
-    "orca": "Orca",
-    "opencode": "OpenCode",
-}
 _SKILLS = ("reading", "listening", "writing", "speaking")
 _BANDS = ("A1", "A2", "B1", "B2", "C1", "C2")
 # A live message that the learner can still see.
@@ -62,7 +55,7 @@ def render(state: StateText) -> str:
     """Give the plain text, and drop entries from the end when it is too long."""
     today = state.today
     if state.host is not None:
-        today = f"{today} Host: {_HOSTS[state.host]}."
+        today = f"{today} Host: {HOST_LABELS[state.host]}."
     parts = [
         ("TODAY", [today]),
         ("LAST EXCHANGE", list(state.last_exchange)),
