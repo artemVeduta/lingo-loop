@@ -201,7 +201,7 @@ def test_each_run_has_a_line_and_a_file(final: Final, capsys: pytest.CaptureFixt
         "park new green 0.22 USD: final check, run 2",
         "park new green 0.22 USD: final check, run 3",
         "final check: park green",
-        "spent 0.66 of 25.00 USD",
+        "spent 0.66 of 28.00 USD",
     ]
 
 

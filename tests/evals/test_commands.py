@@ -9,7 +9,7 @@ from evals import case_file
 from evals.__main__ import main
 from evals.judge import judge_hash, labelled_hash
 from evals.ledger import Ledger, LedgerLine
-from evals.settings import EVALS
+from evals.settings import EVALS, LIMIT_USD
 from tests.evals.test_harness import FLOWS, StubJudge, StubProduct
 
 SECRET = "Secret sentence."
@@ -75,7 +75,7 @@ def test_run_prints_each_line_and_the_money(evals: Stubs, capsys: pytest.Capture
     assert evals("run", "--product", "old", "park") == 0
     assert capsys.readouterr().out.splitlines() == [
         "park old green 0.22 USD: guard: the old product passes",
-        "spent 0.22 of 25.00 USD",
+        "spent 0.22 of 28.00 USD",
     ]
 
 
@@ -158,7 +158,7 @@ def test_unseen_case_prints_only_name_and_result(evals: Stubs, capsys: pytest.Ca
     assert evals("run", "--product", "old", "--baseline") == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0] == "hidden red"
-    add_line(evals.evals, kind="flow", name="x", usd=24.9)
+    add_line(evals.evals, kind="flow", name="x", usd=LIMIT_USD - 0.1)
     write_case(evals.evals / "unseen", "other", SECRET)
     assert evals("run", "--product", "old", "--baseline") == 1
     assert "not proved: other" in capsys.readouterr().out.splitlines()
@@ -261,7 +261,7 @@ def test_report_shows_the_state(
 def test_report_shows_spent_left_and_estimate(evals: Stubs, capsys: pytest.CaptureFixture[str]):
     assert evals("report") == 0
     out = capsys.readouterr().out
-    assert "spent 0.00 of 25.00 USD\nleft 25.00 USD\n" in out
+    assert "spent 0.00 of 28.00 USD\nleft 28.00 USD\n" in out
     assert "red baseline: 12 runs x 0.130 USD = 1.56 USD" in out
     assert "total 17.36 USD" in out and "the owner decides" not in out
     add_line(evals.evals, kind="flow", name="x", runs=1, usd=3.0)
@@ -273,7 +273,7 @@ def test_judge_check_with_no_labels_is_red(evals: Stubs, capsys: pytest.CaptureF
     assert evals("judge-check") == 1
     assert capsys.readouterr().out.splitlines() == [
         "labelled-replies judge red 0.00 USD",
-        "spent 0.00 of 25.00 USD",
+        "spent 0.00 of 28.00 USD",
     ]
 
 
@@ -321,7 +321,7 @@ def test_report_shows_each_state_and_the_money(
     add_line(tmp_path, kind="flow", name="earlier", product="new", usd=17.23)
     assert new_teacher(tmp_path, "report")[0] == 0
     out = capsys.readouterr().out.splitlines()
-    assert "spent 17.23 of 25.00 USD" in out and "left 7.77 USD" in out
+    assert "spent 17.23 of 28.00 USD" in out and "left 10.77 USD" in out
     cases = [p.stem for f in ("cases", "unseen") for p in (tmp_path / f).glob("*.yaml")]
     flows = [p.stem for p in (tmp_path / "flows").glob("*.yaml")]
     assert (len(cases), len(flows)) == (12, 3)

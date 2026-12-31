@@ -21,7 +21,7 @@ from evals.harness import (
 from evals.judge import Answer, Verdict, judge_hash, labelled_hash, result_hash
 from evals.ledger import DECIDED, Ledger, LedgerLine
 from evals.products.contract import StoredFacts
-from evals.settings import TEACHER_MODEL
+from evals.settings import LIMIT_USD, TEACHER_MODEL
 
 RUN = ClaudeRun(
     text="Good. You went to the park.",
@@ -147,7 +147,7 @@ def test_failed_question_is_red(tmp_path: Path):
 def test_flow_that_does_not_fit_does_not_start(tmp_path: Path):  # r94
     started: list[float] = []
     job = Job("flow", "return-after-break", "old", lambda reserve: started.append(reserve))  # type: ignore[arg-type,func-returns-value]
-    report = run_jobs([job], ledger_in(tmp_path, 24.0))
+    report = run_jobs([job], ledger_in(tmp_path, LIMIT_USD - 1.0))
     assert started == []
     assert report.not_proved == ["return-after-break: needs 2.00 USD, 1.00 USD left"]
 
@@ -165,7 +165,7 @@ def test_green_old_case_is_a_guard(tmp_path: Path):  # r142
     assert line.guard is True and line.note == "guard: the old product passes"
 
 
-@pytest.mark.parametrize("spent", [0.0, 26.0])
+@pytest.mark.parametrize("spent", [0.0, LIMIT_USD + 1.0])
 def test_import_case_is_red_with_no_paid_run(tmp_path: Path, spent: float):  # r143
     product = StubProduct(red="the old product cannot import messages")
     ledger = ledger_in(tmp_path, spent)
@@ -175,7 +175,7 @@ def test_import_case_is_red_with_no_paid_run(tmp_path: Path, spent: float):  # r
     assert line.note == product.red and product.sent == []
 
 
-@pytest.mark.parametrize("spent", [0.0, 26.0])
+@pytest.mark.parametrize("spent", [0.0, LIMIT_USD + 1.0])
 def test_closed_window_gives_two_free_red_flows(tmp_path: Path, spent: float):
     report = run_jobs(closed_window_jobs(StubProduct()), ledger_in(tmp_path, spent))  # type: ignore[arg-type]
     assert [line.name for line in report.lines] == FLOWS
@@ -212,7 +212,7 @@ def test_run_with_no_cost_stops_the_paid_jobs_of_each_command(tmp_path: Path):
         assert report.not_proved == ["two: not started, because the run of one stopped"]
     stopped = [line.usd for line in ledger.lines() if line.result == "stopped"]
     assert stopped == [0.60, 0.60] and product.sent == [pytest.approx(0.50)] * 2
-    assert ledger.left() == pytest.approx(23.80)
+    assert ledger.left() == pytest.approx(LIMIT_USD - 1.20)
 
 
 def test_judge_with_no_cost_counts_its_limit(tmp_path: Path):
@@ -407,7 +407,7 @@ def test_judge_check_that_does_not_fit_does_not_start(tmp_path: Path):
     labels(tmp_path, 10, 10)
     judge = LabelJudge(10)
     with pytest.raises(EvalError, match="needs 1.00 USD, 0.50 USD left"):
-        judge_check(ledger_in(tmp_path, 24.5), judge=judge, evals=tmp_path)
+        judge_check(ledger_in(tmp_path, LIMIT_USD - 0.5), judge=judge, evals=tmp_path)
     assert judge.calls == 0
 
 

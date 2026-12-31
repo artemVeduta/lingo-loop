@@ -12,7 +12,7 @@ LEARNER_CHARACTERS = 500
 # The most messages of the learner in one flow, and in one chat of a flow.
 FLOW_MESSAGES = 20
 CHAT_MESSAGES = 12
-LIMIT_USD = 25.0
+LIMIT_USD = 28.0
 RUN_SECONDS = 300
 JUDGE_SECONDS = 120
 # The money limit of one judge call.

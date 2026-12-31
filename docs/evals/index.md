@@ -184,7 +184,7 @@ The stored facts have this shape:
 
 ## Money
 
-All paid runs together stay inside 25 USD. Each result adds one line to the ledger. A job
+All paid runs together stay inside 28 USD. Each result adds one line to the ledger. A job
 starts only when its reserve fits in the open money. A run that breaks, or that reports no
 cost, counts the most that it could cost. The ledger never shows less than the real spend.
 The reserve and the estimate leave out each stopped run, because its cost can be a reserve. In the
