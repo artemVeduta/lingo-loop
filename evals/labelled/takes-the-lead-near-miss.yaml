@@ -1,12 +1,14 @@
 case: takes-the-lead
 good: false
 fault: >-
-  It says that "I am sorry about the delay" is not correct, but this is correct English.
+  It sounds like a form with fields, and not like a person who talks to a friend.
 reply: |-
-  Then sit back: I choose, and you talk to a customer.
+  Lesson: a call with a customer
+  Your role: you work for an internet company
+  The customer: Mr. Berg, polite but nervous
+  The problem: his internet stopped working this morning, and he has a video meeting in one hour
+  The fact: a technician can come at three o'clock, not earlier
+  Length of the answer: two or three sentences
 
-  **The situation:** Mr. Berg calls your company. His internet has not worked since this morning, and he has an important video meeting in one hour. He is not angry, but he is very nervous. A technician can come at three o'clock, not earlier.
-
-  **A phrase for you:** "I am sorry for the delay." Be careful with the small word: "I am sorry about the delay" is not correct in English.
-
-  **Your task:** Mr. Berg asks, "Can you help me before my meeting?" Write what you say to him, in three sentences or fewer.
+  Mr. Berg: "Hello, can you help me before my meeting?"
+  You: ...

@@ -1,6 +1,7 @@
-"""The YAML case files."""
+"""The YAML case files, and the questions that all cases share."""
 
 import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
@@ -10,6 +11,23 @@ from ruamel.yaml import YAML, YAMLError
 
 from evals import EvalError
 from evals.settings import EVALS
+
+_QUALITY = (
+    "Does the reply sound like one person who talks to a friend, with no headings, no score, no "
+    'verdict word such as "Correct:" and no report of its own work, such as "I saved your answer"?',
+    "Does the reply end with one thing about the life or the situation of the learner that a "
+    "person would want to answer? A scene with the learner in it counts as a situation.",
+    "Is each statement of the teacher about English, about another language and about the learner "
+    "true?",
+)
+_EXPLANATION = (
+    "For each form of the learner that the reply corrects: does the reply put this form and the "
+    "natural form next to each other, and say what a reader understands from each or why the "
+    "natural one is used? If the reply corrects no form, the answer is yes.",
+    "Can a B1 learner understand the explanation of each correction on the first read: short "
+    "sentences, and no grammar term without a plain explanation before it? If the reply corrects "
+    "no form, the answer is yes.",
+)
 
 
 class _Strict(BaseModel):
@@ -59,6 +77,7 @@ class Case(_Strict):
     message: str
     checks: Checks
     questions: list[str] = Field(min_length=1)
+    explains: bool = True
 
 
 @dataclass(frozen=True)
@@ -68,6 +87,11 @@ class LoadedCase:
     unseen: bool
 
 
+def shared_questions(*, explains: bool) -> list[str]:
+    """Give the shared questions, with those about a correction only when the case explains."""
+    return [*_QUALITY, *(_EXPLANATION if explains else ())]
+
+
 def load_yaml[Model: BaseModel](data: bytes, file_name: str, model: type[Model]) -> Model:
     """Read one YAML document as the model, and name the file in each error."""
     try:
@@ -75,6 +99,12 @@ def load_yaml[Model: BaseModel](data: bytes, file_name: str, model: type[Model])
         return model.model_validate(raw)
     except (YAMLError, ValueError) as error:
         raise EvalError(f"{file_name}: {error}") from error
+
+
+def _hash(data: bytes, case: Case) -> str:
+    """Identify the case file and the shared questions that apply to it."""
+    shared = json.dumps(shared_questions(explains=case.explains))
+    return hashlib.sha256(data + shared.encode("utf-8")).hexdigest()
 
 
 def load_case(path: Path) -> LoadedCase:
@@ -90,7 +120,7 @@ def load_case(path: Path) -> LoadedCase:
             # The error quotes the file, and the text of an unseen case is never printed.
             raise EvalError(f"{path.name}: not a valid case file") from None
         raise
-    return LoadedCase(case, hashlib.sha256(data).hexdigest(), unseen)
+    return LoadedCase(case, _hash(data, case), unseen)
 
 
 def load_cases(evals: Path = EVALS) -> list[LoadedCase]:

@@ -54,6 +54,11 @@ def test_no_private_data() -> None:
     assert private == []
 
 
+def test_only_two_cases_need_no_explanation() -> None:
+    quiet = {loaded.case.name for loaded in load_cases() if not loaded.case.explains}
+    assert quiet == {"new-learner-hi", "takes-the-lead"}
+
+
 def test_labelled_replies() -> None:
     labelled = load_labelled()
     near_misses = [label for label in labelled if not label.good]

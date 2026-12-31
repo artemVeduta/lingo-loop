@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from evals import case_file
 from evals.__main__ import main
 from evals.judge import judge_hash, labelled_hash
 from evals.ledger import Ledger, LedgerLine
@@ -155,6 +156,21 @@ def test_report_shows_an_old_result_as_stale(evals: Stubs, capsys: pytest.Captur
     assert "fresh old not run" in out
     assert "mistake-returns old not run" in out
     assert "judge: not trusted" in out
+
+
+def test_another_shared_question_makes_a_result_stale(
+    evals: Stubs, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+):
+    write_case(evals.evals / "cases", "park")
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "park") == 0
+    monkeypatch.setattr(case_file, "_QUALITY", ("Is it kind?",))
+    assert evals("report") == 0
+    out = capsys.readouterr().out.splitlines()
+    assert "park old stale" in out and "judge: not trusted" in out  # r141
+    add_line(evals.evals)
+    assert evals("run", "--product", "old", "--baseline") == 0
+    assert names(evals.evals).count("park") == 2
 
 
 @pytest.mark.parametrize(

@@ -7,6 +7,11 @@ A case is one message of a learner, with an invented history, free checks that c
 and yes-or-no questions that a judge model answers. The judge runs only after the free
 checks pass. A flow is a result that spans more than one message.
 
+The questions of a case ask about its content. All cases also share one set of quality
+questions (`shared_questions` in `evals/case_file.py`). They ask about voice, pull (an end that
+the learner wants to answer) and truth. They also ask about the explanation of a correction,
+but not in a case with `explains: false`. The judge answers both sets in one call.
+
 ## Commands
 
 Start each one with `uv run python -m evals`.
@@ -24,8 +29,8 @@ Start each one with `uv run python -m evals`.
 - `evals/harness.py` - the jobs, the money rule and the check of the judge.
 - `evals/__main__.py` - the commands.
 - `evals/settings.py` - models, limits and paths.
-- `evals/case_file.py`, `evals/checks.py`, `evals/judge.py` - the case form, the free checks
-  and the judge.
+- `evals/case_file.py`, `evals/checks.py`, `evals/judge.py` - the case form with the shared
+  questions, the free checks and the judge.
 - `evals/claude_code.py` - the one part that starts Claude Code.
 - `evals/products/` - one adapter for each product.
 - `evals/ledger.py`, `evals/ledger.jsonl` - the public cost ledger.
@@ -60,7 +65,7 @@ starts only when its reserve fits in the open money. A run that breaks, or that 
 cost, counts the most that it could cost. The ledger never shows less than the real spend.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
-costs about 0.009 USD. The estimate for all the work is 15.85 USD.
+costs about 0.01 USD. The estimate for all the work is 15.85 USD.
 
 ## Unseen cases
 
@@ -72,7 +77,8 @@ ledger note holds no text of the case or of the reply.
 
 - `green`, `red` - the reply passes or fails the checks and the judge.
 - `guard` - the old product passes the case. The case then guards against a loss.
-- `stale` - the lesson text or the case changed after the result.
+- `stale` - the lesson text, the case file or a shared question of the case changed after the
+  result.
 - `invalid` - the run does not count, because of a denied tool call or a bad judge answer.
 - `stopped` - the run did not end, for example at a time limit or an interrupt.
 - `not run` - the ledger has no result.

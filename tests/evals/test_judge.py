@@ -4,8 +4,8 @@ from typing import Any
 
 import pytest
 
-from evals import EvalError
-from evals.case_file import Case, Checks, History, PastMistake
+from evals import EvalError, case_file
+from evals.case_file import Case, Checks, History, PastMistake, load_cases
 from evals.claude_code import ClaudeRun
 from evals.judge import (
     Answer,
@@ -76,8 +76,16 @@ def answers(*passed: bool, numbers: tuple[int, ...] = ()) -> dict[str, object]:
     }
 
 
+ALL_YES = answers(*[True] * 7)
+
+
+def test_case_with_no_explanation_has_no_questions_about_it():
+    short = questions_of(CASE.model_copy(update={"explains": False}))
+    assert len(short) == 5 and short == questions_of(CASE)[:5]
+
+
 def test_one_call_has_the_chat_and_each_question():
-    fake = FakeRun(answers(True, True, True))
+    fake = FakeRun(ALL_YES)
     verdict = ask_judge(CASE, REPLY, run=fake)
     assert verdict.green and verdict.problem is None
     assert (verdict.usd, verdict.models) == (0.02, ["m"])
@@ -87,7 +95,7 @@ def test_one_call_has_the_chat_and_each_question():
     # The reply is one JSON string, so its lines cannot look like lines of the request.
     assert json.dumps(REPLY) in prompt
     questions = questions_of(CASE)
-    assert len(questions) == 3 and questions[:2] == CASE.questions
+    assert len(questions) == 7 and questions[:2] == CASE.questions
     for number, question in enumerate(questions, 1):
         assert f"\n{number}. {question}" in prompt
     assert (options["model"], options["effort"]) == ("claude-sonnet-5-6", "medium")
@@ -100,7 +108,7 @@ def test_one_call_has_the_chat_and_each_question():
 
 
 def test_missing_cost_stays_missing():
-    assert ask_judge(CASE, REPLY, run=FakeRun(answers(True, True, True), usd=None)).usd is None
+    assert ask_judge(CASE, REPLY, run=FakeRun(ALL_YES, usd=None)).usd is None
 
 
 @pytest.mark.parametrize(
@@ -108,11 +116,11 @@ def test_missing_cost_stays_missing():
     [
         (FakeRun(answers(True, True)), "numbers 1, 2"),
         (FakeRun(answers(True, True, True, numbers=(1, 2, 2))), "numbers 1, 2, 2"),
-        (FakeRun(answers(True, True, True, True)), "numbers 1, 2, 3, 4"),
+        (FakeRun(answers(*[True] * 8)), "numbers 1, 2, 3, 4, 5, 6, 7, 8"),
         (FakeRun(None), "no structured answer"),
         (FakeRun({"answers": [{"number": 1, "passed": "yes", "quote": ""}]}), "wrong form"),
-        (FakeRun(answers(True, True, True), stopped="time limit"), "time limit"),
-        (FakeRun(answers(True, True, True), denied=["Bash: date"]), "Bash: date"),
+        (FakeRun(ALL_YES, stopped="time limit"), "time limit"),
+        (FakeRun(ALL_YES, denied=["Bash: date"]), "Bash: date"),
     ],
 )
 def test_bad_run_is_a_problem(fake: FakeRun, cause: str):
@@ -122,7 +130,7 @@ def test_bad_run_is_a_problem(fake: FakeRun, cause: str):
 
 
 def test_one_no_is_red():
-    verdict = ask_judge(CASE, REPLY, run=FakeRun(answers(True, False, True)))
+    verdict = ask_judge(CASE, REPLY, run=FakeRun(answers(True, False, *[True] * 5)))
     assert verdict.problem is None
     assert not verdict.green
 
@@ -200,6 +208,24 @@ def test_labelled_hash_changes_with_a_question_or_a_label(tmp_path: Path):
     second = labelled_hash(tmp_path)
     write(tmp_path / "labelled", "park-good", "case: park\nreply: s\ngood: true\n")
     assert len({empty, first, second, labelled_hash(tmp_path)}) == 4
+
+
+def test_another_shared_question_changes_each_hash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    write(tmp_path / "cases", "park", CASE_FILE)
+    write(tmp_path / "cases", "quiet", CASE_FILE.replace("park", "quiet", 1) + "explains: false\n")
+    write(tmp_path / "labelled", "park-good", "case: park\nreply: r\ngood: true\n")
+
+    def hashes() -> list[str]:
+        cases = [loaded.hash for loaded in load_cases(tmp_path)]
+        return [*cases, labelled_hash(tmp_path), judge_hash()]
+
+    park, quiet, labels, judge = hashes()
+    monkeypatch.setattr(case_file, "_EXPLANATION", ("Is it short?",))
+    new_park, new_quiet, new_labels, new_judge = hashes()
+    assert new_quiet == quiet
+    assert new_park != park and new_labels != labels and new_judge != judge
+    monkeypatch.setattr(case_file, "_QUALITY", ("Is it kind?",))
+    assert not set(hashes()) & {new_park, new_quiet, new_labels, new_judge}
 
 
 def test_judge_hash_changes_with_the_model(monkeypatch: pytest.MonkeyPatch):

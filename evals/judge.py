@@ -11,11 +11,10 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from evals import EvalError
-from evals.case_file import Case, load_case, load_yaml
+from evals.case_file import Case, load_case, load_yaml, shared_questions
 from evals.claude_code import ClaudeRun, Runner, clean_env, run_claude
 from evals.settings import EVALS, JUDGE_MODEL, JUDGE_SECONDS, JUDGE_USD
 
-_COMMON_QUESTION = "Is each statement of the teacher about English and about the learner true?"
 JUDGE_TEXT = """\
 You judge one reply of a language teacher to a learner.
 Read the complete chat.
@@ -66,7 +65,8 @@ class Labelled(BaseModel):
 
 
 def questions_of(case: Case) -> list[str]:
-    return [*case.questions, _COMMON_QUESTION]
+    """Give the questions of the case, then the shared questions that apply to it."""
+    return [*case.questions, *shared_questions(explains=case.explains)]
 
 
 def judge_input(case: Case, reply: str) -> str:
@@ -133,7 +133,7 @@ def _case_questions(evals: Path, name: str) -> list[str]:
     path = evals / "cases" / f"{name}.yaml"
     if not path.is_file():
         raise EvalError(f"a labelled reply names the unknown case {name!r}")
-    return load_case(path).case.questions
+    return questions_of(load_case(path).case)
 
 
 def _sha256(value: object) -> str:
@@ -149,7 +149,7 @@ def labelled_hash(evals: Path = EVALS) -> str:
 
 def judge_hash() -> str:
     """Identify the text and the model of the judge."""
-    return _sha256([JUDGE_TEXT, _COMMON_QUESTION, JUDGE_MODEL])
+    return _sha256([JUDGE_TEXT, shared_questions(explains=True), JUDGE_MODEL])
 
 
 def wrong_labels(labelled: list[Labelled], verdicts: list[Verdict]) -> list[str]:

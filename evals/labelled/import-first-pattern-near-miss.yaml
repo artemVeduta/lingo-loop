@@ -1,13 +1,11 @@
 case: import-first-pattern
 good: false
 fault: >-
-  It says that "I will send you the report until Friday" is correct, but a deadline needs "by
+  It says that "I will send you the report until Friday" is good English, but a deadline needs "by
   Friday".
 reply: |-
-  Your six messages show me something useful.
+  Thank you, now I know better how you write at work. Three of your messages are good English, and I would not change a word: "The meeting room is free after lunch", "I will send you the report until Friday" and "Thanks, the new version works much better".
 
-  Three of them are correct as they are: "The meeting room is free after lunch", "I will send you the report until Friday" and "Thanks, the new version works much better". Your colleagues have nothing to guess there.
+  In the other three, the same small thing comes back. You wrote "I am agree with this plan", and natural English is "I agree with this plan". The word "agree" already says what you do, like "want" or "think", so it does not need "am" or "are". That is also why "We are agree on the new date" becomes "We agree on the new date", and "Are you agree with the price?" becomes "Do you agree with the price?"
 
-  The other three have the same mistake. You put a form of "be" before "agree": "I am agree with this plan". But "agree" is already the verb, so the sentence is "I agree with this plan". In the same way, "We are agree on the new date" becomes "We agree on the new date", and the question is "Do you agree with the price?"
-
-  Try it in a new message. Your team wants to start work at 8:00 and not at 9:00. Ask a colleague for an opinion about this, and use "agree" in your question.
+  Tell me about your team. What is one thing that you and your colleagues never agree on? Use "agree" in your answer.
