@@ -2,6 +2,7 @@
 
 ## 2026-12-31
 
+- **Update**: [The one teacher](/specifications/one-teacher.md) says that the import leaves out a note of Hermes.
 - **Update**: The install pages of [Codex](/install/codex.md), [Hermes](/install/hermes.md) and
   [OpenClaw](/install/openclaw.md) describe the new teacher, and
   [Hosts](/hosts/index.md), [The one teacher](/specifications/one-teacher.md),

@@ -78,6 +78,21 @@ def test_only_typed_messages_of_direct_chats(root: Path) -> None:
     assert texts() == ["typed", "from the phone"]
 
 
+def test_a_note_of_hermes_is_not_a_typed_message(root: Path) -> None:
+    parts = [{"type": "text", "text": "[An image was sent.]"}]
+    hermes_database(
+        root,
+        messages=[
+            said("[The person sent a voice message.] I go home."),
+            said("  [Invented note]"),
+            said("\x00json:" + json.dumps(parts)),
+            said("I wrote [sic] here."),
+        ],
+    )
+
+    assert texts() == ["I wrote [sic] here."]
+
+
 def test_a_chat_goes_on_after_a_compaction(root: Path) -> None:
     hermes_database(
         root,

@@ -51,7 +51,8 @@ event form, which also names the AI provider when the host knows it. Claude Code
 of the host) calls it, and `hosts/plugin_events.py` reads the one form of both plugins, which
 also names the channel. In these two hosts, `start` comes only after a compaction. The plugin
 does not use its output, and the next message gets the new state. A message of Hermes that
-starts with a bracket is stored as `unknown_form`, because Hermes puts its own notes there. A
+starts with a bracket is stored as `unknown_form`, because Hermes puts its own notes there, and
+the import leaves such a text out. A
 failed hook prints one status line and ends with no error, so that the message
 of the learner goes to the model.
 In a bot chat that got no learner state yet, the learner state comes after the status line when

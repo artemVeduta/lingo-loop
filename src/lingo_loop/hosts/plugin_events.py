@@ -40,6 +40,11 @@ def company_of(provider: object, address: object) -> str | None:
     return provider if known else None
 
 
+def is_hermes_note(text: str) -> bool:
+    """Tell if Hermes put a note of its own in brackets before the text of the person."""
+    return text.lstrip().startswith("[")
+
+
 def read_event(host: str, event: str, raw: str) -> HostEvent | None:
     """Give the event of the plugin input, or nothing for an input of another form."""
     try:
@@ -59,8 +64,7 @@ def read_event(host: str, event: str, raw: str) -> HostEvent | None:
         } if kind == event and (key is not None) == (kind == "message"):
             if kind == "start" and text:
                 return None
-            # Hermes puts a note of its own in brackets before the text of the person.
-            note = host == "hermes" and kind == "message" and text.lstrip().startswith("[")
+            note = host == "hermes" and kind == "message" and is_hermes_note(text)
             return HostEvent(
                 cast('Literal["start", "message", "reply"]', kind),
                 host,

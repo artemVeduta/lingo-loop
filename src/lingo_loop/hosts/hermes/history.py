@@ -12,7 +12,7 @@ from lingo_loop.hosts.history import (
     millisecond_time,
     paths_in,
 )
-from lingo_loop.hosts.plugin_events import PROFILE
+from lingo_loop.hosts.plugin_events import PROFILE, is_hermes_note
 from lingo_loop.memory import FoundMessage
 
 _AUTOMATED = {"cron", "webhook", "push", "kanban", "tool", "oneshot", "subagent", "curator"}
@@ -43,5 +43,5 @@ def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
             continue
         text = _typed(content).strip()
         sent_at = millisecond_time(time * 1000) if isinstance(time, int | float) else None
-        if sent_at is not None and text:
+        if sent_at is not None and text and not is_hermes_note(text):
             yield folder, FoundMessage(text, sent_at)
