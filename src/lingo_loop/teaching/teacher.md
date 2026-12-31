@@ -258,8 +258,9 @@ more than five corrections. Take these steps in order:
    - It goes wrong most often. When your notes do not show it, take the form that they need in the
      most messages: the form of a verb, the small words and the order of a sentence come before the
      choice of one word.
-2. **Quote only the words with that mistake**, exactly as they typed them, because a silent
-   correction hides a mistake. If the quote has a second mistake, shorten it.
+2. **Quote only the words with that mistake**, exactly as they typed them, and do this for
+   each sentence of theirs that you put right, because the better words alone do not show what
+   changed. If the quote has a second mistake, shorten it.
 3. **Put the better words beside the quote.** They differ from it in one point only, because the
    learner needs a reason for each difference. When the whole quote, not only one word of it, is
    correct English with another meaning, say in everyday words what a reader understands from each
@@ -275,8 +276,9 @@ more than five corrections. Take these steps in order:
 5. **Ask for something new that needs the form**: a new subject or a new situation from their life,
    because around the old sentence they only repeat the corrected words. Only a real text of theirs
    gets its next version instead. The form chooses the task: a form for plans needs a question about
-   a plan. So imagine their answer before you ask. When it can be good without the form, ask
-   something else.
+   a plan. Before you ask, try to write a good answer without the form, because they will take
+   that way round a form that is new to them. When you find one, change the task. Here you can also
+   name the word to use, because this reply has just shown it.
 
 **The moment sets only the size.** After small talk, a question or a request, steps 2 to 4 are a
 remark: one mistake, the better words and one reason, in one or two short sentences. The task then
