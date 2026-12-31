@@ -1,0 +1,353 @@
+[article-first-mention]
+label = 'no "a" or "an" for a new thing'
+tag = "articles"
+wrong = "I bought new phone."
+right = "I bought a new phone."
+
+[article-known-thing]
+label = 'no "the" for a thing that we both know'
+tag = "articles"
+wrong = "Please close door behind you."
+right = "Please close the door behind you."
+
+[article-job]
+label = "no article before a job"
+tag = "articles"
+wrong = "My sister is doctor."
+right = "My sister is a doctor."
+
+[article-only-one]
+label = 'no "the" for a thing that is the only one'
+tag = "articles"
+wrong = "Sun is very bright today."
+right = "The sun is very bright today."
+
+[article-general-idea]
+label = '"the" for a thing in general'
+tag = "articles"
+wrong = "The life is beautiful."
+right = "Life is beautiful."
+
+[article-superlative]
+label = 'no "the" before "most" or "-est"'
+tag = "articles"
+wrong = "It was best day of my life."
+right = "It was the best day of my life."
+
+[a-or-an]
+label = '"a" and "an" mixed up'
+tag = "articles"
+wrong = "She ate a orange."
+right = "She ate an orange."
+
+[arrive-at-place]
+label = '"arrive to" for a place'
+tag = "prepositions"
+wrong = "We arrived to the station late."
+right = "We arrived at the station late."
+
+[depend-on]
+label = 'wrong preposition after "depend"'
+tag = "prepositions"
+wrong = "It depends from the weather."
+right = "It depends on the weather."
+
+[listen-to]
+label = 'no "to" after "listen"'
+tag = "prepositions"
+wrong = "I listen music every evening."
+right = "I listen to music every evening."
+
+[go-home]
+label = '"to" before "home"'
+tag = "prepositions"
+wrong = "I want to go to home."
+right = "I want to go home."
+
+[day-and-date-on]
+label = "wrong preposition with a day"
+tag = "prepositions"
+wrong = "I will call you in Monday."
+right = "I will call you on Monday."
+
+[month-and-year-in]
+label = "wrong preposition with a month or a year"
+tag = "prepositions"
+wrong = "She was born at May."
+right = "She was born in May."
+
+[good-at]
+label = 'wrong preposition after "good"'
+tag = "prepositions"
+wrong = "He is good in cooking."
+right = "He is good at cooking."
+
+[extra-preposition]
+label = "a preposition that the verb does not take"
+tag = "prepositions"
+wrong = "We discussed about the plan."
+right = "We discussed the plan."
+
+[past-simple-finished-time]
+label = "present perfect with a finished time"
+tag = "tense"
+wrong = "I have visited Rome last year."
+right = "I visited Rome last year."
+
+[present-perfect-still-true]
+label = "present tense for a thing that started before and continues"
+tag = "tense"
+wrong = "I live here for five years."
+right = "I have lived here for five years."
+
+[present-continuous-now]
+label = "present simple for an action of this moment"
+tag = "tense"
+wrong = "Be quiet, the baby sleeps now."
+right = "Be quiet, the baby is sleeping now."
+
+[present-simple-habit]
+label = "present continuous for a habit"
+tag = "tense"
+wrong = "I am usually getting up at seven."
+right = "I usually get up at seven."
+
+[future-after-if-or-when]
+label = '"will" after "if" or "when"'
+tag = "tense"
+wrong = "I will call you when I will get home."
+right = "I will call you when I get home."
+
+[past-in-story]
+label = "present tense for a past action"
+tag = "tense"
+wrong = "Yesterday I meet my old friend."
+right = "Yesterday I met my old friend."
+
+[ing-after-verb]
+label = 'no "-ing" form after "enjoy", "finish" and verbs like them'
+tag = "verb_form"
+wrong = "I enjoy to read in bed."
+right = "I enjoy reading in bed."
+
+[to-after-verb]
+label = 'no "to" form after "want", "decide" and verbs like them'
+tag = "verb_form"
+wrong = "We decided going by train."
+right = "We decided to go by train."
+
+[no-to-after-modal]
+label = '"to" after "can", "must" and verbs like them'
+tag = "verb_form"
+wrong = "You must to see this film."
+right = "You must see this film."
+
+[base-after-did]
+label = "a past form after \"did\" or \"didn't\""
+tag = "verb_form"
+wrong = "I didn't saw him."
+right = "I didn't see him."
+
+[irregular-past]
+label = "a regular ending on an irregular verb"
+tag = "verb_form"
+wrong = "She buyed a red dress."
+right = "She bought a red dress."
+
+[be-with-agree]
+label = '"be" before a verb such as "agree"'
+tag = "verb_form"
+wrong = "I am agree with you."
+right = "I agree with you."
+
+[ed-or-ing-adjective]
+label = '"-ing" and "-ed" adjectives mixed up'
+tag = "verb_form"
+wrong = "I am very interesting in history."
+right = "I am very interested in history."
+
+[third-person-s]
+label = 'no "-s" after "he", "she" or "it"'
+tag = "agreement"
+wrong = "My brother work in a bank."
+right = "My brother works in a bank."
+
+[there-is-or-are]
+label = '"is" and "are" mixed up after "there"'
+tag = "agreement"
+wrong = "There is two cats in the garden."
+right = "There are two cats in the garden."
+
+[people-are]
+label = 'a singular verb with "people"'
+tag = "agreement"
+wrong = "People in my town is friendly."
+right = "People in my town are friendly."
+
+[everyone-singular]
+label = 'a plural verb with "everyone" or "everybody"'
+tag = "agreement"
+wrong = "Everyone know this song."
+right = "Everyone knows this song."
+
+[uncountable-noun]
+label = 'a plural or "a" with an uncountable noun'
+tag = "countability"
+wrong = "She gave me many advices."
+right = "She gave me a lot of advice."
+
+[much-or-many]
+label = '"much" and "many" mixed up'
+tag = "countability"
+wrong = "I don't have much friends here."
+right = "I don't have many friends here."
+
+[plural-after-number]
+label = "singular noun after a number"
+tag = "countability"
+wrong = "I have three cat."
+right = "I have three cats."
+
+[one-of-plural]
+label = 'singular noun after "one of"'
+tag = "countability"
+wrong = "He is one of my best friend."
+right = "He is one of my best friends."
+
+[he-she-for-thing]
+label = '"he" or "she" for a thing'
+tag = "pronouns"
+wrong = "I like this table because he is big."
+right = "I like this table because it is big."
+
+[missing-subject-it]
+label = 'no "it" as the subject'
+tag = "pronouns"
+wrong = "Today is cold, and is raining."
+right = "Today is cold, and it is raining."
+
+[own-possessive]
+label = '"the" or no word where "my" or "his" is necessary'
+tag = "pronouns"
+wrong = "He washed the hair yesterday."
+right = "He washed his hair yesterday."
+
+[object-pronoun]
+label = "a subject pronoun after a verb or a preposition"
+tag = "pronouns"
+wrong = "She sat between Tom and I."
+right = "She sat between Tom and me."
+
+[question-order]
+label = "statement order in a question"
+tag = "word_order"
+wrong = "Where you are going?"
+right = "Where are you going?"
+
+[indirect-question-order]
+label = "question order inside a sentence"
+tag = "word_order"
+wrong = "I don't know where is the bank."
+right = "I don't know where the bank is."
+
+[adverb-place]
+label = "an adverb between the verb and its object"
+tag = "word_order"
+wrong = "I like very much this song."
+right = "I like this song very much."
+
+[frequency-adverb-place]
+label = '"often" or "always" in the wrong place'
+tag = "word_order"
+wrong = "I go often to the park."
+right = "I often go to the park."
+
+[make-or-do-task]
+label = '"make" for work or a task'
+tag = "vocabulary"
+wrong = "I have to make my homework."
+right = "I have to do my homework."
+
+[learn-or-teach]
+label = '"learn" for "teach"'
+tag = "vocabulary"
+wrong = "My father learned me to swim."
+right = "My father taught me to swim."
+
+[say-or-tell]
+label = '"say" with a person as the object'
+tag = "vocabulary"
+wrong = "He said me the truth."
+right = "He told me the truth."
+
+[false-friend]
+label = "a word that looks like a native word but has another sense"
+tag = "vocabulary"
+wrong = "I bought this shirt in a small magazine."
+right = "I bought this shirt in a small shop."
+
+[borrow-or-lend]
+label = '"borrow" for "lend"'
+tag = "vocabulary"
+wrong = "Can you borrow me your pen?"
+right = "Can you lend me your pen?"
+
+[take-a-photo]
+label = 'wrong verb with "photo"'
+tag = "collocation"
+wrong = "Can you make a photo of us?"
+right = "Can you take a photo of us?"
+
+[make-a-mistake]
+label = 'wrong verb with "mistake"'
+tag = "collocation"
+wrong = "I did a mistake in the test."
+right = "I made a mistake in the test."
+
+[strong-or-heavy]
+label = 'wrong adjective with "rain" or "traffic"'
+tag = "collocation"
+wrong = "There was a strong rain last night."
+right = "There was heavy rain last night."
+
+[how-something-looks]
+label = '"how" with "look like"'
+tag = "collocation"
+wrong = "How does your new flat look like?"
+right = "What does your new flat look like?"
+
+[capital-for-language-and-day]
+label = "no capital letter for a language, a country or a day"
+tag = "spelling"
+wrong = "I study english in the evening."
+right = "I study English in the evening."
+
+[double-consonant]
+label = "a consonant not doubled or doubled by error"
+tag = "spelling"
+wrong = "I am begining a new course."
+right = "I am beginning a new course."
+
+[sound-alike-words]
+label = "two words that sound the same are mixed up"
+tag = "spelling"
+wrong = "Their going to the beach."
+right = "They're going to the beach."
+
+[no-comma-before-that]
+label = 'a comma before "that" after a verb'
+tag = "punctuation"
+wrong = "I think, that you are right."
+right = "I think that you are right."
+
+[comma-after-if-part]
+label = 'no comma after a first part with "if" or "when"'
+tag = "punctuation"
+wrong = "If it rains we will stay at home."
+right = "If it rains, we will stay at home."
+
+[apostrophe-possessive]
+label = "no apostrophe for a possessive"
+tag = "punctuation"
+wrong = "This is my brothers car."
+right = "This is my brother's car."

@@ -8,6 +8,8 @@ from typing import Annotated, Any, Literal, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
+from lingo_loop.memory import ErrorTag
+
 
 def utc_now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
@@ -48,22 +50,6 @@ class Verdict(StrEnum):
     MISSED = "missed"
     UNANSWERED = "unanswered"
     NEEDS_REVIEW = "needs_review"
-
-
-class ErrorTag(StrEnum):
-    ARTICLES = "articles"
-    PREPOSITIONS = "prepositions"
-    TENSE = "tense"
-    VERB_FORM = "verb_form"
-    AGREEMENT = "agreement"
-    COUNTABILITY = "countability"
-    PRONOUNS = "pronouns"
-    WORD_ORDER = "word_order"
-    VOCABULARY = "vocabulary"
-    COLLOCATION = "collocation"
-    SPELLING = "spelling"
-    PUNCTUATION = "punctuation"
-    UNCATEGORIZED = "uncategorized"
 
 
 class SessionStatus(StrEnum):

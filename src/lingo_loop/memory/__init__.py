@@ -20,14 +20,17 @@ from lingo_loop.memory.database import (
     reading,
     system_clock,
 )
+from lingo_loop.memory.patterns import PATTERNS, ErrorTag
 
 __all__ = [
     "CANNOT_KEEP",
     "CANNOT_READ",
     "Clock",
+    "ErrorTag",
     "Health",
     "Memory",
     "MemoryUnavailable",
+    "PATTERNS",
     "Prepared",
     "open_memory",
     "prepare_memory",
