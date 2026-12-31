@@ -197,9 +197,7 @@ def _different(wanted: dict[str, str], present: dict[str, object]) -> dict[str, 
     return {flag: value for flag, value in wanted.items() if present.get(flag) != value}
 
 
-def _set_automation(
-    folder: LearnerFolder, program: Path, commands: HostCommands, bot: Bot
-) -> None:
+def _set_automation(folder: LearnerFolder, program: Path, commands: HostCommands, bot: Bot) -> None:
     """Make the automation, or correct only its different values."""
     wanted = _wanted(folder, program, bot)
     found = _present(commands, bot)
@@ -287,12 +285,15 @@ class OrcaSetup:
         return bot
 
     def find(self, folder: LearnerFolder, commands: HostCommands) -> bool:
-        if orca_program(commands) is None:
-            return False
+        return self.fault(folder, commands) is None
+
+    def fault(self, folder: LearnerFolder, commands: HostCommands) -> str | None:
+        """Say why the bot cannot be used, or nothing for a good bot."""
         try:
-            return self._find_bot(folder, commands) is not None
-        except TutorError:
-            return False
+            self._required_bot(folder, commands)
+        except TutorError as error:
+            return error.summary
+        return None
 
     def included(self, folder: LearnerFolder) -> bool:
         return folder.bot.exists()

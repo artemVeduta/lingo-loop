@@ -15,7 +15,7 @@ from ruamel.yaml import YAML
 
 from lingo_loop import teaching
 from lingo_loop.cli import main
-from lingo_loop.commands import doctor, init
+from lingo_loop.commands import doctor, init, plan
 from lingo_loop.errors import TutorError
 from lingo_loop.hosts.setup import HOSTS
 from lingo_loop.installation import tutor_program
@@ -50,7 +50,7 @@ def computer(monkeypatch: pytest.MonkeyPatch) -> Computer:
         return fake
 
     has()
-    monkeypatch.setattr(init, "has_terminal", lambda: True)
+    monkeypatch.setattr(plan, "has_terminal", lambda: True)
     return has
 
 
@@ -137,7 +137,7 @@ def test_no_terminal_and_no_yes(
     names: str,
 ) -> None:
     computer(programs=("claude", "codex"), hermes=True)
-    monkeypatch.setattr(init, "has_terminal", lambda: terminal)
+    monkeypatch.setattr(plan, "has_terminal", lambda: terminal)
     result = _run(monkeypatch, args=args)
     assert result.exit_code == 1
     asked = " ".join(f"--provider {name}" for name in names.split())
@@ -332,12 +332,20 @@ def _gone(orca: FakeOrca) -> None:
     orca.bots = []
 
 
-@pytest.mark.parametrize("change", [_silent, _damaged, _gone])
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        (_silent, "The command `orca-ide` failed"),
+        (_damaged, "The bot of the teacher is not in Orca."),
+        (_gone, "The bot of the teacher is not in Orca."),
+    ],
+)
 def test_orca_does_not_answer(
     installed: Path,
     orca: FakeOrca,
     monkeypatch: pytest.MonkeyPatch,
     change: Callable[[FakeOrca], None],
+    reason: str,
 ) -> None:
     agent = current_folder().root / ".claude" / "agents" / "teacher.md"
     agent.unlink()
@@ -349,6 +357,9 @@ def test_orca_does_not_answer(
     # An indented line is an item of the menu and not a line about the result.
     about = [line for line in lines if "bot" in line and not line.startswith("  ")]
     assert about == [NOT_CHANGED]
+    menu = next(line for line in lines if "Your Orca bot" in line)
+    assert f"cannot be used: {reason}" in menu
+    assert "not found on this computer" not in menu
 
 
 NO_AUTOMATION = (
@@ -562,7 +573,7 @@ def test_the_result_of_each_host(
     monkeypatch: pytest.MonkeyPatch, computer: Computer, host: str
 ) -> None:
     _three(computer)
-    monkeypatch.setattr(init, "has_terminal", lambda: False)
+    monkeypatch.setattr(plan, "has_terminal", lambda: False)
     result = _run(monkeypatch, args=_of(host))
     assert result.exit_code == 0, result.output
     assert result.stdout.startswith(f"{READY}\n")
@@ -742,6 +753,9 @@ def test_a_named_app_that_is_absent(monkeypatch: pytest.MonkeyPatch, computer: C
     assert result.exit_code == 1, result.output
     assert result.stdout.startswith("Your other apps are up to date.\n")
 
+    result = _run(monkeypatch, args=_of("codex", "hermes", "hermes"))
+    assert result.stdout.splitlines().count("Hermes is not found on this computer.") == 1
+
 
 @pytest.mark.parametrize("variable", ["OPENCLAW_STATE_DIR", "OPENCLAW_CONFIG_PATH"])
 def test_a_variable_with_no_own_profile(
@@ -774,7 +788,27 @@ def test_both_variables_with_no_own_profile(
 
     assert result.exit_code == 1, result.output
     assert "OPENCLAW_STATE_DIR and OPENCLAW_CONFIG_PATH take the place" in result.stdout
-    assert "`env -u OPENCLAW_STATE_DIR -u OPENCLAW_CONFIG_PATH tutor init`" in result.stdout
+    assert (
+        "Remove the variables for the teacher: run"
+        " `env -u OPENCLAW_STATE_DIR -u OPENCLAW_CONFIG_PATH tutor init`"
+    ) in result.stdout
+
+
+def test_a_folder_of_a_user_that_is_not_there(
+    monkeypatch: pytest.MonkeyPatch, computer: Computer
+) -> None:
+    computer(programs=("openclaw",))
+    monkeypatch.setenv("OPENCLAW_HOME", "~invented-nobody/x")
+
+    result = _run(monkeypatch, args=_of("openclaw"))
+
+    assert result.exit_code == 1, result.output
+    assert isinstance(result.exception, SystemExit), result.exception
+    assert result.stdout == (
+        "The variable OPENCLAW_HOME names the folder"
+        " ~invented-nobody/x, but this computer has no user invented-nobody.\n"
+        "Correct the variable OPENCLAW_HOME, then run the command again.\n"
+    )
 
 
 def test_a_folder_that_cannot_be_made_stops_only_its_app(
@@ -818,7 +852,7 @@ def test_each_named_app_is_absent(
     hosts: tuple[str, ...],
 ) -> None:
     computer(programs=("codex",))
-    monkeypatch.setattr(init, "has_terminal", lambda: False)
+    monkeypatch.setattr(plan, "has_terminal", lambda: False)
     result = _run(monkeypatch, args=_of(*hosts)[:-1])
     assert result.exit_code == 1, result.output
     labels = [HOSTS[host].label for host in hosts]
@@ -1108,12 +1142,13 @@ def test_an_old_file_that_cannot_be_read(monkeypatch: pytest.MonkeyPatch) -> Non
 
 @pytest.mark.parametrize("step", ["find_messages", "find_old_history"])
 def test_a_later_fault_removes_no_old_file(monkeypatch: pytest.MonkeyPatch, step: str) -> None:
+    module = plan if step == "find_messages" else init
     path = _old(".claude")
 
     def fails(*_: object) -> None:
         raise TutorError("The step failed.", "Run it again.")
 
-    monkeypatch.setattr(init, step, fails)
+    monkeypatch.setattr(module, step, fails)
     result = _run(monkeypatch, args=YES)
     assert result.exit_code == 1
     assert "The step failed." in result.output

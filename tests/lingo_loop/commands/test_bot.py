@@ -11,7 +11,7 @@ import pytest
 from click.testing import CliRunner, Result
 
 from lingo_loop.cli import main
-from lingo_loop.commands import bot, init
+from lingo_loop.commands import bot, plan
 from lingo_loop.hosts.orca.setup import OrcaSetup, bots
 from lingo_loop.installation import apply, make_plan
 from lingo_loop.learner_folder import current_folder
@@ -71,7 +71,7 @@ def computer(orca: FakeOrca, monkeypatch: pytest.MonkeyPatch) -> FakeHostCommand
     commands = FakeHostCommands(orca=orca)
     monkeypatch.setattr(bot, "RealHostCommands", lambda: commands)
     monkeypatch.setattr(bot, "tutor_program", lambda: PROGRAM)
-    monkeypatch.setattr(init, "has_terminal", lambda: True)
+    monkeypatch.setattr(plan, "has_terminal", lambda: True)
     monkeypatch.setenv("TZ", "Etc/UTC")
     return commands
 
@@ -263,7 +263,7 @@ def test_no_terminal_and_no_yes(
     terminal: bool,
     args: tuple[str, ...],
 ) -> None:
-    monkeypatch.setattr(init, "has_terminal", lambda: terminal)
+    monkeypatch.setattr(plan, "has_terminal", lambda: terminal)
     before = _files(home)
     result = run("bot", "install", *args)
     assert result.exit_code == 1

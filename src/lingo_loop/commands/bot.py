@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import click
 
-from lingo_loop.commands.init import (
+from lingo_loop.commands.plan import (
     STOPPED,
     approves,
     check_can_ask,

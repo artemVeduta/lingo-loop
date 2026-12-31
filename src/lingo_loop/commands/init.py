@@ -3,12 +3,24 @@
 from __future__ import annotations
 
 import shlex
-import sys
 from dataclasses import replace
 from pathlib import Path
 
 import click
 
+from lingo_loop.commands.plan import (
+    STOPPED,
+    WHY_KEPT,
+    approves,
+    blocked_lines,
+    check_can_ask,
+    hidden_lines,
+    memory_notice,
+    moved_lines,
+    plan_lines,
+    set_up,
+    writes,
+)
 from lingo_loop.errors import RUN_BOT_INSTALL, TutorError
 from lingo_loop.host_commands import HostCommands, RealHostCommands
 from lingo_loop.hosts.orca.setup import OrcaSetup
@@ -18,21 +30,16 @@ from lingo_loop.installation import (
     Applied,
     HostPlan,
     Plan,
-    apply,
-    computer_time_zone,
     make_plan,
     tutor_program,
 )
 from lingo_loop.learner_folder import LearnerFolder, current_folder
-from lingo_loop.memory import open_memory, system_clock
-from lingo_loop.message_sources import find_messages
+from lingo_loop.memory import open_memory
 from lingo_loop.old_history import find_old_history
 from lingo_loop.old_skills import OldFiles, Removed, find_old_files, remove_old_files
-from lingo_loop.teaching import fixed_copy
-from lingo_loop.terminal.menu import MenuItem, choose, confirm
+from lingo_loop.terminal.menu import MenuItem, choose
 from lingo_loop.terminal.output import Result, prints_result, says_when_slow
 
-PRIVACY_PAGE = "https://github.com/artemVeduta/lingo-loop/blob/main/docs/privacy.md"
 _NO_HOST = Result(
     False,
     "I found no supported app on this computer.",
@@ -41,97 +48,14 @@ _NO_HOST = Result(
 _SEE_WHY = "Run `tutor doctor` to see why."
 _BOT_NOT_CHANGED = Result(False, f"{OrcaSetup.label} was not changed.", action=_SEE_WHY)
 _BOT_LINE = f"{_BOT_NOT_CHANGED.summary} {_SEE_WHY}"
-STOPPED = Result(False, "Nothing was changed.")
-_WHY_KEPT = "because it was changed, is a link or cannot be read"
 _NOT_SET_UP = Result(
     False, "Nothing was changed, because the bot is not set up.", action=RUN_BOT_INSTALL
 )
 
 
-def has_terminal() -> bool:
-    return sys.stdin.isatty()
-
-
-def check_can_ask(command_with_yes: str) -> None:
-    """Stop when there is no person to ask, because a question cannot be in one JSON object."""
-    if not has_terminal() or click.get_current_context().params["as_json"]:
-        raise TutorError(
-            "Nothing was changed, because this command cannot ask you here.",
-            f"Run `{command_with_yes}`.",
-        )
-
-
-def _blocked_lines(plan: Plan) -> list[str]:
-    return [host.blocked.summary for host in plan.hosts if host.blocked]
-
-
 def _blocked_action(plan: Plan) -> str | None:
     actions = dict.fromkeys(host.blocked.action for host in plan.hosts if host.blocked)
     return "\n".join(actions) or None
-
-
-def _hidden_lines(old: OldFiles) -> list[str]:
-    return [f"I cannot look for old files in this folder: {path}." for path in old.hidden]
-
-
-def _old_plan_lines(plan: Plan) -> list[str]:
-    if plan.old is None:
-        return []
-    lines: list[str] = []
-    if plan.old.remove:
-        lines.append("I will remove these old files of lingo-loop 0.1:")
-        lines += [f"  {path}" for path in plan.old.remove]
-    lines += [f"I will leave this old file, {_WHY_KEPT}: {path}" for path in plan.old.kept]
-    return lines + _hidden_lines(plan.old)
-
-
-def plan_lines(plan: Plan, new_memory: bool) -> list[str]:
-    made = [f"  {plan.folder.memory}"] if new_memory else []
-    made += [f"  {file.path}" for host in plan.hosts for file in host.files if file.write]
-    made += [
-        f"  {config.path} (only the settings of the teacher)"
-        for host in plan.hosts
-        for config in host.configs
-    ]
-    lines = ["I will write these files:", *made] if made else []
-    return lines + _old_plan_lines(plan) + _blocked_lines(plan)
-
-
-def writes(plan: Plan, new_memory: bool) -> bool:
-    """Tell if the plan writes or removes a file, which needs a yes."""
-    removes = plan.old is not None and bool(plan.old.remove)
-    return (
-        new_memory
-        or removes
-        or any(host.configs or any(file.write for file in host.files) for host in plan.hosts)
-    )
-
-
-def memory_notice(folder: LearnerFolder) -> list[str]:
-    """Give the lines that a person reads before the memory is made."""
-    return [fixed_copy("init_notice", folder=folder.shown), f"Privacy: {PRIVACY_PAGE}"]
-
-
-def approves(lines: list[str]) -> bool:
-    """Print the plan and ask one time."""
-    for line in lines:
-        click.echo(line)
-    return bool(confirm("Do you want to apply this plan?"))
-
-
-def set_up(plan: Plan) -> Applied:
-    """Apply the plan and store the number of the found messages."""
-    applied = apply(plan, system_clock, computer_time_zone())
-    with open_memory(plan.folder) as memory:
-        memory.store_counts(find_messages(plan.folder))
-    return applied
-
-
-def moved_lines(applied: Applied) -> list[str]:
-    return [
-        f"The file {path} had another text. I made it again, and the old text is in {path}.old."
-        for path in applied.moved_aside
-    ]
 
 
 def _old_lines(old: OldFiles, done: Removed) -> list[str]:
@@ -141,10 +65,10 @@ def _old_lines(old: OldFiles, done: Removed) -> list[str]:
         lines.append("I removed these old files of lingo-loop 0.1:")
         lines += [f"  {path}" for path in done.removed]
     lines += [
-        f"I left this old file, {_WHY_KEPT}: {path}. Delete it if you do not need it."
+        f"I left this old file, {WHY_KEPT}: {path}. Delete it if you do not need it."
         for path in dict.fromkeys([*old.kept, *done.kept])
     ]
-    lines += _hidden_lines(old)
+    lines += hidden_lines(old)
     return lines + [
         f"I could not remove this old file: {path} ({error}). Delete it yourself."
         for path, error in done.failed
@@ -163,6 +87,13 @@ def _block_if_absent(host: HostPlan) -> HostPlan:
     if host.state != NOT_FOUND or host.host == OrcaSetup.name:
         return host
     return replace(host, blocked=_absent(host.label))
+
+
+def _menu_state(host: HostPlan, folder: LearnerFolder, commands: HostCommands) -> str:
+    """Give the state of a host for the menu, with the reason for a bot that cannot be used."""
+    if host.state == NOT_FOUND and host.host == OrcaSetup.name:
+        return f"cannot be used: {OrcaSetup().fault(folder, commands)}"
+    return host.state
 
 
 def _no_app(hosts: list[HostSetup], named: bool) -> Result:
@@ -198,7 +129,7 @@ def _prepare(plan: Plan, commands: HostCommands) -> Plan:
 
 
 def _nothing_to_set_up(plan: Plan) -> Result:
-    first, *others = _blocked_lines(plan)
+    first, *others = blocked_lines(plan)
     return Result(False, first, others, _blocked_action(plan))
 
 
@@ -251,6 +182,7 @@ def _move_lines(folder: LearnerFolder) -> list[str]:
 def command(providers: tuple[str, ...], yes: bool) -> Result:
     """Set up your teacher, and with --provider and --yes ask nothing, for scripts and screen readers."""
     commands = RealHostCommands()
+    providers = tuple(dict.fromkeys(providers))
     folder = current_folder()
     if not all(HOSTS[name].included(folder) for name in providers):
         return _NOT_SET_UP
@@ -273,8 +205,14 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
     if not providers:
         keys = choose(
             [
-                MenuItem(h.host, h.label, h.state, h.state != NOT_FOUND, h.state != NOT_FOUND)
-                for h in plan.hosts
+                MenuItem(
+                    host.host,
+                    host.label,
+                    _menu_state(host, folder, commands),
+                    host.state != NOT_FOUND,
+                    host.state != NOT_FOUND,
+                )
+                for host in plan.hosts
             ]
         )
         if keys is None:
@@ -300,7 +238,7 @@ def command(providers: tuple[str, ...], yes: bool) -> Result:
         # The old files go last, so that a fault before this removes nothing.
         removed = remove_old_files(old.remove)
     applied = replace(applied, changed=applied.changed or bool(removed.removed))
-    blocked = _blocked_lines(plan)
+    blocked = blocked_lines(plan)
     unchanged = "Everything is up to date."
     if lost or blocked:
         unchanged = "Your other apps are up to date."
