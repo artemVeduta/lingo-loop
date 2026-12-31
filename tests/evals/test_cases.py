@@ -24,6 +24,11 @@ def test_the_twelve_cases_of_the_design() -> None:
     assert {loaded.case.name for loaded in load_cases()} == NAMES
 
 
+def test_three_cases_are_unseen() -> None:
+    unseen = [loaded.case.name for loaded in load_cases() if loaded.unseen]
+    assert len(unseen) == 3
+
+
 def test_each_past_mistake_is_in_its_sentence() -> None:
     tags = {tag.value for tag in ErrorTag}
     wrong = [
