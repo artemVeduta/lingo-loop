@@ -39,7 +39,9 @@ def hermes_config(monkeypatch: pytest.MonkeyPatch, model: object) -> None:
 
 def load() -> ModuleType:
     """Load the plugin from its file, as Hermes does."""
-    spec = importlib.util.spec_from_file_location("lingo_loop_plugin", PLUGIN_FOLDER / "__init__.py")
+    spec = importlib.util.spec_from_file_location(
+        "lingo_loop_plugin", PLUGIN_FOLDER / "__init__.py"
+    )
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -86,9 +88,7 @@ def test_the_state_text_reaches_the_model(folder: LearnerFolder) -> None:
     run_hook("message", "hermes", folder, json_of(text=story))
     with open_memory(folder) as memory:
         memory.remember(
-            RememberCall(
-                messages=[story], facts=[Fact(kind="story", text=story, message=story)]
-            )
+            RememberCall(messages=[story], facts=[Fact(kind="story", text=story, message=story)])
         )
     run_hook("start", "hermes", folder, json_of(event="start", message_id=None, text=""))
 
@@ -225,9 +225,9 @@ def test_no_provider_with_no_module(home: Path) -> None:
     assert calls_of(program)[0][1]["provider"] is None
 
 
-@pytest.mark.parametrize(("address", "company"), ADDRESSES)
-def test_the_address_rule(address: object, company: str | None) -> None:
-    assert load()._company_of("anthropic", address) == company
+@pytest.mark.parametrize(("provider", "address", "company"), ADDRESSES)
+def test_the_address_rule(provider: str, address: object, company: str | None) -> None:
+    assert load()._company_of(provider, address) == company
 
 
 def test_a_path_with_a_space(home: Path) -> None:

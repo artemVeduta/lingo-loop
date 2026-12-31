@@ -8,7 +8,13 @@ const chats = new Map();
 // The `api` objects that have our hooks, so that one event goes to `tutor` one time.
 const registered = new WeakSet();
 // The plugin cannot import `lingo_loop`, so this is a copy of the address rule of `plugin_events`.
-const companyDomains = ["anthropic.com", "openai.com", "chatgpt.com"];
+const openai = ["openai.com", "chatgpt.com"];
+const companyDomains = new Map([
+  ["anthropic", ["anthropic.com"]],
+  ["openai", openai],
+  ["openai-api", openai],
+  ["openai-codex", openai],
+]);
 
 /** Give the provider, or null when the address sends the text to another place. */
 function companyOf(provider, address) {
@@ -21,7 +27,8 @@ function companyOf(provider, address) {
   } catch {
     return null;
   }
-  const known = companyDomains.some((domain) => host === domain || host.endsWith(`.${domain}`));
+  const domains = companyDomains.get(own) ?? [];
+  const known = domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
   return known ? own : null;
 }
 

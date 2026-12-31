@@ -24,17 +24,22 @@ MESSAGE: dict[str, object] = {
     "provider": "anthropic",
     "channel": "app",
 }
-ADDRESSES: list[tuple[object, str | None]] = [
-    (None, "anthropic"),
-    ("", "anthropic"),
-    ("https://api.anthropic.com", "anthropic"),
-    ("https://chatgpt.com/backend-api", "anthropic"),
-    ("https://API.Anthropic.com:443/v1", "anthropic"),
-    ("https://proxy.example/v1", None),
-    ("https://api.anthropic.com.proxy.example", None),
-    ("https://notanthropic.com", None),
-    ("http://[", None),
-    (5, None),
+ADDRESSES: list[tuple[str, object, str | None]] = [
+    ("anthropic", None, "anthropic"),
+    ("anthropic", "", "anthropic"),
+    ("anthropic", "https://api.anthropic.com", "anthropic"),
+    ("anthropic", "https://API.Anthropic.com:443/v1", "anthropic"),
+    ("anthropic", "https://chatgpt.com/backend-api", None),
+    ("openai", "https://api.openai.com/v1", "openai"),
+    ("openai-codex", "https://chatgpt.com/backend-api", "openai-codex"),
+    ("openai", "https://api.anthropic.com", None),
+    ("my-proxy", None, "my-proxy"),
+    ("my-proxy", "https://api.openai.com/v1", None),
+    ("anthropic", "https://proxy.example/v1", None),
+    ("anthropic", "https://api.anthropic.com.proxy.example", None),
+    ("anthropic", "https://notanthropic.com", None),
+    ("anthropic", "http://[", None),
+    ("anthropic", 5, None),
 ]
 
 
@@ -184,6 +189,6 @@ def test_the_provider_of_an_openclaw_profile(config: str | None, provider: str |
     assert openclaw.ai_provider() == provider
 
 
-@pytest.mark.parametrize(("address", "company"), ADDRESSES)
-def test_company_of(address: object, company: str | None) -> None:
-    assert company_of("anthropic", address) == company
+@pytest.mark.parametrize(("provider", "address", "company"), ADDRESSES)
+def test_company_of(provider: str, address: object, company: str | None) -> None:
+    assert company_of(provider, address) == company

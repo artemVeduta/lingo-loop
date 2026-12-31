@@ -10,7 +10,13 @@ from typing import Any, cast
 from urllib.parse import urlsplit
 
 # The plugin cannot import `lingo_loop`, so this is a copy of the address rule of `plugin_events`.
-_COMPANY_DOMAINS = ("anthropic.com", "openai.com", "chatgpt.com")
+_OPENAI = ("openai.com", "chatgpt.com")
+_COMPANY_DOMAINS = {
+    "anthropic": ("anthropic.com",),
+    "openai": _OPENAI,
+    "openai-api": _OPENAI,
+    "openai-codex": _OPENAI,
+}
 # Hermes names its own packages here, and `tutor` cannot start with them.
 _HERMES_PYTHON = {"PYTHONPATH", "PYTHONHOME"}
 # The platforms of Hermes where no person writes.
@@ -29,7 +35,8 @@ def _company_of(provider: object, address: object) -> str | None:
         host = urlsplit(address).hostname or ""
     except ValueError:
         return None
-    known = any(host == domain or host.endswith(f".{domain}") for domain in _COMPANY_DOMAINS)
+    domains = _COMPANY_DOMAINS.get(provider, ())
+    known = any(host == domain or host.endswith(f".{domain}") for domain in domains)
     return provider if known else None
 
 
@@ -46,7 +53,9 @@ def _typed(message: object) -> str:
     """Give the text that the person typed, without the other parts of the message."""
     if not isinstance(message, list):
         return message if isinstance(message, str) else ""
-    parts = [cast("dict[str, str]", p) for p in cast("list[object]", message) if isinstance(p, dict)]
+    parts = [
+        cast("dict[str, str]", p) for p in cast("list[object]", message) if isinstance(p, dict)
+    ]
     return "\n".join(part.get("text", "") for part in parts if part.get("type") == "text")
 
 

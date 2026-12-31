@@ -268,12 +268,17 @@ def test_the_provider(home: Path, providers: dict[str, object], provider: str | 
     assert sent(program)[0]["provider"] == provider
 
 
-@pytest.mark.parametrize(("address", "company"), ADDRESSES)
-def test_the_address_rule(home: Path, address: object, company: str | None) -> None:
+@pytest.mark.parametrize(("provider", "address", "company"), ADDRESSES)
+def test_the_address_rule(home: Path, provider: str, address: object, company: str | None) -> None:
     program = fake_program(home / "tutor")
-    providers = {"anthropic": {"baseUrl": address}}
+    providers = {provider: {"baseUrl": address}}
 
-    chat(program, home, message(), config={"models": {"providers": providers}})
+    chat(
+        program,
+        home,
+        message(modelProviderId=provider),
+        config={"models": {"providers": providers}},
+    )
 
     assert sent(program)[0]["provider"] == company
 

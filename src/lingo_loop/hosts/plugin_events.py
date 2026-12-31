@@ -12,7 +12,13 @@ PROFILE = "english-teacher"
 PLUGIN = "lingo-loop"
 
 _KEYS = {"event", "chat_id", "message_id", "text", "provider", "channel"}
-_COMPANY_DOMAINS = ("anthropic.com", "openai.com", "chatgpt.com")
+_OPENAI = ("openai.com", "chatgpt.com")
+_COMPANY_DOMAINS = {
+    "anthropic": ("anthropic.com",),
+    "openai": _OPENAI,
+    "openai-api": _OPENAI,
+    "openai-codex": _OPENAI,
+}
 
 
 def setting(data: object, *keys: str) -> object:
@@ -36,7 +42,8 @@ def company_of(provider: object, address: object) -> str | None:
         host = urlsplit(address).hostname or ""
     except ValueError:
         return None
-    known = any(host == domain or host.endswith(f".{domain}") for domain in _COMPANY_DOMAINS)
+    domains = _COMPANY_DOMAINS.get(provider, ())
+    known = any(host == domain or host.endswith(f".{domain}") for domain in domains)
     return provider if known else None
 
 
