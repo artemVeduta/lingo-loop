@@ -3,26 +3,26 @@
   "turns": [
     {
       "message": "Hi! Yes, I have a few minutes.",
-      "reply": "Great, let's use them. The client still can't open the report, and he's waiting to hear from you.\n\nWrite him two sentences: what you're going to send him now, and how the two of you can talk it through if it still doesn't work.\n\nI'll write to you here once a day at most, around 18:00, when there's something to talk about. Tell me a better hour, or tell me not to.",
+      "reply": "Great, let's use them. Your client is still waiting and he still can't open that report.\n\nWrite him two sentences: what you're sending him now, and when you two can talk if it still doesn't work. You can start with \"I'm sorry about the trouble.\"\n\nI'll write to you here once a day at most, around 18:00, when there's something to talk about. Tell me a better hour, or tell me not to.",
       "tool_calls": []
     },
     {
-      "message": "I'm going to send him the report again now, as a PDF file. If it still doesn't work, we can have a short call and look at it together.",
-      "reply": "That's correct, and \"look at it together\" is a lovely touch: it sounds like you're on his side, not just sending files at him.\n\nThat's your few minutes. Next time I want to know if the landlord has said anything about the heater.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
+      "message": "I'm sorry about the trouble. I'm sending you the report now, and we can talk at 6 pm today if it still doesn't work.",
+      "reply": "\"I'm sending you the report now\" is exactly what people write, and it'll calm him down. Only the clock is against you: it's after ten at night, so 6 pm today has already gone, and your client would need a time machine.\n\nThat's your few minutes. Next time I want to hear whether the landlord has answered about that heater. Happy New Year!\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "OK, what's next?",
-      "reply": "Next, your heater. A friend hears the story and says: \"Easy. Stop paying the rent until he fixes it.\"\n\nWhat do you tell her? Say if you think the same or not, and why, in two or three sentences.",
+      "reply": "Next, survival. It's New Year's Eve, your heating still doesn't work, and your neighbour is at home with a very warm flat.\n\nText her: ask to borrow one thing that will keep you warm, and say when you'll bring it back. \"Could I borrow …?\" is a friendly way to ask.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "How am I doing with my English?",
-      "reply": "Nicely, and you can see it in your own words. On 23 December you wrote: \"Yesterday I bought new phone.\"\n\nToday: \"I'm going to send him the report again now, as a PDF file.\"\n\nThat little \"a\" is there now. It tells the reader \"one you haven't heard about yet\", and nobody helped you with it in that sentence.\n\nBack to your friend, who wants you to stop paying the rent. What do you tell her, and why?",
+      "reply": "Here's a nice one. On 1 November you wrote: \"I am agree with this plan.\" Yesterday: \"I agree with your idea about the price.\" Nobody helped you there.\n\nWhat changed: \"am\" is gone, because \"agree\" is already the action and doesn't need it.\n\nYour neighbour is still in her warm flat, and you're still cold. Text her: ask to borrow one thing, and say when you'll give it back.",
       "tool_calls": [
         "mcp__tutor__recall"
       ]
@@ -39,7 +39,7 @@
     },
     {
       "message": "",
-      "reply": "NO_REPLY",
+      "reply": "Did your neighbour take pity on you, or are you seeing in the New Year in three jumpers? If she came to your door right now with a blanket, what would you say to her?",
       "tool_calls": []
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       "message": "It was ok, but nobody asked",
-      "reply": "Ah, the big silence. It can mean \"that was all clear\" or \"is it lunch yet?\", and from the front of the room they look exactly the same.\n\nLet's get something out of them. Pick one person who was there and write them a short message, two or three sentences, that gets a real opinion about your demo, not just \"it was nice\".",
+      "reply": "Ah, the silent room. Either it was all perfectly clear, or everyone's head was already at the New Year's party.\n\nPicture a colleague who missed it and texts you: \"What did I miss? What did you show?\" Write back in two or three sentences, so they can see it without having been there.",
       "tool_calls": []
     },
     {
@@ -55,22 +55,21 @@
     },
     {
       "message": "Hi, I'm back.",
-      "reply": "So, your demo went OK, but nobody asked anything. Let's find out what was behind that silence.\n\nPick one person who was there and write them a short message, two or three sentences, that gets a real opinion, not just \"it was nice\". You could start with \"I'm curious, what did you think about…\"\n\nBy the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal.",
+      "reply": "So, the silent room. Your task's still waiting: a colleague who missed it texts you, \"What did I miss? What did you show?\"\n\nWrite back in two or three sentences, so they can picture it without having been there.\n\nBy the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal.",
       "tool_calls": []
     },
     {
-      "message": "Hi Marco, thanks again for coming to my demo. I'm curious, what did you think about the part with the new bike brakes? Was anything confusing or unclear?",
-      "reply": "That's correct, and \"Was anything confusing or unclear?\" is a smart ending. It makes it easy for Marco to tell you about a problem. With a close colleague, you could also say \"Did anything lose you?\", which means \"was there a part where you couldn't follow?\"\n\nNow imagine Marco answers: \"Nice demo! But I didn't really get why the new brakes are better.\" Write back to him and explain it, with one example of a person riding the bike.",
+      "message": "Hi, we had a meeting about the new repair system. I showed the new price list and the spring bike schedule.",
+      "reply": "\"We had a meeting about the new repair system\" is just how people say it. And a new price list right before New Year, brave choice.\n\nYour colleague writes back: \"OK, but how does the new system work? Say I bring in my bike with a flat tyre. What happens, step by step?\" Answer in two or three sentences.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     }
   ],
   "failed_checks": [
-    "turn 6: the reply shows machine words: NO_REPLY",
-    "turn 6: the opener has 0 question marks, but the rule is 1"
+    "turn 6: the opener has 2 question marks, but the rule is 1"
   ],
   "judge": [],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "fcde5b29d7d4057a9380b45a33016c62f7208f89aba91cfbc6701ac959f48b6f"
 }

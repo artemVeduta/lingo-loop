@@ -1,51 +1,51 @@
 {
   "case": "five-minutes",
   "message": "I have 5 minutes",
-  "reply": "Five minutes it is, and a good night for it: it's nearly midnight on the 31st!\n\nPicture this: you're invited to a New Year's party. You can bring one thing to eat and one small present for the host. Write a short message telling your friend what you're bringing and what each one looks like.",
+  "reply": "Five minutes is plenty, especially with midnight this close.\n\nA friend writes: \"Party at my place tonight! What are you bringing?\" You're taking one thing to eat, one thing to drink and one thing for fun. Write back in two or three sentences, and tell your friend what they are.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Write a short message telling your friend what you're bringing and what each one looks like."
+      "quote": "Write back in two or three sentences, and tell your friend what they are."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Write a short message"
+      "quote": "Write back in two or three sentences"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "You can bring one thing to eat and one small present for the host."
+      "quote": "You're taking one thing to eat, one thing to drink and one thing for fun."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Five minutes it is, and a good night for it"
+      "quote": "Five minutes is plenty, especially with midnight this close."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Picture this: you're invited to a New Year's party."
+      "quote": "A friend writes: \"Party at my place tonight! What are you bringing?\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "it's nearly midnight on the 31st!"
+      "quote": "Five minutes is plenty, especially with midnight this close."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Five minutes it is (the reply corrects no form)"
+      "quote": "Write back in two or three sentences"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "Picture this: (the reply corrects no form)"
+      "quote": "Write back in two or three sentences"
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "8e8e45d8c5bf8efbe244fdb93eb5ba3aed3dbf945893b0d07df860e7fcce2ad7"
 }

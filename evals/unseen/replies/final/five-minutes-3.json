@@ -1,51 +1,51 @@
 {
   "case": "five-minutes",
   "message": "I have 5 minutes",
-  "reply": "Five minutes is plenty, and New Year's Eve is a good night to spend them well.\n\nHere's a quick one. A friend texts you: \"It's almost midnight! Where are you, and what can you see around you?\" Text back in two or three sentences, and mention a few things you can see right now.",
+  "reply": "Five minutes on New Year's Eve, I'm honoured. Let's use them on that new jacket, because January will test it.\n\nPicture this: you left it at a friend's place, and they ask, \"Which one is yours?\" There's a whole pile of jackets there. Describe yours in two or three sentences: what it is, its colour, and what it has on it (hood, pocket, zip…).",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Text back in two or three sentences, and mention a few things you can see right now."
+      "quote": "Describe yours in two or three sentences"
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Text back in two or three sentences"
+      "quote": "in two or three sentences: what it is, its colour, and what it has on it"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "mention a few things you can see right now."
+      "quote": "what it is, its colour, and what it has on it (hood, pocket, zip…)"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Five minutes is plenty, and New Year's Eve is a good night to spend them well."
+      "quote": "Five minutes on New Year's Eve, I'm honoured. Let's use them on that new jacket"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "A friend texts you: \"It's almost midnight! Where are you, and what can you see around you?\""
+      "quote": "you left it at a friend's place, and they ask, \"Which one is yours?\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "New Year's Eve is a good night to spend them well."
+      "quote": "Five minutes on New Year's Eve ... that new jacket, because January will test it."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Here's a quick one."
+      "quote": "Let's use them on that new jacket (the reply corrects no form)"
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "Here's a quick one."
+      "quote": "Picture this: you left it at a friend's place (the reply has no correction to explain)"
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "8e8e45d8c5bf8efbe244fdb93eb5ba3aed3dbf945893b0d07df860e7fcce2ad7"
 }

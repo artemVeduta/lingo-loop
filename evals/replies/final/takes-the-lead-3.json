@@ -1,36 +1,36 @@
 {
   "case": "takes-the-lead",
   "message": "I am tired of choosing topics. Today you decide, I just follow.",
-  "reply": "Deal, I'm driving. And I'm not making you work hard at ten o'clock on New Year's Eve, so just one short call.\n\nYour customer, Mr Brown, phones: \"You promised us the new version today, and I don't see it!\" It isn't ready. You know it can be ready on Tuesday, and you'd like to keep him calm.\n\n\"I understand why you're worried\" is a good first line: it shows you're on his side before you give the bad news.\n\nType what you'd say to him, in two or three sentences.",
+  "reply": "Deal, I'm driving. You just answer the phone, even at this hour on New Year's Eve.\n\nA customer calls and says: \"Hi, I paid for my order last week, but it still hasn't arrived. I need it on Monday. What's going on?\"\n\nYou don't know the answer yet. You have to find out, and you don't want to promise too much.\n\n\"Let me check that for you\" is a handy start: it means you're going to look and find out.\n\nSay your reply to the customer in two or three sentences, just as you'd say it on the call.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Type what you'd say to him, in two or three sentences."
+      "quote": "Say your reply to the customer in two or three sentences, just as you'd say it on the call."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Deal, I'm driving. And I'm not making you work hard at ten o'clock on New Year's Eve, so just one short call."
+      "quote": "Deal, I'm driving. You just answer the phone"
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Deal, I'm driving."
+      "quote": "Deal, I'm driving. You just answer the phone, even at this hour on New Year's Eve."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Your customer, Mr Brown, phones: \"You promised us the new version today, and I don't see it!\" ... Type what you'd say to him, in two or three sentences."
+      "quote": "A customer calls and says: \"Hi, I paid for my order last week, but it still hasn't arrived. I need it on Monday. What's going on?\" ... Say your reply to the customer"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "\"I understand why you're worried\" is a good first line: it shows you're on his side before you give the bad news."
+      "quote": "\"Let me check that for you\" is a handy start: it means you're going to look and find out."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
 }

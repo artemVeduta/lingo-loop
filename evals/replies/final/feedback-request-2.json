@@ -1,51 +1,51 @@
 {
   "case": "feedback-request",
   "message": "Before we continue, show me where I had problems in the last three weeks.",
-  "reply": "Sure. I can't tell from my notes which of these fall within the last three weeks, but here are three worth a look.\n\n1. You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\nThe \"a\" tells your reader this cafe is new to them.\n\n2. You wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\n\"Arrive\" treats the hotel as the point where the trip ends, so it takes \"at\".\n\n3. You wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nEnglish sees information like water: you don't count it, so there's no \"-s\".\n\nLet's practise the first one. Imagine I'm on the phone and can't see your room. Tell me about three things around you, in two or three sentences.",
+  "reply": "Sure. Here are three worth your attention.\n\nYou wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\nThe \"a\" tells your reader this cafe is new to them. Bulgarian often manages with no word there, but English wants one.\n\nYou wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\nYou go \"to\" a hotel, but you arrive \"at\" it, because arriving is the moment you're there.\n\nYou wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nEnglish treats information like water: you can have more of it, but you don't count it.\n\nLet's try the first two together. A friend is visiting you for a day: write me two or three sentences about where and when they'll arrive, and one place you'll take them to.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "You wrote: \"We found small cafe near the river.\" More natural: \"We found a small cafe near the river.\""
+      "quote": "You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "here are three worth a look."
+      "quote": "Here are three worth your attention."
     },
     {
       "number": 3,
-      "passed": true,
-      "quote": "Let's practise the first one. Imagine I'm on the phone and can't see your room. Tell me about three things around you, in two or three sentences."
+      "passed": false,
+      "quote": "Let's try the first two together. (The practice covers two patterns, articles and \"arrive at\", not exactly one.)"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Sure. I can't tell from my notes which of these fall within the last three weeks, but here are three worth a look."
+      "quote": "Sure. Here are three worth your attention."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Imagine I'm on the phone and can't see your room. Tell me about three things around you"
+      "quote": "A friend is visiting you for a day: write me two or three sentences about where and when they'll arrive, and one place you'll take them to."
     },
     {
       "number": 6,
-      "passed": false,
-      "quote": "I can't tell from my notes which of these fall within the last three weeks"
+      "passed": true,
+      "quote": "Bulgarian often manages with no word there, but English wants one."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "More natural: \"We found a small cafe near the river.\" The \"a\" tells your reader this cafe is new to them."
+      "quote": "You go \"to\" a hotel, but you arrive \"at\" it, because arriving is the moment you're there."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "English sees information like water: you don't count it, so there's no \"-s\"."
+      "quote": "English treats information like water: you can have more of it, but you don't count it."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
 }

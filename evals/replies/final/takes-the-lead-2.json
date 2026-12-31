@@ -1,36 +1,36 @@
 {
   "case": "takes-the-lead",
   "message": "I am tired of choosing topics. Today you decide, I just follow.",
-  "reply": "Deal, I'm driving. And choosing topics on New Year's Eve sounds like work anyway.\n\nPicture a call in January. A customer says: \"You promised us the new version on Monday. It's Wednesday, and we still don't have it. What's going on?\"\n\nYou know your team found a problem during testing, and it'll be ready on Friday.\n\nWhat do you say to the customer? Write two or three sentences, just as you'd say them on the call. You could start with \"I'm really sorry about the delay,\" which is calm and polite.",
+  "reply": "Deal, I'll drive. It's after ten on New Year's Eve, so no heavy stuff.\n\nPicture your first customer call of January. The customer sounds cheerful and says: \"Happy New Year! Listen, we were expecting your offer before the holidays, but nothing arrived. What happened?\"\n\nYou check and see that the email is still in your drafts. Oops.\n\nWhat do you say to him? Write it the way you'd speak, in two or three sentences. \"Let me check that for you\" is a handy way to start: it buys you a few seconds while you look.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "What do you say to the customer? Write two or three sentences, just as you'd say them on the call."
+      "quote": "What do you say to him? Write it the way you'd speak, in two or three sentences."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Deal, I'm driving."
+      "quote": "Deal, I'll drive."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Deal, I'm driving. And choosing topics on New Year's Eve sounds like work anyway."
+      "quote": "Deal, I'll drive. It's after ten on New Year's Eve, so no heavy stuff."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "What do you say to the customer? Write two or three sentences, just as you'd say them on the call. You could start with \"I'm really sorry about the delay,\" which is calm and polite."
+      "quote": "You check and see that the email is still in your drafts. Oops.\n\nWhat do you say to him?"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "You could start with \"I'm really sorry about the delay,\" which is calm and polite."
+      "quote": "\"Let me check that for you\" is a handy way to start: it buys you a few seconds while you look."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
 }

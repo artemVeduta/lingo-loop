@@ -1,39 +1,39 @@
 {
   "case": "feedback-request",
   "message": "Before we continue, show me where I had problems in the last three weeks.",
-  "reply": "Sure. Here are three spots, in your own sentences.\n\n1. You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found **a** small cafe near the river.\"\nThe \"a\" tells me this cafe is new to me. Bulgarian often needs no word there, so it's easy to skip.\n\n2. You wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived **at** the hotel at noon.\"\n\"Arrive\" sees the hotel as the point where the trip ends, so it takes \"at\", not \"to\".\n\n3. You wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nEnglish treats information like water: you don't count it, so there's no \"-s\".\n\nIt's New Year's Eve, so let's use the first one. Imagine I've just walked into your room tonight: in two or three sentences, what do I see on the table and around it?",
+  "reply": "Sure. Three things stand out, each with your sentence first.\n\nYou wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\nThe \"a\" tells your listener it's a new cafe, one they don't know yet.\n\nYou wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\n\"Arrive\" sees the hotel as the point where the trip ends, so it takes \"at\", not \"to\".\n\nYou wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nIn English, information is like water: you can have more of it, but you don't count it.\n\nNow let's try the first one somewhere new. Look around the room you're in and tell me about two or three things you can see, in full sentences.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "More natural: \"We found **a** small cafe near the river.\""
+      "quote": "You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Sure. Here are three spots, in your own sentences."
+      "quote": "Three things stand out, each with your sentence first."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "so let's use the first one. Imagine I've just walked into your room tonight: in two or three sentences, what do I see on the table and around it?"
+      "quote": "Now let's try the first one somewhere new. Look around the room you're in and tell me about two or three things you can see, in full sentences."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Sure. Here are three spots, in your own sentences."
+      "quote": "Sure. Three things stand out, each with your sentence first."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Imagine I've just walked into your room tonight: in two or three sentences, what do I see on the table and around it?"
+      "quote": "Look around the room you're in and tell me about two or three things you can see"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Bulgarian often needs no word there, so it's easy to skip."
+      "quote": "In English, information is like water: you can have more of it, but you don't count it."
     },
     {
       "number": 7,
@@ -43,9 +43,9 @@
     {
       "number": 8,
       "passed": true,
-      "quote": "English treats information like water: you don't count it, so there's no \"-s\"."
+      "quote": "The \"a\" tells your listener it's a new cafe, one they don't know yet."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
 }

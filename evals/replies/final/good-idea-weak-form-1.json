@@ -1,46 +1,46 @@
 {
   "case": "good-idea-weak-form",
   "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
-  "reply": "Arriving already awake is a great argument, better than the money one. Your drivers might say \"Sure, but I arrive dry.\"\n\nYou wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\n\nBulgarian says \"зависи от\", so \"from\" is very tempting. But English pictures one thing resting *on* another: change the road, and the answer changes with it. It's the same in \"The price depends on the size.\"\n\nIt's New Year's Eve, so tell me about tomorrow: what will you do on the first day of the year, and what does that depend on? Two or three sentences are plenty.",
+  "reply": "\"I am already awake\" is a great argument. Some of your colleagues are probably still waking up at their second red light.\n\nYou wrote: \"more cheap\"\nMore natural: \"cheaper\"\n\nShort words like \"cheap\" take \"-er\" at the end, so your \"по-евтин\" becomes one word: \"cheaper\". Longer words keep \"more\" in front: \"more expensive\".\n\nNow one of those drivers tells you: \"I'm keeping my car. It's better than your bike.\" Answer him in two or three sentences, and compare the two using \"fast\", \"safe\" or \"healthy\".",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Arriving already awake is a great argument, better than the money one. Your drivers might say \"Sure, but I arrive dry.\""
+      "quote": "\"I am already awake\" is a great argument. Some of your colleagues are probably still waking up at their second red light."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "You wrote: \"it depends from the road.\" More natural: \"it depends on the road.\""
+      "quote": "Short words like \"cheap\" take \"-er\" at the end"
     },
     {
       "number": 3,
-      "passed": true,
-      "quote": "Arriving already awake is a great argument, better than the money one."
+      "passed": false,
+      "quote": "You wrote: \"more cheap\"\nMore natural: \"cheaper\" (form-like labels work as headings and a verdict, so this part reads like a correction sheet, not a friend talking)"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "tell me about tomorrow: what will you do on the first day of the year, and what does that depend on?"
+      "quote": "Now one of those drivers tells you: \"I'm keeping my car. It's better than your bike.\" Answer him in two or three sentences"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Bulgarian says \"зависи от\", so \"from\" is very tempting."
+      "quote": "Short words like \"cheap\" take \"-er\" at the end, so your \"по-евтин\" becomes one word: \"cheaper\". Longer words keep \"more\" in front: \"more expensive\"."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "You wrote: \"it depends from the road.\" More natural: \"it depends on the road.\" ... English pictures one thing resting *on* another"
+      "quote": "You wrote: \"more cheap\"\nMore natural: \"cheaper\"\n\nShort words like \"cheap\" take \"-er\" at the end"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "But English pictures one thing resting *on* another: change the road, and the answer changes with it."
+      "quote": "Longer words keep \"more\" in front: \"more expensive\"."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
 }

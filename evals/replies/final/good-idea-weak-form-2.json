@@ -1,46 +1,46 @@
 {
   "case": "good-idea-weak-form",
   "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
-  "reply": "Arriving already awake is a great argument. Your colleagues are paying for petrol *and* coffee. And \"you never look for a parking space\" is a nice, punchy way to put it.\n\nYou wrote: \"more cheap\"\nMore natural: \"cheaper\"\n\nWith a short word like this, English puts \"more\" on the end as \"-er\". It's like Bulgarian \"по-евтин\", but the little piece goes at the back.\n\nNow imagine it's January, icy and dark, and one of those colleagues offers you a lift. In two or three sentences, compare his car with your bike on a morning like that. Which is better, and why?",
+  "reply": "Arriving already awake is a strong argument. Your colleagues are stuck in traffic, still waiting for the coffee to work.\n\nYou wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\n\nBulgarian says \"зависи от\", so \"from\" feels right, but English pictures the answer resting *on* something. It's the same in \"It depends on the weather.\"\n\nNow a colleague who drives asks you: \"Would you really cycle in January?\" Answer him in two or three sentences, starting with \"It depends…\", and tell him what would make you leave the bike at home.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Arriving already awake is a great argument. Your colleagues are paying for petrol *and* coffee."
+      "quote": "Arriving already awake is a strong argument."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "You wrote: \"more cheap\"\nMore natural: \"cheaper\""
+      "quote": "You wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Arriving already awake is a great argument."
+      "quote": "Your colleagues are stuck in traffic, still waiting for the coffee to work."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Now imagine it's January, icy and dark, and one of those colleagues offers you a lift. In two or three sentences, compare his car with your bike on a morning like that. Which is better, and why?"
+      "quote": "Now a colleague who drives asks you: \"Would you really cycle in January?\""
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "With a short word like this, English puts \"more\" on the end as \"-er\". It's like Bulgarian \"по-евтин\", but the little piece goes at the back."
+      "quote": "Bulgarian says \"зависи от\", so \"from\" feels right, but English pictures the answer resting *on* something."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "You wrote: \"more cheap\"\nMore natural: \"cheaper\"\n\nWith a short word like this, English puts \"more\" on the end as \"-er\"."
+      "quote": "You wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\n\nBulgarian says \"зависи от\", so \"from\" feels right, but English pictures the answer resting *on* something."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "With a short word like this, English puts \"more\" on the end as \"-er\". It's like Bulgarian \"по-евтин\", but the little piece goes at the back."
+      "quote": "English pictures the answer resting *on* something. It's the same in \"It depends on the weather.\""
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
 }

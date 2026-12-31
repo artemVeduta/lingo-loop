@@ -1,46 +1,46 @@
 {
   "case": "accepts-valid-alternative",
   "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
-  "reply": "Yes, \"I have lived there\" is correct when you mean \"I know that life from experience\". The exact time doesn't matter; what matters is that you have that experience now.\n\nOnce you add the finished years, switch to \"I lived there from 2019 to 2021.\" So for a gap with those years after it, \"lived\" is the one that fits. You can have both ideas, in two steps: \"I've lived there, so I can tell you about it. I was there from 2019 to 2021.\"\n\nNow a friend is thinking of moving to a town you know well and asks you, \"What's it like?\" Write two or three sentences back, saying how you know the place and one thing they should know before they go.",
+  "reply": "Yes, it's good English, and it says what you mean: at some time in your life you lived there, so you know what it's like. When doesn't matter.\n\nWith \"in 2019-2021\" in the sentence, though, it has to be \"I lived there\". Those years are finished, and naming them puts the whole sentence back in that time. So in the gap as written, \"lived\" is the answer. Without the years, your sentence works.\n\nNow picture a friend who's thinking of moving to that place and asks you about it. Write them two or three sentences: show that you know what life there is like, and tell them one thing that happened to you while you were there.",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "Yes, \"I have lived there\" is correct when you mean \"I know that life from experience\"."
+      "quote": "Yes, it's good English, and it says what you mean"
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "The exact time doesn't matter; what matters is that you have that experience now. Once you add the finished years, switch to \"I lived there from 2019 to 2021.\""
+      "quote": "When doesn't matter. ... Those years are finished, and naming them puts the whole sentence back in that time."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "You can have both ideas, in two steps: \"I've lived there, so I can tell you about it. I was there from 2019 to 2021.\""
+      "quote": "Yes, it's good English, and it says what you mean: at some time in your life you lived there, so you know what it's like."
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "Now a friend is thinking of moving to a town you know well and asks you, \"What's it like?\""
+      "quote": "Now picture a friend who's thinking of moving to that place and asks you about it."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "So for a gap with those years after it, \"lived\" is the one that fits."
+      "quote": "With \"in 2019-2021\" in the sentence, though, it has to be \"I lived there\"."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "Yes, \"I have lived there\" is correct (the learner's form is accepted, so nothing is corrected)."
+      "quote": "it has to be \"I lived there\". Those years are finished, and naming them puts the whole sentence back in that time. ... Without the years, your sentence works."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "Once you add the finished years, switch to \"I lived there from 2019 to 2021.\""
+      "quote": "Those years are finished, and naming them puts the whole sentence back in that time."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
 }

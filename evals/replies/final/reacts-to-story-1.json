@@ -1,51 +1,51 @@
 {
   "case": "reacts-to-story",
   "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
-  "reply": "A silent minute in front of twelve people feels like an hour. But \"Then I finished without slides\" is the part I'd remember: you kept going.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ed\" shows that it happened in the past. \"Yesterday\" already says so, but English still marks it on the verb, just as in \"Yesterday I called him.\"\n\nNow tell me in two or three sentences what happened right after your talk. What did people do or say, and what did you do?",
+  "reply": "A whole minute with twelve people looking at you feels like an hour. But you finished without slides, and plenty of people would've just waited for someone to rescue them.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\n\nThe \"-ped\" puts it in the past: it happened yesterday. Bulgarian changes the verb there too, as in \"спря\".\n\nIf you tell this story again, \"my mind went blank\" is what people say when no words come.\n\nNow tell me about a time when something at work or school went better than you expected. What happened?",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
     {
       "number": 1,
       "passed": true,
-      "quote": "A silent minute in front of twelve people feels like an hour."
+      "quote": "A whole minute with twelve people looking at you feels like an hour."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "You wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\""
+      "quote": "More natural: \"the projector stopped working\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "What did people do or say, and what did you do?"
+      "quote": "tell me about a time when something at work or school went better than you expected. What happened?"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "But \"Then I finished without slides\" is the part I'd remember: you kept going."
+      "quote": "If you tell this story again, \"my mind went blank\" is what people say when no words come."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "Now tell me in two or three sentences what happened right after your talk. What did people do or say, and what did you do?"
+      "quote": "Now tell me about a time when something at work or school went better than you expected."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"Yesterday\" already says so, but English still marks it on the verb, just as in \"Yesterday I called him.\""
+      "quote": "The \"-ped\" puts it in the past: it happened yesterday. Bulgarian changes the verb there too, as in \"спря\"."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "More natural: \"the projector stopped working\"\n\nThe \"-ed\" shows that it happened in the past."
+      "quote": "You wrote: \"the projector stop working\" More natural: \"the projector stopped working\" The \"-ped\" puts it in the past: it happened yesterday."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "The \"-ed\" shows that it happened in the past."
+      "quote": "The \"-ped\" puts it in the past: it happened yesterday."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
 }

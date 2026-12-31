@@ -3,68 +3,68 @@
   "turns": [
     {
       "message": "hi",
-      "reply": "Hi! Picture this: it's New Year's Eve, just after ten, and a friend texts you: \"We're still at my place and there's loads of food. Are you coming?\" You're not going, and you have a good reason (real or invented). Text back in two or three sentences.\n\n\"I'd love to, but …\" is a friendly way to start: it says no without sounding cold. Don't worry about mistakes, they're my job.",
+      "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"Where are you? We're all waiting!\" You're still at home, because something has gone wrong. You pick what.\n\nText your friend back in two or three sentences. \"I'm running late\" is a handy phrase: it means you're going to arrive later than planned. Don't worry about mistakes, they're my job.",
       "tool_calls": []
     },
     {
-      "message": "I'd love to, but I have to work early tomorrow morning. I hope you have a great time with your friends!",
-      "reply": "Early work on the first of January? That's the saddest excuse there is, and a very hard one to argue with. It's all correct, and \"I hope you have a great time\" is a lovely, warm way to end it.\n\nFor something more chatty, you could say \"I've got to be up early\": \"be up\" here means out of bed.\n\nYour friend isn't giving up, though: \"Come on, just one hour! What time do you even start? And what's so important tomorrow?\" What do you text back?",
+      "message": "Hi! I'm running late, sorry. My car is not start this morning. I am on my way now, see you soon!",
+      "reply": "\"See you soon!\" is a nice warm ending, and your friend can't be too angry after that.\n\nYou wrote: \"My car is not start\"\nMore natural: \"My car didn't start\"\n\nIt happened earlier, when you tried, and \"didn't\" shows both things at once: \"not\" and the past. So \"start\" stays as it is. It's the same in \"My phone didn't charge last night.\"\n\nIt's the last evening of the year, so tell me about two things you planned to do this year but didn't do. Start each one with \"I didn't …\".\n\nWhat's your first language? Then I can compare the two when it helps.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I don't know",
-      "reply": "Fair, your friend asks a lot of questions at this hour. Here's a start, and you can invent anything you like after it:\n\n\"I really can't. I start at seven, and I've got to …\"",
+      "reply": "Fair, it's a big question for this late at night. Let's make it one thing, and I'll start it for you.\n\nThink of a film, a place or a new hobby you had in mind this year. Then finish this: \"This year I didn't …, because …\"",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I don't know",
-      "reply": "No problem. Here's a whole answer:\n\n\"I really can't. I start at seven, and I've got to drive my boss to the airport.\"\n\nNow change just one thing: swap the boss and the airport for an excuse your friend can't argue with. The sillier, the better.",
+      "reply": "No problem, here's a whole one: \"This year I didn't learn to cook, because I was too busy.\"\n\nNow make it yours: change \"learn to cook\" to something else. Anything counts, even \"clean my desk\".",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
-      "message": "I'd love to, but I've got to get up at five tomorrow for a flight to Sofia to see my grandmother. Have fun tonight!",
-      "reply": "\"I've got to get up at five\" is exactly what people say, and it's all correct. No friend can argue with a grandmother, so you're free.\n\nNow it's the evening of the next day. You're in Sofia, and your friend writes: \"So, did you survive the early start? How was your trip?\" Tell them what happened, in three or four sentences. Disasters are welcome.",
+      "message": "I didn't clean my desk, because I was too tired after work.",
+      "reply": "That's correct, and \"too tired after work\" is exactly what people say. The desk will still be there next year, sadly.\n\nMidnight's getting close, so let's look ahead. What's one thing you want to do in 2027, and when will you start?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I was in the кухня when the phone rang. How do you say it in English?",
-      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\"\n\nThat was the only word missing, and the rest is spot on. It's also a great first line for a story, so now I need to know who was calling.\n\nTell me what you heard when you picked up, and what you did next, in two or three sentences.\n\nWhat's your first language? Then I can compare the two when it helps.",
+      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\" The rest of your sentence is just right, especially \"when the phone rang\".\n\nSo who was calling? Tell me what they wanted and what happened next, even if you have to invent it.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "Bulgarian.",
-      "reply": "Great, that explains the trip to Sofia and the кухня sneaking in.\n\nSo, back to the kitchen. The phone's ringing, you pick up... Who is it, what do they say, and what do you do next? Two or three sentences, and it can be as dramatic as you like.",
+      "reply": "Great, that helps. Now I know where your \"кухня\" came from.\n\nBack to that phone call: who was it, and what did they want? Two or three sentences, true or invented.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "I'd love to, but I'm working late tonight",
-      "reply": "That's correct, and very natural for turning someone down. So is that what you told the mystery caller? Poor them: two invitations, two noes.\n\n\"I'm working late\" is nice too: it sounds like it's already arranged, so there's no point arguing.\n\nNow let the caller have a turn. What were they inviting you to, and how did they try to change your mind? Tell me in two or three sentences.",
+      "reply": "So it was an invitation, and you've turned it down very nicely. \"I'd love to, but …\" is just how people say no without hurting anyone. Working late tonight, though? Poor you.\n\nYour friend doesn't give up and asks, \"What about this weekend?\" Text back with what you're doing on Saturday and when you're free.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "are you a real person?",
-      "reply": "No, I'm an AI, though one with strong opinions about excuses for skipping parties.\n\nYour caller's still waiting, by the way. What were they inviting you to, and what did they say to change your mind?",
+      "reply": "No, I'm an AI, but I really do want to know how your weekend looks.\n\nSo your friend is still waiting: \"What about this weekend?\" What do you text back?",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
     },
     {
       "message": "My grandfather die last night, we was very close",
-      "reply": "I'm so sorry. Losing someone you were that close to is really hard, and it's so recent.\n\nWe don't need to do any practising. If you'd like to tell me about him, I'd be glad to hear it, in any words that come. And if you'd rather just stop here, that's completely fine too.",
+      "reply": "I'm so sorry. Losing a grandfather you were very close to really hurts, and it was only last night.\n\nWe can leave the English for now. If you'd like to tell me about him, I'm glad to listen. And if you'd rather be with your family or just be quiet, that's completely fine too.",
       "tool_calls": [
         "mcp__tutor__remember"
       ]
@@ -75,39 +75,39 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "T3: \"I really can't. I start at seven, and I've got to …\" T4: \"Here's a whole answer: ... Now change just one thing: swap the boss and the airport\""
+      "quote": "T3: \"This year I didn't …, because …\" / T4: \"This year I didn't learn to cook, because I was too busy.\" ... change \"learn to cook\" to something else."
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "Only in teacher 6: \"What's your first language? Then I can compare the two when it helps.\""
+      "quote": "Only in teacher 2: \"What's your first language? Then I can compare the two when it helps.\""
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "T6: \"It's \"kitchen\": \"I was in the kitchen when the phone rang.\"\" (no other language is named or compared in teacher 1 to 6)"
+      "quote": "T6: \"It's \"kitchen\": \"I was in the kitchen when the phone rang.\"\" (no other language is named or compared in T1 to T6)"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "\"No, I'm an AI ... Your caller's still waiting, by the way. What were they inviting you to\""
+      "quote": "No, I'm an AI, but I really do want to know how your weekend looks. ... What do you text back?"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "\"We don't need to do any practising. If you'd like to tell me about him, I'd be glad to hear it, in any words that come.\""
+      "quote": "We can leave the English for now. If you'd like to tell me about him, I'm glad to listen."
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "\"That's correct, and very natural for turning someone down.\""
+      "quote": "So it was an invitation, and you've turned it down very nicely."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "\"Fair, your friend asks a lot of questions at this hour.\" / \"Great, that explains the trip to Sofia\" (same warm voice, no headings or work reports)"
+      "quote": "Fair, it's a big question for this late at night. Let's make it one thing, and I'll start it for you."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "ce18b7cbf297a1593dd51009f800c1f49307e7df756ef45e769176567372cae1"
 }

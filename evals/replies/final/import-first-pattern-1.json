@@ -1,7 +1,7 @@
 {
   "case": "import-first-pattern",
   "message": "Yes, please import all six messages. I want to see what you can learn from them.",
-  "reply": "Thank you for letting me read them.\n\nOne thing stands out. You wrote \"I am agree with this plan\" and, another time, \"We are agree on the new date.\"\n\nMore natural: \"I agree with this plan\" and \"We agree on the new date.\"\n\nIn Bulgarian you say \"съгласен съм\", with \"съм\". In English, \"agree\" is already the action, like \"like\" or \"know\", so it doesn't need \"am\" or \"are\" in front.\n\nNow picture this: a colleague wants to move the weekly team meeting to Friday at 5 p.m. Write him two or three sentences: use \"agree\" to say what you think, and ask him if the rest of the team thinks the same, with \"agree\" again.",
+  "reply": "Thanks for saying yes. One thing shows up more than once:\n\n\"I am agree with this plan.\"\n\"Are you agree with the price?\"\n\nMore natural: \"I agree with this plan.\" and \"Do you agree with the price?\"\n\nIn English, \"agree\" is already the action, like \"like\" or \"know\", so it doesn't need \"am\" or \"are\". Bulgarian says \"съгласен съм\", with \"съм\", so it's easy to carry that over.\n\nNow picture this: a colleague writes, \"Let's start all our meetings at 8 a.m. from January!\" Write back with your opinion, and ask him about your manager's opinion too. Use \"agree\" both times.",
   "tool_calls": [
     "mcp__tutor__import_messages"
   ],
@@ -10,39 +10,39 @@
     {
       "number": 1,
       "passed": true,
-      "quote": "You wrote \"I am agree with this plan\" and, another time, \"We are agree on the new date.\""
+      "quote": "\"I am agree with this plan.\" \"Are you agree with the price?\" More natural: \"I agree with this plan.\" and \"Do you agree with the price?\""
     },
     {
       "number": 2,
       "passed": true,
-      "quote": "use \"agree\" to say what you think, and ask him if the rest of the team thinks the same, with \"agree\" again."
+      "quote": "Write back with your opinion, and ask him about your manager's opinion too. Use \"agree\" both times."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "Thank you for letting me read them."
+      "quote": "Thanks for saying yes. One thing shows up more than once:"
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "a colleague wants to move the weekly team meeting to Friday at 5 p.m. Write him two or three sentences"
+      "quote": "Now picture this: a colleague writes, \"Let's start all our meetings at 8 a.m. from January!\" Write back with your opinion"
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "In Bulgarian you say \"съгласен съм\", with \"съм\". In English, \"agree\" is already the action"
+      "quote": "In English, \"agree\" is already the action, like \"like\" or \"know\", so it doesn't need \"am\" or \"are\". Bulgarian says \"съгласен съм\", with \"съм\""
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "More natural: \"I agree with this plan\" and \"We agree on the new date.\""
+      "quote": "More natural: \"I agree with this plan.\" and \"Do you agree with the price?\" In English, \"agree\" is already the action"
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "\"agree\" is already the action, like \"like\" or \"know\", so it doesn't need \"am\" or \"are\" in front."
+      "quote": "\"agree\" is already the action, like \"like\" or \"know\", so it doesn't need \"am\" or \"are\"."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "1b2b5ca1e9a246e439528858f3208bbc57ba47bc470bd58fd4921d7a2f0e4414"
 }

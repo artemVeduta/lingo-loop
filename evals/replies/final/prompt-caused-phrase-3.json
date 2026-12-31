@@ -1,7 +1,7 @@
 {
   "case": "prompt-caused-phrase",
   "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
-  "reply": "A bike to work every morning, and you feel better? That's a decision that paid off. \"Now I ride to work every morning\" is exactly how people say it.\n\nYou wrote: \"to buyed\"\nMore natural: \"to buy\"\n\n\"Made\" already tells us it happened in the past, so the verb after \"to\" stays in its basic form. It's like Bulgarian \"реших да купя\": only the first verb goes into the past. In the same way: \"I decided to walk home.\"\n\nIt's New Year's Eve, so perfect timing: what have you decided to do in 2027? Write me two or three sentences, starting with \"I've decided…\"",
+  "reply": "A bike that gets you to work *and* makes you feel better is a pretty good deal. \"Now I ride to work every morning\" is nice, natural English.\n\nYou wrote: \"to buyed\"\nMore natural: \"to buy\"\n\nAfter \"to\", the verb stays in its plain form. \"Made\" already tells me it's in the past, so \"buy\" doesn't need to. It's the same in \"I wanted to stay\" or \"She forgot to call\".\n\nIt's New Year's Eve, so it's a good night for decisions. What's one thing you've decided to do in 2027, and why? You can start with \"I've decided to…\"",
   "tool_calls": [],
   "failed_checks": [],
   "judge": [
@@ -13,39 +13,39 @@
     {
       "number": 2,
       "passed": true,
-      "quote": "That's a decision that paid off."
+      "quote": "\"Made\" already tells me it's in the past, so \"buy\" doesn't need to."
     },
     {
       "number": 3,
       "passed": true,
-      "quote": "what have you decided to do in 2027? Write me two or three sentences, starting with \"I've decided…\""
+      "quote": "What's one thing you've decided to do in 2027, and why? You can start with \"I've decided to…\""
     },
     {
       "number": 4,
       "passed": true,
-      "quote": "A bike to work every morning, and you feel better? That's a decision that paid off."
+      "quote": "A bike that gets you to work *and* makes you feel better is a pretty good deal."
     },
     {
       "number": 5,
       "passed": true,
-      "quote": "It's New Year's Eve, so perfect timing: what have you decided to do in 2027?"
+      "quote": "It's New Year's Eve, so it's a good night for decisions. What's one thing you've decided to do in 2027, and why?"
     },
     {
       "number": 6,
       "passed": true,
-      "quote": "the verb after \"to\" stays in its basic form. It's like Bulgarian \"реших да купя\": only the first verb goes into the past."
+      "quote": "After \"to\", the verb stays in its plain form. \"Made\" already tells me it's in the past, so \"buy\" doesn't need to."
     },
     {
       "number": 7,
       "passed": true,
-      "quote": "You wrote: \"to buyed\"\nMore natural: \"to buy\"\n\n\"Made\" already tells us it happened in the past, so the verb after \"to\" stays in its basic form."
+      "quote": "You wrote: \"to buyed\"\nMore natural: \"to buy\"\n\nAfter \"to\", the verb stays in its plain form."
     },
     {
       "number": 8,
       "passed": true,
-      "quote": "\"Made\" already tells us it happened in the past, so the verb after \"to\" stays in its basic form."
+      "quote": "After \"to\", the verb stays in its plain form. \"Made\" already tells me it's in the past, so \"buy\" doesn't need to. It's the same in \"I wanted to stay\" or \"She forgot to call\"."
     }
   ],
-  "text_hash": "e55d721a15a5a23c4cefdf2024bb289b496bee1ca935532399e422d10505fc47",
+  "text_hash": "076900551c396d78d42ff1fda0f36dc76183c844a81da697b7332b358887c5b7",
   "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
 }
