@@ -62,7 +62,7 @@ model. The bot does not write:
   stored with your next message, so write one more.
 
 The rules are in `src/lingo_loop/memory/openers.py`. When another person writes to the bot, it
-says that the bot is private and saves nothing.
+says that the bot is private, and it saves no message of that person and no reply to them.
 
 ## Telegram
 

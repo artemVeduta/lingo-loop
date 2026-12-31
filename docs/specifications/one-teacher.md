@@ -46,6 +46,7 @@ Owner: `hook.py` with the memory core. There are three events.
 The reader of a host (`hosts/claude_code/events.py`) changes the JSON of the host into one
 event form, which also names the AI provider when the host knows it. A failed hook prints one status line and ends with no error, so that the message
 of the learner goes to the model.
+The kinds `other` and `stranger` get no status line.
 
 The reader of a bot (`hosts/orca/events.py`) gives each message event one kind:
 
@@ -53,8 +54,9 @@ The reader of a bot (`hosts/orca/events.py`) gives each message event one kind:
 |---|---|
 | `learner` | As in the table above |
 | `opener` | A run of the timer: saves no message, gives the state, and the next reply is stored as an [opener](/glossary/opener.md) |
-| `nobody` | A text that no person wrote: saves and prints nothing |
-| `stranger` | Another person: saves nothing and prints the line `NOT_OWNER` of `memory/events.py` |
+| `nobody` | A text that continues a turn, such as a retry or a restart of Orca: saves and prints nothing, and the turn stays |
+| `other` | A turn that is not of the lesson, such as another automation run, a background update or agent mail: saves no message, prints nothing, and its reply is not stored |
+| `stranger` | Another person: saves no message, prints the line `NOT_OWNER` of `memory/events.py`, and the reply is not stored |
 
 ## The check before an opener
 

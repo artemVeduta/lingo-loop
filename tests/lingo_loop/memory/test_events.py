@@ -286,12 +286,74 @@ def test_a_message_during_an_opener_run() -> None:
     assert _texts() == [("reply", "Nice! What do you use it for?")]
 
 
-def test_the_private_line_is_not_kept() -> None:
-    _bot(MORNING, "message", "I have new laptop")
-    _bot(MORNING, "reply", "What do you use it for?")
+def _foreign(moment: str, reply: str = "Nothing is waiting.", kind: str = "other") -> None:
+    """Make one turn that is not of the lesson, with its reply."""
+    _bot(moment, "message", kind=kind)
+    _bot(moment, "reply", reply)
+
+
+def test_a_foreign_run_before_the_first_message_keeps_the_bot_notice() -> None:
+    _foreign(MORNING)
+
+    state = _bot(LATER, "message", "hi")
+
+    assert not _notice_is_stored()
+    assert state is not None
+    assert NOTICE in entries(state, "PERMITTED NOW")
+
+
+def test_foreign_replies_keep_the_open_task() -> None:
+    _bot(MORNING, "message", "Hello")
+    _bot("2026-03-02T10:01:00Z", "reply", "Write to the landlord.")
+    for _ in range(3):
+        _foreign("2026-03-02T10:30:00Z")
+
+    state = _bot(LATER, "start")
+
+    assert state is not None
+    assert entries(state, "LAST EXCHANGE") == [
+        "Learner: Hello",
+        "Teacher, 2026-03-02 10:01: Write to the landlord.",
+    ]
+
+
+def test_a_foreign_run_after_a_broken_opener_run_stores_no_opener() -> None:
+    _bot(MORNING, "message", kind="opener")
+    _foreign(LATER)
+
+    assert _texts() == []
+
+
+@pytest.mark.parametrize("line", ["This bot is private", "This bot is private."])
+def test_the_reply_to_a_stranger_is_not_kept(line: str) -> None:
+    _foreign(MORNING, line, "stranger")
+
+    assert _texts() == []
+
+
+def test_the_private_line_is_not_kept_after_a_double_end_of_the_turn() -> None:
+    _foreign(MORNING, "This bot is private.", "stranger")
     _bot(LATER, "reply", "This bot is private.")
 
-    assert _texts() == [("reply", "What do you use it for?")]
+    assert _texts() == []
+
+
+def test_an_empty_reply_keeps_a_foreign_turn() -> None:
+    _foreign(MORNING, "")
+    _bot(LATER, "reply", "Nothing is waiting.")
+
+    assert _texts() == []
+
+
+@pytest.mark.parametrize("reply", ["Nothing is waiting.", "NO_REPLY"])
+def test_the_lesson_goes_on_after_a_foreign_turn(reply: str) -> None:
+    _foreign(MORNING, reply)
+
+    _bot(LATER, "message", "hi")
+    _bot(LATER, "reply", "Hello! What is new?")
+
+    assert rows("SELECT text FROM messages") == [("hi",)]
+    assert _texts() == [("reply", "Hello! What is new?")]
 
 
 def test_a_new_opener_deletes_the_answered_ones() -> None:

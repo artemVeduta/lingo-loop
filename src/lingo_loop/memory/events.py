@@ -43,7 +43,7 @@ class HostEvent:
     compacted: bool = False
     unknown_form: bool = False
     provider: str | None = None
-    kind: Literal["learner", "opener", "nobody", "stranger"] = "learner"
+    kind: Literal["learner", "opener", "nobody", "other", "stranger"] = "learner"
     channel: Literal["app", "telegram"] = "app"
 
 
@@ -60,8 +60,11 @@ def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEve
                 return None
         return _print_state(db, path, now, event, chat, present=None)
     if event.kind == "opener":
-        chat = _begin_opener_run(db, now, event)
+        chat = _begin_run(db, now, event, "opener")
         return _print_state(db, path, now, event, chat, present=None)
+    if event.kind in ("other", "stranger"):
+        _begin_run(db, now, event, "other")
+        return None
     chat, message = _save_message(db, now, event)
     with reading(path):
         if not _is_old(db, now, chat):
@@ -122,11 +125,13 @@ def said(db: sqlite3.Connection, yes: str) -> bool:
     return holds(same_text(newest[0]), same_text(yes))
 
 
-def _begin_opener_run(db: sqlite3.Connection, now: datetime, event: HostEvent) -> int:
-    """Record that the next reply of the chat is an opener, and give the id of the chat."""
+def _begin_run(
+    db: sqlite3.Connection, now: datetime, event: HostEvent, turn: Literal["opener", "other"]
+) -> int:
+    """Record whose turn starts with no message of the learner, and give the id of the chat."""
     with write(db):
         chat = chat_row(db, event.host, event.chat_id, now)
-        db.execute("UPDATE chats SET turn = 'opener' WHERE id = ?", (chat,))
+        db.execute("UPDATE chats SET turn = ? WHERE id = ?", (turn, chat))
     return chat
 
 
@@ -171,23 +176,25 @@ def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tu
 
 
 def _end_turn(db: sqlite3.Connection, chat: int) -> str:
-    """Give the kind of the reply that ends the turn, so that one opener run gives one opener."""
+    """Give whose turn the reply ends, so that one opener run gives one opener."""
     (turn,) = db.execute("SELECT turn FROM chats WHERE id = ?", (chat,)).fetchone()
     db.execute("UPDATE chats SET turn = 'learner' WHERE id = ?", (chat,))
-    return "opener" if turn == "opener" else "reply"
+    return turn
 
 
 def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None:
     """Store the reply or the opener, and keep only the last replies of its chat."""
     text = storable(event.text)
     # An empty text does not end the turn, because Orca then asks for the text again.
-    if text.strip() in ("", PRIVATE):
+    if not text.strip():
         return
     with write(db):
         chat = chat_row(db, event.host, event.chat_id, now)
-        kind = _end_turn(db, chat)
-        if text.strip() == _NO_REPLY:
+        turn = _end_turn(db, chat)
+        # A host that ends the turn of a stranger two times gives the private line as a usual reply.
+        if turn == "other" or text.strip() in (_NO_REPLY, PRIVATE):
             return
+        kind = "opener" if turn == "opener" else "reply"
         newest = db.execute(
             "SELECT text FROM teacher_texts WHERE chat_id = ? ORDER BY id DESC LIMIT 1", (chat,)
         ).fetchone()

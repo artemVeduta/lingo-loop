@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from contextlib import suppress
+
 from lingo_loop.hosts.claude_code import events as claude_code
 from lingo_loop.hosts.orca import events as orca
 from lingo_loop.learner_folder import LearnerFolder
@@ -28,7 +31,12 @@ def failure_line(event: str, error: Exception | None = None) -> str:
 
 
 def run_hook(
-    event: str, host: str, folder: LearnerFolder, raw: str, clock: Clock = system_clock
+    event: str,
+    host: str,
+    folder: LearnerFolder,
+    raw: str,
+    clock: Clock = system_clock,
+    at_limit: Callable[[str], None] = lambda line: None,
 ) -> str:
     """Give one event to the memory, and never raise, because a hook must not harm the chat."""
     try:
@@ -37,8 +45,13 @@ def run_hook(
             return failure_line(event)
         if found.kind == "nobody":
             return ""
-        if found.kind == "stranger":
-            return NOT_OWNER
+        if found.kind in ("other", "stranger"):
+            line = NOT_OWNER if found.kind == "stranger" else ""
+            # The line does not depend on the memory, also when the time limit stops the save.
+            at_limit(line)
+            with suppress(Exception), open_memory(folder, clock) as memory:
+                memory.take_event(found)
+            return line
         with open_memory(folder, clock) as memory:
             return memory.take_event(found) or ""
     except Exception as error:

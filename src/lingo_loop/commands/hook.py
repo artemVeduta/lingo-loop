@@ -31,11 +31,13 @@ def _print(text: str) -> None:
 def command(event: str, host: str, folder: str) -> None:
     """Give one event of a chat to the memory, and print the text for the model."""
     output = threading.Lock()
+    # The last line is the one for the time limit, which the hook can change for its message.
+    at_limit = [failure_line(event)]
 
     def stop() -> None:
         # The one who takes the lock first writes, and it is never released.
         if output.acquire(blocking=False):
-            _print(failure_line(event))
+            _print(at_limit[-1])
             os._exit(0)
 
     timer = threading.Timer(HOOK_SECONDS, stop)
@@ -44,7 +46,7 @@ def command(event: str, host: str, folder: str) -> None:
     try:
         raw = sys.stdin.buffer.read().decode("utf-8", "replace")
         learner = LearnerFolder(Path(folder).expanduser().absolute())
-        text = run_hook(event, host, learner, raw)
+        text = run_hook(event, host, learner, raw, at_limit=at_limit.append)
     except Exception:
         text = failure_line(event)
     output.acquire()

@@ -54,12 +54,15 @@ _INTERRUPTED = re.compile(r"(?:\A|\n\n)\[Request interrupted by user\](?:\n|\Z)"
 _TEAMMATE = ("[Orca: this message is from ", "[Orca: this chat is ")
 _TEAMMATE_END = "not your owner.]"
 
-# The start of a complete text that no person wrote.
-_NOBODY = (
+# The start of a complete text that continues a turn.
+_CONTINUES = (
     "Your last turn ended without a written answer.",
     "Orca restarted, so your previous reply",
     "Orca restarted. Resume the original",
     "This chat moved to another account.",
+)
+# The start of a complete text that starts a turn which is not of the lesson.
+_OTHER = (
     "Orca: you were just created.",
     "──── From: ",
     "Look around: find what is waiting on your owner",
@@ -103,7 +106,7 @@ class _Words:
     """The words of the person in one prompt, and who wrote it."""
 
     text: str = ""
-    kind: Literal["learner", "opener", "nobody", "stranger"] = "learner"
+    kind: Literal["learner", "opener", "nobody", "other", "stranger"] = "learner"
     channel: Literal["app", "telegram"] = "app"
     unknown_form: bool = False
 
@@ -220,12 +223,12 @@ def _read_plain(prompt: str) -> _Words:
         while lines and not lines[0].strip():
             del lines[0]
         if not lines:
-            return _Words(kind="nobody") if has_note else _Words(prompt)
+            return _Words(kind="other") if has_note else _Words(prompt)
         if lines[0].startswith(_AUTOMATION):
             has_mark = any(line.startswith(OPENER_MARK) for line in lines)
-            return _Words(kind="opener" if has_mark else "nobody")
+            return _Words(kind="opener" if has_mark else "other")
         if lines[0].startswith(_BACKGROUND):
-            return _Words(kind="nobody")
+            return _Words(kind="other")
         if _is_of_teammate(lines[0]):
             return _Words(kind="stranger")
         length = _note_length(lines)
@@ -234,8 +237,10 @@ def _read_plain(prompt: str) -> _Words:
         has_note = True
         del lines[:length]
     rest = "\n".join(lines)
-    if rest.startswith(_NOBODY) or _MAIL_COUNT.match(rest):
+    if rest.startswith(_CONTINUES):
         return _Words(kind="nobody")
+    if rest.startswith(_OTHER) or _MAIL_COUNT.match(rest):
+        return _Words(kind="other")
     if rest.startswith(_UNKNOWN):
         # A teammate note can be below a note with no certain end.
         if any(_is_of_teammate(lines[at]) for at, _ in _outside_blocks(lines)):
@@ -243,7 +248,7 @@ def _read_plain(prompt: str) -> _Words:
         return _Words(prompt, unknown_form=True)
     *interrupted, typed = _INTERRUPTED.split(rest)
     if interrupted:
-        return _read_plain(typed) if typed.strip() else _Words(kind="nobody")
+        return _read_plain(typed) if typed.strip() else _Words(kind="other")
     return _Words(_LINE_TRAILERS.sub("", _EVENT_TRAILER.sub("", rest)))
 
 

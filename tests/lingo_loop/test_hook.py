@@ -89,13 +89,14 @@ def test_start_gives_the_state_and_reply_nothing(folder: LearnerFolder) -> None:
     ("kind", "out"),
     [
         ("nobody", ""),
+        ("other", ""),
         ("stranger", 'NOT THE OWNER. Say only: "This bot is private."'),
     ],
 )
 def test_a_text_that_is_not_of_the_learner(
     folder: LearnerFolder,
     monkeypatch: pytest.MonkeyPatch,
-    kind: Literal["nobody", "stranger"],
+    kind: Literal["nobody", "other", "stranger"],
     out: str,
     made: bool,
 ) -> None:
@@ -109,11 +110,37 @@ def test_a_text_that_is_not_of_the_learner(
     assert run_hook("message", "orca", folder, "Hello there", clock) == out
 
     if made:
-        for table in ("chats", "messages"):
-            assert test_database.query(folder.memory, f"SELECT count(*) FROM {table}") == [(0,)]
+        turns = [] if kind == "nobody" else [("other",)]
+        assert test_database.query(folder.memory, "SELECT turn FROM chats") == turns
+        assert test_database.query(folder.memory, "SELECT count(*) FROM messages") == [(0,)]
     else:
         assert not folder.root.exists()
     assert NOT_OWNER == 'NOT THE OWNER. Say only: "This bot is private."'
+
+
+NOT_OF_THE_LESSON = [("teammate_message", f"{NOT_OWNER}\n"), ("look_around", "")]
+
+
+@pytest.mark.parametrize(("name", "out"), NOT_OF_THE_LESSON, ids=["stranger", "other"])
+@pytest.mark.parametrize("broken", ["damaged", "slow"])
+def test_a_failed_memory_gives_no_status_line_for_a_stranger_or_a_foreign_run(
+    folder: LearnerFolder, broken: str, name: str, out: str
+) -> None:
+    make(folder)
+    code = TUTOR
+    if broken == "damaged":
+        folder.memory.write_bytes(b"not a database" * 100)
+    else:
+        code = (
+            "import time\n"
+            "from lingo_loop.memory import Memory\n"
+            "Memory.take_event = lambda self, event: time.sleep(5)\n"
+        ) + TUTOR
+    raw = (FIXTURES.parent / "orca" / f"{name}.json").read_text(encoding="utf-8")
+
+    result = command(folder, "message", "--host", "orca", raw=raw, code=code)
+
+    assert (result.returncode, result.stdout) == (0, out.encode())
 
 
 def test_locked_memory(folder: LearnerFolder) -> None:

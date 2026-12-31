@@ -81,7 +81,7 @@ def test_new_memory_is_private(folder: LearnerFolder) -> None:
     assert prepare(folder) == Prepared("made", None)
     assert mode(folder.root) == 0o700
     assert mode(folder.memory) == 0o600
-    assert query(folder.memory, "PRAGMA user_version") == [(3,)]
+    assert query(folder.memory, "PRAGMA user_version") == [(4,)]
     assert query(folder.memory, "PRAGMA journal_mode") == [("wal",)]
     assert query(folder.memory, "SELECT name, value FROM settings") == [("time_zone", "Asia/Tokyo")]
     with open_memory(folder, clock) as memory:
@@ -179,6 +179,28 @@ def test_step_three_keeps_the_messages(
         ("two", None),
         ("three", None),
     ]
+
+
+def test_step_four_keeps_the_chats(
+    folder: LearnerFolder, home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = home / "steps"
+    steps.mkdir()
+    for name in ("001.sql", "002.sql", "003.sql"):
+        shutil.copy(database.STEPS / name, steps)
+    fourth = (database.STEPS / "004.sql").read_text(encoding="utf-8")
+    monkeypatch.setattr(database, "STEPS", steps)
+    prepare(folder)
+    query(
+        folder.memory,
+        "INSERT INTO chats (host, host_chat_id, changed_at) VALUES ('codex', 'c', 't')",
+    )
+    (steps / "004.sql").write_text(fourth, encoding="utf-8")
+    prepare(folder)
+    assert query(folder.memory, "SELECT host_chat_id, turn FROM chats") == [("c", "learner")]
+    query(folder.memory, "UPDATE chats SET turn = 'other'")
+    with pytest.raises(sqlite3.IntegrityError):
+        query(folder.memory, "UPDATE chats SET turn = 'nobody'")
 
 
 def test_only_the_newest_copy_stays(folder: LearnerFolder) -> None:
@@ -307,5 +329,5 @@ database.prepare_memory(LearnerFolder(Path(sys.argv[1])), database.system_clock,
     assert prepare(folder) == Prepared("made", None)
     assert [path.name for path in folder.root.iterdir()] == ["memory.sqlite3"]
     assert mode(folder.memory) == 0o600
-    assert query(folder.memory, "PRAGMA user_version") == [(3,)]
+    assert query(folder.memory, "PRAGMA user_version") == [(4,)]
     assert query(folder.memory, "PRAGMA journal_mode") == [("wal",)]

@@ -123,26 +123,23 @@ def test_a_trailer_is_no_typed_word(folder: LearnerFolder, trailer: str) -> None
     assert messages(folder) == [(TYPED, "unchecked")]
 
 
-@pytest.mark.parametrize("turn", ["learner", "opener"])
-@pytest.mark.parametrize(
-    "name",
-    [
-        "background_update",
-        "retry",
-        "restart",
-        "restart_resume",
-        "account_move",
-        "created",
-        "agent_mail",
-        "agent_mails",
-        "mail_count",
-        "other_automation",
-        "look_around",
-        "tidy_up",
-        "only_automation_result",
-        "only_a_note",
-    ],
+CONTINUES = ("retry", "restart", "restart_resume", "account_move")
+OTHER = (
+    "background_update",
+    "created",
+    "agent_mail",
+    "agent_mails",
+    "mail_count",
+    "other_automation",
+    "look_around",
+    "tidy_up",
+    "only_automation_result",
+    "only_a_note",
 )
+
+
+@pytest.mark.parametrize("turn", ["learner", "opener"])
+@pytest.mark.parametrize("name", CONTINUES + OTHER)
 def test_no_person_wrote(folder: LearnerFolder, name: str, turn: str) -> None:
     hook(folder, "message", fixture("opener"))
     if turn == "learner":
@@ -152,7 +149,7 @@ def test_no_person_wrote(folder: LearnerFolder, name: str, turn: str) -> None:
     assert hook(folder, "message", fixture(name)) == ""
 
     assert messages(folder) == []
-    assert chats(folder) == [(turn, "app")]
+    assert chats(folder) == [(turn if name in CONTINUES else "other", "app")]
 
 
 @pytest.mark.parametrize("name", ["look_around", "tidy_up"])
@@ -289,7 +286,7 @@ def test_a_word_in_brackets_is_no_file_line(folder: LearnerFolder) -> None:
 def test_a_person_who_is_not_the_owner(folder: LearnerFolder, name: str) -> None:
     assert hook(folder, "message", fixture(name)) == NOT_OWNER
     assert messages(folder) == []
-    assert chats(folder) == []
+    assert chats(folder) == [("other", "app")]
 
 
 def test_a_teammate_note_before_a_header(folder: LearnerFolder) -> None:
