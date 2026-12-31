@@ -90,10 +90,13 @@ class Setting(_Input):
 
 
 class OldMistake(_Input):
-    tag: Tag = Field(description="tag of the old mistake")
+    tag: str = Field(description="tag of the old mistake")
     quote: str = Field(description="quote of the old mistake")
     pattern: str = Field(description="key of the pattern: a common key, or a new one")
     label: str | None = Field(None, description="plain label, only for a new pattern")
+    pattern_tag: Tag | None = Field(
+        None, description="error tag of a new pattern, when the old tag is not in the list"
+    )
 
 
 class RememberCall(_Input):

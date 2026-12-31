@@ -19,6 +19,7 @@ from lingo_loop.memory.numbers import (
     UNCHECKED_CHARACTERS,
     UNCHECKED_MESSAGES,
 )
+from lingo_loop.memory.remember import HAS_SORTED_TWIN
 
 _FIRST_LINE = "LEARNER STATE. This replaces each older learner state in this chat."
 _ASK_LANGUAGE = "Ask one time for the native language."
@@ -163,7 +164,8 @@ def _unchecked(
     )
     not_checked = [_one_line(text) for (text,) in messages]
     mistakes = db.execute(
-        "SELECT old_tag, quote, better FROM uses WHERE item_id IS NULL ORDER BY id DESC LIMIT ?",
+        "SELECT old_tag, quote, better FROM uses"
+        f" WHERE item_id IS NULL AND NOT {HAS_SORTED_TWIN} ORDER BY id DESC LIMIT ?",
         (OLD_MISTAKES,),
     )
     old = [

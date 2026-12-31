@@ -244,6 +244,58 @@ def test_old_mistake_gets_its_pattern(home: Path) -> None:
     assert date.fromisoformat(str(first_due)) >= date(2026, 3, 3)
 
 
+def _sort(pattern: str, **fields: str) -> str:
+    entry = OldMistake(tag="agreement", quote="brother work", pattern=pattern, **fields)
+    with memory_at(NOW) as memory:
+        return memory.remember(RememberCall(old_mistakes=[entry]))
+
+
+def test_the_equal_twin_of_a_sorted_mistake_is_not_open(home: Path) -> None:
+    _moved(_old(home / "old"))
+    assert 'agreement: "brother work"' in str(take(NOW, "message", "hi", chat="before"))
+    assert _sort("third-person-s") == "ok"
+    assert 'agreement: "brother work"' not in str(take(NOW, "message", "hello", chat="after"))
+    assert _sort("other-key", label="Other", pattern_tag="agreement") == "ok"
+    assert rows("SELECT count(*), count(item_id) FROM uses WHERE quote = 'brother work'") == [
+        (2, 1)
+    ]
+    assert rows("SELECT count(*) FROM items WHERE key = 'other-key'") == [(0,)]
+
+
+def test_new_pattern_for_an_old_tag_that_is_not_in_the_list(home: Path) -> None:
+    _moved(_old(home / "old"))
+    entry = OldMistake(
+        tag="article", quote="bought new bicycle", pattern="new-bicycle", label="No article"
+    )
+    with memory_at(NOW) as memory:
+        refused = memory.remember(RememberCall(old_mistakes=[entry]))
+        assert "is not one of the error tags" in refused
+        entry = entry.model_copy(update={"pattern_tag": "articles"})
+        assert memory.remember(RememberCall(old_mistakes=[entry])) == "ok"
+    assert rows(
+        "SELECT old_tag, key, tag FROM uses JOIN items ON items.id = item_id"
+        " WHERE old_tag = 'article'"
+    ) == [("article", "new-bicycle", "articles")]
+
+
+@pytest.mark.parametrize("changed", ["history.sqlite3", "history.sqlite3-wal"])
+def test_a_history_that_changes_during_the_copy(
+    home: Path, monkeypatch: pytest.MonkeyPatch, changed: str
+) -> None:
+    old = _old(home / "old")
+    copy = shutil.copyfile
+
+    def copy_while_an_old_command_writes(source: Path, target: Path) -> None:
+        copy(source, target)
+        with (old / "state" / changed).open("ab") as file:
+            file.write(b"later")
+
+    _ready()
+    monkeypatch.setattr(shutil, "copyfile", copy_while_an_old_command_writes)
+    _stopped(old, "The old history changed during the copy.")
+    assert find_old_history() is None
+
+
 def test_no_memory(home: Path) -> None:
     result = _move(_old(home / "old"))
     assert result.exit_code == 1

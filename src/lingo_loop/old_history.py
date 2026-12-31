@@ -88,16 +88,27 @@ def _locate(folder: Path) -> tuple[Path, Path] | None:
     return None
 
 
+def _stamps(files: list[Path]) -> list[tuple[int, int]]:
+    """Give the size and the modification time of each file that is there."""
+    return [(found.st_size, found.st_mtime_ns) for found in (f.stat() for f in files if f.exists())]
+
+
 @contextmanager
 def _copied(database: Path) -> Generator[sqlite3.Connection]:
     """Open a copy of the database, because an open of the original can change its folder."""
     with tempfile.TemporaryDirectory() as temporary:
         source = database.resolve()
-        # ponytail: a checkpoint between two copies can lose rows, so read the files two times if old commands run in the move.
-        for suffix in ("", "-wal", "-shm", "-journal"):
-            part = Path(f"{source}{suffix}")
+        parts = [Path(f"{source}{suffix}") for suffix in ("", "-wal", "-shm", "-journal")]
+        # A reader also writes to `-shm`, so only the files with the data tell of a change.
+        before = _stamps(parts[:2])
+        for part in parts:
             if part.exists():
                 shutil.copyfile(part, Path(temporary) / part.name)
+        if _stamps(parts[:2]) != before:
+            raise TutorError(
+                "The old history changed during the copy.",
+                "Close your old lessons, then run the command again.",
+            )
         with closing(sqlite3.connect(Path(temporary) / source.name)) as db:
             db.row_factory = lambda cursor, row: {
                 column[0]: value for column, value in zip(cursor.description, row, strict=True)
@@ -313,6 +324,6 @@ def find_old_history() -> Path | None:
         with _copied(found[0]) as db:
             answer = db.execute("SELECT 1 FROM answer_events LIMIT 1").fetchone()
     # A broken old history must not stop the setup of the teacher.
-    except (OSError, sqlite3.Error):
+    except (OSError, sqlite3.Error, TutorError):
         return None
     return folder if answer else None

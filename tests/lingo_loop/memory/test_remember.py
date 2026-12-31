@@ -264,7 +264,10 @@ def test_the_input_refuses_a_wrong_shape() -> None:
             RememberCall.model_validate(wrong)
 
     schema = RememberCall.model_json_schema()["$defs"]
-    assert schema["OldMistake"]["properties"]["tag"]["enum"] == [tag.value for tag in ErrorTag]
+    old = schema["OldMistake"]["properties"]
+    # The old tag finds a stored row, so it can be each text.
+    assert "enum" not in old["tag"]
+    assert old["pattern_tag"]["anyOf"][0]["enum"] == [tag.value for tag in ErrorTag]
 
 
 def test_the_same_level_twice() -> None:

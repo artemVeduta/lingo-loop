@@ -41,6 +41,11 @@ from lingo_loop.memory.numbers import (
 from lingo_loop.memory.patterns import PATTERNS, ErrorTag
 from lingo_loop.memory.schedule import free_day
 
+# True for a use when an equal old mistake of its message has a pattern.
+HAS_SORTED_TWIN = (
+    "EXISTS (SELECT 1 FROM uses AS twin WHERE twin.message_id = uses.message_id"
+    " AND twin.quote = uses.quote AND twin.old_tag IS NOT NULL AND twin.item_id IS NOT NULL)"
+)
 _NO_MESSAGE = "there is no message for it"
 _NO_QUOTE = "the quote is in no message that this call names"
 _DATE = re.compile(r"\d{4}(-\d\d(-\d\d)?)?")
@@ -346,13 +351,15 @@ class _Save:
         """Give a pattern to each moved mistake with this tag and this quote."""
         form = same_text(entry.quote)
         found = [
-            (use, item)
-            for use, item, quote in self.db.execute(
-                "SELECT id, item_id, quote FROM uses WHERE old_tag = ?", (entry.tag,)
+            (use, done)
+            for use, done, quote in self.db.execute(
+                f"SELECT id, item_id IS NOT NULL OR {HAS_SORTED_TWIN}, quote FROM uses"
+                " WHERE old_tag = ?",
+                (entry.tag,),
             )
             if same_text(quote) == form
         ]
-        unsorted = [use for use, item in found if item is None]
+        unsorted = [use for use, done in found if not done]
         if not unsorted:
             if not found:
                 self.refuse(entry.quote, "no old mistake has this tag and these words")
@@ -360,7 +367,7 @@ class _Save:
         key = pattern_key(entry.pattern)
         item = self._item("pattern", key)
         if item is None:
-            made = self._new_pattern(key, entry.label, entry.tag)
+            made = self._new_pattern(key, entry.label, entry.pattern_tag or entry.tag)
             if isinstance(made, str):
                 self.refuse(entry.quote, made)
                 return
