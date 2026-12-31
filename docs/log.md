@@ -2,6 +2,8 @@
 
 ## 2026-12-31
 
+- **Update**: [Evals](/evals/index.md) has the results of the last final check, 14 of 15 green, with
+  the cause of the red case, the prices and the money that is left.
 - **Update**: [The one teacher](/specifications/one-teacher.md) names `folders.py` and
   `commands/plan.py`, the variables of a tool server, and the line ends of the old files on Windows.
 - **Update**: [Evals](/evals/index.md) has the new money limit of 28 USD, and names the operations

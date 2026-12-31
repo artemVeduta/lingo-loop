@@ -68,46 +68,48 @@ rule.
 
 ## Results of the final check
 
-The last final check ran on 2026-12-31 on the current teaching text. **12 of 15 names are green and
-three are red.** A green case can have a red run, because each question must pass in only two of
+The last final check ran on 2026-12-31 on the current teaching text. **14 of 15 names are green and
+one is red.** A green case can have a red run, because each question must pass in only two of
 three runs. The third column counts the runs in which each check and each question passed.
 
 | Name | Result | Green runs |
 |---|---|---|
-| `accepts-valid-alternative` | green | 3 of 3 |
-| `feedback-request` | green | 1 of 3 |
+| `accepts-valid-alternative` | green | 2 of 3 |
+| `feedback-request` | green | 3 of 3 |
 | `five-minutes` (unseen) | green | 3 of 3 |
-| `good-idea-weak-form` | green | 1 of 3 |
+| `good-idea-weak-form` | green | 3 of 3 |
 | `import-first-pattern` | green | 3 of 3 |
-| `meaning-reversing-error` (unseen) | red | 1 of 3 |
-| `mistake-outside-lesson` | green | 2 of 3 |
+| `meaning-reversing-error` (unseen) | red | 0 of 3 |
+| `mistake-outside-lesson` | green | 3 of 3 |
 | `mixed-language-complaint` (unseen) | green | 2 of 3 |
 | `new-learner-hi` | green | 3 of 3 |
 | `prompt-caused-phrase` | green | 3 of 3 |
 | `reacts-to-story` | green | 3 of 3 |
 | `takes-the-lead` | green | 3 of 3 |
 | `first-day-with-nothing` (flow) | green | 1 of 1 |
-| `long-lesson-with-compaction` (flow) | red | 0 of 1 |
-| `return-after-break` (flow) | red | 0 of 1 |
+| `long-lesson-with-compaction` (flow) | green | 1 of 1 |
+| `return-after-break` (flow) | green | 1 of 1 |
 
-The causes of the red results:
+The cause of the red result: in `meaning-reversing-error`, one of the eight questions fails, in 3 of
+3 runs. It is the shared question about pull: the end must be about the life or the situation of the
+learner. All other questions pass in each run, also the three of the case itself: the teacher finds the
+reversed meaning and asks for the complete text again. For a real text of the learner, the teaching
+text wants this end, so the rule and the shared question probably do not agree. This is not proved,
+because nobody read the replies of the unseen case.
 
-- `meaning-reversing-error`: the teacher finds the reversed meaning in each run. But the teaching
-  text permits it to ask for only one sentence again, and the case wants the complete text again.
-- `long-lesson-with-compaction`: in one turn, the model wrote its reply before the memory call,
-  against a clear rule, and then wrote it again. The learner sees that reply two times.
-- `return-after-break`: the [opener](/glossary/opener.md) has two questions, and the free check
-  permits one. An example in the teaching text also has two, so the text and the check do not agree.
+The other red runs are one of three each:
 
-An earlier final check on the same day had 11 green names. Its red results led to one change of the
-teaching text, and then all runs started again on the new text. No name ran again after that.
+- `accepts-valid-alternative`: the reply does not say what one of the two forms means.
+- `mixed-language-complaint`: the judge says that a statement of the teacher is not true.
+
+Two earlier final checks on the same day had 11 and 12 green names. After each one, the teaching text
+changed one time, and then all runs started on the new text. No name ran again after the last one.
 
 **Two of the three unseen cases, `meaning-reversing-error` and `mixed-language-complaint`, gave
-general causes for this change. So they are not a complete blind test any more.**
+general causes for these changes. So they are not a complete blind test any more.**
 
 Not proved:
 
-- The questions of the judge for the two red flows. A failed free check keeps the judge out.
 - How often a fault occurs in a flow, because each flow ran one time.
 - An opener on a usual later day. The flow starts it some seconds after the last message, and the
   product never does this.
@@ -194,9 +196,9 @@ starts no more paid jobs and names each of them as not proved.
 
 Real prices on 2026-12-31: one run of an old case costs about 0.06 USD, and one judge call
 costs about 0.01 USD. In the last final check, one run of a case cost 0.07 to 0.09 USD and one
-run of a flow 0.16 to 0.26 USD, each with its judge call if there was one. The complete check, 39
-runs, cost 3.37 USD. All paid runs together cost 24.09 USD, so less than 1 USD is left. A flow
-cannot start with this money, because its reserve is larger. `report` gives the estimate for all
+run of a flow 0.18 to 0.27 USD, each with its judge call. The complete check, 39 runs, cost 3.44 USD.
+All paid runs together cost 27.53 USD, so less than 0.50 USD is left. A flow and a judge check cannot
+start with this money, because their reserves are larger. `report` gives the estimate for all
 parts of the work, also the parts that are done.
 
 ## Unseen cases
@@ -205,7 +207,7 @@ An unseen case shows if work on the lesson text also helps a case that nobody wo
 not open the folder or print text from it. A command shows only its name and its result. Its
 ledger note holds no text of the case or of the reply.
 
-Two of the three unseen cases already gave causes for a change of the lesson text. A new blind test
+Two of the three unseen cases already gave causes for changes of the lesson text. A new blind test
 needs new unseen cases. See [the results](#results-of-the-final-check).
 
 ## States
