@@ -68,14 +68,19 @@ class LoadedCase:
     unseen: bool
 
 
+def load_yaml[Model: BaseModel](data: bytes, file_name: str, model: type[Model]) -> Model:
+    """Read one YAML document as the model, and name the file in each error."""
+    try:
+        raw = cast(object, YAML(typ="safe").load(data.decode("utf-8")))  # type: ignore[reportUnknownMemberType]
+        return model.model_validate(raw)
+    except (YAMLError, ValueError) as error:
+        raise EvalError(f"{file_name}: {error}") from error
+
+
 def load_case(path: Path) -> LoadedCase:
     """Read one case file, whose stem must be the case name."""
     data = path.read_bytes()
-    try:
-        raw = cast(object, YAML(typ="safe").load(data.decode("utf-8")))  # type: ignore[reportUnknownMemberType]
-        case = Case.model_validate(raw)
-    except (YAMLError, ValueError) as error:
-        raise EvalError(f"{path.name}: {error}") from error
+    case = load_yaml(data, path.name, Case)
     if case.name != path.stem:
         raise EvalError(f"{path.name}: the case name is {case.name!r}, not the file name")
     return LoadedCase(case, hashlib.sha256(data).hexdigest(), path.parent.name == "unseen")
