@@ -66,6 +66,9 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
     for name in call.messages:
         start = same_text(name)
         fits = by_first_words(start, forms.items()) if start else []
+        if len(start.split()) < NAME_WORDS:
+            # A short name is the complete message, so a longer one does not fit.
+            fits = [row for row in fits if forms[row] == start] or fits
         messages.update(_one(name, [(row, forms[row]) for row in fits], problems))
     facts: set[int] = set()
     all_facts = db.execute("SELECT id, kind, text, message_id FROM facts").fetchall()
@@ -83,8 +86,8 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
         key = word_key(name)
         fits = [(word, stored_key) for word, stored_key, _ in all_words if stored_key == key]
         words.update(_one(name, fits, problems))
-    uses = db.execute("SELECT id, item_id, message_id, result, quote FROM uses").fetchall()
-    used_elsewhere = {item for _, item, message, _, _ in uses if message not in messages}
+    uses = db.execute("SELECT id, item_id, message_id, result FROM uses").fetchall()
+    used_elsewhere = {item for _, item, message, _ in uses if message not in messages}
     from_messages = {word for word, _, message in all_words if message in messages} - words
     words |= from_messages - used_elsewhere
     gone = [use for use in uses if use[2] in messages or use[1] in words]
@@ -92,9 +95,9 @@ def _find(db: sqlite3.Connection, call: ForgetCall) -> _Found:
     return _Found(
         messages=[(row, *stored[row]) for row in stored if row in messages],
         uses=[use for use, *_ in gone],
-        # One mistake with a saved word has two rows.
-        mistakes=len(
-            {(message, quote) for _, _, message, result, quote in gone if result == "wrong"}
+        # The row of a saved word repeats the mistake of a pattern.
+        mistakes=sum(
+            result == "wrong" and kinds.get(item) != "word" for _, item, _, result in gone
         ),
         facts=sorted(facts),
         words=sorted(words),
@@ -130,7 +133,12 @@ def _said(db: sqlite3.Connection, yes: str) -> bool:
     newest = db.execute(
         "SELECT text FROM messages WHERE origin = 'live' ORDER BY sent_at DESC, id DESC LIMIT 1"
     ).fetchone()
-    return newest is not None and holds(same_text(newest[0]), same_text(yes))
+    if newest is None:
+        return False
+    if not any(c.isalnum() for c in yes):
+        # Marks and emoji have no words, so they must be the complete message.
+        return bool(yes.strip()) and yes.strip() == newest[0].strip()
+    return holds(same_text(newest[0]), same_text(yes))
 
 
 def _preview(found: _Found) -> str:

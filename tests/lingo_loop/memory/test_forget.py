@@ -113,7 +113,7 @@ def test_a_forgotten_message_stays_empty() -> None:
     assert rows("SELECT text, state FROM messages ORDER BY id LIMIT 1") == [("", "forgotten")]
 
 
-@pytest.mark.parametrize("yes", ["yes forget it", "", "n"])
+@pytest.mark.parametrize("yes", ["yes forget it", "", "n", "👍", " ", "!"])
 def test_a_yes_that_the_learner_did_not_write(yes: str) -> None:
     story("no")
     before = tables()
@@ -244,7 +244,7 @@ def test_a_word_goes_with_its_uses() -> None:
     take(NOON, "message", YES)
 
     assert forget(words=["a Bargain"], yes="forget it") == (
-        "forgotten: 0 messages, 1 mistake, 0 facts, 1 word"
+        "forgotten: 0 messages, 0 mistakes, 0 facts, 1 word"
     )
 
     assert rows("SELECT kind FROM items") == [("pattern",)]
@@ -306,3 +306,51 @@ def test_forget_a_corrected_fact_removes_the_message_that_told_it(
     forget(facts=[fact["text"]], yes="forget it")
 
     assert not holds(b"trumpet in night")
+
+
+def test_one_quote_with_two_patterns_is_two_mistakes() -> None:
+    text = "My brother work at night"
+    take(MORNING, "message", text)
+    remember(
+        messages=[text],
+        mistakes=[
+            mistake("brother work", "agreement-third-person-s", label="x", tag="agreement"),
+            mistake("brother work"),
+        ],
+    )
+    take(NOON, "message", YES)
+
+    assert forget(messages=[text], yes="forget it") == (
+        "forgotten: 1 message, 2 mistakes, 0 facts, 0 words"
+    )
+
+
+@pytest.mark.parametrize("yes", ["👍", "👍\ufe0f"])
+def test_a_yes_that_is_only_an_emoji(yes: str) -> None:
+    story(yes)
+
+    assert forget(facts=[FACT], yes=yes).startswith("forgotten: 1 message")
+
+
+def test_a_short_complete_message_goes_by_its_name() -> None:
+    take(MORNING, "message", "I am tired")
+    take(MORNING, "message", "I am tired of my job")
+    take(NOON, "message", YES)
+
+    answer = forget(messages=["I am tired"], yes="forget it")
+
+    assert answer.startswith("forgotten: 1 message")
+    assert rows("SELECT text FROM messages WHERE state != 'forgotten' ORDER BY id") == [
+        ("I am tired of my job",),
+        (YES,),
+    ]
+
+
+def test_five_words_that_fit_two_messages_change_nothing() -> None:
+    take(MORNING, "message", "I am tired of work")
+    take(MORNING, "message", "I am tired of work today")
+    take(NOON, "message", YES)
+
+    answer = forget(messages=["I am tired of work"], yes="forget it")
+
+    assert '"I am tired of work" fits more than one row' in answer
