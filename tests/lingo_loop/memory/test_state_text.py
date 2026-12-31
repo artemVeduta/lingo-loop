@@ -5,7 +5,8 @@ from collections.abc import Sequence
 
 import pytest
 
-from lingo_loop.memory import numbers
+from lingo_loop.memory import HostEvent, numbers
+from lingo_loop.memory.state_text import StateText, render
 
 from .conftest import (
     STAMP,
@@ -17,6 +18,7 @@ from .conftest import (
     add_setting,
     add_wrong,
     entries,
+    memory_at,
     rows,
     said,
     take,
@@ -137,6 +139,92 @@ def test_limit_drops_complete_entries_from_the_end() -> None:
     kept = [e for e in entries(state, "ABOUT THE LEARNER") if e.startswith("Interest")]
     assert 0 < len(kept) < 60
     assert all(entry.endswith("a" * 180) for entry in kept)
+
+
+def _opener(moment: str, text: str) -> None:
+    """Store one opener of the bot."""
+    take(moment, "message", chat="bot", host="orca", kind="opener")
+    take(moment, "reply", text, chat="bot", host="orca")
+
+
+def test_the_opener_stays_in_a_long_text() -> None:
+    take(MORNING, "reply", "a" * 900)
+    take(MORNING, "message", "b" * 3500)
+    take(MORNING, "message", "c" * 600)
+    _opener(LATER, "d" * 900 + "e" * 800)
+    for number in range(60):
+        add_fact("interest", f"Interest {number:02} " + "a" * 180)
+
+    state = _state("2026-03-02T12:00:00Z")
+
+    assert len(state) <= 8000
+    for heading in ("TODAY", "LAST EXCHANGE", "NOT CHECKED"):
+        assert entries(state, heading)
+    assert entries(state, "LAST OPENER") == ["2026-03-02 11:00: " + "e" * 800]
+    assert _headings(state)[:4] == ["TODAY", "LAST EXCHANGE", "LAST OPENER", "NOT CHECKED"]
+
+
+def test_the_first_five_parts_never_lose_an_entry() -> None:
+    parts = StateText(
+        today="t",
+        last_exchange=("x",),
+        last_opener=("o",),
+        not_checked=("n" * 9000,),
+        old_mistakes=("m",),
+        bring_back=("b",),
+    )
+
+    text = render(parts)
+
+    assert entries(text, "LAST OPENER") == ["o"]
+    assert entries(text, "OLD MISTAKES WITH NO PATTERN") == ["m"]
+    assert "BRING BACK" not in text
+
+
+@pytest.mark.parametrize("event", ["start", "message"])
+def test_the_last_opener_in_another_chat(event: str) -> None:
+    _opener("2026-02-27T18:00:00Z", "How was the match?")
+    _opener("2026-03-01T18:00:00Z", "Did the landlord ever answer?")
+
+    state = take(MORNING, event, "He did not.", chat="2")
+
+    assert state is not None
+    assert entries(state, "LAST OPENER") == ["2026-03-01 18:00: Did the landlord ever answer?"]
+
+
+@pytest.mark.parametrize("unknown", [False, True])
+def test_an_answered_opener_does_not_show(unknown: bool) -> None:
+    _opener("2026-03-01T18:00:00Z", "Did the landlord ever answer?")
+    with memory_at(MORNING) as memory:
+        memory.take_event(HostEvent("message", "codex", "2", "m", "He did.", unknown_form=unknown))
+
+    assert "LAST OPENER" not in _state()
+
+
+def test_the_channel_of_the_bot() -> None:
+    def write(text: str, channel: str) -> str | None:
+        return take(LATER, "message", text, chat="bot", host="orca", channel=channel)
+
+    first = write("Hello", "app")
+    second = write("I am outside now", "telegram")
+
+    assert first is not None
+    assert second is not None
+    assert "Host: Orca. Channel: app. AI provider: " in first
+    assert "Host: Orca. Channel: telegram. AI provider: " in second
+    assert write("It is cold", "telegram") is None
+    assert "Channel:" not in _state()
+
+
+@pytest.mark.parametrize(("event", "kind"), [("start", "learner"), ("message", "opener")])
+def test_an_event_of_no_person_keeps_the_channel(event: str, kind: str) -> None:
+    take(MORNING, "message", "Hello", chat="bot", host="orca", channel="telegram")
+
+    state = take(LATER, event, chat="bot", host="orca", kind=kind)
+
+    assert state is not None
+    assert "Channel: telegram." in state
+    assert take(LATER, "message", "Hi again", chat="bot", host="orca", channel="telegram") is None
 
 
 def test_limits_inside_the_parts() -> None:
@@ -529,6 +617,16 @@ def test_import_offer(sources: dict[str, int], found: str | None) -> None:
         _counts(**sources)
 
     assert _offers() == ([] if found is None else [_import_line(found)])
+
+
+@pytest.mark.parametrize(("channel", "offered"), [("app", True), ("telegram", False)])
+def test_no_import_offer_in_telegram(channel: str, offered: bool) -> None:
+    _counts(claude_code=640)
+
+    state = take(MORNING, "message", "Hello", chat="bot", host="orca", channel=channel)
+
+    assert state is not None
+    assert ("Import offer, one time." in state) is offered
 
 
 @pytest.mark.parametrize("day", ["03-02", "03-03"])

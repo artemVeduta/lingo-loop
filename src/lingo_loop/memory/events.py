@@ -20,9 +20,14 @@ from lingo_loop.memory.database import (
 )
 from lingo_loop.memory.names import holds, same_text
 from lingo_loop.memory.numbers import KEPT_REPLIES
+from lingo_loop.memory.openers import delete_answered
 from lingo_loop.memory.state_text import read_state, render
 from lingo_loop.memory.text_filter import REMOVED, clean_text
 
+PRIVATE = "This bot is private."
+NOT_OWNER = f'NOT THE OWNER. Say only: "{PRIVATE}"'
+# Orca posts nothing for this text.
+_NO_REPLY = "NO_REPLY"
 _ENGLISH_LETTER = re.compile("[A-Za-z]")
 
 
@@ -38,6 +43,8 @@ class HostEvent:
     compacted: bool = False
     unknown_form: bool = False
     provider: str | None = None
+    kind: Literal["learner", "opener", "nobody", "stranger"] = "learner"
+    channel: Literal["app", "telegram"] = "app"
 
 
 def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEvent) -> str | None:
@@ -48,6 +55,9 @@ def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEve
     if event.event == "start":
         with reading(path):
             chat = _find_chat(db, event.host, event.chat_id)
+        return _print_state(db, path, now, event, chat, present=None)
+    if event.kind == "opener":
+        chat = _begin_opener_run(db, now, event)
         return _print_state(db, path, now, event, chat, present=None)
     chat, message = _save_message(db, now, event)
     with reading(path):
@@ -98,6 +108,24 @@ def said(db: sqlite3.Connection, yes: str) -> bool:
     return holds(same_text(newest[0]), same_text(yes))
 
 
+def _begin_opener_run(db: sqlite3.Connection, now: datetime, event: HostEvent) -> int:
+    """Record that the next reply of the chat is an opener, and give the id of the chat."""
+    with write(db):
+        chat = chat_row(db, event.host, event.chat_id, now)
+        db.execute("UPDATE chats SET turn = 'opener' WHERE id = ?", (chat,))
+    return chat
+
+
+def _begin_learner_turn(db: sqlite3.Connection, chat: int, channel: str) -> None:
+    """Record the turn and its channel, and ask for a new state text when the channel is new."""
+    db.execute("UPDATE chats SET turn = 'learner' WHERE id = ?", (chat,))
+    db.execute(
+        "UPDATE chats SET channel = ?1, state_at = NULL, state_day = NULL"
+        " WHERE id = ?2 AND channel != ?1",
+        (channel, chat),
+    )
+
+
 def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tuple[int, int]:
     """Store the message one time, and give the ids of its chat and of its row."""
     text = clean_text(storable(event.text))
@@ -119,6 +147,7 @@ def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tu
             ),
         ).rowcount
         if added:
+            _begin_learner_turn(db, chat, event.channel)
             mark_changed(db, chat, now)
         (message,) = db.execute(
             "SELECT id FROM messages WHERE chat_id = ? AND host_message_id = ?",
@@ -127,25 +156,41 @@ def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tu
     return chat, message
 
 
+def _end_turn(db: sqlite3.Connection, chat: int) -> str:
+    """Give the kind of the reply that ends the turn, so that one opener run gives one opener."""
+    (turn,) = db.execute("SELECT turn FROM chats WHERE id = ?", (chat,)).fetchone()
+    db.execute("UPDATE chats SET turn = 'learner' WHERE id = ?", (chat,))
+    return "opener" if turn == "opener" else "reply"
+
+
 def _save_reply(db: sqlite3.Connection, now: datetime, event: HostEvent) -> None:
-    """Store the reply, and keep only the last replies of its chat."""
+    """Store the reply or the opener, and keep only the last replies of its chat."""
     text = storable(event.text)
-    if not text.strip():
+    # An empty text does not end the turn, because Orca then asks for the text again.
+    if text.strip() in ("", PRIVATE):
         return
     with write(db):
         chat = chat_row(db, event.host, event.chat_id, now)
-        newest = db.execute(
-            "SELECT text FROM teacher_texts WHERE chat_id = ? AND kind = 'reply'"
-            " ORDER BY id DESC LIMIT 1",
-            (chat,),
-        ).fetchone()
-        # A host can report the end of one turn two times.
-        if newest == (text,):
+        kind = _end_turn(db, chat)
+        if text.strip() == _NO_REPLY:
             return
+        newest = db.execute(
+            "SELECT text FROM teacher_texts WHERE chat_id = ? ORDER BY id DESC LIMIT 1", (chat,)
+        ).fetchone()
+        # A host can report the end of one turn two times, but each opener run is a new opener.
+        if kind == "reply" and newest == (text,):
+            return
+        if kind == "opener":
+            delete_answered(db)
+        elif event.host == "orca":
+            db.execute(
+                "INSERT INTO settings (name, value, updated_at) VALUES ('bot_notice', ?1, ?1)"
+                " ON CONFLICT (name) DO NOTHING",
+                (time_text(now),),
+            )
         db.execute(
-            "INSERT INTO teacher_texts (chat_id, kind, text, sent_at, day)"
-            " VALUES (?, 'reply', ?, ?, ?)",
-            (chat, text, time_text(now), learner_day(db, now).isoformat()),
+            "INSERT INTO teacher_texts (chat_id, kind, text, sent_at, day) VALUES (?, ?, ?, ?, ?)",
+            (chat, kind, text, time_text(now), learner_day(db, now).isoformat()),
         )
         db.execute(
             "DELETE FROM teacher_texts WHERE chat_id = ?1 AND kind = 'reply' AND id NOT IN ("
@@ -180,6 +225,7 @@ def _print_state(
 ) -> str:
     """Make the state text, and record that this chat has it."""
     with reading(path):
+        stored = db.execute("SELECT channel FROM chats WHERE id = ?", (chat,)).fetchone()
         state = read_state(
             db,
             now,
@@ -188,6 +234,7 @@ def _print_state(
             provider=event.provider,
             compacted=event.compacted,
             present=present,
+            channel="app" if stored is None else stored[0],
         )
         day = learner_day(db, now).isoformat()
     text = render(state)

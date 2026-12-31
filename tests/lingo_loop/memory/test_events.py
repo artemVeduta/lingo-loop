@@ -7,11 +7,14 @@ from contextlib import closing
 from multiprocessing.synchronize import Barrier
 from pathlib import Path
 
+import pytest
+
 from lingo_loop.hosts.claude_code.events import read_event
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import HostEvent, open_memory
 
 from .conftest import entries, memory_at, rows, take
+from .test_remember import PHONE, mistake, remember
 
 MORNING = "2026-03-02T10:00:00Z"
 LATER = "2026-03-02T11:00:00Z"
@@ -195,3 +198,180 @@ def test_an_unknown_form_is_stored_and_counted() -> None:
     state = take(LATER, "start", chat="2")
     assert state is not None
     assert "completed" not in state
+
+
+LANDLORD = "Did the landlord ever answer?"
+NOTICE = "Bot notice, one time, also in the first reply. Opener hour: 18:00."
+
+
+def _bot(
+    moment: str, event: str, text: str = "", kind: str = "learner", host: str = "orca"
+) -> str | None:
+    """Give one event of the main chat of the bot."""
+    return take(moment, event, text, chat="bot", host=host, kind=kind)
+
+
+def _opener(moment: str, text: str = LANDLORD) -> None:
+    """Make one opener run with its text."""
+    _bot(moment, "message", kind="opener")
+    _bot(moment, "reply", text)
+
+
+def _texts() -> list[tuple[object, ...]]:
+    return rows("SELECT kind, text FROM teacher_texts ORDER BY id")
+
+
+def test_an_opener_run_gets_the_state() -> None:
+    _bot(MORNING, "start")
+    assert _bot(MORNING, "message", "Hello") is None
+
+    state = _bot(LATER, "message", "Write your opener now.", kind="opener")
+
+    assert state is not None
+    assert state.startswith("LEARNER STATE.")
+    assert rows("SELECT text FROM messages") == [("Hello",)]
+    assert rows("SELECT turn FROM chats") == [("opener",)]
+
+
+def test_the_reply_has_the_kind_of_its_turn() -> None:
+    _opener(MORNING)
+    _bot(LATER, "message", "No, he is silent.")
+    _bot(LATER, "reply", "And then?")
+
+    assert _texts() == [("opener", LANDLORD), ("reply", "And then?")]
+
+
+@pytest.mark.parametrize("text", ["", "  \n", "NO_REPLY", " NO_REPLY\n"])
+def test_no_opener_from_an_empty_text(text: str) -> None:
+    _opener(MORNING, text)
+
+    assert _texts() == []
+
+
+def test_the_retry_after_an_empty_text_gives_the_opener() -> None:
+    _opener(MORNING, "")
+    _bot(LATER, "reply", LANDLORD)
+
+    assert _texts() == [("opener", LANDLORD)]
+
+
+def test_one_opener_for_one_run() -> None:
+    _opener(MORNING)
+    _bot(LATER, "reply", LANDLORD)
+
+    assert _texts() == [("opener", LANDLORD)]
+
+
+def test_two_runs_with_one_text_are_two_openers() -> None:
+    _opener(MORNING)
+    _opener("2026-03-04T18:00:00Z")
+
+    assert _texts() == [("opener", LANDLORD)] * 2
+
+
+@pytest.mark.parametrize(
+    ("first", "kinds"), [(LANDLORD, ["opener", "reply"]), ("NO_REPLY", ["reply"])]
+)
+def test_a_reply_after_the_opener_run_is_no_opener(first: str, kinds: list[str]) -> None:
+    _opener(MORNING, first)
+    _bot(LATER, "reply", "The update is finished.")
+
+    assert [kind for kind, _ in _texts()] == kinds
+
+
+def test_a_message_during_an_opener_run() -> None:
+    _bot(MORNING, "message", kind="opener")
+    _bot(MORNING, "message", "I have new laptop")
+    _bot(LATER, "reply", "Nice! What do you use it for?")
+
+    assert _texts() == [("reply", "Nice! What do you use it for?")]
+
+
+def test_the_private_line_is_not_kept() -> None:
+    _bot(MORNING, "message", "I have new laptop")
+    _bot(MORNING, "reply", "What do you use it for?")
+    _bot(LATER, "reply", "This bot is private.")
+
+    assert _texts() == [("reply", "What do you use it for?")]
+
+
+def test_a_new_opener_deletes_the_answered_ones() -> None:
+    _opener("2026-03-02T18:00:00Z", "one")
+    _opener("2026-03-04T18:00:00Z", "two")
+    take("2026-03-05T10:00:00Z", "message", "Hello again", host="codex")
+
+    _opener("2026-03-06T18:00:00Z", "three")
+
+    assert _texts() == [("opener", "three")]
+
+
+def test_a_new_opener_keeps_the_unanswered_ones() -> None:
+    _bot("2026-03-01T10:00:00Z", "message", "Hello")
+    _opener("2026-03-02T18:00:00Z", "one")
+    _opener("2026-03-04T18:00:00Z", "two")
+
+    _opener("2026-03-08T18:00:00Z", "three")
+
+    assert _texts() == [("opener", "one"), ("opener", "two"), ("opener", "three")]
+
+
+def _notice_is_stored() -> bool:
+    return bool(rows("SELECT 1 FROM settings WHERE name = 'bot_notice'"))
+
+
+def test_the_bot_notice_is_given_one_time() -> None:
+    state = _bot(MORNING, "message", "Hello")
+    assert state is not None
+    assert NOTICE in entries(state, "PERMITTED NOW")
+
+    _bot(LATER, "reply", "Hi! What do you want to write today?")
+
+    assert rows("SELECT value, updated_at FROM settings WHERE name = 'bot_notice'") == [
+        ("2026-03-02T11:00:00.000000Z", "2026-03-02T11:00:00.000000Z")
+    ]
+    state = _bot("2026-03-02T12:00:00Z", "start")
+    assert state is not None
+    assert "Bot notice" not in state
+
+    _bot("2026-03-02T13:00:00Z", "reply", "See you!")
+    assert rows("SELECT value FROM settings WHERE name = 'bot_notice'") == [
+        ("2026-03-02T11:00:00.000000Z",)
+    ]
+
+
+def test_an_opener_and_another_host_do_not_give_the_bot_notice() -> None:
+    _opener(MORNING)
+    _bot(LATER, "reply", "What is new?", host="claude_code")
+
+    assert not _notice_is_stored()
+    state = _bot(LATER, "start", host="claude_code")
+    assert state is not None
+    assert "Bot notice" not in state
+
+
+def test_two_hosts_use_one_pattern() -> None:
+    lamp = "I bought new lamp."
+    take(MORNING, "message", PHONE, host="codex")
+    remember(MORNING, messages=[PHONE], mistakes=[mistake()])
+    _bot(LATER, "message", lamp)
+    remember(LATER, messages=[lamp], mistakes=[mistake("new lamp")])
+
+    assert rows("SELECT key FROM items") == [("article-first-mention",)]
+    assert rows("SELECT count(*) FROM uses JOIN items ON items.id = uses.item_id") == [(2,)]
+
+
+def test_a_mistake_of_another_chat_makes_the_bot_state_old() -> None:
+    _bot("2026-03-01T10:00:00Z", "start")
+    take("2026-03-01T11:00:00Z", "message", PHONE)
+    remember("2026-03-01T11:01:00Z", messages=[PHONE], mistakes=[mistake()])
+
+    first = _bot(MORNING, "message", "Hello")
+    second = _bot(LATER, "message", "I am back")
+
+    assert first is not None
+    assert PHONE in first
+    assert "article-first-mention" in first
+    assert second is None
+    assert rows("SELECT state_at, state_day FROM chats WHERE host = 'orca'") == [
+        ("2026-03-02T10:00:00.000000Z", "2026-03-02")
+    ]

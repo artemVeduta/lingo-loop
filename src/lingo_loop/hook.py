@@ -7,6 +7,7 @@ from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import (
     CANNOT_KEEP,
     CANNOT_READ,
+    NOT_OWNER,
     Clock,
     MemoryUnavailable,
     open_memory,
@@ -33,6 +34,10 @@ def run_hook(
         found = _READERS[host](event, raw)
         if found is None:
             return failure_line(event)
+        if found.kind == "nobody":
+            return ""
+        if found.kind == "stranger":
+            return NOT_OWNER
         with open_memory(folder, clock) as memory:
             return memory.take_event(found) or ""
     except Exception as error:

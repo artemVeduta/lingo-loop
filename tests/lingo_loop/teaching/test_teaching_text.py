@@ -61,7 +61,15 @@ def test_fixed_copy_with_a_missing_fact_stops(name: str) -> None:
 
 def test_the_teaching_text_has_each_sentence_for_the_chat() -> None:
     text = teaching.teaching_text()
-    assert [name for name, s in COPY.items() if name != "init_notice" and s not in text] == []
+    not_in_text = ("init_notice", "import_telegram")
+    assert [name for name, s in COPY.items() if name not in not_in_text and s not in text] == []
+
+
+def test_the_import_copy_names_telegram() -> None:
+    assert (
+        teaching.fixed_copy("import_telegram")
+        == "If I quote one of them here, it goes through Telegram too."
+    )
 
 
 @pytest.mark.parametrize(

@@ -38,13 +38,24 @@ def take(
     message_id: str | None = None,
     host: str = "claude_code",
     compacted: bool = False,
+    kind: str = "learner",
+    channel: str = "app",
 ) -> str | None:
     """Give one host event to the memory, with the text as the default message id."""
     if event == "message" and message_id is None:
         message_id = text
     with memory_at(moment) as memory:
         return memory.take_event(
-            HostEvent(event, host, chat, message_id, text, compacted)  # pyright: ignore[reportArgumentType]
+            HostEvent(
+                event,  # pyright: ignore[reportArgumentType]
+                host,
+                chat,
+                message_id,
+                text,
+                compacted,
+                kind=kind,  # pyright: ignore[reportArgumentType]
+                channel=channel,  # pyright: ignore[reportArgumentType]
+            )
         )
 
 

@@ -18,6 +18,7 @@ from lingo_loop.memory.numbers import (
     OFFER_MESSAGES,
     OLD_MISTAKES,
     OPEN_ITEMS,
+    OPENER_HOUR,
     SITUATIONS,
     STATE_CHARACTERS,
     STORIES,
@@ -25,13 +26,14 @@ from lingo_loop.memory.numbers import (
     UNCHECKED_CHARACTERS,
     UNCHECKED_MESSAGES,
 )
+from lingo_loop.memory.openers import unanswered
 from lingo_loop.memory.providers import provider_name
 from lingo_loop.memory.remember import HAS_SORTED_TWIN
 
 _FIRST_LINE = "LEARNER STATE. This replaces each older learner state in this chat."
 _ASK_LANGUAGE = "Ask one time for the native language."
 # The entries of the first parts never go when the text is too long.
-_KEPT_PARTS = 4
+_KEPT_PARTS = 5
 _SKILLS = ("reading", "listening", "writing", "speaking")
 _BANDS = ("A1", "A2", "B1", "B2", "C1", "C2")
 # A live message that the learner can still see.
@@ -44,6 +46,7 @@ class StateText:
 
     today: str
     last_exchange: tuple[str, ...] = ()
+    last_opener: tuple[str, ...] = ()
     not_checked: tuple[str, ...] = ()
     old_mistakes: tuple[str, ...] = ()
     bring_back: tuple[str, ...] = ()
@@ -60,6 +63,7 @@ def render(state: StateText) -> str:
     parts = [
         ("TODAY", [state.today]),
         ("LAST EXCHANGE", list(state.last_exchange)),
+        ("LAST OPENER", list(state.last_opener)),
         ("NOT CHECKED", list(state.not_checked)),
         ("OLD MISTAKES WITH NO PATTERN", list(state.old_mistakes)),
         ("BRING BACK", list(state.bring_back)),
@@ -91,6 +95,7 @@ def read_state(
     provider: str | None,
     compacted: bool = False,
     present: int | None = None,
+    channel: str = "app",
 ) -> StateText:
     """Read the state for a chat, without the message `present` that the model has already."""
     local = learner_time(db, now)
@@ -102,15 +107,17 @@ def read_state(
     settings: dict[str, str] = dict(db.execute("SELECT name, value FROM settings"))
     not_checked, old_mistakes = _unchecked(db, present)
     company = provider_name(provider, host)
+    way = f" Channel: {channel}." if host == "orca" else ""
     today = local.date()
     items = read_items(db)
     returning = bring_back(items, today)
     return StateText(
         today=(
             f"{local:%Y-%m-%d, %A, %H:%M}. {learner}"
-            f" Host: {HOST_LABELS[host]}. AI provider: {company}."
+            f" Host: {HOST_LABELS[host]}.{way} AI provider: {company}."
         ),
         last_exchange=_last_exchange(db, now, chat_id if compacted else None, present),
+        last_opener=_last_opener(db, now, present),
         not_checked=not_checked,
         old_mistakes=old_mistakes,
         bring_back=tuple(_returning(item) for item in returning),
@@ -118,19 +125,27 @@ def read_state(
         person=person_lines(db, settings),
         stories=stories(db)[:STORIES],
         situations=_situations(db),
-        permitted=_permitted(db, settings, today, company),
+        permitted=_permitted(db, settings, today, company, host, channel),
         learned=_learned(db, items, today),
     )
 
 
 def _permitted(
-    db: sqlite3.Connection, settings: dict[str, str], today: date, company: str
+    db: sqlite3.Connection,
+    settings: dict[str, str],
+    today: date,
+    company: str,
+    host: str,
+    channel: str,
 ) -> tuple[str, ...]:
-    """Give the line of each offer that the teacher can make now."""
+    """Give the line of the bot notice and of each offer that the teacher can make now."""
     lines: list[str] = []
+    if host == "orca" and "bot_notice" not in settings:
+        hour = settings.get("opener_hour", f"{OPENER_HOUR}:00")
+        lines.append(f"Bot notice, one time, also in the first reply. Opener hour: {hour}.")
     if "native_language" not in settings and "language_question" not in settings:
         lines.append(_ASK_LANGUAGE)
-    if "import_offer" not in settings and "import_counts" in settings:
+    if channel != "telegram" and "import_offer" not in settings and "import_counts" in settings:
         counts: dict[str, int] = json.loads(settings["import_counts"])["sources"]
         if sum(counts.values()) >= OFFER_MESSAGES:
             found = ", ".join(
@@ -226,6 +241,16 @@ def _last_exchange(
         found.append((said[0], f"Learner: {one_line(said[1])[:LAST_MESSAGE_CHARACTERS]}"))
     # The sort is stable, so texts of one moment keep their sequence.
     return tuple(entry for _, entry in sorted(found, key=lambda pair: pair[0]))
+
+
+def _last_opener(db: sqlite3.Connection, now: datetime, present: int | None) -> tuple[str, ...]:
+    """Give the newest opener that nobody answered before the message `present`."""
+    openers = unanswered(db, present)
+    if not openers:
+        return ()
+    sent_at, _, text = openers[-1]
+    moment = datetime.fromisoformat(sent_at).astimezone(learner_time(db, now).tzinfo)
+    return (f"{moment:%Y-%m-%d %H:%M}: {one_line(text)[-TEXT_CHARACTERS:]}",)
 
 
 def _unchecked(

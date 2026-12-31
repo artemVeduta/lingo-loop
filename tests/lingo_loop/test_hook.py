@@ -8,16 +8,20 @@ import time
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 
 import pytest
 
+from lingo_loop import hook as hook_module
 from lingo_loop.hook import run_hook
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import (
     CANNOT_KEEP,
     CANNOT_READ,
+    NOT_OWNER,
     FoundMessage,
     FoundSource,
+    HostEvent,
     open_memory,
     prepare_memory,
 )
@@ -78,6 +82,38 @@ def test_start_gives_the_state_and_reply_nothing(folder: LearnerFolder) -> None:
     assert "Host: " in hook(folder, "start", fixture("start"))
     assert hook(folder, "reply", fixture("reply")) == ""
     assert test_database.query(folder.memory, "SELECT count(*) FROM teacher_texts") == [(1,)]
+
+
+@pytest.mark.parametrize("made", [True, False])
+@pytest.mark.parametrize(
+    ("kind", "out"),
+    [
+        ("nobody", ""),
+        ("stranger", 'NOT THE OWNER. Say only: "This bot is private."'),
+    ],
+)
+def test_a_text_that_is_not_of_the_learner(
+    folder: LearnerFolder,
+    monkeypatch: pytest.MonkeyPatch,
+    kind: Literal["nobody", "stranger"],
+    out: str,
+    made: bool,
+) -> None:
+    def read(event: str, raw: str) -> HostEvent:
+        return HostEvent("message", "orca", "bot", "m1", raw, kind=kind)
+
+    monkeypatch.setitem(hook_module._READERS, "orca", read)  # pyright: ignore[reportPrivateUsage]
+    if made:
+        make(folder)
+
+    assert run_hook("message", "orca", folder, "Hello there", clock) == out
+
+    if made:
+        for table in ("chats", "messages"):
+            assert test_database.query(folder.memory, f"SELECT count(*) FROM {table}") == [(0,)]
+    else:
+        assert not folder.root.exists()
+    assert NOT_OWNER == 'NOT THE OWNER. Say only: "This bot is private."'
 
 
 def test_locked_memory(folder: LearnerFolder) -> None:
