@@ -29,6 +29,9 @@ _NAMED_SECRET = re.compile(
     r"(?:\s+is\b(?:\s*[:=])?|\s*[:=])\s*)([^\s,;]+)",
     re.IGNORECASE,
 )
+# These nouns are also ordinary words, so a sentence can go on with any word after "is".
+_ORDINARY_START = re.compile(r"(?:pin|token|secret)\s+is\s*", re.IGNORECASE)
+_ORDINARY_WORD = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")
 _TOKEN = re.compile(r"[A-Za-z0-9+_=-]+")
 _MARKS = re.compile(rf"{re.escape(REMOVED)}(?:\s*{re.escape(REMOVED)})+")
 _AROUND_A_WORD = "\"'()[]{}<>.!?:…«»“”‘’"
@@ -51,6 +54,9 @@ def _named(match: re.Match[str]) -> str:
     value = match[2]
     word = value.strip(_AROUND_A_WORD)
     if not word or word.lower() in _COMMON_WORDS or REMOVED in value:
+        return match[0]
+    # ponytail: a secret of letters only stays here; a word list of English would find it.
+    if _ORDINARY_START.fullmatch(match[1]) and _ORDINARY_WORD.fullmatch(word):
         return match[0]
     return match[1] + value.replace(word, REMOVED, 1)
 

@@ -131,7 +131,8 @@ def _delete(db: sqlite3.Connection, found: _Found) -> None:
 def _said(db: sqlite3.Connection, yes: str) -> bool:
     """Tell if the newest live message of the learner has these words."""
     newest = db.execute(
-        "SELECT text FROM messages WHERE origin = 'live' ORDER BY sent_at DESC, id DESC LIMIT 1"
+        "SELECT text FROM messages WHERE origin = 'live' AND state != 'unknown_form'"
+        " ORDER BY sent_at DESC, id DESC LIMIT 1"
     ).fetchone()
     if newest is None:
         return False

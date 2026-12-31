@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -56,3 +57,38 @@ def test_paste_marks() -> None:
 )
 def test_input_of_another_form_gives_nothing(event: str, raw: str) -> None:
     assert read_event(event, raw) is None
+
+
+def _message(prompt: str) -> HostEvent:
+    raw = json.dumps({"session_id": "chat-1", "prompt_id": "prompt-1", "prompt": prompt})
+    event = read_event("message", raw)
+    assert event is not None
+    return event
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "<task-notification>\n<status>completed</status>\n</task-notification>",
+        '<cross-session-message from="a">Hi</cross-session-message>',
+        '\n<channel source="x">Hi</channel>',
+    ],
+)
+def test_a_wrapper_of_the_host_is_an_unknown_form(prompt: str) -> None:
+    event = _message(prompt)
+    assert event.unknown_form
+    assert event.text == prompt
+
+
+@pytest.mark.parametrize(
+    "prompt",
+    [
+        "I like <b>this</b> word.",
+        "<b>Hello</b>",
+        "<task-notification> is a strange word",
+        "Look: <my-tag>a</my-tag>",
+        '<pasted_content id="1">a</pasted_content id="1">',
+    ],
+)
+def test_a_text_of_the_learner_is_a_known_form(prompt: str) -> None:
+    assert not _message(prompt).unknown_form

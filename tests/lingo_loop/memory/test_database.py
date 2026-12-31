@@ -83,7 +83,9 @@ def test_new_memory_is_private(folder: LearnerFolder) -> None:
     assert query(folder.memory, "PRAGMA journal_mode") == [("wal",)]
     assert query(folder.memory, "SELECT name, value FROM settings") == [("time_zone", "Asia/Tokyo")]
     with open_memory(folder, clock) as memory:
-        assert memory.health() == Health(messages=0, unknown_form=0, moved=False, cleanup_open=False)
+        assert memory.health() == Health(
+            messages=0, unknown_form=0, moved=False, cleanup_open=False
+        )
 
 
 def test_second_prepare_is_ready(folder: LearnerFolder) -> None:

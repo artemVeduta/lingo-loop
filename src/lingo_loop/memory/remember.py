@@ -122,7 +122,11 @@ class _Save:
         self.refused.append(f"- {line}")
 
     def newest_live(self) -> _Message | None:
-        return next((m for m in reversed(self.messages) if m.origin == "live"), None)
+        """Give the newest message that the learner typed in a chat."""
+        typed = (
+            m for m in reversed(self.messages) if m.origin == "live" and m.state != "unknown_form"
+        )
+        return next(typed, None)
 
     def owner(self) -> _Message | None:
         """Give the message that words and levels belong to."""

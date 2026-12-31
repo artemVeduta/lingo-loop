@@ -35,6 +35,7 @@ class HostEvent:
     message_id: str | None = None
     text: str = ""
     compacted: bool = False
+    unknown_form: bool = False
 
 
 def take_event(db: sqlite3.Connection, path: Path, now: datetime, event: HostEvent) -> str | None:
@@ -84,7 +85,7 @@ def first_state(text: str) -> str:
 def _save_message(db: sqlite3.Connection, now: datetime, event: HostEvent) -> tuple[int, int]:
     """Store the message one time, and give the ids of its chat and of its row."""
     text = clean_text(storable(event.text))
-    state = first_state(text)
+    state = "unknown_form" if event.unknown_form else first_state(text)
     with write(db):
         chat = chat_row(db, event.host, event.chat_id, now)
         # Not `OR IGNORE`, which also hides a message with no id.

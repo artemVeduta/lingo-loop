@@ -2,6 +2,7 @@
 
 ## 2026-12-31
 
+- **Update**: [Message](/glossary/message.md) says what an `unknown_form` message is.
 - **Update**: [Privacy](/privacy.md) and [Memory](/memory/index.md) say when a removed text can
   stay in the file, and [A new memory file](/decisions/new-memory-file.md) has the amendment
   about the mark for an open cleanup.

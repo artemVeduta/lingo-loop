@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
 import multiprocessing
 import sqlite3
 from contextlib import closing
 from multiprocessing.synchronize import Barrier
 from pathlib import Path
 
+from lingo_loop.hosts.claude_code.events import read_event
 from lingo_loop.learner_folder import LearnerFolder, current_folder
 from lingo_loop.memory import HostEvent, open_memory
 
@@ -174,3 +176,19 @@ def test_after_a_compaction_the_texts_of_this_chat_show() -> None:
     assert state is not None
     exchange = entries(state, "LAST EXCHANGE")
     assert exchange == ["Teacher, 2026-03-02 10:00: Write to the landlord."]
+
+
+def test_an_unknown_form_is_stored_and_counted() -> None:
+    prompt = "<task-notification>\n<status>completed</status>\n</task-notification>"
+    raw = json.dumps({"session_id": "1", "prompt_id": "a", "prompt": prompt})
+    event = read_event("message", raw)
+    assert event is not None
+
+    with memory_at(MORNING) as memory:
+        memory.take_event(event)
+        assert memory.health().unknown_form == 1
+
+    assert rows("SELECT state, text FROM messages") == [("unknown_form", prompt)]
+    state = take(LATER, "start", chat="2")
+    assert state is not None
+    assert "completed" not in state

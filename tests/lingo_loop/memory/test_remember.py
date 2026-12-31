@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from lingo_loop.learner_folder import LearnerFolder, current_folder
-from lingo_loop.memory import ErrorTag, RememberCall, open_memory
+from lingo_loop.memory import ErrorTag, HostEvent, RememberCall, open_memory
 
 from .conftest import entries, insert, memory_at, rows, take
 
@@ -784,3 +784,15 @@ def test_the_second_call_that_corrects_and_closes_a_fact() -> None:
     assert remember(NOON, **call) == "ok"
 
     assert rows("SELECT * FROM facts") == before
+
+
+def test_a_machine_message_owns_no_word() -> None:
+    take(MORNING, "message", PHONE)
+    with memory_at(LATER) as memory:
+        memory.take_event(
+            HostEvent("message", "claude_code", "1", "m", "<a-b>done</a-b>", unknown_form=True)
+        )
+
+    remember(NOON, words=[{"word": "bargain"}])
+
+    assert rows("SELECT message_id FROM items") == [(1,)]
