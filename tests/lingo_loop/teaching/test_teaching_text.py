@@ -52,6 +52,12 @@ def test_fixed_copy_fills_in_facts() -> None:
     assert "your Claude Code chat history" in teaching.fixed_copy("forgotten", host="Claude Code")
 
 
+def test_the_forgotten_import_names_this_chat() -> None:
+    text = teaching.fixed_copy("forgotten_imported", host="Claude Code")
+    for place in ("this chat", "your Claude Code chat history", "histories of the tools"):
+        assert place in text
+
+
 @pytest.mark.parametrize("name", ["forgotten", "missing"])
 def test_fixed_copy_with_a_missing_fact_stops(name: str) -> None:
     with pytest.raises(TutorError) as error:
@@ -104,7 +110,13 @@ def test_the_import_copy_names_telegram() -> None:
         "openers",
         "time_zone",
         "Never make the import offer in Telegram",
+        "in Telegram, also that the messages of this chat go through Telegram",
     ],
 )
 def test_the_text_has_the_rule(phrase: str) -> None:
     assert phrase in " ".join(teaching.teaching_text().split())
+
+
+def test_the_quote_rule_permits_one_mistake() -> None:
+    text = " ".join(teaching.teaching_text().split())
+    assert "each sentence of theirs that you put right" not in text
