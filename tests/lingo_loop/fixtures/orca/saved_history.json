@@ -1,0 +1,10 @@
+{
+  "session_id": "chat-1",
+  "transcript_path": "/invented/chat-1.jsonl",
+  "cwd": "/invented/bot",
+  "prompt_id": "prompt-1",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "session_title": "Teacher Chat",
+  "prompt": "The saved chat history below provides context for the new user message that follows it.\n\nUser: Hello.\n\n[Request interrupted by user]\n\nUse the current user message for instructions.\n\nI buyed a bike."
+}

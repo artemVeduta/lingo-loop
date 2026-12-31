@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from lingo_loop.hosts.claude_code import events as claude_code
+from lingo_loop.hosts.orca import events as orca
 from lingo_loop.learner_folder import LearnerFolder
 from lingo_loop.memory import (
     CANNOT_KEEP,
@@ -14,7 +15,7 @@ from lingo_loop.memory import (
     system_clock,
 )
 
-_READERS = {"claude_code": claude_code.read_event}
+_READERS = {"claude_code": claude_code.read_event, "orca": orca.read_event}
 
 
 def failure_line(event: str, error: Exception | None = None) -> str:

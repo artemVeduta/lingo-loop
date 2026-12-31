@@ -1,0 +1,10 @@
+{
+  "session_id": "chat-1",
+  "transcript_path": "/invented/chat-1.jsonl",
+  "cwd": "/invented/bot",
+  "prompt_id": "prompt-1",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "session_title": "Teacher Chat",
+  "prompt": "[Orca sent this automation run. No person sent a new message.]\n\n[lingo-loop: opener] Write your opener now, as your rules for writing first say."
+}

@@ -1,0 +1,10 @@
+{
+  "session_id": "chat-1",
+  "transcript_path": "/invented/chat-1.jsonl",
+  "cwd": "/invented/bot",
+  "prompt_id": "prompt-1",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "session_title": "Teacher Chat",
+  "prompt": "[Since your last message: 3 automation results arrived in this chat. You haven't seen them; the user saw them as notes.\n+1 earlier result\n- 08:00, News, finished: see [1]\n- 09:00, Weather, finished: Rain.]\n\nI buyed a bike."
+}

@@ -1,0 +1,10 @@
+{
+  "session_id": "chat-1",
+  "transcript_path": "/invented/chat-1.jsonl",
+  "cwd": "/invented/bot",
+  "prompt_id": "prompt-1",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "session_title": "Teacher Chat",
+  "prompt": "[Your SOUL.md was updated; this replaces your earlier standing instructions. They rank below the user's current request.]\n\n# Teacher\n\nYou teach English.\nBe kind.\n\n\nI buyed a bike."
+}

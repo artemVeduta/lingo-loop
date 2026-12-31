@@ -242,11 +242,13 @@ def test_text_is_utf8_in_each_locale(folder: LearnerFolder) -> None:
     assert "café" in result.stdout.decode("utf-8")
 
 
-def test_light_start(folder: LearnerFolder) -> None:
+@pytest.mark.parametrize("host", ["claude_code", "orca"])
+def test_light_start(folder: LearnerFolder, host: str) -> None:
     make(folder)
     result = command(
-        folder, "start", "--host", "claude_code", raw=fixture("start"), flags=("-X", "importtime")
+        folder, "start", "--host", host, raw=fixture("start"), flags=("-X", "importtime")
     )
+    assert b"LEARNER STATE." in result.stdout
     loaded = {line.rsplit("|", 1)[-1].strip() for line in result.stderr.decode().splitlines()}
     assert "lingo_loop.hook" in loaded
     assert not {name for name in loaded if name.split(".")[0] in {"mcp", "language_tutor"}}

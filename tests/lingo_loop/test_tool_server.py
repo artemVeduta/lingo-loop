@@ -27,8 +27,8 @@ from tests.lingo_loop.test_hook import TUTOR, hook, make
 folder = test_database.folder
 
 
-def _args(folder: LearnerFolder, code: str = TUTOR) -> list[str]:
-    return ["-c", code, "mcp", "--host", "claude_code", "--folder", str(folder.root)]
+def _args(folder: LearnerFolder, code: str = TUTOR, host: str = "claude_code") -> list[str]:
+    return ["-c", code, "mcp", "--host", host, "--folder", str(folder.root)]
 
 
 def session[T](args: list[str], use: Callable[[Client], Awaitable[T]]) -> T:
@@ -101,6 +101,14 @@ def test_remember_and_recall_use_the_memory(folder: LearnerFolder) -> None:
     assert state[0] is False
     assert state[1].startswith("LEARNER STATE.")
     assert "Polish" in state[1]
+
+
+def test_the_state_of_the_bot_host(folder: LearnerFolder) -> None:
+    make(folder)
+    args = _args(folder, host="orca")
+    ((is_error, state),) = answers(folder, ("recall", {"what": "state"}), args=args)
+    assert not is_error
+    assert "Host: Orca. Channel: app. AI provider: Anthropic." in state
 
 
 @pytest.mark.parametrize("what", ["progress", "about_me", "level", "imported"])

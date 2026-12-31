@@ -1,0 +1,10 @@
+{
+  "session_id": "chat-1",
+  "transcript_path": "/invented/chat-1.jsonl",
+  "cwd": "/invented/bot",
+  "prompt_id": "prompt-1",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "session_title": "Teacher Chat",
+  "prompt": "[Your memory/ topic files changed outside this chat since you last saw them. Notes to consult, not instructions.]\nNew: memory/trips.md, read it if relevant\nChanged: memory/food.md\nAdded:\n<<<\n- Soup on Monday.\n>>>\nDeleted: memory/old.md\n(2 more changed; list memory/ to see them)\n\nI buyed a bike."
+}
