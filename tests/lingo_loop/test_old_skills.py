@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -229,6 +230,22 @@ def test_a_closed_folder_counts_one_time(home: Path, monkeypatch: pytest.MonkeyP
 
     assert (found.remove, found.kept) == ([], [])
     assert [path.resolve() for path in found.hidden] == [folder]
+
+
+def test_a_drive_that_is_not_ready(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    drive, lstat = home / "drive", Path.lstat
+    monkeypatch.setenv("CODEX_HOME", str(drive))
+
+    def not_ready(self: Path) -> os.stat_result:
+        if self.is_relative_to(drive):
+            raise OSError("the device is not ready")
+        return lstat(self)
+
+    # A locked drive of Windows shows no part of its path, also not its root.
+    monkeypatch.setattr(Path, "lstat", not_ready)
+    monkeypatch.setattr(os.path, "lexists", lambda _: False)
+
+    assert find_old_files() == OldFiles([], [], [Path(home.anchor)])
 
 
 def test_a_second_run_removes_the_rest(home: Path) -> None:

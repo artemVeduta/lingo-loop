@@ -64,7 +64,8 @@ def _hidden_in(path: Path) -> Path | None:
     except (FileNotFoundError, NotADirectoryError):
         return None
     except OSError:
-        return next(folder for folder in path.parents if os.path.lexists(folder))
+        seen = (folder for folder in path.parents if os.path.lexists(folder))
+        return next(seen, path.parents[-1])
     return None
 
 
