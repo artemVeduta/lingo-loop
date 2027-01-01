@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
 from lingo_loop.memory import ForgetCall, RecallCall, numbers
 
 from .conftest import (
+    OLD,
     STAMP,
     add_fact,
     add_item,
@@ -259,7 +262,9 @@ def test_the_next_batch() -> None:
 
     assert lines[0] == "batch 2:"
     # The import takes the newest messages first, so batch 2 has the oldest ones.
-    assert lines[1:] == [f"- 2026-01-05: {text}" for text in reversed(texts[:50])]
+    days = [(OLD + timedelta(days=number)).date() for number in range(50)]
+    shown = [f"- {day}: {text}" for day, text in zip(days, texts[:50], strict=True)]
+    assert lines[1:] == shown[::-1]
 
 
 def test_no_imported_message() -> None:

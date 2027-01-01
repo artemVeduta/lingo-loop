@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -96,7 +97,10 @@ def test_the_saved_input_of_telegram(
     folder: LearnerFolder, host: str, name: str, channel: str
 ) -> None:
     make(folder)
-    found = tuple(FoundMessage(f"I has the dog number {n} at home", NOW) for n in range(640))
+    found = tuple(
+        FoundMessage(f"I has the dog number {n} at home", NOW - timedelta(days=n))
+        for n in range(640)
+    )
     with open_memory(folder, clock) as memory:
         memory.store_counts([FoundSource("claude_code", found)])
     raw = (FIXTURES.parent / host / f"{name}.json").read_text(encoding="utf-8")

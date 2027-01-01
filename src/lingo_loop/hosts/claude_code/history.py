@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 from collections.abc import Iterator
+from datetime import date, timedelta
 from itertools import chain
 from pathlib import Path
 from typing import cast
@@ -22,7 +24,7 @@ from lingo_loop.memory import REMOVED, FoundMessage
 
 # The marks that stand for a paste or an image in a typed text.
 _MARK = re.compile(
-    r"\[(?:Pasted text|Image|\.\.\.Truncated text) #\d+(?: \+\d+ lines)?(?:\.\.\.)?\]"
+    r"\[(?:Pasted text|Image|\.\.\.Truncated text) #\d+(?: \+\d+ lines?)?(?:\.\.\.)?\]"
 )
 # Each transcript record that `_transcript` accepts has one of these.
 _MARKS = (b'"user"', b'"queued_command"')
@@ -75,6 +77,15 @@ def _transcript(record: dict[str, object]) -> str | None:
             return None
 
 
+def _with_any_paste(text: str) -> re.Pattern[str]:
+    """Give the pattern of a marked text, where each mark stands for any text."""
+    first, *middle, last = map(re.escape, text.split(REMOVED))
+    # An atomic group does not go back, so the time stays linear.
+    return re.compile(
+        "".join([first, *(f"(?>.*?{part})" for part in middle), ".*", last]), re.DOTALL
+    )
+
+
 def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     """Give each typed message of the terminal history and of the transcripts with its folder."""
     root = source_folder("CLAUDE_CONFIG_DIR")
@@ -85,6 +96,8 @@ def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
     def skips(path: Path, line: bytes) -> bool:
         return path != history and not any(mark in line for mark in _MARKS)
 
+    # The marked texts of the terminal history by day, which come before all transcripts.
+    marked: defaultdict[date, list[re.Pattern[str]]] = defaultdict(list)
     for path, record in json_lines(files, skips):
         if path == history:
             text, folder = record.get("display"), record.get("project")
@@ -95,5 +108,13 @@ def read_history() -> Iterator[tuple[str | None, FoundMessage]]:
         if not isinstance(text, str) or sent_at is None:
             continue
         text = _MARK.sub(REMOVED, PASTE.sub(REMOVED, text)).strip()
+        if path == history:
+            if REMOVED in text:
+                marked[sent_at.date()].append(_with_any_paste(text))
+        elif record.get("entrypoint") == "cli":
+            # A message that waited is later in the transcript, and the history has each terminal message.
+            days = (sent_at.date(), sent_at.date() - timedelta(days=1))
+            if any(pattern.fullmatch(text) for day in days for pattern in marked[day]):
+                continue
         if text and not WRAPPER.match(text):
             yield folder if isinstance(folder, str) else None, FoundMessage(text, sent_at)

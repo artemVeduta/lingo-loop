@@ -8,7 +8,7 @@ import sys
 import time
 from collections.abc import Generator
 from contextlib import closing, contextmanager, nullcontext
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -397,7 +397,10 @@ def test_the_offer_names_the_provider(
     for name, value in environment.items():
         monkeypatch.setenv(name, value)
     make(folder)
-    found = tuple(FoundMessage(f"I has the dog number {n} at home", NOW) for n in range(640))
+    found = tuple(
+        FoundMessage(f"I has the dog number {n} at home", NOW - timedelta(days=n))
+        for n in range(640)
+    )
     with open_memory(folder, clock) as memory:
         memory.store_counts([FoundSource("claude_code", found)])
 

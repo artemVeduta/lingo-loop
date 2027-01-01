@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -21,6 +22,7 @@ from lingo_loop.memory.database import (
     time_text,
     write,
 )
+from lingo_loop.memory.drafts import without_drafts
 from lingo_loop.memory.events import chat_row, first_state, mark_changed, said
 from lingo_loop.memory.names import HOST_LABELS, one_line
 from lingo_loop.memory.numbers import (
@@ -31,9 +33,11 @@ from lingo_loop.memory.numbers import (
     IMPORT_MESSAGES,
 )
 from lingo_loop.memory.providers import provider_name
-from lingo_loop.memory.text_filter import clean_text, fingerprint
+from lingo_loop.memory.text_filter import REMOVED, clean_text, fingerprint
 
 _CHAT = "import"
+_LETTER = re.compile(r"[^\W\d_]")
+_LATIN_LETTER = re.compile("[A-Za-zªºÀ-ÖØ-öø-ɏḀ-ỿ]")
 _NO_YES = "Nothing is imported. The newest message of the learner does not have these words of yes."
 
 
@@ -68,8 +72,29 @@ class _Usable:
         return hashlib.sha256(f"{self.source}\0{self.text}".encode()).hexdigest()
 
 
+def _mostly_latin(text: str) -> bool:
+    typed = text.replace(REMOVED, "")
+    return 2 * len(_LATIN_LETTER.findall(typed)) >= len(_LETTER.findall(typed))
+
+
+def _newest_texts(source: FoundSource) -> dict[str, datetime]:
+    """Give each different text of a source that can be English of the learner, with its newest time."""
+    newest: dict[str, datetime] = {}
+    for message in source.messages:
+        text = clean_text(storable(message.text))
+        if (
+            fingerprint(text) is None
+            or len(text) > IMPORT_CHARACTERS
+            or first_state(text) != "unchecked"
+            or not _mostly_latin(text)
+        ):
+            continue
+        newest[text] = max(message.sent_at, newest.get(text, message.sent_at))
+    return newest
+
+
 def _usable(db: sqlite3.Connection, path: Path, found: Sequence[FoundSource]) -> list[_Usable]:
-    """Give each different usable text of each source one time, with its newest time."""
+    """Give the newest version of each usable text of each source one time."""
     with reading(path):
         forgotten = {
             mark
@@ -77,21 +102,13 @@ def _usable(db: sqlite3.Connection, path: Path, found: Sequence[FoundSource]) ->
                 "SELECT fingerprint FROM messages WHERE fingerprint IS NOT NULL"
             )
         }
-    newest: dict[tuple[str, str], datetime] = {}
-    for source in found:
-        for message in source.messages:
-            text = clean_text(storable(message.text))
-            mark = fingerprint(text)
-            if (
-                mark is None
-                or mark in forgotten
-                or len(text) > IMPORT_CHARACTERS
-                or first_state(text) != "unchecked"
-            ):
-                continue
-            entry = (source.name, text)
-            newest[entry] = max(message.sent_at, newest.get(entry, message.sent_at))
-    return [_Usable(source, text, sent_at) for (source, text), sent_at in newest.items()]
+    # The check for a forgotten text is last, so that its older version does not take its place.
+    return [
+        _Usable(source.name, text, sent_at)
+        for source in found
+        for text, sent_at in without_drafts(_newest_texts(source)).items()
+        if fingerprint(text) not in forgotten
+    ]
 
 
 def _store_setting(db: sqlite3.Connection, now: datetime, name: str, value: object) -> None:

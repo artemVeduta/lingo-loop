@@ -13,7 +13,7 @@ release section.
 
 ### Added
 - **One teacher in Claude Code:** `tutor init` makes the folder `~/lingo-loop` with your teacher. `tutor doctor` names each fault with one action. `tutor move` copies the history of version 0.1 one time.
-- **Import and level:** after your yes, the teacher imports messages that you typed to Claude Code, Codex and OpenCode. It offers a level test and tells your level. A forgotten message does not come back with an import.
+- **Import and level:** after your yes, the teacher imports messages that you typed to Claude Code, Codex and OpenCode. It offers a level test and tells your level. A forgotten message does not come back with an import. An import leaves out prompts that Orca typed, older versions of a message, pastes that the terminal marked, and text that is mostly not in Latin letters.
 - **Old mistakes and words come back:** the teacher brings back a mistake or a saved word on a later day and sees when you learned it. It also tells you your progress and what it knows about you.
 - **Codex, Hermes and OpenClaw:** `tutor init` sets up the same teacher with the same memory in these apps, and the import also reads Hermes and OpenClaw.
 - **Orca bot:** `tutor bot install` makes an Orca bot the same teacher, which can write to you first. A chat in Telegram works, but a first message from the bot there is not tested yet.

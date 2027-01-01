@@ -72,9 +72,9 @@ def test_the_wrapper_of_a_paste_and_the_marks(root: Path) -> None:
 
 
 def test_two_places_are_one_source(root: Path) -> None:
-    a = "I am agree with the plan of A."
-    b = "I am agree with the plan of B."
-    c = "I am agree with the plan of C."
+    a = "I am agree with the plan of Anna."
+    b = "Yesterday we was late for the meeting."
+    c = "Can you explain me how this test works?"
     claude_history(
         root,
         a,
@@ -93,11 +93,55 @@ def test_two_places_are_one_source(root: Path) -> None:
     assert sorted(
         str(t) for (t,) in rows("SELECT text FROM messages WHERE origin = 'imported'")
     ) == [
-        a,
-        b,
         c,
+        a,
         "Please look at this [removed] before Friday.",
+        b,
     ]
+
+
+@pytest.mark.parametrize(
+    ("display", "typed_text"),
+    [
+        (
+            "Please look at this [Pasted text #1 +2 lines] before Friday.",
+            "Please look at this {} before Friday.",
+        ),
+        ("Fix it: [Pasted text #1 +2 lines]", "Fix it: {}"),
+        ("[Pasted text #1]", "{}"),
+        (
+            "[Pasted text #1 +2 lines] and [Pasted text #2 +2 lines] has a error",
+            "{} and {} has a error",
+        ),
+        ("My long text [...Truncated text #1 +2 lines...] ends here", "My long text {} ends here"),
+    ],
+)
+def test_a_paste_that_the_terminal_marked_is_not_read(
+    root: Path, display: str, typed_text: str
+) -> None:
+    paste = "One line of a report.\nAnother line of it.\nThe last line of it."
+    # The transcript has the message a moment later than the terminal history.
+    claude_history(root, display, "I has a other question about it.")
+    claude_transcript(
+        root,
+        typed(typed_text.replace("{}", paste), timestamp="2026-03-01T09:00:02.000Z"),
+        typed("The app has a own message.", entrypoint="orca", origin=None, promptSource="sdk"),
+    )
+
+    found = texts()
+
+    assert not [text for text in found if "report" in text]
+    assert len(found) == 3
+    assert "The app has a own message." in found
+
+
+def test_a_message_that_does_not_fit_the_paste_mark_is_read(root: Path) -> None:
+    claude_history(root, "Please look at this [Pasted text #1 +2 lines] before Friday.")
+    other = "Please look at this report before Monday."
+    late = "Please look at this report before Friday."
+    claude_transcript(root, typed(other), typed(late, timestamp="2026-03-09T09:00:00.000Z"))
+
+    assert texts()[1:] == [other, late]
 
 
 def test_a_record_with_no_time_is_skipped(root: Path) -> None:

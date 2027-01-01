@@ -8,6 +8,7 @@ import subprocess
 import sys
 from collections.abc import Awaitable, Callable
 from contextlib import closing
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -108,7 +109,10 @@ def test_remember_and_recall_use_the_memory(folder: LearnerFolder) -> None:
 def _with_counts(folder: LearnerFolder) -> None:
     """Make a memory that counted enough messages for the import offer."""
     make(folder)
-    found = tuple(FoundMessage(f"I has the dog number {n} at home", clock()) for n in range(50))
+    found = tuple(
+        FoundMessage(f"I has the dog number {n} at home", clock() - timedelta(days=n))
+        for n in range(50)
+    )
     with open_memory(folder, clock) as memory:
         memory.store_counts([FoundSource("codex", found)])
 
@@ -209,7 +213,7 @@ def test_count_and_import(folder: LearnerFolder) -> None:
     assert not is_error
     assert "stored: 2" in imported.splitlines()
     assert f"- 2026-03-01: {OLD_TEXT}" in imported
-    assert "- 2026-03-01: She have two cats at home." in imported
+    assert "- 2026-02-28: She have two cats at home." in imported
     assert "Codex" not in imported
 
 

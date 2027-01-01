@@ -11,6 +11,7 @@ from pathlib import Path
 WORK = "/invented/work"
 STAMP = "2026-03-01T09:00:00.000Z"
 MILLISECONDS = 1_772_355_600_000
+_DAY = 86_400_000
 
 Record = dict[str, object]
 
@@ -35,11 +36,16 @@ def json_file(path: Path, records: Sequence[object]) -> Path:
 
 
 def claude_history(root: Path, *display: str | Record) -> None:
-    """Write `history.jsonl`, where a record changes or adds fields."""
-    base: Record = {"timestamp": MILLISECONDS, "project": WORK, "pastedContents": {}}
+    """Write `history.jsonl` with each record one day before the last, where a record changes fields."""
+    base: Record = {"project": WORK, "pastedContents": {}}
     json_file(
         root / "history.jsonl",
-        [base | ({"display": d} if isinstance(d, str) else d) for d in display],
+        [
+            base
+            | {"timestamp": MILLISECONDS - number * _DAY}
+            | ({"display": d} if isinstance(d, str) else d)
+            for number, d in enumerate(display)
+        ],
     )
 
 

@@ -63,11 +63,16 @@ memory or to the model. An import takes your newest typed messages, up to a limi
 apps that you permit. It puts each through the same filter. It leaves out:
 
 - the replies of the AI, and the output of its tools;
-- commands, and messages that a program wrote and marked;
+- commands, and messages that a program wrote and marked, such as a prompt that Orca or a
+  coordinator typed into a terminal;
+- the older versions of a message that you changed and sent again in less than
+  24 hours;
+- the pasted text of a terminal message, when Claude Code marked the paste in its history;
 - runs with no person, and the work of subagents;
 - group chats of Hermes and OpenClaw;
 - messages from temporary folders, from the learner folder and from the folder of Orca bots;
-- messages that are very short or very long, or have no English of yours;
+- messages that are very short or very long, have no English of yours, or are mostly
+  in letters that are not Latin;
 - messages that are there already, and messages that you made the teacher forget.
 
 The rules are in `src/lingo_loop/message_sources.py` and in the `history.py` file of each app

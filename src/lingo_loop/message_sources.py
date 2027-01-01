@@ -35,7 +35,10 @@ _NOT_PROSE = (
     "<orca_context",
     "[Since your last message:",
     "Your last turn ended without a written answer.",
+    "Please carry out this task from my Orca coordinator",
+    "Continue work from the prior Orca session",
 )
+_ORCHESTRATION = re.compile(r"You have \d+ orchestration messages?(?: \([^)]*\))?\. Run ")
 # A command has one slash, and a path that starts a sentence has more.
 _COMMAND = re.compile(r"/(?:/|[^\s/]*(?:\s|$))")
 _AUTOMATION = "[Orca sent this automation run."
@@ -43,7 +46,8 @@ _AUTOMATION = "[Orca sent this automation run."
 
 def _keeps(folder: str | None, text: str, dropped: Sequence[Path]) -> bool:
     start = text.lstrip()
-    if start.startswith(_NOT_PROSE) or _COMMAND.match(start) or _AUTOMATION in text:
+    command = _COMMAND.match(start) or _ORCHESTRATION.match(start)
+    if start.startswith(_NOT_PROSE) or command or _AUTOMATION in text:
         return False
     if folder is None:
         return True

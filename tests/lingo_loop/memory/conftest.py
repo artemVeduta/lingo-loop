@@ -197,11 +197,11 @@ def said(day: str, text: str | None = None, origin: str = "live") -> int:
 
 
 def source(name: str, *texts: str, after: timedelta = timedelta()) -> FoundSource:
-    """Make a source with one minute between the messages and the last text as the newest."""
+    """Make a source with one day between the messages and the last text as the newest."""
     return FoundSource(
         name,
         tuple(
-            FoundMessage(text, OLD + after + timedelta(minutes=n)) for n, text in enumerate(texts)
+            FoundMessage(text, OLD + after + timedelta(days=n)) for n, text in enumerate(texts)
         ),
     )
 

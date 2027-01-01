@@ -52,7 +52,7 @@ def test_only_typed_records_count(root: Path) -> None:
 
 def test_both_formats_and_the_archive(root: Path) -> None:
     same = "I am agree with the same plan."
-    old = "I am agree with the old plan."
+    old = "Yesterday we was late for the meeting."
     codex_session(root, codex_meta(source="vscode"), codex_item(same), codex_message(same))
     codex_session(
         root,

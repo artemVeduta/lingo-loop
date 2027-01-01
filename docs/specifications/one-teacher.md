@@ -85,7 +85,14 @@ has an id, a path or a traceback. `recall` gives the learner state, the progress
 level of each skill, what the memory knows about the learner, or the next batch of imported
 messages. The host argument of the server selects the reader that gives the AI provider, and
 `memory/providers.py` names its company. `import_messages` counts or imports the typed messages that
-`message_sources.py` finds, and `tutor init` stores the count of each source. The learner state
+`message_sources.py` finds, and `tutor init` stores the count of each source. The count and the
+import use the same rules: `message_sources.py` leaves out the prompts of programs,
+`memory/imports.py` leaves out a text with mostly letters that are not Latin, and
+`memory/drafts.py` keeps only the newest version of a message that was edited and sent again. A
+version is in the same source, less than 24 hours and only a few messages later, and has the
+same start or almost the same text. A forgotten newest version also keeps its older versions out.
+When the terminal history of Claude Code marks a paste, its reader leaves out the version of the
+transcript, which has the full paste. The learner state
 names the AI provider and permits each offer only when `memory/state_text.py` finds its facts. The
 tool server does not know its chat, so in a bot, in Hermes and in OpenClaw the learner state of
 `recall` names no channel and permits no import offer.

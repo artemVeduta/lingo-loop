@@ -69,6 +69,11 @@ def test_folders_that_are_dropped(invented_home: Path, folder: str, kept: int) -
         "[Since your last message: 2 automation results are here]",
         "Your last turn ended without a written answer. Answer now.",
         "Report now.\n\n[Orca sent this automation run. No person sent a new message.]",
+        "You have 1 orchestration message. Run `orca orchestration check` now.",
+        "You have 3 orchestration messages. Run `orca orchestration check` now.",
+        "You have 1 orchestration message (msg_invented1). Run `orca orchestration check` now.",
+        "Please carry out this task from my Orca coordinator: write the tests.",
+        "Continue work from the prior Orca session and read its notes first.",
         "/review the code of this pull request now",
         "!ls all the files of this folder now",
         "/clear",
@@ -83,8 +88,15 @@ def test_agent_notes_are_dropped(invented_home: Path, text: str) -> None:
     assert [message.text for message in found.messages] == [SIX]
 
 
-def test_a_sentence_that_starts_with_a_path_is_kept(invented_home: Path) -> None:
-    text = "/invented/work/list.py have a error in second line."
+@pytest.mark.parametrize(
+    "text",
+    [
+        "/invented/work/list.py have a error in second line.",
+        "You have 1 orchestration message, but I not see it.",
+        "Why the coordinator send me a orchestration message?",
+    ],
+)
+def test_a_sentence_of_the_person_is_kept(invented_home: Path, text: str) -> None:
     claude_transcript(invented_home / ".claude", typed(text))
 
     (found,) = find_messages(current_folder(), ["claude_code"])
