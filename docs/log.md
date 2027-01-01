@@ -2,7 +2,10 @@
 
 ## 2027-01-01
 
-- **Update**: [State text](/glossary/state-text.md) says that the bot always knows its opener hour.
+- **Update**: [State text](/glossary/state-text.md) says that the bot always knows its opener hour,
+  and that it must not use the list of other chats of Orca.
+- **Update**: [Privacy](/privacy.md) says that Orca can show the last reply of one chat of the bot in
+  another chat.
 - **Update**: [Set up the teacher in an Orca bot](/install/bot.md) says why topics must be off in
   Telegram, and what is tested there.
 

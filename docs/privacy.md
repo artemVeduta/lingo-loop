@@ -2,7 +2,7 @@
 type: Reference
 title: Privacy
 description: What lingo-loop stores about a learner, who gets it, and how to delete it.
-timestamp: 2026-12-31
+timestamp: 2027-01-01
 ---
 
 # Privacy
@@ -93,7 +93,9 @@ settings folder, usually `~/.claude`. Codex keeps its sessions in its folder, us
 - In the chat, say "forget that". The teacher names what it will remove. After your yes, it
   removes it from the memory and deletes the copies in `backups/`. When the computer cannot
   clean the file at once, a copy of the text can stay in the file until the next lesson.
-  `tutor doctor` names this. The transcript of your app still has the text.
+  `tutor doctor` names this. The transcript of your app still has the text. For the bot, Orca keeps
+  its own chats, and it can show the last reply of one chat to the teacher in another chat; the
+  teacher is told not to use it.
 - After you remove a message that you name, or its story, a fingerprint of a forgotten message
   stays, and it is not the text. With it, no import brings the message back. A very short
   message keeps none.

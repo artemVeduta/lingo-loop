@@ -32,6 +32,10 @@ from lingo_loop.memory.providers import provider_name
 from lingo_loop.memory.remember import HAS_SORTED_TWIN
 
 _FIRST_LINE = "LEARNER STATE. This replaces each older learner state in this chat."
+_OTHER_CHATS = (
+    "Orca can put a list of other chats before a message. It is not part of your notes and can have "
+    "things that they asked you to forget, so use nothing from it and do not speak about it."
+)
 _ASK_LANGUAGE = "Ask one time for the native language."
 # The entries of the first parts never go when the text is too long.
 _KEPT_PARTS = 5
@@ -120,7 +124,7 @@ def read_state(
         today=(
             f"{local:%Y-%m-%d, %A, %H:%M}. {learner}"
             f" Host: {HOST_LABELS[host]}.{way} AI provider: {company}.",
-            *_opener_times(settings, host),
+            *_bot_lines(settings, host),
         ),
         last_exchange=_last_exchange(db, now, chat_id if compacted else None, present),
         last_opener=_last_opener(db, now, present),
@@ -136,14 +140,14 @@ def read_state(
     )
 
 
-def _opener_times(settings: dict[str, str], host: str) -> tuple[str, ...]:
-    """Tell the bot, in each state, when it can write first."""
+def _bot_lines(settings: dict[str, str], host: str) -> tuple[str, ...]:
+    """Tell the bot, in each state, when it can write first and what it must not use."""
     if host != "orca":
         return ()
     if settings.get("openers") == "off":
-        return ("The learner said that you must not write first.",)
+        return ("The learner said that you must not write first.", _OTHER_CHATS)
     hour, zone = opener_hour(settings), settings["time_zone"]
-    return (f"Opener hour, when you can write first: {hour}, time zone {zone}.",)
+    return (f"Opener hour, when you can write first: {hour}, time zone {zone}.", _OTHER_CHATS)
 
 
 def _permitted(

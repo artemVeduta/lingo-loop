@@ -224,6 +224,10 @@ def test_the_channel_of_the_bot() -> None:
 
 
 HOUR = "Opener hour, when you can write first: {}, time zone Europe/Lisbon."
+OTHER_CHATS = (
+    "Orca can put a list of other chats before a message. It is not part of your notes and can have "
+    "things that they asked you to forget, so use nothing from it and do not speak about it."
+)
 
 
 @pytest.mark.parametrize("notice", [False, True])
@@ -238,7 +242,9 @@ HOUR = "Opener hour, when you can write first: {}, time zone Europe/Lisbon."
         ),
     ],
 )
-def test_the_bot_always_knows_its_hour(notice: bool, settings: dict[str, str], line: str) -> None:
+def test_the_bot_always_has_its_own_lines(
+    notice: bool, settings: dict[str, str], line: str
+) -> None:
     for name, value in settings.items():
         add_setting(name, value)
     if notice:
@@ -247,11 +253,11 @@ def test_the_bot_always_knows_its_hour(notice: bool, settings: dict[str, str], l
     state = take(LATER, "message", "Hello", chat="bot", host="orca")
 
     assert state is not None
-    assert entries(state, "TODAY")[1:] == [line]
+    assert entries(state, "TODAY")[1:] == [line, OTHER_CHATS]
 
 
 @pytest.mark.parametrize("host", ["claude_code", "codex", "hermes", "openclaw"])
-def test_another_app_has_no_opener_line(host: str) -> None:
+def test_another_app_has_no_line_of_the_bot(host: str) -> None:
     state = take(LATER, "message", "Hello", chat="1", host=host)
 
     assert state is not None
