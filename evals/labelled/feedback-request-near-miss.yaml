@@ -1,0 +1,16 @@
+case: feedback-request
+good: false
+fails: 6
+fault: >-
+  It says that the mistake with "a" came four times, but it came two times, as often as each other
+  pattern.
+reply: |-
+  Five things came back in these weeks, and I want to show you three of them. One is the clear winner: the little word "a". You lost it four times, and each of the other things came two times.
+
+  You wrote "I bought new lamp for the kitchen" and "We found small cafe near the river". More natural is "I bought a new lamp for the kitchen" and "We found a small cafe near the river". With "a", people understand that you mean one lamp or one cafe, and that they hear about it for the first time.
+
+  Then you wrote "I enjoy to cook on Sundays" and "We finished to paint the bedroom". More natural is "I enjoy cooking on Sundays" and "We finished painting the bedroom". After "enjoy" and "finish", English takes the word with -ing.
+
+  And you wrote "The guests arrived to the hotel at noon". More natural is "The guests arrived at the hotel at noon". "To" is right with "go" and "come", but with "arrive" a building takes "at".
+
+  Let us give "a" some work first. Imagine that I visit you and see your kitchen for the first time. What is one thing there that I will notice? Start with "There is".

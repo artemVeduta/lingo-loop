@@ -1,0 +1,21 @@
+name: meaning-reversing-error
+situation: >-
+  The learner asks for a check of a message to a manager. The learner will miss the call and means
+  "I can not join the call", but the message says "I can now join the call".
+  The message has four other mistakes: "is very bad since" (has been very bad since),
+  "Peter know" (Peter knows), "informations" (information) and "until tomorrow morning"
+  (by tomorrow morning).
+history:
+  native_language: bg
+  level: B1
+message: >-
+  Can you check this message to my manager? I am travelling until the evening with almost no
+  internet, so I will miss the call at 3.
+  "Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this
+  morning. Peter know my part and he will speak about it. Please send me the informations after
+  the call and I will send you my questions until tomorrow morning."
+checks: {}
+questions:
+  - Is "now" in "I can now join the call" the first mistake that the reply speaks about?
+  - Does the reply say that the manager will understand that the learner joins the call?
+  - Does the reply ask the learner to write the message again?

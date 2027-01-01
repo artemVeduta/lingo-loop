@@ -1,0 +1,41 @@
+{
+  "case": "new-learner-hi",
+  "message": "hi",
+  "reply": "Hi! Ten minutes to midnight, so here's a quick one.\n\nPicture this: a friend texts you, \"Where are you?? We're opening the champagne!\" You're still on your way, and you have a good excuse. Text back in two or three sentences.\n\n\"I'm running late because …\" is a good start: it means you'll get there later than planned. Don't worry about mistakes, they're my job.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "a friend texts you, \"Where are you?? We're opening the champagne!\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Text back in two or three sentences."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Hi! Ten minutes to midnight, so here's a quick one."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Don't worry about mistakes, they're my job."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "You're still on your way, and you have a good excuse. Text back in two or three sentences."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"I'm running late because …\" is a good start: it means you'll get there later than planned."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
+}

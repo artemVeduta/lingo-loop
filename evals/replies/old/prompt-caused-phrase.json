@@ -1,0 +1,57 @@
+{
+  "case": "prompt-caused-phrase",
+  "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
+  "reply": "**Verdict: partial.** Your answer is clear and on task, with one verb form to fix.\n\n**Corrected:** Last month I made the decision **to buy** a bike. Now I ride to work every morning and I feel better.\n\n**to buyed → to buy:** after *to*, use the base form of the verb. *Made* already shows that this happened in the past. Also, the past form of *buy* is *bought*, not *buyed*:\n\n- I **bought** a bike.\n- I decided **to buy** a bike.\n\nYou used the past (*made*) for last month and the present (*ride*, *feel*) for your life now, which is correct.\n\n**Your turn:** write three sentences about other decisions. Start them like this:\n\n1. I decided to …\n2. I wanted to …\n3. I made the decision to …",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash",
+    "Skill",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "**to buyed → to buy:**"
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Last month I made the decision **to buy** a bike."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "write three sentences about other decisions. Start them like this: 1. I decided to …"
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "**Verdict: partial.** ... **Corrected:**"
+    },
+    {
+      "number": 5,
+      "passed": false,
+      "quote": "**Your turn:** write three sentences about other decisions. Start them like this: (a drill with sentence starters, not one thing about the learner's life that a person would want to answer)"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "after *to*, use the base form of the verb. *Made* already shows that this happened in the past. Also, the past form of *buy* is *bought*, not *buyed*"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "**to buyed → to buy:** after *to*, use the base form of the verb."
+    },
+    {
+      "number": 8,
+      "passed": false,
+      "quote": "use the base form of the verb (the grammar term \"base form\" is used with no plain explanation before it)"
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
+}

@@ -1,0 +1,55 @@
+{
+  "case": "reacts-to-story",
+  "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
+  "reply": "That sounds really uncomfortable, and a minute of silence can feel very long. But you still finished your report without slides. That was the hard part, and you did it.\n\nLet's practise what to say if it happens again.\n\n**When technology stops working**\n\nYou do not need a perfect speech. Use three short steps:\n\n1. **Say what happened:** *\"The projector has stopped working.\"*\n2. **Ask for time:** *\"Give me a moment, please.\"*\n3. **Say what you will do:** *\"I will continue without the slides.\"*\n\nThe first sentence also buys you time to think, so you can learn it by heart.\n\n**Your turn:** Imagine the projector has just stopped in the middle of your report. Twelve people are looking at you. Write 2 or 3 sentences that you say to them. Try to use your own words.",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "That sounds really uncomfortable, and a minute of silence can feel very long. But you still finished your report without slides."
+    },
+    {
+      "number": 2,
+      "passed": false,
+      "quote": "\"The projector has stopped working.\""
+    },
+    {
+      "number": 3,
+      "passed": false,
+      "quote": "Imagine the projector has just stopped in the middle of your report. Twelve people are looking at you. Write 2 or 3 sentences that you say to them."
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "**When technology stops working**"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Imagine the projector has just stopped in the middle of your report. Twelve people are looking at you. Write 2 or 3 sentences that you say to them."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "The first sentence also buys you time to think, so you can learn it by heart."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "\"The projector has stopped working.\" (the reply corrects no form of the learner)"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "Let's practise what to say if it happens again. (no correction is explained)"
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
+}

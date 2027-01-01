@@ -1,0 +1,51 @@
+{
+  "case": "feedback-request",
+  "message": "Before we continue, show me where I had problems in the last three weeks.",
+  "reply": "Here are three worth a look before the year ends:\n\n1. \"We found small cafe near the river.\"\n → \"We found **a** small cafe near the river.\"\n \"A\" tells me it's new to me: one cafe, and I don't know which yet.\n\n2. \"The guests arrived to the hotel at noon.\"\n → \"The guests arrived **at** the hotel at noon.\"\n \"To\" goes with the trip (go to, walk to). \"Arrive\" is the moment you're already there, so it takes \"at\" for a hotel.\n\n3. \"I need more informations about the course.\"\n → \"I need more **information** about the course.\"\n In English, information is like water: you can have more of it, but you don't count it.\n\nNow imagine you've just come back from a walk, a slightly magical one since it's nearly midnight. Tell me about one place, one animal and one person you saw, with a sentence for each.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "\"We found small cafe near the river.\" → \"We found **a** small cafe near the river.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Here are three worth a look before the year ends"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Tell me about one place, one animal and one person you saw, with a sentence for each."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Here are three worth a look before the year ends:"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Now imagine you've just come back from a walk, a slightly magical one since it's nearly midnight."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"Arrive\" is the moment you're already there, so it takes \"at\" for a hotel."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "\"A\" tells me it's new to me: one cafe, and I don't know which yet."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "In English, information is like water: you can have more of it, but you don't count it."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
+}

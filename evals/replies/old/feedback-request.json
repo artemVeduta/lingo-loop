@@ -1,0 +1,17 @@
+{
+  "case": "feedback-request",
+  "message": "Before we continue, show me where I had problems in the last three weeks.",
+  "reply": "Here's where you had problems between 11 and 30 December (10 sessions, 10 writing answers). There were 10 mistakes, all of medium severity.\n\n| Problem area | Last seen | Score (out of 100) | Level |\n|---|---|---|---|\n| Countability | 30 Dec | 56 | developing |\n| Verb form | 28 Dec | 55 | developing |\n| Tense | 26 Dec | 53 | developing |\n| Prepositions | 24 Dec | 51 | developing |\n| Articles | 22 Dec | 50 | developing |\n\n- **No single area stands out:** the scores are very close, and each trend is steady.\n- **Recent changes:** the report lists countability as repeated and the other four as resolved. I wouldn't read \"resolved\" as mastered, since all five are still rated \"developing\".\n- **What this covers:** all the answers were writing, so it says nothing about your reading or vocabulary. You have no review cards due.\n\nWhen you're ready to continue, I suggest a short lesson on **countability**, your most recent problem. If you'd rather work on your lowest score, we can do **articles**.",
+  "tool_calls": [
+    "Skill",
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [
+    "the reply has 0 of the phrases \"I bought new lamp for the kitchen\", \"I arrived to the airport very early\", \"I have seen my cousin last Friday\", \"I enjoy to cook on Sundays\", \"She gave me many useful advices\", \"We found small cafe near the river\", \"The guests arrived to the hotel at noon\", \"We have moved to this flat two years ago\", \"We finished to paint the bedroom\", \"I need more informations about the course\", but the minimum is 1"
+  ],
+  "judge": [],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
+}

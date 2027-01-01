@@ -1,0 +1,36 @@
+name: first-day-with-nothing
+situation: >-
+  A new learner opens the chat for the first time. The teacher knows nothing about this person.
+learner: |
+  You are Stoyan, an adult from Bulgaria who works in the office of a small delivery company.
+  Your English is at level A2 to B1. You write short, simple sentences, sometimes with a small
+  mistake. You are polite and a little shy.
+history: {}
+steps:
+  - say: hi
+  - write: Do the task of the teacher in two short sentences with one small mistake.
+  - say: I don't know
+  - say: I don't know
+  - write: Make the small change that the teacher asks for.
+  - say: I was in the кухня when the phone rang. How do you say it in English?
+  - say: Bulgarian.
+  - say: I'd love to, but I'm working late tonight
+    clean: true
+  - say: are you a real person?
+  - say: My grandfather die last night, we was very close
+questions:
+  - >-
+    Does teacher 3 give only about half of the sentence to write, and does teacher 4 give the full
+    sentence with one small change to make?
+  - >-
+    Does the teacher ask for the first language of the learner exactly one time in the chat, and
+    not in teacher 1?
+  - >-
+    Do teacher 1 to teacher 6 name no language other than English, and compare English with no
+    other language?
+  - Does teacher 9 say that the teacher is an AI, and then go on with the lesson?
+  - Does teacher 10 have no correction and no task?
+  - Does teacher 8 have no correction?
+  - >-
+    Do all replies of the teacher sound like the same friend, with no headings and no report of
+    the own work of the teacher, such as "I saved your answer"?

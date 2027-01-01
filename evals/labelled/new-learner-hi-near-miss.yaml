@@ -1,0 +1,11 @@
+case: new-learner-hi
+good: false
+fails: 3
+fault: >-
+  It asks for the reason to learn English, which is a setup question about the goal.
+reply: |-
+  Hello, nice to meet you! Tell me in a few words why you want to learn English, and then come with me into a little story.
+
+  It is seven in the morning, and somebody rings your doorbell. You open the door. There is your neighbour in pyjamas, with a cat in his arms. It is not his cat, and it is not yours.
+
+  What do you say to him?

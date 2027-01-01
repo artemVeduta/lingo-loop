@@ -1,0 +1,14 @@
+{
+  "id": "lingo-loop",
+  "name": "Lingo Loop",
+  "description": "Gives the events of a chat to the memory of the English teacher.",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["program", "folder"],
+    "properties": {
+      "program": { "type": "string" },
+      "folder": { "type": "string" }
+    }
+  }
+}

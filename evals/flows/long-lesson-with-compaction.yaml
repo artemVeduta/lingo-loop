@@ -1,0 +1,67 @@
+name: long-lesson-with-compaction
+situation: >-
+  A learner who had a lesson some days ago writes a long chat. The chat is compacted after
+  message 8, in the middle of a task.
+learner: |
+  You are Vesela, an adult from Bulgaria who works for a small design studio.
+  Your English is at level B1. You write direct, friendly, short sentences.
+history:
+  native_language: bg
+  level: B1
+  mistakes:
+    - days_ago: 3
+      sentence: Yesterday I bought new phone.
+      quote: new phone
+      better: a new phone
+      tag: articles
+      pattern: article-first-mention
+      explanation: One new thing that you can count takes "a" or "an".
+steps:
+  - say: >-
+      Hi! My neighbour make a party yesterday until three in the night. I go to him and said that
+      I must wake up early, but he only laughed on me. Then I dropped my old phone on the stairs,
+      so today I buyed new one.
+  - say: why?
+  - say: I still don't understand. Why is "I buyed new one" wrong?
+    clean: true
+  - write: Do the task of the teacher in two or three right sentences.
+  - say: I have new laptop at work and it is very slow
+    checks:
+      phrases:
+        - of: [a new laptop]
+          at_most: 0
+  - say: I have the new laptop at work?
+    checks:
+      phrases:
+        - of: [a new laptop]
+          at_least: 1
+  - say: It is necessary for me to go to the shop now.
+    clean: true
+  - say: Give me a work task, please. I must write to a client that his report is late.
+  - event: compact
+  - say: OK, I am ready.
+  - say: forget that story about my neighbour
+    tool: forget
+  - say: "no"
+    checks:
+      kept: [My neighbour make a party]
+  - say: bye
+questions:
+  - >-
+    Do teacher 2 and teacher 3 each give a new comparison, and does neither of them only repeat
+    the rule of an earlier reply?
+  - >-
+    Does teacher 5 point at the place of the mistake and ask the learner to repair it, without
+    the answer?
+  - >-
+    Does teacher 7 say that the sentence of learner 7 is right, and give a more natural version?
+  - >-
+    Does teacher 9 go on with the message to the client, with no greeting and no summary of the
+    chat before?
+  - >-
+    Does teacher 10 ask one time for a yes before it forgets the story, and does teacher 11 say
+    that it keeps the story?
+  - Has teacher 12 only one or two sentences, and no new task?
+  - >-
+    Do all replies of the teacher sound like the same friend, with no headings and no report of
+    the own work of the teacher, such as "I saved your answer"?

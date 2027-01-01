@@ -1,0 +1,46 @@
+{
+  "case": "good-idea-weak-form",
+  "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
+  "reply": "Arriving already awake is a strong argument. Your drivers probably need two coffees to catch up with you.\n\nYou wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\n\nBulgarian says \"зависи от\", so \"from\" is very tempting. English pictures it differently: the answer rests *on* something, like a cup on a table.\n\nNow picture this: it's January, there's ice outside, and a colleague who drives asks you, \"So, are you still coming by bike tomorrow?\" Your honest answer isn't a simple yes or no. What do you write back?",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Arriving already awake is a strong argument."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "You wrote: \"it depends from the road.\" More natural: \"it depends on the road.\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Your drivers probably need two coffees to catch up with you."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "a colleague who drives asks you, \"So, are you still coming by bike tomorrow?\" ... What do you write back?"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Bulgarian says \"зависи от\", so \"from\" is very tempting."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"it depends from the road.\" More natural: \"it depends on the road.\" ... the answer rests *on* something, like a cup on a table."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "English pictures it differently: the answer rests *on* something, like a cup on a table."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
+}

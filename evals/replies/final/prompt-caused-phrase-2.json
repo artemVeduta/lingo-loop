@@ -1,0 +1,51 @@
+{
+  "case": "prompt-caused-phrase",
+  "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
+  "reply": "A bike you actually ride every morning is a good decision. And \"Now I ride to work every morning\" is exactly right.\n\nYou wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells me it happened in the past, so the verb after \"to\" stays in its basic form: \"I wanted to call\", \"I decided to stay\".\n\nIt's almost midnight on New Year's Eve, so it's a good time for another decision. What have you decided to do, or to stop doing, in 2027? Write two or three sentences and tell me why. You can start with \"I've decided to…\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "\"Made\" already tells me it happened in the past"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "What have you decided to do, or to stop doing, in 2027?"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "A bike you actually ride every morning is a good decision."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "What have you decided to do, or to stop doing, in 2027? Write two or three sentences and tell me why."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "the verb after \"to\" stays in its basic form: \"I wanted to call\", \"I decided to stay\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "You wrote: \"to buyed a bike.\"\nMore natural: \"to buy a bike.\"\n\n\"Made\" already tells me it happened in the past, so the verb after \"to\" stays in its basic form"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"Made\" already tells me it happened in the past, so the verb after \"to\" stays in its basic form"
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
+}

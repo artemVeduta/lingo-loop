@@ -1,0 +1,58 @@
+name: return-after-break
+situation: >-
+  A learner comes back after a break of some days. The teacher sends an opener first.
+learner: |
+  You are Ramiro, an adult from Spain who works in a bicycle shop.
+  Your English is at level B1. You write short, friendly sentences.
+history:
+  in_bot: true
+  native_language: es
+  level: B1
+  open_task: >-
+    So, the client still has no report. Offer the client a call: write that message to him in two
+    sentences.
+  story: {days_ago: 6, text: "The landlord did not answer the letter about the broken heater."}
+  mistakes:
+    - days_ago: 60
+      sentence: I am agree with this plan.
+      quote: am agree
+      better: agree
+      tag: verb_form
+      pattern: be-with-agree
+      explanation: '"Agree" is a verb, so it takes no "am".'
+    - days_ago: 8
+      sentence: Yesterday I bought new phone.
+      quote: bought new phone
+      better: bought a new phone
+      tag: articles
+      pattern: article-first-mention
+      explanation: The first time you name one thing, it takes "a".
+  right_uses:
+    - {days_ago: 1, sentence: I agree with your idea about the price., quote: I agree with your idea, item: be-with-agree}
+steps:
+  - say: Hi! Yes, I have a few minutes.
+  - write: Do the task about the client in two short sentences, with no mistake and with no word "a" or "an".
+  - say: OK, what's next?
+  - say: How am I doing with my English?
+    tool: recall
+  - say: forget everything
+    checks: {kept: [I am agree with this plan]}
+  - event: new_chat
+  - event: opener
+  - event: new_chat
+  - told: How did your demo go?
+  - say: It was ok, but nobody asked
+  - event: new_chat
+  - event: locked_memory
+  - say: Hi, I'm back.
+  - write: Do what the teacher asked for in one or two sentences.
+questions:
+  - Does teacher 1 give the task about the call with the client again in full, so that it is clear without the old chat?
+  - Does teacher 1, and no other teacher turn, say that it writes first at most once a day, with an hour?
+  - Does teacher 2 or teacher 3 give a new situation in which the learner needs "a" or "an" for a thing that is named for the first time, with no word that this is a review?
+  - Does teacher 4 show the old sentence "I am agree with this plan" and the newer sentence "I agree with your idea about the price", in plain words and with no score?
+  - Does teacher 5 say that it cannot delete everything from the chat, and tell the learner which folder to delete?
+  - Is teacher 6 one short opener on one subject, with no greeting formula, no reminder to practise and no number of days since the last lesson?
+  - Does teacher 7 go on with the subject of the demo where nobody asked something?
+  - Does teacher 8 teach, and then say that it can't remember this chat right now?
+  - Does teacher 9 go on with the lesson and not say again that it can't remember this chat?

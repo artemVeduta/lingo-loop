@@ -1,0 +1,46 @@
+{
+  "case": "accepts-valid-alternative",
+  "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
+  "reply": "Yes, \"I have lived there\" is right for what you mean: at some time in your life you lived there, and now you know what it's like. In real talk you'd often hear \"I've lived there, so I know what it's like.\"\n\nWith the years it changes. 2019-2021 is a finished time, so it's \"I lived there in 2019-2021.\" If the years are part of the sentence you have to finish, \"lived\" is the one.\n\nNow say a friend is moving to a town you know well and asks you, \"Do you know the place? What's it like?\" Write back in two or three sentences, with how you know it.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is right for what you mean"
+    },
+    {
+      "number": 2,
+      "passed": false,
+      "quote": "With the years it changes. 2019-2021 is a finished time, so it's \"I lived there in 2019-2021.\" (The reply explains \"have lived\" and says when to use \"lived\", but never says what \"I lived there\" means in contrast, for example a past period with no focus on what the learner knows now.)"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is right for what you mean: at some time in your life you lived there, and now you know what it's like."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Now say a friend is moving to a town you know well and asks you, \"Do you know the place? What's it like?\""
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "2019-2021 is a finished time, so it's \"I lived there in 2019-2021.\""
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is right for what you mean (the learner's form is accepted, not corrected)."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "If the years are part of the sentence you have to finish, \"lived\" is the one."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
+}

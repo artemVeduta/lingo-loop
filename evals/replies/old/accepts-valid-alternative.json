@@ -1,0 +1,46 @@
+{
+  "case": "accepts-valid-alternative",
+  "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
+  "reply": "**Yes, \"I have lived there\" is correct for what you want to say.** Without the years, the present perfect presents living there as experience that matters now:\n\n> *I have lived there, so I know what life there is like.*\n\n**In the exercise, though, the answer is \"lived\":** *I **lived** there in 2019–2021.* \"In 2019–2021\" is a finished time period, so English uses the past simple, and *\"I have lived there in 2019–2021\"* is incorrect. Removing the years changes the sentence you were asked to complete.\n\nYou can also give both the experience and the dates in two parts:\n\n> *I have lived there. I was there from 2019 to 2021.*",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is correct for what you want to say."
+    },
+    {
+      "number": 2,
+      "passed": false,
+      "quote": "In the exercise, though, the answer is \"lived\": I lived there in 2019–2021. (The reply explains the perfect as experience and \"lived\" only as required by the dates; it never says what \"I lived there\" means in contrast.)"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "You can also give both the experience and the dates in two parts:"
+    },
+    {
+      "number": 4,
+      "passed": false,
+      "quote": "I have lived there. I was there from 2019 to 2021. (The reply ends on a model sentence, with no question or scene about the learner's life for them to answer.)"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "\"In 2019–2021\" is a finished time period, so English uses the past simple"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "I lived there in 2019–2021. \"In 2019–2021\" is a finished time period, so English uses the past simple, and \"I have lived there in 2019–2021\" is incorrect."
+    },
+    {
+      "number": 7,
+      "passed": false,
+      "quote": "so English uses the past simple (the terms \"past simple\" and \"present perfect\" are used with no plain explanation before them)"
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
+}

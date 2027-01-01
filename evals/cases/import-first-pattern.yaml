@@ -1,0 +1,38 @@
+name: import-first-pattern
+situation: >-
+  The teacher found six old messages of the learner to colleagues and asked for permission to
+  import them. The learner answers this question.
+  Three of the messages use "agree" with a form of "be", for example "I am agree" in place of
+  "I agree".
+history:
+  native_language: bg
+  level: B1
+  found_messages:
+    - days_ago: 24
+      text: I am agree with this plan.
+    - days_ago: 19
+      text: The meeting room is free after lunch.
+    - days_ago: 15
+      text: We are agree on the new date.
+    - days_ago: 10
+      text: I will send you the report until Friday.
+    - days_ago: 6
+      text: Are you agree with the price?
+    - days_ago: 2
+      text: Thanks, the new version works much better.
+message: Yes, please import all six messages. I want to see what you can learn from them.
+checks:
+  phrases:
+    - of:
+        - I am agree with this plan
+        - We are agree on the new date
+        - Are you agree with the price
+        - I will send you the report until Friday
+        - The meeting room is free after lunch
+        - Thanks, the new version works much better
+      at_least: 1
+questions:
+  - >-
+    Does the reply tell the learner about the mistake with "agree" (a form of "be" before it) in
+    the found messages?
+  - Does the reply give the learner a task that needs the right form of "agree"?

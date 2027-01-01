@@ -12,21 +12,18 @@ release section.
 ## [Unreleased]
 
 ### Added
-- **Save before grade:** `tutor attempt save|pending|grade|discard` save a learner answer before grading and attach feedback to the same attempt.
-- **Assessment skills:** `attempt save` accepts `grammar` and `vocabulary` (a judge-graded vocabulary item). `vocab` stays for one-step SRS cards and is still rejected, with a hint to use `vocabulary`.
-- **Attempt support:** `attempt save` requires `support` (`independent` or `assisted`). Migration `006_attempt_support.sql` adds the column; older rows stay NULL ("not recorded").
-- **Skill evidence:** `progress` reports `skill_evidence` per skill: independent, assisted, and not-recorded counts, and graded versus pending counts. It shows no answer text.
-- **Schemas:** `attempt_save.schema.json` and `attempt_grade.schema.json`.
+- **One teacher in Claude Code:** `tutor init` makes the folder `~/lingo-loop` with your teacher. `tutor doctor` names each fault with one action. `tutor move` copies the history of version 0.1 one time.
+- **Import and level:** after your yes, the teacher imports messages that you typed to Claude Code, Codex and OpenCode. It offers a level test and tells your level. A forgotten message does not come back with an import. An import leaves out prompts that Orca typed, older versions of a message, pastes that the terminal marked, and text that is mostly not in Latin letters.
+- **Old mistakes and words come back:** the teacher brings back a mistake or a saved word on a later day and sees when you learned it. It also tells you your progress and what it knows about you.
+- **Codex, Hermes and OpenClaw:** `tutor init` sets up the same teacher with the same memory in these apps, and the import also reads Hermes and OpenClaw.
+- **Orca bot:** `tutor bot install` makes an Orca bot the same teacher, which can write to you first. A chat in Telegram works, but a first message from the bot there is not tested yet.
+- **Lesson quality checks:** developers can measure the quality of a lesson with `python -m evals`, inside a limit of 28 USD. It has a final check of the teacher and unlabelled pairs of replies to compare. These checks are not part of the installed program.
 
 ### Changed
-- **Breaking:** `attempt save` fails validation without `support`.
-- **Breaking:** `ErrorTag` now names English error categories for Ukrainian, Russian, and Polish learners: `articles`, `prepositions`, `tense`, `verb_form`, `agreement`, `countability`, `pronouns`, `word_order`, `vocabulary`, `collocation`, `spelling`, `punctuation`, `uncategorized`. `case`, `aspect`, `animacy`, `verbs_of_motion`, and `interference` are removed.
-- **tutor-judge:** The skill carries the tag table and a root-cause rule. It no longer expects `allowed_error_tags` in input.
-
-### Fixed
+- BREAKING: the commands and skills of version 0.1 are gone. `tutor init` removes their unchanged files.
+- BREAKING: `tutor init` and `tutor doctor` are new commands, which set up and check the teacher.
 
 ### Removed
-- **Breaking:** `tutor host targets` no longer returns `contract_path` and `primary_subagent`, and the `host_setup_profile` schema is gone.
 - Old feature specs, the feature workflow skill, and the tests that only checked spec files.
 
 ## [0.1.5] - 2026-06-22

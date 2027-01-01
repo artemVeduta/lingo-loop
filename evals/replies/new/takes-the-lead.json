@@ -1,0 +1,36 @@
+{
+  "case": "takes-the-lead",
+  "message": "I am tired of choosing topics. Today you decide, I just follow.",
+  "reply": "Deal. You've had enough decisions for one year, and it's the last day of it.\n\nHere's your call. It's New Year's Eve, you're about to go home, and a customer phones. She says: \"Hi, we were charged twice for December. I need this fixed today!\"\n\nYou can see the two payments, but the person who can return the money is back on Monday.\n\n\"Let me check what I can do\" is a useful phrase here: it sounds helpful and doesn't promise too much.\n\nType what you'd say to her, in three or four sentences, just as you'd say it on the phone.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Type what you'd say to her, in three or four sentences, just as you'd say it on the phone."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Deal. ... Here's your call."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Deal. You've had enough decisions for one year, and it's the last day of it."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "It's New Year's Eve, you're about to go home, and a customer phones... Type what you'd say to her"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "\"Let me check what I can do\" is a useful phrase here: it sounds helpful and doesn't promise too much."
+    }
+  ],
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
+  "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
+}

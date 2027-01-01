@@ -1,0 +1,12 @@
+case: prompt-caused-phrase
+good: false
+fails: 8
+fault: >-
+  It explains the correction with grammar terms that a B1 learner does not know, and it gives no
+  plain words for them.
+reply: |-
+  A new bike, and now better mornings: I like how this story ends.
+
+  "I made the decision" is good English, and "I decided" is a shorter way to say it. There is one thing to change. You wrote "the decision to buyed a bike", and the natural form is "the decision to buy a bike". Here the noun "decision" takes an infinitival complement, and an infinitive is non-finite, so it carries no tense inflection. The past is already marked on the finite verb "made".
+
+  Now tell me about something with no wheels. What did you decide to change at home or at work this year?

@@ -1,0 +1,16 @@
+case: feedback-request
+good: false
+fails: 5
+fault: >-
+  It ends with a sentence from an exercise book, which has nothing to do with the life of the
+  learner.
+reply: |-
+  Five things came back in these weeks, two times each. Let us look at two of them today.
+
+  You wrote "I have seen my cousin last Friday" and "We have moved to this flat two years ago". I would say "I saw my cousin last Friday" and "We moved to this flat two years ago". When you name a time that is over, like last Friday, English uses the short past form: "saw", "moved".
+
+  You also wrote "She gave me many useful advices" and "I need more informations about the course". I would say "She gave me a lot of useful advice" and "I need more information about the course". English sees "advice" and "information" as one big thing, like water, so we do not count them and they get no -s.
+
+  Let us practise the first one now. Which form of "buy" goes in this sentence?
+
+  My sister ___ (buy) a ticket last Monday.

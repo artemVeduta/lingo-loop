@@ -1,11 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   parseFrontmatter,
   validateConcept,
   validateReserved,
   checkLinks,
   indexCoverageWarnings,
+  validateBundle,
 } from './validate-docs.mjs';
 
 test('parseFrontmatter reads a simple block', () => {
@@ -80,6 +84,24 @@ test('checkLinks passes a resolvable link and ignores directory links', () => {
     new Set(['a.md', 'b.md'])
   );
   assert.equal(warnings.length, 0);
+});
+
+test('checkLinks ignores a link in code', () => {
+  const text = 'Write `[Title](/x.md)`.\n\n```\n[y](/y.md)\n```\n\n[`z`](/z.md)';
+  assert.deepEqual(checkLinks('a.md', text, new Set(['a.md'])), [
+    'a.md: broken internal link -> /z.md',
+  ]);
+});
+
+test('a superseded page needs no index entry', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'docs-'));
+  const page = (status) => `---\ntype: Glossary\nstatus: ${status}\n---\n`;
+  await writeFile(join(root, 'index.md'), '# Docs\n');
+  await writeFile(join(root, 'old.md'), page('superseded'));
+  await writeFile(join(root, 'new.md'), page('active'));
+  const { warnings } = await validateBundle(root);
+  const missing = warnings.filter((w) => /missing index entry/.test(w));
+  assert.deepEqual(missing, ['index.md: missing index entry for new.md']);
 });
 
 test('parseFrontmatter keeps a # inside quotes and strips a trailing comment', () => {

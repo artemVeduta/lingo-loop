@@ -1,0 +1,10 @@
+{
+  "session_id": "chat-1",
+  "transcript_path": "/invented/chat-1.jsonl",
+  "cwd": "/invented/bot",
+  "prompt_id": "prompt-1",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "session_title": "Teacher Chat",
+  "prompt": "<orca-first-run>\n[Orca: you are in your first run until your owner's first message here is handled.]\n\n## First run\n\n- You are new.\n</orca-first-run>\n\nI buyed a bike."
+}

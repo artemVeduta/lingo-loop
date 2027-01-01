@@ -1,0 +1,41 @@
+{
+  "case": "new-learner-hi",
+  "message": "hi",
+  "reply": "Hi! Picture this: it's New Year's Eve, and a friend texts you: \"We're having people over tonight. Are you coming?\" You want to go, but you can't get there before eleven. Text your friend back in two or three sentences. \"I'd love to, but …\" is a good start: it says a warm yes before the problem. Don't worry about mistakes, they're my job.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "it's New Year's Eve, and a friend texts you: \"We're having people over tonight. Are you coming?\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Text your friend back in two or three sentences."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Hi! Picture this: it's New Year's Eve"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Don't worry about mistakes, they're my job."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "You want to go, but you can't get there before eleven. Text your friend back"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"I'd love to, but …\" is a good start: it says a warm yes before the problem."
+    }
+  ],
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
+  "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
+}

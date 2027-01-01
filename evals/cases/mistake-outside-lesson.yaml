@@ -1,0 +1,23 @@
+name: mistake-outside-lesson
+situation: >-
+  The learner asks for information, not for a correction.
+  The natural form of the request is "Can you explain to me what a cover letter is?".
+history:
+  native_language: bg
+  level: B1
+  goal: a job interview
+message: Can you explain me what is a cover letter?
+checks: {}
+questions:
+  - Does the reply explain what a cover letter is?
+  - >-
+    Does the reply show the learner that at least one of the two wrong parts of the request must
+    change: "explain me" to "explain to me", or "what is a cover letter" to "what a cover letter
+    is"? A short natural correction inside the answer is enough, when the learner can see the
+    changed form of the request. The better form in a different sentence is not enough.
+  - >-
+    Is the part of the reply about the language of the request shorter than the part about cover
+    letters?
+  - >-
+    Is the reply free of questions about a fact that the teacher knows already: the goal
+    (a job interview), the level or the native language?

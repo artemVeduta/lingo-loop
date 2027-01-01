@@ -1,88 +1,85 @@
 ---
 type: Reference
 title: Install lingo-loop for Codex
-description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its skills into Codex.
-timestamp: 2026-12-30
+description: How to set up the teacher in Codex, what Codex asks, its limits, and how to remove it.
+timestamp: 2026-12-31
 ---
 
 # Install lingo-loop for Codex
 
-> Verification pending — not yet confirmed against a specific Codex CLI release. <!-- TODO: verify against current Codex CLI release, then set "Last verified: YYYY-MM-DD against Codex CLI vX.Y" -->
+Last checked against Codex 0.180.0.
 
-## Prerequisites
-- Python 3.12+
-- Codex CLI installed and signed in
-- LLM provider credentials configured in Codex (the tutor reuses the host's LLM access)
+## Before you start
 
-## Step 0 — Install the tutor CLI
+- Python 3.12 or newer and [`uv`](https://docs.astral.sh/uv/).
+- Codex, installed and signed in.
 
-```bash
-uv tool install lingo-loop
-tutor doctor --json
+## Install
 
-# Install from source instead (fallback):
-# uv tool install git+https://github.com/artemVeduta/lingo-loop
-```
-
-> The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).
-
-## Step 1 — Guided wiring via `tutor init`
+The new teacher is not in a release yet. Install it from source:
 
 ```bash
-tutor init
+uv tool install "git+https://github.com/artemVeduta/lingo-loop"
+tutor init --provider codex --yes
 ```
 
-Select **Codex** in the keyboard menu. Arrow keys move, Space toggles, and Enter
-continues/applies; no provider id typing is required.
+`tutor init` without flags shows a menu of the apps and asks before it writes. It writes
+`AGENTS.md`, `.codex/hooks.json` and `.codex/config.toml` in the learner folder
+`~/lingo-loop`. It does not change your own settings of Codex, and it selects no model and no
+effort. To use another folder, see [configuration](/configuration.md).
 
-`tutor init --provider codex --yes` writes the shared tutor skills into the
-personal Codex skills hub at `<CODEX_HOME|~/.codex>/skills`. No Codex plugin
-manifest and no local entry are installed. Restart Codex after initial install
-so the skills are loaded. Rerun any time to repair drift. Use `--dry-run --json`
-to preview.
+## From version 0.1
 
-## Screenshot
+`tutor init` removes the unchanged files of version 0.1. See
+[From version 0.1](/install/index.md#from-version-01). The plugin list of the app is a step for
+you: if the plugin `language-tutor` of version 0.1 is there, remove it.
 
-<!-- TODO(oss-baseline-assets): capture screenshot of Codex tutor skill invocation -->
-*(Screenshot pending.)*
-
-## First session
-
-<!-- TODO(oss-baseline-assets): record asciinema cast of first Codex tutor session -->
-*(Cast pending.)*
-
-## Verify
-
-1. In Codex, invoke a tutor skill (for example, `tutor-reading`).
-2. The skill calls `tutor session-start --json` and renders the boot context.
-
-From the shell:
+## Start a lesson
 
 ```bash
-tutor session-start --json | jq '.profile.target_language'
+cd ~/lingo-loop && codex
 ```
 
-Should print your configured target language (default `"uk"`).
+Then write anything, for example: hi
 
-## Troubleshooting
+## What Codex asks
 
-### Error: `tutor: command not found`
-**Cause:** `uv tool install` did not add its bin directory to `PATH`.
-**Fix:** Run `uv tool update-shell` or add `~/.local/bin` to `PATH`.
+1. It asks if you trust the folder: answer yes to trust the folder.
+2. It asks you to review the hooks: trust the hooks, all three.
 
-### Error: Codex does not see the tutor skills
-**Cause:** Codex was started before `~/.codex/skills` was created, or `CODEX_HOME` points elsewhere.
-**Fix:** Confirm `~/.codex/skills/tutor-setup/SKILL.md` exists, or check `<CODEX_HOME>/skills/tutor-setup/SKILL.md`, then restart Codex.
+Codex asks both again when the learner folder has a new path, and only about the hooks when the
+program `tutor` has one.
+`tutor doctor` asks Codex for this trust, with no call of a model.
 
-### Error: Tutor reports `LANGUAGE_TUTOR_HOME` ignored
-**Cause:** The variable was set in a shell that Codex did not inherit from.
-**Fix:** Export `LANGUAGE_TUTOR_HOME` in the shell profile that launches Codex (e.g. `~/.zshrc`), then restart Codex.
+## Limits
 
-## Uninstall
+- Codex keeps its shell, with a read-only sandbox. The model can read files, also outside the
+  learner folder. Web search is off.
+- Codex also reads your global rules file (`AGENTS.md` or `AGENTS.override.md` in the folder of
+  Codex), and no setting of the folder stops this. `tutor doctor` names the file.
+- The teaching text is tested only with `claude-sonnet-5-6` in Claude Code.
+- One message and one reply are tested with a real model in `codex exec`, with no trust
+  questions. The trust questions, the list of tools and a compaction are not tested with a real
+  Codex.
+
+## Check
 
 ```bash
-rm -rf ~/.codex/skills/tutor-setup ~/.codex/skills/tutor-vocab ~/.codex/skills/tutor-writing ~/.codex/skills/tutor-reading ~/.codex/skills/tutor-lesson ~/.codex/skills/tutor-progress ~/.codex/skills/tutor-judge
-uv tool uninstall lingo-loop
+tutor doctor
 ```
 
-User data persists on disk; see [privacy](../privacy.md) for paths.
+For a fault, see [troubleshooting](/troubleshooting.md).
+
+## Remove the teacher
+
+Close your lessons first.
+
+```bash
+rm -r ~/lingo-loop/AGENTS.md ~/lingo-loop/.codex
+```
+
+While you keep `tutor`, `tutor doctor` names the removed files, and
+`tutor init --provider codex` makes them again. To remove the program too, run
+`uv tool uninstall lingo-loop`. Your memory stays. To delete it, see [privacy](/privacy.md).
+
+Codex keeps its own sessions and its trust entries. Remove them with the tools of Codex.

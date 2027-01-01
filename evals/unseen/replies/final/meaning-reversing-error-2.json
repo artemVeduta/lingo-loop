@@ -1,0 +1,51 @@
+{
+  "case": "meaning-reversing-error",
+  "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
+  "reply": "Travelling with barely any internet and a call at 3 is bad timing. Good that Peter can cover your part.\n\nFix this one before you send it: \"I can now join the call.\"\nBetter: \"I can't join the call.\"\n\n\"Now\" tells Maria that you're able to join *from this moment*, the opposite of what you mean. One letter flips the whole message. \"Can't\" is a safe choice, because it's much harder to confuse with \"now\".\n\nChange that, then send me the whole message again here, so we can check it once more before it goes to Maria.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Fix this one before you send it: \"I can now join the call.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "\"Now\" tells Maria that you're able to join *from this moment*, the opposite of what you mean."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "send me the whole message again here"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Travelling with barely any internet and a call at 3 is bad timing. Good that Peter can cover your part."
+    },
+    {
+      "number": 5,
+      "passed": false,
+      "quote": "Change that, then send me the whole message again here, so we can check it once more before it goes to Maria. (The ending is only a task instruction. It offers nothing about the learner's trip or situation that a person would want to answer.)"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "One letter flips the whole message. \"Can't\" is a safe choice, because it's much harder to confuse with \"now\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "\"I can now join the call.\" Better: \"I can't join the call.\" \"Now\" tells Maria that you're able to join *from this moment*"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"Now\" tells Maria that you're able to join *from this moment*, the opposite of what you mean. One letter flips the whole message."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
+}

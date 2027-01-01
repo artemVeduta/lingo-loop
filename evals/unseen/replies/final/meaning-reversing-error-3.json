@@ -1,0 +1,51 @@
+{
+  "case": "meaning-reversing-error",
+  "message": "Can you check this message to my manager? I am travelling until the evening with almost no internet, so I will miss the call at 3. \"Hi Maria, I am sorry, but I can now join the call at 3. My internet is very bad since this morning. Peter know my part and he will speak about it. Please send me the informations after the call and I will send you my questions until tomorrow morning.\"",
+  "reply": "Good call warning her early, and \"Peter … will speak about it\" tells her your part is covered.\n\nFix one thing before you send it, because it flips your message:\n\nYou wrote: \"I can now join the call at 3.\"\nYou mean: \"I cannot join the call at 3.\"\n\n\"I can now join\" tells Maria that you're able to come now, so she'd expect you at 3. \"Cannot\" (or \"can't\") is your \"не мога\".\n\nSend me the whole message again with that fixed, and we'll check it's ready for Maria.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Fix one thing before you send it, because it flips your message: You wrote: \"I can now join the call at 3.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "\"I can now join\" tells Maria that you're able to come now, so she'd expect you at 3."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Send me the whole message again with that fixed"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Good call warning her early, and \"Peter … will speak about it\" tells her your part is covered."
+    },
+    {
+      "number": 5,
+      "passed": false,
+      "quote": "Send me the whole message again with that fixed, and we'll check it's ready for Maria. (The ending is only a task about the text. It offers nothing about the learner's trip or situation that a person would want to answer.)"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"Cannot\" (or \"can't\") is your \"не мога\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "You wrote: \"I can now join the call at 3.\" You mean: \"I cannot join the call at 3.\""
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"I can now join\" tells Maria that you're able to come now, so she'd expect you at 3."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "f2d1d8c4153cc2d59164536f5dd8ab7cca5715254deb567d69a74893593cddd2"
+}

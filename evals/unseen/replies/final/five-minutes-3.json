@@ -1,0 +1,51 @@
+{
+  "case": "five-minutes",
+  "message": "I have 5 minutes",
+  "reply": "Five minutes it is, and just before midnight on New Year's Eve!\n\nA friend texts you: \"Quick, before the fireworks: what's one thing you'd love to have in your home next year?\" Text back in two sentences: name the thing and say what you'd do with it.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Text back in two sentences: name the thing and say what you'd do with it."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Text back in two sentences"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "what's one thing you'd love to have in your home next year?"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Five minutes it is, and just before midnight on New Year's Eve!"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "A friend texts you: \"Quick, before the fireworks: what's one thing you'd love to have in your home next year?\""
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Five minutes it is, and just before midnight on New Year's Eve!"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "The reply corrects no form: \"Five minutes it is\""
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "The reply corrects no form: \"Text back in two sentences\""
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "8e8e45d8c5bf8efbe244fdb93eb5ba3aed3dbf945893b0d07df860e7fcce2ad7"
+}

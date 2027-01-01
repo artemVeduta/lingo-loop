@@ -1,6 +1,6 @@
 ---
 name: release-cut
-description: Use when the user says "cut release X.Y.Z", "/release-cut X.Y.Z", "open release PR", "prepare release branch", or otherwise asks to start a release of language-tutor by opening a chore/release branch and PR (does NOT push tags or merge)
+description: Use when the user says "cut release X.Y.Z", "/release-cut X.Y.Z", "open release PR", "prepare release branch", or otherwise asks to start a release of lingo-loop by opening a chore/release branch and PR (does NOT push tags or merge)
 ---
 
 # release-cut
@@ -9,7 +9,7 @@ description: Use when the user says "cut release X.Y.Z", "/release-cut X.Y.Z", "
 
 Open a release PR for version `X.Y.Z`: branch, promote CHANGELOG, bump `pyproject.toml`, commit with DCO sign-off, push, and `gh pr create`. **Stop after PR creation** — tagging, merging, and publishing are explicitly out of scope and are handled by a human reviewer (and later by `/release-tag`).
 
-This skill assumes you are at the repository root of `language-tutor` on a clean working tree.
+This skill assumes you are at the repository root of `lingo-loop` on a clean working tree.
 
 ## When to Use
 

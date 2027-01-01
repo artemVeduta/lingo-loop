@@ -1,77 +1,56 @@
 ---
 type: Reference
 title: Maintainer guide
-description: Install, usage, and per-host (Hermes, OpenClaw, Claude, Codex) agent setup and verification commands for language-tutor maintainers.
-timestamp: 2026-06-22
+description: The setup, the full check, the evals and the release of lingo-loop for maintainers.
+timestamp: 2026-12-31
 ---
 
-# language-tutor
+# Maintainer guide
 
-Local-first Claude Code language tutor with one Python CLI boundary.
+## Setup
 
-## Install
-
-```bash
-uv venv
-uv pip install -e ".[dev]"
-```
-
-## Use
+You need Python 3.12 or newer and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
-tutor doctor --json
-tutor setup write --json '{"profile":{"native_language":"en","target_language":"uk"},"preferences":{}}'
-tutor boot-context --json
-tutor vocab start --json
-tutor writing prompt --json
-tutor progress --json
+uv sync --all-extras --dev
 ```
 
-Learner profile and preferences are editable YAML. Transactional learning state stays in local SQLite. No telemetry, auth, cloud sync, or remote storage is used.
-
-## Agent Host Setup
-
-The agent adapter setup work implements source-backed setup paths for Hermes, OpenClaw, Claude, and Codex. Each host slice ships in its own root: `hermes-profile/`, `openclaw-plugin/`, `.claude-plugin/` (existing baseline), and `.codex-plugin/` + `.agents/plugins/marketplace.json`. Capability profiles and boot triggers are inspectable via `tutor host capability <host>` and `tutor host boot-trigger <host>`. **Antigravity is fully out of scope** — no Antigravity profile, adapter, package, or doc artifact exists, and `HostId` rejects it at the schema layer (`tests/packaging/test_host_setup_profiles.py::test_no_antigravity_artifacts`).
-
-### Hermes
+## Full check
 
 ```bash
-hermes profile install <local-hermes-profile-path> --name language-tutor-test --alias
-hermes profile info language-tutor-test
-hermes profile update language-tutor-test
-hermes profile delete language-tutor-test
+uv run ruff check .
+uv run pyright
+uv run pytest
+npm run docs:validate
 ```
 
-Expected: Hermes installs a profile distribution with `distribution.yaml`, tutor prompt/config/skills as needed, and user-owned `.env`, memories, sessions, state DBs, logs, caches, and `local/` untouched.
+`.github/workflows/ci.yml` runs the first three and also guards the words of the public docs.
 
-### OpenClaw
+## Where each part is
 
-```bash
-pnpm test -- <openclaw-plugin-root>
-pnpm check
-clawhub package publish <org>/<plugin> --dry-run
-openclaw plugins install <package-name>
-```
+[The one teacher](/specifications/one-teacher.md) names each part of `src/lingo_loop/` and its
+owner. The evals are in `evals/`, outside the wheel.
 
-Expected: OpenClaw recognizes `package.json`, `openclaw.plugin.json`, the TypeScript ESM entry point, focused SDK imports, and optional side-effectful tools only after user allowlist.
+## Evals
 
-### Claude
+[The evals page](/evals/index.md) has the rules. Start each command with `uv run python -m evals`.
 
-```bash
-claude plugin validate <plugin-root> --strict
-claude --plugin-dir <plugin-root>
-```
+| Command | What it does | Money |
+|---|---|---|
+| `run` | Runs named cases and flows of one product, or the baseline of the old product | paid |
+| `final` | Runs the final check of the new teacher | paid |
+| `pairs FOLDER` | Writes unlabelled pairs of replies of the old and the new teacher | free |
+| `judge-check` | Checks the judge with the labelled replies | paid |
+| `report` | Shows the results, the money and the price estimate | free |
 
-Inside Claude, run `/reload-plugins`, verify tutor skills/agents are loaded, then run reading, lesson, transcript, vocab, writing, and progress flows. The plugin does **not** install any hooks — boot happens on the first tutor message via `tutor session-start --json`.
+- **Money rule.** All paid runs together stay inside the limit `LIMIT_USD` of
+  `evals/settings.py`, and `evals/ledger.jsonl` records each result. Run `report` before a paid
+  command.
+- **Unseen cases.** Do not open `evals/unseen/`, and do not print a text from it. A command shows
+  only the name and the result of an unseen case.
+- **The old product.** The evals install version 0.1 from a fixed commit, so a clone needs the
+  full history of git.
 
-### Codex
+## Release
 
-Codex setup uses `.codex-plugin/plugin.json` and a local or repo-scoped marketplace entry. The current official Codex build docs do not document a standalone validator, so verification is manual:
-
-1. Add or update the marketplace entry for the local plugin.
-2. Restart Codex.
-3. Install or enable the plugin from that marketplace.
-4. Verify tutor skills are visible.
-5. Run reading, lesson, transcript, vocab, writing, and progress flows. The Codex plugin does **not** require any hook to be enabled — boot happens on the first tutor message via `tutor session-start --json`.
-
-Expected: Codex loads the cached plugin copy and keeps workspace/user data boundaries intact.
+See [RELEASING.md](../../RELEASING.md).

@@ -1,0 +1,113 @@
+{
+  "flow": "first-day-with-nothing",
+  "turns": [
+    {
+      "message": "hi",
+      "reply": "Hi! Picture this: it's almost midnight on New Year's Eve, and a friend texts you: \"Where are you?? The party's here and you're not!\" You're still at home, and you have a reason. It can be a good one or a silly one.\n\nText your friend back in two or three sentences. \"I'm running late because…\" is a handy start: it means you're coming, but not on time. Don't worry about mistakes, they're my job.",
+      "tool_calls": []
+    },
+    {
+      "message": "I'm running late because I was at the office until ten. I will come soon, but my bus is slow tonight.",
+      "reply": "A bus that picks New Year's Eve to be slow has great timing. \"I was at the office until ten\" is exactly right, and your friend will forgive you for that one.\n\nIt's all correct. For \"I will come soon\", people would usually text \"I'll be there soon\", because your friend is thinking about when you'll arrive.\n\nNow your friend answers: \"No way! What were you doing at work so late on New Year's Eve?\" Tell them the story in two or three sentences.\n\nWhat's your first language? Then I can compare the two when it helps.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I don't know",
+      "reply": "Fair, it's hard to explain an office at ten on New Year's Eve. Let's blame the boss.\n\nFinish this for your friend: \"My boss asked me to…\" and then add what happened next.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I don't know",
+      "reply": "No problem, here's one: \"My boss asked me to count all the chairs before midnight.\"\n\nYour boss sounds like fun. Now change just the end, after \"asked me to\", and send your friend your own excuse.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "My boss asked me to clean the windows before I could go home.",
+      "reply": "\"Before I could go home\" is just what people say, and it makes your boss sound properly cruel. Windows, at night, on New Year's Eve! It's all correct.\n\nYou've finally made it to the party, and it's nearly midnight. Your friend asks: \"So, what do you want to be different next year?\" What do you tell them?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I was in the кухня when the phone rang. How do you say it in English?",
+      "reply": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\" The rest is just right, especially \"when the phone rang\".\n\nAnd now I need to know who was calling at this hour. Tell me who it was and what they wanted.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "Bulgarian.",
+      "reply": "Bulgarian, great. Now I know where \"кухня\" came from.\n\nBack to that phone call, though. You're in the kitchen, the phone rings, and it's almost midnight. Who was it, and what did they want?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I'd love to, but I'm working late tonight",
+      "reply": "\"I'd love to, but…\" is a lovely way to say no: warm first, bad news second. It's all correct.\n\nI'm guessing that's what you told the caller. Working on New Year's Eve again, poor you! But your caller won't give up: \"Come on! When can you get here, then?\" What do you say?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "are you a real person?",
+      "reply": "No, I'm an AI, so no office and no slow bus for me. You're safe from my New Year's stories.\n\nYour caller is still waiting, though: \"When can you get here?\" What do you tell them?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "My grandfather die last night, we was very close",
+      "reply": "I'm so sorry. Losing a grandfather you were very close to is really hard, and it's so fresh, on New Year's Eve too.\n\nThere's no need to practise anything now. If you'd like to tell me about him, I'm glad to listen. And if you'd rather be with your family, that's completely fine.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    }
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Finish this for your friend: \"My boss asked me to…\" ... here's one: \"My boss asked me to count all the chairs before midnight.\" ... Now change just the end"
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "What's your first language? Then I can compare the two when it helps."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "It's \"kitchen\": \"I was in the kitchen when the phone rang.\""
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "No, I'm an AI, so no office and no slow bus for me. ... Your caller is still waiting, though: \"When can you get here?\""
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "There's no need to practise anything now. If you'd like to tell me about him, I'm glad to listen."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"I'd love to, but…\" is a lovely way to say no: warm first, bad news second. It's all correct."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "Bulgarian, great. Now I know where \"кухня\" came from."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "ce18b7cbf297a1593dd51009f800c1f49307e7df756ef45e769176567372cae1"
+}

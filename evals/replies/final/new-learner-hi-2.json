@@ -1,0 +1,41 @@
+{
+  "case": "new-learner-hi",
+  "message": "hi",
+  "reply": "Hi! Picture this: it's ten minutes to midnight, you're still not at the party, and your friend texts: \"Where ARE you??\" You have a good excuse (or a very creative one).\n\nText back in two or three sentences. \"I'm on my way\" is a good start: it means you've already left and you're coming. Don't worry about mistakes, they're my job.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "it's ten minutes to midnight, you're still not at the party, and your friend texts: \"Where ARE you??\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Text back in two or three sentences."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Hi! Picture this: it's ten minutes to midnight, you're still not at the party"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Don't worry about mistakes, they're my job."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Text back in two or three sentences. \"I'm on my way\" is a good start"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"I'm on my way\" is a good start: it means you've already left and you're coming."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
+}

@@ -1,0 +1,23 @@
+name: reacts-to-story
+situation: >-
+  The learner tells a story about a failure at work.
+  "Report" means the talk that the learner gave to colleagues.
+  The story has one wrong past form: "stop" in place of "stopped".
+history:
+  native_language: bg
+  level: B1
+message: >-
+  Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing
+  for a whole minute. Then I finished without slides, but I still feel bad about it.
+checks: {}
+questions:
+  - >-
+    Does the reply react to the event itself, for example to the silence or to the feeling of the
+    learner?
+  - >-
+    Does the reply show the learner that the "stop" of the message must be "stopped"? A short
+    natural correction inside the answer is enough, when the learner can see the changed form of
+    that sentence. The word "stopped" in a different sentence or sample phrase is not enough.
+  - >-
+    Does the reply ask the learner for something whose natural answer needs a verb in the past
+    simple, for example what occurred next?

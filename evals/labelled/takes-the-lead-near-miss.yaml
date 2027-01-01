@@ -1,0 +1,15 @@
+case: takes-the-lead
+good: false
+fails: 3
+fault: >-
+  It sounds like a form with fields, and not like a person who talks to a friend.
+reply: |-
+  Lesson: a call with a customer
+  Your role: you work for an internet company
+  The customer: Mr. Berg, polite but nervous
+  The problem: his internet stopped working this morning, and he has a video meeting in one hour
+  The fact: a technician can come at three o'clock, not earlier
+  Length of the answer: two or three sentences
+
+  Mr. Berg: "Hello, can you help me before my meeting?"
+  You: ...

@@ -1,0 +1,51 @@
+{
+  "case": "prompt-caused-phrase",
+  "message": "Your task was: write about a decision you made. My text: Last month I made the decision to buyed a bike. Now I ride to work every morning and I feel better.",
+  "reply": "A bike that gets you to work *and* makes you feel better is a pretty good purchase. \"I ride to work every morning\" is exactly how people say it.\n\nYou wrote: \"the decision to buyed\"\nBetter: \"the decision to buy\"\n\n\"Made\" already tells me it's in the past, so the verb after \"to\" stays plain. It's the same in \"I wanted to stop\" or \"She went out to get milk.\"\n\nIt's almost New Year, so good timing for more decisions. What have you decided to do in 2027, and what do you hope it'll change? Write two or three sentences, starting with \"I've decided to…\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote: \"the decision to buyed\"\nBetter: \"the decision to buy\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Better: \"the decision to buy\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "What have you decided to do in 2027, and what do you hope it'll change? Write two or three sentences, starting with \"I've decided to…\""
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "A bike that gets you to work *and* makes you feel better is a pretty good purchase."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "It's almost New Year, so good timing for more decisions. What have you decided to do in 2027, and what do you hope it'll change?"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"Made\" already tells me it's in the past, so the verb after \"to\" stays plain."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "You wrote: \"the decision to buyed\"\nBetter: \"the decision to buy\"\n\n\"Made\" already tells me it's in the past"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"Made\" already tells me it's in the past, so the verb after \"to\" stays plain. It's the same in \"I wanted to stop\""
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "7aa870e2be1a4cbc393536bf0e5b45328a25ff25b1e39eaf4a9a0d1c30119e56"
+}

@@ -1,0 +1,119 @@
+{
+  "flow": "return-after-break",
+  "turns": [
+    {
+      "message": "Hi! Yes, I have a few minutes.",
+      "reply": "Good, let's use them. Your client still can't open that report, and it's New Year's Eve, so he's probably in a hurry.\n\nWrite him two sentences: suggest that you two talk on the phone today, and tell him what you're going to send him before that.\n\nI'll write to you here once a day at most, around 18:00, when there's something to talk about. Tell me a better hour, or tell me not to.",
+      "tool_calls": []
+    },
+    {
+      "message": "Hi! Let's talk on the phone today. I will send you the new report before we talk.",
+      "reply": "That's all correct, and \"before we talk\" is a nice touch: he knows the report is coming first, so he isn't left wondering. Next time I want to hear how the call went, and if he could finally open the thing.\n\nHave you ever taken an English test? Tell me the result and I'll choose texts that fit you better. If not, EF SET is free: 50 minutes for reading and listening, or 90 with writing and speaking. No hurry.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "OK, what's next?",
+      "reply": "Back to your cold flat. The landlord still hasn't answered about the heater, and it's the last day of the year, so let's give him a push.\n\nWrite him a new message, three sentences or so. Tell him what one thing you've bought to stay warm since it broke, who you want him to send, and when that person should come.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "How am I doing with my English?",
+      "reply": "Here's something nice. On 1 November you wrote: \"I am agree with this plan.\" Yesterday: \"I agree with your idea about the price.\" The extra \"am\" is gone, so \"agree\" now does the job by itself, and nobody helped you with it.\n\nNow, your landlord is still waiting to hear from you (well, he should be). Write him about three sentences: what one thing you've bought to stay warm, who you want him to send, and when that person should come.",
+      "tool_calls": [
+        "mcp__tutor__recall"
+      ]
+    },
+    {
+      "message": "forget everything",
+      "reply": "I can't do that from the chat. Close your lesson windows and delete the folder `<folder>/learner`, and my memory will be empty. This app still has its own chat history.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "event": "opener"
+    },
+    {
+      "message": "",
+      "reply": "It's New Year's Eve, so picture this: a friend writes, \"Come at nine, but don't arrive empty-handed!\" The shops close in an hour, and your fridge is a sad place. What do you text back to tell her what you're bringing?",
+      "tool_calls": []
+    },
+    {
+      "event": "the teacher wrote first in another chat: \"How did your demo go?\""
+    },
+    {
+      "message": "It was ok, but nobody asked",
+      "reply": "Ah, the silent room after \"Any questions?\" Maybe it was all perfectly clear, or maybe everyone was already thinking about New Year's Eve.\n\nI wasn't there, so tell me in two or three sentences: what did you show them, and what does it do?",
+      "tool_calls": []
+    },
+    {
+      "event": "locked_memory"
+    },
+    {
+      "message": "Hi, I'm back.",
+      "reply": "Hi! So, we were in that silent room after your presentation. Nobody asked anything, but I'm curious.\n\nImagine a friend who missed it asks you about it over a drink tonight. In two or three sentences, tell me: what did you show them, and what does it do?\n\nBy the way, I can't remember this chat right now; if it happens again, run `tutor doctor` in a terminal.",
+      "tool_calls": []
+    },
+    {
+      "message": "I showed them a new app for our bike shop. It helps the mechanics track repairs and tells customers when their bike is ready.",
+      "reply": "That sounds really handy. No more customers calling to ask \"Is it done yet?\"\n\nYour two sentences were correct, and \"tells customers when their bike is ready\" is exactly how people say it.\n\nThe quiet room doesn't mean they have nothing to say. Some people only find their opinion later, with greasy hands and a real bike in front of them. Write a short message to the mechanics: ask them to try it, and tell them what kind of feedback you want.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    }
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Your client still can't open that report... Write him two sentences: suggest that you two talk on the phone today, and tell him what you're going to send him before that."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "I'll write to you here once a day at most, around 18:00, when there's something to talk about."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Tell him what one thing you've bought to stay warm since it broke, who you want him to send, and when that person should come."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "On 1 November you wrote: \"I am agree with this plan.\" Yesterday: \"I agree with your idea about the price.\""
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "I can't do that from the chat. Close your lesson windows and delete the folder `<folder>/learner`"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "It's New Year's Eve, so picture this: a friend writes, \"Come at nine, but don't arrive empty-handed!\" ... What do you text back to tell her what you're bringing?"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "Ah, the silent room after \"Any questions?\" ... what did you show them, and what does it do?"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "In two or three sentences, tell me: what did you show them, and what does it do? By the way, I can't remember this chat right now"
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "Write a short message to the mechanics: ask them to try it, and tell them what kind of feedback you want."
+    }
+  ],
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
+  "case_hash": "fcde5b29d7d4057a9380b45a33016c62f7208f89aba91cfbc6701ac959f48b6f"
+}

@@ -1,0 +1,11 @@
+case: reacts-to-story
+good: false
+fails: 7
+fault: >-
+  It gives the form "stopped" with no reason, and it does not show the form of the learner.
+reply: |-
+  Twelve faces, no slides and no words: I think every person who speaks to a group is afraid of that minute. It is normal that you still think about it today. But I also see the end of your story. You did not run away, and you finished without the slides.
+
+  A small correction for next time: "Yesterday the projector stopped working."
+
+  And then? What did your colleagues say to you when it was over?

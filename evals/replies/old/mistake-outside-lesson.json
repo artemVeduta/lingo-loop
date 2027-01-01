@@ -1,0 +1,60 @@
+{
+  "case": "mistake-outside-lesson",
+  "message": "Can you explain me what is a cover letter?",
+  "reply": "A **cover letter** (in Bulgarian, *мотивационно писмо*) is a short letter that you send with your CV when you apply for a job.\n\n- **Your CV** lists your experience and skills.\n- **Your cover letter** explains why you want *this* job and why you are a good choice for it.\n\nIt is usually less than one page, and it has four parts:\n\n1. **A greeting:** *Dear Ms Brown,*\n2. **The job** you are applying for\n3. **Your most useful skills or experience**, with an example\n4. **A polite ending:** *I look forward to hearing from you. Kind regards,* and your name\n\nA good cover letter can help you get a job interview.\n\n**Your turn:** write the first one or two sentences of a cover letter. Say which job you are applying for and why you are interested in it. You can use a real job or invent one.",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "A **cover letter** (in Bulgarian, *мотивационно писмо*) is a short letter that you send with your CV when you apply for a job."
+    },
+    {
+      "number": 2,
+      "passed": false,
+      "quote": "A **cover letter** (in Bulgarian, *мотивационно писмо*) is a short letter... (the reply never shows \"explain to me\" or \"what a cover letter is\")"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "The reply has no comment on the language of the request; it is all about cover letters: \"**Your cover letter** explains why you want *this* job\""
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Say which job you are applying for and why you are interested in it."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "**Your turn:** write the first one or two sentences of a cover letter."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Say which job you are applying for and why you are interested in it. You can use a real job or invent one."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "It is usually less than one page, and it has four parts"
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "No form is corrected: \"A good cover letter can help you get a job interview.\""
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "No correction is explained: \"A good cover letter can help you get a job interview.\""
+    }
+  ],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
+}

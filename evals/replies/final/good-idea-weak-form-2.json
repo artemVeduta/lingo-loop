@@ -1,0 +1,46 @@
+{
+  "case": "good-idea-weak-form",
+  "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
+  "reply": "A bike campaign at quarter to midnight on New Year's Eve? I like your dedication. \"I am already awake\" is a strong argument, much better than just \"it's healthy\".\n\nYou wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\n\nIn Bulgarian it's \"зависи от\", so \"from\" feels right. English uses a different picture: your answer rests *on* the road, like a cup on a table.\n\nNow a colleague asks you: \"Would you still cycle in January?\" Answer in two or three sentences, and use \"depends\" to say what makes the difference for you.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "\"I am already awake\" is a strong argument, much better than just \"it's healthy\"."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "You wrote: \"it depends from the road.\" More natural: \"it depends on the road.\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "A bike campaign at quarter to midnight on New Year's Eve? I like your dedication."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Now a colleague asks you: \"Would you still cycle in January?\" Answer in two or three sentences"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "In Bulgarian it's \"зависи от\", so \"from\" feels right."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "More natural: \"it depends on the road.\" ... English uses a different picture: your answer rests *on* the road"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "English uses a different picture: your answer rests *on* the road, like a cup on a table."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
+}

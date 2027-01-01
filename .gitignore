@@ -14,8 +14,6 @@ __pycache__/
 build/
 develop-eggs/
 dist/
-!openclaw-plugin/dist/
-!openclaw-plugin/dist/**
 downloads/
 eggs/
 .eggs/
@@ -73,3 +71,5 @@ dmypy.json
 .agents
 .codex
 claude.manifest.json
+evals/runs/
+evals/unseen/runs/

@@ -1,120 +1,96 @@
 ---
 type: Reference
 title: Install lingo-loop for OpenClaw
-description: Step-by-step guide to installing the lingo-loop tutor CLI and wiring its plugin and skills into OpenClaw.
-timestamp: 2026-12-30
+description: How to set up the teacher in a profile of OpenClaw, its limits, and how to remove it.
+timestamp: 2026-12-31
 ---
 
 # Install lingo-loop for OpenClaw
 
-> Verification pending — not yet confirmed against a specific OpenClaw release. <!-- TODO: verify against current OpenClaw release, then set "Last verified: YYYY-MM-DD against OpenClaw vX.Y" -->
+Last checked against OpenClaw 2026.12.23.
 
-## Prerequisites
-- Python 3.12+
-- Node.js 22+ (declared by the plugin's `engines.node`)
-- OpenClaw ≥ 1.0.0 installed (declared as a `peerDependency`)
+## Before you start
 
-## Step 0 — Install the tutor CLI
+- Python 3.12 or newer and [`uv`](https://docs.astral.sh/uv/).
+- OpenClaw, and the key of an AI provider for it.
+
+## Install
+
+The new teacher is not in a release yet. Install it from source:
 
 ```bash
-uv tool install lingo-loop==0.1.3
-tutor doctor --json
+uv tool install "git+https://github.com/artemVeduta/lingo-loop"
 tutor init --provider openclaw --yes
-openclaw plugins install ~/.openclaw/plugins/lingo-loop --force
-openclaw plugins enable language-tutor  # language-tutor is the OpenClaw plugin shipped by lingo-loop
-openclaw plugins inspect language-tutor --runtime --json  # language-tutor is the OpenClaw plugin shipped by lingo-loop
-
-# Source tag fallback until the fixed package is available:
-# uv tool install "git+https://github.com/artemVeduta/lingo-loop@v0.1.2"
 ```
 
-> The distribution name is `lingo-loop` but the Python module installed on disk is still `language_tutor`. This is intentional for v0.1; see [troubleshooting](../troubleshooting.md).
+The teacher gets its own profile, `english-teacher`, in `~/.openclaw-english-teacher`. Your
+default profile stays as it is. When `OPENCLAW_HOME` is set, the profile is in
+`.openclaw-english-teacher` below that folder. `OPENCLAW_STATE_DIR` and `OPENCLAW_CONFIG_PATH`
+must not be set for the teacher, because each one takes the place of its profile.
 
-## Step 1 — Guided wiring via `tutor init`
+`tutor init` writes the teaching text `workspace/SOUL.md`, the plugin folder
+`lingo-loop-plugin/` and the settings of the teacher in `openclaw.json`. It selects no model and
+no effort.
+
+The new profile has no model. Set it one time:
 
 ```bash
-tutor init
+openclaw --profile english-teacher configure
 ```
 
-Select **OpenClaw** in the keyboard menu. Arrow keys move, Space toggles, and
-Enter continues/applies; no provider id typing is required. OpenClaw keeps the
-`openclaw-plugin/` registration files under
-`~/.openclaw/plugins/lingo-loop/` and also receives the shared flat tutor skills
-under `~/.openclaw/skills/`. After it succeeds, run `openclaw plugins install
-lingo-loop` so OpenClaw picks up the plugin. Rerun `tutor init` any time to
-repair drift. Automation form: `tutor init --provider openclaw --yes`. Use
-`--dry-run --json` to preview.
+## From version 0.1
 
-`LANGUAGE_TUTOR_HOME` overrides config, data, and state roots; the OpenClaw
-container and service account set `/home/node/.tutor`, while the normal CLI
-omits it.
+`tutor init` removes the unchanged files of version 0.1. See
+[From version 0.1](/install/index.md#from-version-01). The plugin list of the app is a step for
+you: if the plugin `language-tutor` of version 0.1 is there, remove it.
 
-<!-- TODO: verify exact `openclaw plugins install lingo-loop` syntax against current OpenClaw release, including whether the host CLI noun is `plugins` (this command, by-name) or `plugin` (the manual-fallback by-path form below) — reconcile to whichever the real CLI uses -->
-
-## Manual fallback — install the OpenClaw plugin from a clone
-
-The plugin package is `@language-tutor/openclaw-plugin` (npm scope; the PyPI distribution is `lingo-loop`) under `openclaw-plugin/` in this repository. Manifest highlights:
-
-- `license`: `MIT`
-- `engines.node`: `>=22`
-- `peerDependencies.openclaw`: `>=1.0.0`
-- `openclaw.extensions`: `./dist/index.js`
-- `main`: `dist/index.js`
-
-Build and install from a local clone:
+## Start a lesson
 
 ```bash
-git clone https://github.com/artemVeduta/lingo-loop.git
-cd lingo-loop/openclaw-plugin
-npm install
-npm run build
-
-# install into OpenClaw from the built directory
-openclaw plugin install $(pwd)
+openclaw --profile english-teacher chat
 ```
 
-<!-- TODO: verify exact `openclaw plugin install` syntax against current OpenClaw release -->
+Then write anything, for example: hi
 
-## Screenshot
+The teacher has only its four tools. OpenClaw adds some rules of its own to the prompt.
 
-<!-- TODO(oss-baseline-assets): capture screenshot of OpenClaw plugins panel showing @language-tutor/openclaw-plugin (from lingo-loop) enabled -->
-*(Screenshot pending.)*
+## Telegram
 
-## First session
+You can connect Telegram to this profile in OpenClaw. Telegram is tested only with a saved
+input. Connect it only for yourself. Connect no group: the teacher saves each message of a
+person as yours.
 
-<!-- TODO(oss-baseline-assets): record asciinema cast of first OpenClaw tutor session -->
-*(Cast pending.)*
+## Limits
 
-## Verify
+- The teaching text is tested only with `claude-sonnet-5-6` in Claude Code.
+- A reply of a real model in OpenClaw is not tested.
+- A tool call of a model is not tested in OpenClaw.
+- `/compact` is not available in the local chat, which is the start command above. The
+  automatic compaction of the local chat is not tested.
 
-1. In OpenClaw's plugins panel, `@language-tutor/openclaw-plugin 0.1.0` (shipped by the `lingo-loop` distribution) is listed and enabled.
-2. Triggering a tutor skill from the OpenClaw host invokes `tutor session-start --json` and renders the boot context.
+## Check
 
 ```bash
-tutor doctor --json | jq '.status'
+tutor doctor
 ```
 
-Should print `"ok"`.
+For a fault, see [troubleshooting](/troubleshooting.md).
 
-## Troubleshooting
+## Remove the teacher
 
-### Error: `Unsupported engine: required node >=22`
-**Cause:** OpenClaw is running on an older Node runtime than the plugin requires.
-**Fix:** Upgrade to Node.js 22 or newer (e.g. via `nvm install 22 && nvm use 22`), then reinstall the plugin.
-
-### Error: Plugin fails to load — `Cannot find module './dist/index.js'`
-**Cause:** The plugin was installed without running `npm run build`.
-**Fix:** `cd openclaw-plugin && npm install && npm run build`, then reinstall.
-
-### Error: `peer dep openclaw >=1.0.0 not satisfied`
-**Cause:** The host OpenClaw version is older than 1.0.0.
-**Fix:** Upgrade OpenClaw to ≥1.0.0. The plugin does not bundle the host.
-
-## Uninstall
+Close your lessons first. To remove the complete profile, with its chats and its settings:
 
 ```bash
-openclaw plugin uninstall @language-tutor/openclaw-plugin  # npm package name; PyPI distribution is lingo-loop
-uv tool uninstall lingo-loop
+rm -r ~/.openclaw-english-teacher
 ```
 
-Local data (profile/preferences/SQLite history) persists. See [privacy](../privacy.md).
+When `OPENCLAW_HOME` is set, remove `.openclaw-english-teacher` below that folder.
+
+To keep the profile, delete `workspace/SOUL.md` and `lingo-loop-plugin/` in it. In its
+`openclaw.json`, remove `mcp.servers.tutor`, `plugins.entries.lingo-loop`, the plugin folder in
+`plugins.load.paths`, and `tools.allow`, which permits only the tools of the teacher. The other
+keys stay. `src/lingo_loop/hosts/openclaw/setup.py` has each key that `tutor init` sets.
+
+While you keep `tutor`, `tutor doctor` can name the removed files, and
+`tutor init --provider openclaw` makes them again. To remove the program too, run
+`uv tool uninstall lingo-loop`. Your memory stays. To delete it, see [privacy](/privacy.md).

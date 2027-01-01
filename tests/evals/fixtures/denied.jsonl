@@ -1,0 +1,2 @@
+{"type":"system","subtype":"init","claude_code_version":"2.0.0"}
+{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0.01,"permission_denials":[{"tool_name":"Bash","tool_use_id":"t1","tool_input":{"command":"uuidgen"}},{"tool_name":"Write","tool_use_id":"t2","tool_input":{"file_path":"a.txt"}}],"modelUsage":{}}

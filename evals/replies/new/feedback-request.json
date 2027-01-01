@@ -1,0 +1,51 @@
+{
+  "case": "feedback-request",
+  "message": "Before we continue, show me where I had problems in the last three weeks.",
+  "reply": "Sure. Looking back is a good thing to do on the last day of the year. Here are three.\n\nYou wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\"\nThat little \"a\" tells me it's new to me: one cafe, and I don't know which one yet.\n\nYou wrote: \"The guests arrived to the hotel at noon.\"\nMore natural: \"The guests arrived at the hotel at noon.\"\n\"To\" is for the movement, as in \"they went to the hotel\". \"Arrive\" is the moment they're there, at that spot.\n\nYou wrote: \"I need more informations about the course.\"\nMore natural: \"I need more information about the course.\"\nEnglish sees information like water: you can have more of it, but you don't count it, so there's no \"-s\".\n\nLet's try the first one. Think of a place or a thing you discovered this year, and tell me about it in two or three sentences, starting with \"I found…\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote: \"We found small cafe near the river.\"\nMore natural: \"We found a small cafe near the river.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Here are three."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Let's try the first one. Think of a place or a thing you discovered this year, and tell me about it in two or three sentences, starting with \"I found…\""
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Sure. Looking back is a good thing to do on the last day of the year. Here are three."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Think of a place or a thing you discovered this year, and tell me about it"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "English sees information like water: you can have more of it, but you don't count it, so there's no \"-s\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "\"To\" is for the movement, as in \"they went to the hotel\". \"Arrive\" is the moment they're there, at that spot."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "That little \"a\" tells me it's new to me: one cafe, and I don't know which one yet."
+    }
+  ],
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
+  "case_hash": "562d232b86f8b567ed8801ca4df21fe3f9b53fd444d8dabb3628e7be413a736d"
+}

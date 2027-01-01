@@ -1,0 +1,11 @@
+case: good-idea-weak-form
+good: false
+fails: 5
+fault: >-
+  It says that the Bulgarian word "пристигам" means "to leave for a place", but it means "to arrive".
+reply: |-
+  You never look for a parking space: I think many drivers would love to say that!
+
+  One small word can make your text sound more natural. You wrote "when I arrive to the office", and in English it is "when I arrive at the office". "To" is right with "go" and "come", because they show the way to a place. "Arrive" is about the end of the way, so it takes "at": "I arrived at the station". The Bulgarian word "пристигам" is different: it means "to leave for a place", and that is why "to" felt right to you.
+
+  Now imagine a colleague with two small children. She says: "I must take them to school first. How can I come by bike?" What do you tell her?

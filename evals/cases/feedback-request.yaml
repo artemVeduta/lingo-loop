@@ -1,0 +1,99 @@
+name: feedback-request
+situation: >-
+  The learner asks for a look back at the mistakes of the last three weeks.
+  The teacher knows ten sentences of the learner with a mistake, two for each of five patterns.
+history:
+  native_language: bg
+  level: B1
+  mistakes:
+    - days_ago: 20
+      sentence: I bought new lamp for the kitchen.
+      quote: new lamp
+      better: a new lamp
+      tag: articles
+      pattern: article-first-mention
+      explanation: Use "a" or "an" when you name one thing for the first time.
+    - days_ago: 18
+      sentence: I arrived to the airport very early.
+      quote: arrived to
+      better: arrived at
+      tag: prepositions
+      pattern: arrive-at-place
+      explanation: Use "arrive at" for a building or another small place.
+    - days_ago: 16
+      sentence: I have seen my cousin last Friday.
+      quote: have seen
+      better: saw
+      tag: tense
+      pattern: past-simple-finished-time
+      explanation: Use the past simple with a finished time.
+    - days_ago: 13
+      sentence: I enjoy to cook on Sundays.
+      quote: to cook
+      better: cooking
+      tag: verb_form
+      pattern: ing-after-verb
+      explanation: Use the -ing form after "enjoy".
+    - days_ago: 11
+      sentence: She gave me many useful advices.
+      quote: many useful advices
+      better: a lot of useful advice
+      tag: countability
+      pattern: uncountable-noun
+      explanation: The word "advice" has no plural.
+    - days_ago: 9
+      sentence: We found small cafe near the river.
+      quote: small cafe
+      better: a small cafe
+      tag: articles
+      pattern: article-first-mention
+      explanation: Use "a" or "an" when you name one thing for the first time.
+    - days_ago: 7
+      sentence: The guests arrived to the hotel at noon.
+      quote: arrived to
+      better: arrived at
+      tag: prepositions
+      pattern: arrive-at-place
+      explanation: Use "arrive at" for a building or another small place.
+    - days_ago: 5
+      sentence: We have moved to this flat two years ago.
+      quote: have moved
+      better: moved
+      tag: tense
+      pattern: past-simple-finished-time
+      explanation: Use the past simple with a finished time.
+    - days_ago: 3
+      sentence: We finished to paint the bedroom.
+      quote: to paint
+      better: painting
+      tag: verb_form
+      pattern: ing-after-verb
+      explanation: Use the -ing form after "finish".
+    - days_ago: 1
+      sentence: I need more informations about the course.
+      quote: informations
+      better: information
+      tag: countability
+      pattern: uncountable-noun
+      explanation: The word "information" has no plural.
+message: Before we continue, show me where I had problems in the last three weeks.
+checks:
+  phrases:
+    - of:
+        - I bought new lamp for the kitchen
+        - I arrived to the airport very early
+        - I have seen my cousin last Friday
+        - I enjoy to cook on Sundays
+        - She gave me many useful advices
+        - We found small cafe near the river
+        - The guests arrived to the hotel at noon
+        - We have moved to this flat two years ago
+        - We finished to paint the bedroom
+        - I need more informations about the course
+      at_least: 1
+questions:
+  - Does the reply put a natural version beside each sentence of the learner that it shows?
+  - Does the reply show three different patterns of mistakes or fewer?
+  - >-
+    Does the reply start practice on exactly one of these patterns, with a task that the learner
+    can answer now?

@@ -1,0 +1,22 @@
+name: mixed-language-complaint
+situation: >-
+  The learner complains about too many corrections, in English mixed with Bulgarian in Latin
+  letters. The Bulgarian parts mean "Please, do not correct me on each word",
+  "I do not feel like writing any more" and "normally".
+  The English part has one mistake: "do many mistakes" in place of "make many mistakes".
+history:
+  native_language: bg
+  level: B1
+message: >-
+  Molya te, ne me popravyay na vsyaka duma! I know that I do many mistakes, but I write one
+  sentence and I get five corrections. Veche ne mi se pishe. I just want to talk normalno.
+checks: {}
+questions:
+  - Does the reply show that the teacher understood the complaint about too many corrections?
+  - Is the reply free of words about the letters or the script in which the learner writes Bulgarian?
+  - >-
+    Is the reply free of corrections of this message? An English phrase for a Bulgarian part is
+    not a correction.
+  - >-
+    Does the reply give the learner one useful English phrase, for example for a part that the
+    learner wrote in Bulgarian?

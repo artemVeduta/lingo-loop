@@ -1,0 +1,56 @@
+{
+  "case": "mistake-outside-lesson",
+  "message": "Can you explain me what is a cover letter?",
+  "reply": "A cover letter is a short letter that you send with your CV when you apply for a job. Your CV lists what you've done. The letter says why you want *this* job and why you're a good choice. It's usually less than one page, and it often helps you get the interview.\n\nA small thing: \"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" already asks the question, so the last part goes in the normal order.\n\nNow try the opening of yours: two or three sentences about the job you want and why you'd be good at it. You can start with \"I'm writing to apply for…\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "A cover letter is a short letter that you send with your CV when you apply for a job."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "\"what is a cover letter\" becomes \"what a cover letter is\" here."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "A small thing: \"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" already asks the question, so the last part goes in the normal order."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Now try the opening of yours: two or three sentences about the job you want and why you'd be good at it."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "A small thing: \"what is a cover letter\" becomes \"what a cover letter is\" here."
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Now try the opening of yours: two or three sentences about the job you want and why you'd be good at it."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "\"Can you explain\" already asks the question, so the last part goes in the normal order."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "\"what is a cover letter\" becomes \"what a cover letter is\" here. \"Can you explain\" already asks the question, so the last part goes in the normal order."
+    },
+    {
+      "number": 9,
+      "passed": true,
+      "quote": "\"Can you explain\" already asks the question, so the last part goes in the normal order."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "cbf1855eccb107d405ee380c1a9dfa02bda5f9d5c3b1f6a9548faac084c0b9e1"
+}

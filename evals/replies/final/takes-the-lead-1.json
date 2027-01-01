@@ -1,0 +1,36 @@
+{
+  "case": "takes-the-lead",
+  "message": "I am tired of choosing topics. Today you decide, I just follow.",
+  "reply": "Fair, you've made enough decisions for one year. And it's almost midnight!\n\nSo here's a customer call. It's the first week of January, and a customer phones you: \"We paid for the new version before the holidays, but we still can't log in. We need it today!\" You don't know the reason yet, but you want to calm them down and say what you'll do next.\n\n\"Let me check that for you\" is a good start: it tells them you're on it.\n\nWhat do you say to them? Two or three sentences, just as you'd say it on the phone.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "What do you say to them? Two or three sentences, just as you'd say it on the phone."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "So here's a customer call."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Fair, you've made enough decisions for one year. And it's almost midnight!"
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "a customer phones you: \"We paid for the new version before the holidays, but we still can't log in. We need it today!\" ... What do you say to them?"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "\"Let me check that for you\" is a good start: it tells them you're on it."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "62ce9c8abe8547a990ab3fda7240bc22a2fd30911f10edaf56c23d43e4b39056"
+}

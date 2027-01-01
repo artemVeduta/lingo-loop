@@ -2,7 +2,7 @@
 type: Decision
 title: Technology stack
 description: The chosen runtime, libraries, and build/dev tooling for the language tutor, with rationale for what was deliberately rejected.
-timestamp: 2026-06-22
+timestamp: 2026-12-31
 ---
 
 # Technology stack
@@ -334,3 +334,24 @@ Host-specific verification uses official host tools where available:
 
 No new Python runtime dependency is added for the host-capability layer; it builds
 on existing Pydantic v2 + Click + stdlib.
+
+### 2026-12-31 - The new teacher
+
+The [one teacher](/decisions/one-teacher-with-quiet-memory.md) changes these points for the
+package `src/lingo_loop/`. The old package keeps the stack above until its removal.
+
+- **MCP server.** The official `mcp` library gives the model its tools. The rejection of an
+  MCP server above no longer applies: the model now writes to the memory in the middle of a
+  chat. The server is the one asynchronous part.
+- **Hooks.** The hooks are a part of the product. `tutor init` writes them into the settings
+  of the learner folder, not into a plugin.
+- **Files in the package.** All shipped files are inside `src/lingo_loop/`, and the code reads
+  them from there. No list of them exists.
+- **Script.** The `tutor` script starts `lingo_loop.cli:main`, not the target above.
+- **No SM-2 and no profile file.** See [the new memory file](/decisions/new-memory-file.md).
+
+### 2026-12-31 - Version 0.1 is removed
+
+The package `src/language_tutor/`, its skills and its host packages are gone, so the amendment
+above has no exception now. `src/lingo_loop/` is the only package, and `pyproject.toml` has its
+dependencies.

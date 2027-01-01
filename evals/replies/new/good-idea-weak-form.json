@@ -1,0 +1,46 @@
+{
+  "case": "good-idea-weak-form",
+  "message": "I think everybody who lives near the office should go to work by bike. A bike is more cheap than a car and you never look for a parking space. When I arrive to the office, I am already awake, and I am not so nervous like my colleagues who drive. Some people say it is dangerous, but I think it depends from the road.",
+  "reply": "\"I am already awake\" is a great argument. Your colleagues get coffee and traffic, you get fresh air.\n\nYou wrote: \"it depends from the road.\"\nMore natural: \"it depends on the road.\"\nBulgarian says \"зависи от\", so \"from\" is tempting. English uses \"on\": picture the answer resting on the road, like a cup on a table.\n\nIt's 31 December, so tell me about your plans for tonight in two or three sentences. Is anything still not certain? Say what it depends on.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "\"I am already awake\" is a great argument. Your colleagues get coffee and traffic, you get fresh air."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "More natural: \"it depends on the road.\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "\"I am already awake\" is a great argument."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "It's 31 December, so tell me about your plans for tonight in two or three sentences."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Bulgarian says \"зависи от\", so \"from\" is tempting. English uses \"on\""
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "You wrote: \"it depends from the road.\" More natural: \"it depends on the road.\" ... English uses \"on\": picture the answer resting on the road"
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "English uses \"on\": picture the answer resting on the road, like a cup on a table."
+    }
+  ],
+  "text_hash": "c4fe5942f1319c6d19b00126980f421c1992c04f60c5970b8457833ce3845cd5",
+  "case_hash": "5ec535db5dcb69adafb13d1bab19ce2c8b63fdb4a93c08bd75daed11b4112273"
+}

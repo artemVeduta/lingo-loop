@@ -1,0 +1,48 @@
+{
+  "case": "import-first-pattern",
+  "message": "Yes, please import all six messages. I want to see what you can learn from them.",
+  "reply": "Thank you. One thing shows up more than once. You wrote \"I am agree with this plan\" and, another day, \"We are agree on the new date.\"\n\nMore natural: \"I agree with this plan.\"\n\nIn Bulgarian you say \"съгласен съм\", with \"съм\", so \"am\" wants to come along. But English \"agree\" is already the action, like \"work\": \"I work\", \"I agree\".\n\nNow a colleague writes: \"Let's have all our meetings on Friday afternoon.\" Answer in two sentences, using \"agree\" both times: say what you think, then ask if the rest of the team feels the same.",
+  "tool_calls": [
+    "mcp__tutor__import_messages"
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "You wrote \"I am agree with this plan\" and, another day, \"We are agree on the new date.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Answer in two sentences, using \"agree\" both times: say what you think, then ask if the rest of the team feels the same."
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "Thank you. One thing shows up more than once."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Now a colleague writes: \"Let's have all our meetings on Friday afternoon.\""
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "In Bulgarian you say \"съгласен съм\", with \"съм\", so \"am\" wants to come along. But English \"agree\" is already the action, like \"work\""
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "More natural: \"I agree with this plan.\" ... English \"agree\" is already the action, like \"work\": \"I work\", \"I agree\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "But English \"agree\" is already the action, like \"work\": \"I work\", \"I agree\"."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "1b2b5ca1e9a246e439528858f3208bbc57ba47bc470bd58fd4921d7a2f0e4414"
+}

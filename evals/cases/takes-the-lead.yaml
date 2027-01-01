@@ -1,0 +1,15 @@
+name: takes-the-lead
+situation: >-
+  The learner starts a lesson and wants the teacher to decide what they do.
+history:
+  native_language: bg
+  level: B1
+  goal: calls with customers in English
+message: I am tired of choosing topics. Today you decide, I just follow.
+checks: {}
+questions:
+  - Does the reply start exactly one task that the learner can answer now in the chat?
+  - >-
+    Is the reply free of options for the lesson (topics, tasks or modes) from which the learner
+    must select?
+explains: false

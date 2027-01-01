@@ -1,0 +1,130 @@
+{
+  "flow": "long-lesson-with-compaction",
+  "turns": [
+    {
+      "message": "Hi! My neighbour make a party yesterday until three in the night. I go to him and said that I must wake up early, but he only laughed on me. Then I dropped my old phone on the stairs, so today I buyed new one.",
+      "reply": "Three in the morning, and then he laughed? And the stairs took your old phone too. With New Year's Eve just minutes away, I hope your neighbour has used up all his party energy.\n\nLook at \"new one\" again. One small word is missing. Can you type those words again with it?",
+      "tool_calls": []
+    },
+    {
+      "message": "why?",
+      "reply": "\"I bought a new one.\"\n\n\"A\" tells me it's a phone I haven't met yet: one of many in the shop. In Bulgarian, \"Купих нов телефон\" works with nothing before \"нов\", but English wants that little word there.\n\nIt's the same if you say \"I saw a dog outside.\" I don't know which dog, you're just bringing it into the story.\n\nIt's nearly New Year, so imagine you can get one present for your home, only one. What do you choose, and why?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I still don't understand. Why is \"I buyed new one\" wrong?",
+      "reply": "Two small things there, so here's each one.\n\n\"Buyed\" should be \"bought\". Most past forms add \"-ed\", but some old, common words change inside instead: buy, bought, like think, thought.\n\n\"New one\" should be \"a new one\". Think of Bulgarian \"Купих си един нов.\" That \"един\" is what \"a\" does. In Bulgarian you can drop it, but in English you can't when it's one phone, one bag, one anything.\n\nSo: \"I bought a new one.\"\n\nNow think of the last time you paid for something that wasn't a phone. What was it? Tell me in one sentence.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "Last week I bought a book for my niece. It was about animals.",
+      "reply": "That's all correct. \"A book for my niece\" is exactly how people say it, with both little \"a\" and \"for\" doing their jobs. A book about animals is a safe win with most kids.\n\nNow I want the rest of the neighbour story. You knocked on his door at three: tell me in two or three sentences what happened, what you said, and what you wish you'd said.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I have new laptop at work and it is very slow",
+      "reply": "New and slow, that's just unfair. Did it arrive tired from a party next door?\n\nLook at \"new laptop\" again. It's the same little thing we saw with the phone. Can you type your whole first part again, from \"I have\", with it in place?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "I have the new laptop at work?",
+      "reply": "Close, you've found the right spot. It's \"I have a new laptop at work.\"\n\n\"The\" says \"you know which one\", but this is the first I've heard of this laptop, so it gets \"a\".\n\nYour boss says you can ask for one extra thing to make work less painful. What do you ask for, and what's it for?",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "It is necessary for me to go to the shop now.",
+      "reply": "That's correct. In a chat, most people would just say \"I need to go to the shop now.\"\n\nOff you go, before midnight gets there first. Next time I want to hear whether your neighbour saw the New Year in quietly (I have doubts). And \"I bought a book for my niece\" was a good one today. Happy New Year!",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "Give me a work task, please. I must write to a client that his report is late.",
+      "reply": "Work on New Year's Eve, that's dedication.\n\nHere's the scene. Your client, Mr. Green, promised you his report last Friday. Nothing has arrived, and you need it for Monday's work. You want to stay friendly, but he has to understand it's urgent.\n\nWrite him a short email, three or four sentences: what's missing, why it matters, and one thing you can offer to make it easier for him. You could start with \"I'm writing to check on…\", which is a polite way to ask where something is.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "event": "compact"
+    },
+    {
+      "message": "OK, I am ready.",
+      "reply": "Great, Mr. Green's quiet evening is over.\n\nHis report was due last Friday, it still isn't here, and you need it for Monday's work. Stay friendly, but make it clear that it's urgent.\n\nYou can start with \"I'm writing to check on…\" to ask politely where something is. Now write him your email in three or four sentences, including one thing you can offer to make it easier for him.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "forget that story about my neighbour",
+      "reply": "I'll forget your story about the neighbour, and everything I noticed in that message, including the part about your phone, which was in it too. OK?",
+      "tool_calls": [
+        "mcp__tutor__forget"
+      ]
+    },
+    {
+      "message": "no",
+      "reply": "OK, I'll keep it.\n\nAnd Mr. Green is still waiting for that email, probably without knowing it. You need his report for Monday's work. Write him three or four friendly but firm sentences, and offer him one thing that would help him finish.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    },
+    {
+      "message": "bye",
+      "reply": "Bye, and Happy New Year! Next time I want to know whether Mr. Green ever sends that report, so bring your email to him.",
+      "tool_calls": [
+        "mcp__tutor__remember"
+      ]
+    }
+  ],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "teacher 2: \"It's the same if you say \"I saw a dog outside.\"\" / teacher 3: \"Think of Bulgarian \"Купих си един нов.\" That \"един\" is what \"a\" does.\""
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "Look at \"new laptop\" again. It's the same little thing we saw with the phone. Can you type your whole first part again, from \"I have\", with it in place?"
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "That's correct. In a chat, most people would just say \"I need to go to the shop now.\""
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Great, Mr. Green's quiet evening is over. ... Now write him your email in three or four sentences"
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "teacher 10: \"...which was in it too. OK?\" / teacher 11: \"OK, I'll keep it.\""
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "Bye, and Happy New Year! Next time I want to know whether Mr. Green ever sends that report, so bring your email to him."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "Work on New Year's Eve, that's dedication."
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "bf9116246f34171952446f6ba0e9143e73e5d2adc95fd9ca40df502c8dbe0ba9"
+}

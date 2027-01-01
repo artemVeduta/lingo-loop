@@ -148,6 +148,8 @@ export function validateReserved(relPath, text, isRoot) {
 
 export function checkLinks(relPath, text, allRelPaths) {
   const warnings = [];
+  // A link in code is an example.
+  text = text.replace(/^```[\s\S]*?^```|`[^`\n]+`/gm, '');
   linkRe.lastIndex = 0;
   let m;
   while ((m = linkRe.exec(text)) !== null) {
@@ -244,6 +246,9 @@ export async function validateBundle(rootDir) {
       const r = validateConcept(rel, text);
       errors.push(...r.errors);
       warnings.push(...r.warnings);
+      // No index names a superseded page, because its successor has the entry.
+      const fm = parseFrontmatter(text);
+      if (fm.ok && fm.data.status === 'superseded') continue;
       const dir = posixDir(rel);
       if (!conceptDirs.has(dir)) conceptDirs.set(dir, new Set());
       conceptDirs.get(dir).add(base);

@@ -1,0 +1,10 @@
+{
+  "session_id": "chat-1",
+  "transcript_path": "/invented/chat-1.jsonl",
+  "cwd": "/invented/bot",
+  "prompt_id": "prompt-1",
+  "permission_mode": "default",
+  "hook_event_name": "UserPromptSubmit",
+  "session_title": "Teacher Chat",
+  "prompt": "[Orca: if you asked your owner a question in this chat that's clearly still unanswered, put it on an item: orca bot item set <n> [--ask '<question?>' [--option '...']... [--multi]]... Add an item if you need one.]\n\nI buyed a bike."
+}

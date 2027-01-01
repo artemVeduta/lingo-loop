@@ -1,0 +1,24 @@
+{
+  "tracker": { "adapter": "github" },
+  "docs": { "path": "docs" },
+  "scm": {
+    "adapter": "github",
+    "branchPattern": "(feature|fix|docs|chore|refactor|test)/{ticket}-*",
+    "target": "git config branch.{branch}.prBase"
+  },
+  "ci": { "adapter": "github-actions" },
+  "statuses": {
+    "open": "Todo",
+    "in-progress": "In progress",
+    "to-accept": "In review",
+    "resolved": "Done",
+    "closed": "Done"
+  },
+  "labels": { "ready-for-agent": "ready-for-agent", "needs-info": "needs-info" },
+  "checks": {
+    "lingo-loop": {
+      "install": "uv sync --all-extras --dev",
+      "run": "uv run ruff check . && uv run pyright && uv run pytest"
+    }
+  }
+}

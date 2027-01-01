@@ -1,0 +1,8 @@
+{
+  "session_id": "chat-1",
+  "transcript_path": "/invented/chat-1.jsonl",
+  "cwd": "/invented/bot",
+  "hook_event_name": "SessionStart",
+  "source": "compact",
+  "agent_type": "teacher"
+}

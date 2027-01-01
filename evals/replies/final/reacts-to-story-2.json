@@ -1,0 +1,51 @@
+{
+  "case": "reacts-to-story",
+  "message": "Yesterday the projector stop working in my report. Twelve people looked at me and I said nothing for a whole minute. Then I finished without slides, but I still feel bad about it.",
+  "reply": "That sounds awful. A quiet minute in front of twelve people feels like an hour. But you finished without slides, and that's the hard part.\n\nYou wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\"\nThe \"-ed\" tells me it happened in the past. \"Yesterday\" says so too, but English still wants it on the verb, as in \"my laptop crashed yesterday\".\n\nNow imagine a colleague asks you today, \"What happened in there?\" Tell them in three or four sentences, from the moment the screen went dark. You can start with \"I was in the middle of…\"",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "That sounds awful. A quiet minute in front of twelve people feels like an hour."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "You wrote: \"the projector stop working\"\nMore natural: \"the projector stopped working\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "\"What happened in there?\" Tell them in three or four sentences, from the moment the screen went dark."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "But you finished without slides, and that's the hard part."
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "Now imagine a colleague asks you today, \"What happened in there?\""
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "\"Yesterday\" says so too, but English still wants it on the verb, as in \"my laptop crashed yesterday\"."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "More natural: \"the projector stopped working\"\nThe \"-ed\" tells me it happened in the past."
+    },
+    {
+      "number": 8,
+      "passed": true,
+      "quote": "The \"-ed\" tells me it happened in the past. \"Yesterday\" says so too, but English still wants it on the verb"
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "efaf4177f318230c242935ad3993735645565eb475790635e67d0ec1b3a07fe0"
+}

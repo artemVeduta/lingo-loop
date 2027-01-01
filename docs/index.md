@@ -9,6 +9,7 @@ An Open Knowledge Format (OKF) v0.1 bundle. Lifecycle policy:
 
 ## Repo-wide
 
+- [Agents](/agents/index.md) - how agents read and write this bundle
 - [Conventions](/conventions/index.md) - repo-wide prescriptive rules
 - [Decisions](/decisions/index.md) - durable architectural decisions
 - [Specifications](/specifications/index.md) - how the system works: mechanics, schemas, requirements
@@ -17,14 +18,13 @@ An Open Knowledge Format (OKF) v0.1 bundle. Lifecycle policy:
 
 ## Subsystems
 
-- [Adapters](/adapters/index.md) - host-adapter shims that normalize host hook JSON to and from canonical lifecycle events
-- [Data access layer](/dal/index.md) - persistence boundary: YAML config plus an append-only SQLite event ledger over XDG paths
-- [Installer](/installer/index.md) - source-backed, privacy-preserving host setup that detects, plans, applies, and verifies per provider
-- [Engine](/engine/index.md) - pure, golden-tested core decision logic: contracts, lifecycle, SRS, scoring, learning modes, progress
-- [CLI](/cli/index.md) - the single `tutor` Click entrypoint that user-facing skills shell out to
+- [Memory](/memory/index.md) - the one file that holds what the teacher knows about the learner
+- [Hosts](/hosts/index.md) - the programs in which the learner talks with the teacher
+- [CLI](/cli/index.md) - the single `tutor` command, for a person and for the made files of a host
+- [Evals](/evals/index.md) - quality measurement of a language lesson, with a money limit and a public cost ledger
 
 ## Guides
 
-- [Configuration](/configuration.md) - how the tutor CLI is configured via profile/preferences YAML and env vars
-- [Privacy](/privacy.md) - local-first data handling: no telemetry, everything on the user's machine
-- [Troubleshooting](/troubleshooting.md) - common install-time, runtime, and host-wiring errors with recovery steps
+- [Configuration](/configuration.md) - the learner folder and the settings in the chat
+- [Privacy](/privacy.md) - what is stored, who gets it, and how to delete it
+- [Troubleshooting](/troubleshooting.md) - faults of the teacher, with recovery steps

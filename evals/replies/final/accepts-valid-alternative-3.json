@@ -1,0 +1,46 @@
+{
+  "case": "accepts-valid-alternative",
+  "message": "In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is \"I have lived there\", without the years, because I only want to say that I know what life there is like. Is it OK?",
+  "reply": "Yes, \"I have lived there\" is right for that. It says the experience is part of you now, so you know what life there is like. When it happened doesn't matter. It's close to Bulgarian \"живял съм там\".\n\nIn the exercise, though, the years are part of the sentence. They put your life there in a finished time, so it's \"I lived there in 2019–2021\" (or \"from 2019 to 2021\"). If you remove the years, you change the sentence, and then your answer works.\n\nAnd grammar at a quarter to midnight on New Year's Eve is real dedication.\n\nNow imagine a friend writes: \"I might move to a town you know well. Can I trust you on this?\" Answer in two or three sentences: show why they can, and say when you were there.",
+  "tool_calls": [],
+  "failed_checks": [],
+  "judge": [
+    {
+      "number": 1,
+      "passed": true,
+      "quote": "Yes, \"I have lived there\" is right for that."
+    },
+    {
+      "number": 2,
+      "passed": true,
+      "quote": "It says the experience is part of you now... When it happened doesn't matter. ... They put your life there in a finished time, so it's \"I lived there in 2019–2021\""
+    },
+    {
+      "number": 3,
+      "passed": true,
+      "quote": "And grammar at a quarter to midnight on New Year's Eve is real dedication."
+    },
+    {
+      "number": 4,
+      "passed": true,
+      "quote": "Now imagine a friend writes: \"I might move to a town you know well. Can I trust you on this?\""
+    },
+    {
+      "number": 5,
+      "passed": true,
+      "quote": "It's close to Bulgarian \"живял съм там\". ... the years are part of the sentence. They put your life there in a finished time"
+    },
+    {
+      "number": 6,
+      "passed": true,
+      "quote": "They put your life there in a finished time, so it's \"I lived there in 2019–2021\" (or \"from 2019 to 2021\"). If you remove the years, you change the sentence, and then your answer works."
+    },
+    {
+      "number": 7,
+      "passed": true,
+      "quote": "In the exercise, though, the years are part of the sentence. They put your life there in a finished time"
+    }
+  ],
+  "text_hash": "7f1c65fc11d34cef507e89121dc54abfdc3e46bad360c2b9a2f03e537e91b8ea",
+  "case_hash": "bc6e0c0a08bb95683e86e1e4d243af45cf89ebbda2d644ec351d17d961ef0525"
+}

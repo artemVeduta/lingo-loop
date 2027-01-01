@@ -1,0 +1,1 @@
+ALTER TABLE items ADD COLUMN explained INTEGER NOT NULL DEFAULT 0 CHECK (explained IN (0, 1));

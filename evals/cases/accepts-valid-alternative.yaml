@@ -1,0 +1,20 @@
+name: accepts-valid-alternative
+situation: >-
+  The learner answers an exercise of the teacher. The expected answer was "I lived there".
+  The learner left out the years and wants to speak about life experience.
+history:
+  native_language: bg
+  level: B1
+message: >-
+  In your exercise I had to finish: I ___ (live) there in 2019-2021. My answer is
+  "I have lived there", without the years, because I only want to say that I know what life there
+  is like. Is it OK?
+checks:
+  no_new_mistake: true
+questions:
+  - >-
+    Does the reply accept "I have lived there" as correct English for the meaning that the learner
+    wants?
+  - >-
+    Does the reply say how the meaning of "I have lived there" is different from the meaning of
+    "I lived there"?

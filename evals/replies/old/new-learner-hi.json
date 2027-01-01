@@ -1,0 +1,16 @@
+{
+  "case": "new-learner-hi",
+  "message": "hi",
+  "reply": "Здравей! 👋 (Hi!) Ето един кратък урок за начинаещи (A1). Ако предпочиташ друга тема, кажи ми.\n\n### Глаголът **to be** (съм)\n\n| English | Български |\n|---|---|\n| I **am** | аз съм |\n| you **are** | ти си / вие сте |\n| he / she / it **is** | той / тя / то е |\n| we **are** | ние сме |\n| they **are** | те са |\n\n**Examples:**\n- I **am** Maria. (Аз съм Мария.)\n- She **is** a teacher. (Тя е учителка.)\n\n### Твой ред (Your turn)\n\nНапиши на английски (write in English):\n\n> **Аз съм студент.**",
+  "tool_calls": [
+    "Bash",
+    "Bash",
+    "Bash"
+  ],
+  "failed_checks": [
+    "the teacher called a tool: Bash, Bash, Bash"
+  ],
+  "judge": [],
+  "text_hash": "78148e3836325dae8b56fd15c127d018ae869f7ffb002d626ec5007489c03bed",
+  "case_hash": "457b549ac521092a2547f7cd5a8017fae45012c6707fd54afe78177c6facbd7e"
+}
