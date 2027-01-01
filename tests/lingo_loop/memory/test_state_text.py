@@ -173,7 +173,7 @@ def test_the_opener_stays_in_a_long_text() -> None:
 
 def test_the_first_five_parts_never_lose_an_entry() -> None:
     parts = StateText(
-        today="t",
+        today=("t",),
         last_exchange=("x",),
         last_opener=("o",),
         not_checked=("n" * 9000,),
@@ -221,6 +221,41 @@ def test_the_channel_of_the_bot() -> None:
     assert "Host: Orca. Channel: telegram. AI provider: " in second
     assert write("It is cold", "telegram") is None
     assert "Channel:" not in _state()
+
+
+HOUR = "Opener hour, when you can write first: {}, time zone Europe/Lisbon."
+
+
+@pytest.mark.parametrize("notice", [False, True])
+@pytest.mark.parametrize(
+    ("settings", "line"),
+    [
+        ({}, HOUR.format("18:00")),
+        ({"openers": "on", "opener_hour": "08:00"}, HOUR.format("08:00")),
+        (
+            {"openers": "off", "opener_hour": "08:00"},
+            "The learner said that you must not write first.",
+        ),
+    ],
+)
+def test_the_bot_always_knows_its_hour(notice: bool, settings: dict[str, str], line: str) -> None:
+    for name, value in settings.items():
+        add_setting(name, value)
+    if notice:
+        add_setting("bot_notice", STAMP)
+
+    state = take(LATER, "message", "Hello", chat="bot", host="orca")
+
+    assert state is not None
+    assert entries(state, "TODAY")[1:] == [line]
+
+
+@pytest.mark.parametrize("host", ["claude_code", "codex", "hermes", "openclaw"])
+def test_another_app_has_no_opener_line(host: str) -> None:
+    state = take(LATER, "message", "Hello", chat="1", host=host)
+
+    assert state is not None
+    assert len(entries(state, "TODAY")) == 1
 
 
 @pytest.mark.parametrize(("event", "kind"), [("start", "learner"), ("message", "opener")])

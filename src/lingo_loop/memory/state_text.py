@@ -47,7 +47,7 @@ _SAID = "origin = 'live' AND state NOT IN ('forgotten', 'unknown_form') AND text
 class StateText:
     """The entries of each part of one state text."""
 
-    today: str
+    today: tuple[str, ...]
     last_exchange: tuple[str, ...] = ()
     last_opener: tuple[str, ...] = ()
     not_checked: tuple[str, ...] = ()
@@ -64,7 +64,7 @@ class StateText:
 def render(state: StateText) -> str:
     """Give the plain text, and drop entries from the end when it is too long."""
     parts = [
-        ("TODAY", [state.today]),
+        ("TODAY", list(state.today)),
         ("LAST EXCHANGE", list(state.last_exchange)),
         ("LAST OPENER", list(state.last_opener)),
         ("NOT CHECKED", list(state.not_checked)),
@@ -119,7 +119,8 @@ def read_state(
     return StateText(
         today=(
             f"{local:%Y-%m-%d, %A, %H:%M}. {learner}"
-            f" Host: {HOST_LABELS[host]}.{way} AI provider: {company}."
+            f" Host: {HOST_LABELS[host]}.{way} AI provider: {company}.",
+            *_opener_times(settings, host),
         ),
         last_exchange=_last_exchange(db, now, chat_id if compacted else None, present),
         last_opener=_last_opener(db, now, present),
@@ -133,6 +134,16 @@ def read_state(
         permitted=_permitted(db, settings, today, company, host, channel),
         learned=_learned(db, items, today),
     )
+
+
+def _opener_times(settings: dict[str, str], host: str) -> tuple[str, ...]:
+    """Tell the bot, in each state, when it can write first."""
+    if host != "orca":
+        return ()
+    if settings.get("openers") == "off":
+        return ("The learner said that you must not write first.",)
+    hour, zone = opener_hour(settings), settings["time_zone"]
+    return (f"Opener hour, when you can write first: {hour}, time zone {zone}.",)
 
 
 def _permitted(
