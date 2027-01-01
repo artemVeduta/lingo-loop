@@ -16,7 +16,7 @@ release section.
 - **Import and level:** after your yes, the teacher imports messages that you typed to Claude Code, Codex and OpenCode. It offers a level test and tells your level. A forgotten message does not come back with an import.
 - **Old mistakes and words come back:** the teacher brings back a mistake or a saved word on a later day and sees when you learned it. It also tells you your progress and what it knows about you.
 - **Codex, Hermes and OpenClaw:** `tutor init` sets up the same teacher with the same memory in these apps, and the import also reads Hermes and OpenClaw.
-- **Orca bot:** `tutor bot install` makes an Orca bot the same teacher, which can write to you first. Telegram is not tested yet.
+- **Orca bot:** `tutor bot install` makes an Orca bot the same teacher, which can write to you first. A chat in Telegram works, but a first message from the bot there is not tested yet.
 - **Lesson quality checks:** developers can measure the quality of a lesson with `python -m evals`, inside a limit of 28 USD. It has a final check of the teacher and unlabelled pairs of replies to compare. These checks are not part of the installed program.
 
 ### Changed

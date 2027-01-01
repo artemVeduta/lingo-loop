@@ -116,7 +116,7 @@ def test_privacy_page_does_not_deny_the_bot() -> None:
         "English Teacher",
         "SOUL.md.old",
         "/clear",
-        "Telegram is not tested yet",
+        "A first message from the bot in Telegram",
         "## Remove the bot",
         "orca automations remove",
         ".claude/settings.local.json",

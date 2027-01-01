@@ -1,5 +1,11 @@
 # Bundle change log
 
+## 2027-01-01
+
+- **Update**: [State text](/glossary/state-text.md) says that the bot always knows its opener hour.
+- **Update**: [Set up the teacher in an Orca bot](/install/bot.md) says why topics must be off in
+  Telegram, and what is tested there.
+
 ## 2026-12-31
 
 - **Update**: [Evals](/evals/index.md) has the results of the last final check, 14 of 15 green, with

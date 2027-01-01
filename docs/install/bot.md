@@ -2,7 +2,7 @@
 type: Reference
 title: Set up the teacher in an Orca bot
 description: How a person makes an Orca bot the teacher, what it does, and how to remove it.
-timestamp: 2026-12-31
+timestamp: 2027-01-01
 ---
 
 # Set up the teacher in an Orca bot
@@ -74,14 +74,17 @@ and `tutor init` turns it off in the folder of the bot.
 ## Telegram
 
 Connect Telegram in the settings of the bot, turn topics off, and run `tutor bot install`
-again. Do the same after you remove Telegram. Messages in that chat go through Telegram, also
-when the teacher quotes your earlier sentences. See [privacy](/privacy.md).
+again. Do the same after you remove Telegram. With topics on, Orca makes a new topic for `/clear`
+and gives it to the teacher as normal text, so it starts no clean chat: turn topics off. Messages
+in that chat go through Telegram, also when the teacher quotes your earlier sentences. See
+[privacy](/privacy.md).
 
 ## Not tested
 
 - What the chat of Orca shows of a memory call.
 - What you see when the bot writes first: the alert and the unread mark.
-- Telegram is not tested yet.
+- A first message from the bot in Telegram. A first chat there was tested: your messages arrive and
+  get a reply.
 
 ## Check
 
